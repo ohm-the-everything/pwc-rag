@@ -11,18 +11,19 @@ from aiact.retrieval.store import Store
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--if-missing", action="store_true",
-                    help="skip when the collection already holds the full corpus")
+                    help="skip when the live index was built from this exact corpus and models")
     args = ap.parse_args()
 
     s = get_settings()
     chunks = load_corpus(s.raw_dir)
     print("chunks:", dict(Counter(f"{c.source}/{c.doc_type}" for c in chunks)))
     store = Store(s)
-    if args.if_missing and store.client.collection_exists(s.collection):
-        n = store.client.count(s.collection).count
-        if n == len(chunks):
-            print(f"collection '{s.collection}' already has {n} chunks, skipping")
+    if args.if_missing:
+        want = f"{s.collection}_{store.fingerprint(chunks)}"
+        if store.live_collection() == want:
+            print(f"index '{s.collection}' -> {want} is current, skipping")
             return
+        print(f"index '{s.collection}' is missing or stale (want {want}), rebuilding")
     store.build(chunks)
 
 

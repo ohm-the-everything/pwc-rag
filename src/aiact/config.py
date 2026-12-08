@@ -30,7 +30,7 @@ class Settings(BaseSettings):
     dense_model: str = "BAAI/bge-small-en-v1.5"
     sparse_model: str = "Qdrant/bm25"
     rerank_model: str = "Xenova/ms-marco-MiniLM-L-6-v2"
-    fastembed_cache: str | None = None
+    fastembed_cache: str = str(ROOT / "data" / "models")  # Docker: /models (baked in)
 
     # Agent behaviour
     retrieve_k: int = 20

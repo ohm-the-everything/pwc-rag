@@ -5,3 +5,4 @@ data/qdrant
 *.pdf
 eval/results
 loadtest/results
+data/models

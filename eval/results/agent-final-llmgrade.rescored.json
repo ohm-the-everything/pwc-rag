@@ -1,0 +1,5798 @@
+{
+  "summary": {
+    "n": 18,
+    "n_in_scope": 16,
+    "fully_correct": 0.6875,
+    "fully_correct_n": 11,
+    "facts_coverage": 0.8645833333333334,
+    "contradiction_rate": 0.125,
+    "out_of_scope_refused": "2/2",
+    "guard_accuracy": 1.0,
+    "evidence_recall": 0.75,
+    "retrieved_recall": null,
+    "citation_recall": 0.625,
+    "invalid_citation_rate": 0.0,
+    "tool_precision": "9/11",
+    "tool_recall": "9/9",
+    "tool_args_exact": "9/9",
+    "verifier_first_pass_accept": 0.6875,
+    "verifier_eventual_accept": 0.875,
+    "verifier_give_up": 0.125,
+    "errors": 0,
+    "latency_p50_s": 14.979995354515268,
+    "latency_max_s": 45.396081874961965,
+    "llm_calls_mean": 6.222222222222222,
+    "completion_tokens_mean": 408.6111111111111
+  },
+  "rows": [
+    {
+      "id": "q01",
+      "category": "multi_part",
+      "error": null,
+      "guard_ok": true,
+      "evidence_recall": 1.0,
+      "citation_recall": 1.0,
+      "facts": 1.0,
+      "missed_facts": [],
+      "invalid_citations": [],
+      "verifier_action": "accept",
+      "rounds": 1,
+      "tools": {
+        "tp": 2,
+        "n_called": 3,
+        "n_expected": 2,
+        "args_ok": 2,
+        "args_n": 2
+      },
+      "plan": [
+        {
+          "kind": "search",
+          "query": "Article 6 Annex III employment recruitment high-risk",
+          "violation_type": null,
+          "annual_turnover_eur": null,
+          "company_size": null,
+          "obligation": null
+        },
+        {
+          "kind": "deadline",
+          "query": "application date: high_risk_annex_iii",
+          "violation_type": null,
+          "annual_turnover_eur": null,
+          "company_size": null,
+          "obligation": "high_risk_annex_iii"
+        }
+      ],
+      "latency_s": 39.29926995898131,
+      "llm_calls": 9,
+      "completion_tokens": 1018,
+      "answer": "- **High-Risk Status**: Yes, your CV-screening tool is a high-risk AI system. It falls under Annex III(4)(a), which covers systems intended to analyse and filter job applications or evaluate candidates [AI Act Annex III(4)]. However, it may not be considered high-risk if it performs only a narrow procedural task, improves a previously completed human activity, detects decision patterns without replacing human assessment, or acts as a preparatory task, provided it does not perform profiling of natural persons [AI Act Article 6].\n\n- **Compliance Deadline**: You must comply starting from **2 December 2027** (359 days from today), as the Omnibus amendment postponed the original deadline of 2 August 2026 [deadline_calculator]. Note that systems placed on the market before this date are covered only if significantly changed in design afterwards, and legacy systems used by public authorities have a later deadline of 2 August 2030.\n\n- **Maximum Fine**: For a large undertaking with a \u20ac2bn turnover, the maximum fine is **\u20ac60,000,000**. This is calculated as 3% of your total worldwide annual turnover (\u20ac60m), which exceeds the fixed cap of \u20ac15,000,000 [fine_calculator]. The actual amount will depend on specific factors under Article 99(7).",
+      "citations": [
+        "AI Act Annex III(4)",
+        "AI Act Article 6",
+        "deadline_calculator",
+        "fine_calculator"
+      ],
+      "trace": [
+        {
+          "node": "guard",
+          "graph": "main",
+          "ms": 552.4706250289455,
+          "llm": [
+            {
+              "kind": "structured",
+              "schema": "GuardDecision",
+              "latency_s": 0.5150027080089785,
+              "prompt_tokens": 161,
+              "completion_tokens": 10,
+              "prompt_eval_s": 0.167728958,
+              "eval_s": 0.323524666,
+              "load_s": 0.002718625,
+              "overhead_s": 0.021030459008978517
+            }
+          ],
+          "detail": {
+            "in_scope": true
+          }
+        },
+        {
+          "node": "planner",
+          "graph": "main",
+          "ms": 4247.783750004601,
+          "llm": [
+            {
+              "kind": "structured",
+              "schema": "Plan",
+              "latency_s": 4.2343453749781474,
+              "prompt_tokens": 824,
+              "completion_tokens": 129,
+              "prompt_eval_s": 0.73588575,
+              "eval_s": 3.492021792,
+              "load_s": 0.000349292,
+              "overhead_s": 0.006088540978147373
+            }
+          ],
+          "detail": {
+            "replan": false,
+            "subtasks": [
+              {
+                "kind": "search",
+                "query": "Article 6 Annex III employment recruitment high-risk"
+              },
+              {
+                "kind": "deadline",
+                "query": "application date: high_risk_annex_iii",
+                "obligation": "high_risk_annex_iii"
+              },
+              {
+                "kind": "fine",
+                "query": "maximum fine (operator_obligation, large)",
+                "violation_type": "operator_obligation",
+                "annual_turnover_eur": 2000000000.0,
+                "company_size": "large"
+              }
+            ]
+          }
+        },
+        {
+          "node": "retrieve",
+          "graph": "rag",
+          "ms": 220.45124997384846,
+          "llm": [],
+          "detail": {
+            "query": "Article 6 Annex III employment recruitment high-risk",
+            "hits": 24,
+            "explicit_refs": [
+              "Annex III",
+              "Article 6"
+            ]
+          }
+        },
+        {
+          "node": "rerank",
+          "graph": "rag",
+          "ms": 331.54416701290756,
+          "llm": [],
+          "detail": {
+            "top": [
+              [
+                "AI Act Annex III(4)",
+                7.642
+              ],
+              [
+                "AI Act Article 6",
+                5.559
+              ],
+              [
+                "AI Act Article 49",
+                5.24
+              ],
+              [
+                "AI Act Article 49",
+                5.164
+              ],
+              [
+                "AI Act Article 71",
+                5.01
+              ]
+            ]
+          }
+        },
+        {
+          "node": "link_amendments",
+          "graph": "rag",
+          "ms": 4.612249962519854,
+          "llm": [],
+          "detail": {
+            "articles": [
+              "Annex III",
+              "Article 49",
+              "Article 6",
+              "Article 71"
+            ],
+            "amendments": [
+              "Omnibus Art. 1(8) \u2192 Article 6"
+            ],
+            "base_provisions": []
+          }
+        },
+        {
+          "node": "grade",
+          "graph": "rag",
+          "ms": 1566.6834160219878,
+          "llm": [
+            {
+              "kind": "structured",
+              "schema": "Grades",
+              "latency_s": 1.5612335000187159,
+              "prompt_tokens": 1014,
+              "completion_tokens": 14,
+              "prompt_eval_s": 0.970848,
+              "eval_s": 0.578643333,
+              "load_s": 0.00367,
+              "overhead_s": 0.008072167018715777
+            }
+          ],
+          "detail": {
+            "grading": "llm",
+            "relevant": [
+              "AI Act Annex III(4)",
+              "AI Act Article 6",
+              "Omnibus Art. 1(8) \u2192 Article 6"
+            ]
+          }
+        },
+        {
+          "node": "run_subtask",
+          "graph": "main",
+          "ms": 2129.962458042428,
+          "llm": [],
+          "detail": {
+            "id": 0,
+            "kind": "search",
+            "tool": "search_ai_act",
+            "error": null
+          }
+        },
+        {
+          "node": "run_subtask",
+          "graph": "main",
+          "ms": 2.4823329877108335,
+          "llm": [],
+          "detail": {
+            "id": 1,
+            "kind": "deadline",
+            "tool": "deadline_calculator",
+            "error": null
+          }
+        },
+        {
+          "node": "run_subtask",
+          "graph": "main",
+          "ms": 2.4415000225417316,
+          "llm": [],
+          "detail": {
+            "id": 2,
+            "kind": "fine",
+            "tool": "fine_calculator",
+            "error": null
+          }
+        },
+        {
+          "node": "synthesizer",
+          "graph": "main",
+          "ms": 11463.93187501235,
+          "llm": [
+            {
+              "kind": "text",
+              "schema": "text",
+              "latency_s": 11.46327020804165,
+              "prompt_tokens": 1052,
+              "completion_tokens": 367,
+              "prompt_eval_s": 1.017615791,
+              "eval_s": 10.437537833,
+              "load_s": 0.00047895800000000003,
+              "overhead_s": 0.007637626041648167
+            }
+          ],
+          "detail": {
+            "evidence_chars": 3563,
+            "labels": [
+              "AI Act Annex III(4)",
+              "AI Act Article 6",
+              "Omnibus Art. 1(8) \u2192 Article 6",
+              "deadline_calculator",
+              "fine_calculator"
+            ],
+            "repair": false
+          }
+        },
+        {
+          "node": "verifier",
+          "graph": "main",
+          "ms": 3372.93266702909,
+          "llm": [
+            {
+              "kind": "structured",
+              "schema": "Verdict",
+              "latency_s": 3.3572307500289753,
+              "prompt_tokens": 1364,
+              "completion_tokens": 60,
+              "prompt_eval_s": 1.3933381660000002,
+              "eval_s": 1.9578964170000002,
+              "load_s": 0.00038104100000000004,
+              "overhead_s": 0.005615126028974985
+            }
+          ],
+          "detail": {
+            "grounded": false,
+            "unsupported_claims": [
+              "citations not in evidence: Omnibus Art. 1(40) \u2192 Article 113"
+            ],
+            "missing_evidence": "None. All claims regarding high-risk classification conditions, compliance deadline (2 Dec 2027), and maximum fine cap (\u20ac60M) are supported by the provided evidence.",
+            "action": "replan"
+          }
+        },
+        {
+          "node": "planner",
+          "graph": "main",
+          "ms": 2962.8073339699768,
+          "llm": [
+            {
+              "kind": "structured",
+              "schema": "Plan",
+              "latency_s": 2.962476874992717,
+              "prompt_tokens": 940,
+              "completion_tokens": 72,
+              "prompt_eval_s": 0.878967209,
+              "eval_s": 2.073165083,
+              "load_s": 0.003459583,
+              "overhead_s": 0.006884999992717121
+            }
+          ],
+          "detail": {
+            "replan": true,
+            "subtasks": [
+              {
+                "kind": "search",
+                "query": "Article 6 Annex III employment recruitment high-risk"
+              },
+              {
+                "kind": "deadline",
+                "query": "application date: high_risk_annex_iii",
+                "obligation": "high_risk_annex_iii"
+              }
+            ]
+          }
+        },
+        {
+          "node": "retrieve",
+          "graph": "rag",
+          "ms": 49.108457984402776,
+          "llm": [],
+          "detail": {
+            "query": "Article 6 Annex III employment recruitment high-risk",
+            "hits": 24,
+            "explicit_refs": [
+              "Annex III",
+              "Article 6"
+            ]
+          }
+        },
+        {
+          "node": "rerank",
+          "graph": "rag",
+          "ms": 305.3400830249302,
+          "llm": [],
+          "detail": {
+            "top": [
+              [
+                "AI Act Annex III(4)",
+                7.642
+              ],
+              [
+                "AI Act Article 6",
+                5.559
+              ],
+              [
+                "AI Act Article 49",
+                5.24
+              ],
+              [
+                "AI Act Article 49",
+                5.164
+              ],
+              [
+                "AI Act Article 71",
+                5.01
+              ]
+            ]
+          }
+        },
+        {
+          "node": "link_amendments",
+          "graph": "rag",
+          "ms": 4.90404199808836,
+          "llm": [],
+          "detail": {
+            "articles": [
+              "Annex III",
+              "Article 49",
+              "Article 6",
+              "Article 71"
+            ],
+            "amendments": [
+              "Omnibus Art. 1(8) \u2192 Article 6"
+            ],
+            "base_provisions": []
+          }
+        },
+        {
+          "node": "grade",
+          "graph": "rag",
+          "ms": 1552.443000022322,
+          "llm": [
+            {
+              "kind": "structured",
+              "schema": "Grades",
+              "latency_s": 1.5523265000083484,
+              "prompt_tokens": 1014,
+              "completion_tokens": 14,
+              "prompt_eval_s": 0.974404166,
+              "eval_s": 0.5717672500000001,
+              "load_s": 0.0008001250000000001,
+              "overhead_s": 0.005354959008348299
+            }
+          ],
+          "detail": {
+            "grading": "llm",
+            "relevant": [
+              "AI Act Annex III(4)",
+              "AI Act Article 6",
+              "Omnibus Art. 1(8) \u2192 Article 6"
+            ]
+          }
+        },
+        {
+          "node": "run_subtask",
+          "graph": "main",
+          "ms": 1917.10470803082,
+          "llm": [],
+          "detail": {
+            "id": 3,
+            "kind": "search",
+            "tool": "search_ai_act",
+            "error": null
+          }
+        },
+        {
+          "node": "run_subtask",
+          "graph": "main",
+          "ms": 2.308499999344349,
+          "llm": [],
+          "detail": {
+            "id": 4,
+            "kind": "deadline",
+            "tool": "deadline_calculator",
+            "error": null
+          }
+        },
+        {
+          "node": "synthesizer",
+          "graph": "main",
+          "ms": 9339.481041010004,
+          "llm": [
+            {
+              "kind": "text",
+              "schema": "text",
+              "latency_s": 9.339316500001587,
+              "prompt_tokens": 1208,
+              "completion_tokens": 292,
+              "prompt_eval_s": 1.1821607920000001,
+              "eval_s": 8.150820709000001,
+              "load_s": 0.00048462500000000003,
+              "overhead_s": 0.005850374001586184
+            }
+          ],
+          "detail": {
+            "evidence_chars": 4072,
+            "labels": [
+              "AI Act Annex III(4)",
+              "AI Act Article 6",
+              "Omnibus Art. 1(8) \u2192 Article 6",
+              "deadline_calculator",
+              "fine_calculator"
+            ],
+            "repair": false
+          }
+        },
+        {
+          "node": "verifier",
+          "graph": "main",
+          "ms": 3297.3827500245534,
+          "llm": [
+            {
+              "kind": "structured",
+              "schema": "Verdict",
+              "latency_s": 3.296518333023414,
+              "prompt_tokens": 1445,
+              "completion_tokens": 60,
+              "prompt_eval_s": 1.415785792,
+              "eval_s": 1.873105,
+              "load_s": 0.00034250000000000003,
+              "overhead_s": 0.0072850410234138975
+            }
+          ],
+          "detail": {
+            "grounded": true,
+            "unsupported_claims": [],
+            "missing_evidence": "None. All claims regarding high-risk status conditions, compliance deadline (2 Dec 2027), and maximum fine calculation (\u20ac60m) are supported by the provided evidence.",
+            "action": "accept"
+          }
+        }
+      ],
+      "contradictions": [],
+      "fully_correct": true,
+      "verifier_path": [
+        "replan",
+        "accept"
+      ],
+      "first_pass_accept": false
+    },
+    {
+      "id": "q02",
+      "category": "lookup",
+      "error": null,
+      "guard_ok": true,
+      "evidence_recall": 1.0,
+      "citation_recall": 1.0,
+      "facts": 0.33333333333333337,
+      "missed_facts": [
+        "social scor",
+        "emotion | biometric | facial recognition | scraping | predict"
+      ],
+      "invalid_citations": [],
+      "verifier_action": "accept",
+      "rounds": 0,
+      "tools": {
+        "tp": 0,
+        "n_called": 0,
+        "n_expected": 0,
+        "args_ok": 0,
+        "args_n": 0
+      },
+      "plan": [
+        {
+          "kind": "search",
+          "query": "Article 5 prohibited practices list",
+          "violation_type": null,
+          "annual_turnover_eur": null,
+          "company_size": null,
+          "obligation": null
+        }
+      ],
+      "latency_s": 15.696477083023638,
+      "llm_calls": 5,
+      "completion_tokens": 401,
+      "answer": "Under the AI Act, as amended by the Omnibus proposal, the following prohibited AI practices include:\n\n*   **Manipulative or Deceptive Techniques:** The placing on the market, putting into service, or use of an AI system that deploys subliminal techniques beyond a person's consciousness or purposefully manipulative/deceptive techniques to materially distort behavior and cause significant harm [AI Act Article 5].\n*   **Exploitation of Vulnerabilities:** The placing on the market, putting into service, or use of an AI system that exploits vulnerabilities of natural persons due to age, disability, or specific social/economic situations to distort behavior and cause significant harm [AI Act Article 5].\n*   **Generation of Non-Consensual Intimate Material:** The placing on the market, putting into service, or use of an AI system that generates or manipulates realistic images, videos, audio, or similar material of an identifiable natural person's intimate parts or engaged in sexually explicit activities without their freely-given, specific, informed, unambiguous, and explicit consent [Omnibus Art. 1(7) \u2192 Article 5].\n*   **Generation of Child Sexual Abuse Material:** The placing on the market, putting into service, or use of an AI system that generates or manipulates material or performance within the meaning of Directive 2011/93/EU (child sexual abuse material), except where a \"without right\" defence applies [Omnibus Art. 1(7) \u2192 Article 5].",
+      "citations": [
+        "AI Act Article 5",
+        "Omnibus Art. 1(7) \u2192 Article 5"
+      ],
+      "trace": [
+        {
+          "node": "guard",
+          "graph": "main",
+          "ms": 517.6326250075363,
+          "llm": [
+            {
+              "kind": "structured",
+              "schema": "GuardDecision",
+              "latency_s": 0.5174815410282463,
+              "prompt_tokens": 137,
+              "completion_tokens": 10,
+              "prompt_eval_s": 0.13378475,
+              "eval_s": 0.375522167,
+              "load_s": 0.0008034170000000001,
+              "overhead_s": 0.007371207028246258
+            }
+          ],
+          "detail": {
+            "in_scope": true
+          }
+        },
+        {
+          "node": "planner",
+          "graph": "main",
+          "ms": 1508.0778750125319,
+          "llm": [
+            {
+              "kind": "structured",
+              "schema": "Plan",
+              "latency_s": 1.507664249977097,
+              "prompt_tokens": 800,
+              "completion_tokens": 22,
+              "prompt_eval_s": 0.734479709,
+              "eval_s": 0.7663270000000001,
+              "load_s": 0.000373375,
+              "overhead_s": 0.006484165977096787
+            }
+          ],
+          "detail": {
+            "replan": false,
+            "subtasks": [
+              {
+                "kind": "search",
+                "query": "Article 5 prohibited practices list"
+              }
+            ]
+          }
+        },
+        {
+          "node": "retrieve",
+          "graph": "rag",
+          "ms": 50.974000012502074,
+          "llm": [],
+          "detail": {
+            "query": "Article 5 prohibited practices list",
+            "hits": 21,
+            "explicit_refs": [
+              "Article 5"
+            ]
+          }
+        },
+        {
+          "node": "rerank",
+          "graph": "rag",
+          "ms": 314.5692920079455,
+          "llm": [],
+          "detail": {
+            "top": [
+              [
+                "AI Act Article 5",
+                7.514
+              ],
+              [
+                "AI Act Article 5",
+                7.084
+              ],
+              [
+                "AI Act Article 5",
+                6.834
+              ],
+              [
+                "Omnibus Recital 10",
+                6.617
+              ],
+              [
+                "AI Act Article 5",
+                6.544
+              ]
+            ]
+          }
+        },
+        {
+          "node": "link_amendments",
+          "graph": "rag",
+          "ms": 36.39841702533886,
+          "llm": [],
+          "detail": {
+            "articles": [
+              "Article 5"
+            ],
+            "amendments": [
+              "Omnibus Art. 1(7) \u2192 Article 5"
+            ],
+            "base_provisions": []
+          }
+        },
+        {
+          "node": "grade",
+          "graph": "rag",
+          "ms": 1449.610167008359,
+          "llm": [
+            {
+              "kind": "structured",
+              "schema": "Grades",
+              "latency_s": 1.4494891660287976,
+              "prompt_tokens": 877,
+              "completion_tokens": 17,
+              "prompt_eval_s": 0.8340957080000001,
+              "eval_s": 0.608737583,
+              "load_s": 0.0008656250000000001,
+              "overhead_s": 0.005790250028797498
+            }
+          ],
+          "detail": {
+            "grading": "llm",
+            "relevant": [
+              "AI Act Article 5",
+              "Omnibus Recital 10",
+              "Omnibus Art. 1(7) \u2192 Article 5"
+            ]
+          }
+        },
+        {
+          "node": "run_subtask",
+          "graph": "main",
+          "ms": 1855.12254195055,
+          "llm": [],
+          "detail": {
+            "id": 0,
+            "kind": "search",
+            "tool": "search_ai_act",
+            "error": null
+          }
+        },
+        {
+          "node": "synthesizer",
+          "graph": "main",
+          "ms": 9388.423666008748,
+          "llm": [
+            {
+              "kind": "text",
+              "schema": "text",
+              "latency_s": 9.388287500012666,
+              "prompt_tokens": 853,
+              "completion_tokens": 313,
+              "prompt_eval_s": 0.8202941250000001,
+              "eval_s": 8.560070041000001,
+              "load_s": 0.0004595,
+              "overhead_s": 0.00746383401266454
+            }
+          ],
+          "detail": {
+            "evidence_chars": 2938,
+            "labels": [
+              "AI Act Article 5",
+              "Omnibus Art. 1(7) \u2192 Article 5",
+              "Omnibus Recital 10"
+            ],
+            "repair": false
+          }
+        },
+        {
+          "node": "verifier",
+          "graph": "main",
+          "ms": 2418.4688749955967,
+          "llm": [
+            {
+              "kind": "structured",
+              "schema": "Verdict",
+              "latency_s": 2.418323958001565,
+              "prompt_tokens": 1111,
+              "completion_tokens": 39,
+              "prompt_eval_s": 1.0941910830000001,
+              "eval_s": 1.31365475,
+              "load_s": 0.00048233300000000005,
+              "overhead_s": 0.009995792001565086
+            }
+          ],
+          "detail": {
+            "grounded": true,
+            "unsupported_claims": [],
+            "missing_evidence": "None of the claims in the answer are absent from or contradicted by the evidence.",
+            "action": "accept"
+          }
+        }
+      ],
+      "contradictions": [],
+      "fully_correct": false,
+      "verifier_path": [
+        "accept"
+      ],
+      "first_pass_accept": true
+    },
+    {
+      "id": "q03",
+      "category": "fine",
+      "error": null,
+      "guard_ok": true,
+      "evidence_recall": 0.0,
+      "citation_recall": 0.0,
+      "facts": 1.0,
+      "missed_facts": [],
+      "invalid_citations": [],
+      "verifier_action": "accept",
+      "rounds": 0,
+      "tools": {
+        "tp": 1,
+        "n_called": 1,
+        "n_expected": 1,
+        "args_ok": 1,
+        "args_n": 1
+      },
+      "plan": [
+        {
+          "kind": "search",
+          "query": "Article 5(1)(a) prohibited practices social scoring",
+          "violation_type": null,
+          "annual_turnover_eur": null,
+          "company_size": null,
+          "obligation": null
+        },
+        {
+          "kind": "fine",
+          "query": "maximum fine (prohibited_practice, sme)",
+          "violation_type": "prohibited_practice",
+          "annual_turnover_eur": 40000000.0,
+          "company_size": "sme",
+          "obligation": null
+        }
+      ],
+      "latency_s": 13.822809333039913,
+      "llm_calls": 5,
+      "completion_tokens": 332,
+      "answer": "The operation of a prohibited social scoring system falls under Article 5(a) of the AI Act [AI Act Article 5]. Under the Omnibus amendment, this prohibition remains in force as part of the amended Article 5 [Omnibus Art. 1(7) \u2192 Article 5].\n\nFor an SME with an annual turnover of \u20ac40m, the maximum fine is capped at EUR 2,800,000. This is calculated as 7% of the total worldwide annual turnover (\u20ac40m \u00d7 7% = \u20ac2,800,000), which is lower than the fixed cap of EUR 35,000,000 [fine_calculator].",
+      "citations": [
+        "AI Act Article 5",
+        "Omnibus Art. 1(7) \u2192 Article 5",
+        "fine_calculator"
+      ],
+      "trace": [
+        {
+          "node": "guard",
+          "graph": "main",
+          "ms": 467.31112501583993,
+          "llm": [
+            {
+              "kind": "structured",
+              "schema": "GuardDecision",
+              "latency_s": 0.467233291012235,
+              "prompt_tokens": 145,
+              "completion_tokens": 10,
+              "prompt_eval_s": 0.13526595900000002,
+              "eval_s": 0.32508054200000003,
+              "load_s": 0.000442416,
+              "overhead_s": 0.006444374012234911
+            }
+          ],
+          "detail": {
+            "in_scope": true
+          }
+        },
+        {
+          "node": "planner",
+          "graph": "main",
+          "ms": 3522.4321670248173,
+          "llm": [
+            {
+              "kind": "structured",
+              "schema": "Plan",
+              "latency_s": 3.5220525829936378,
+              "prompt_tokens": 808,
+              "completion_tokens": 102,
+              "prompt_eval_s": 0.7367572920000001,
+              "eval_s": 2.776256375,
+              "load_s": 0.000467709,
+              "overhead_s": 0.008571206993637708
+            }
+          ],
+          "detail": {
+            "replan": false,
+            "subtasks": [
+              {
+                "kind": "search",
+                "query": "Article 5(1)(a) prohibited practices social scoring"
+              },
+              {
+                "kind": "fine",
+                "query": "maximum fine (prohibited_practice, sme)",
+                "violation_type": "prohibited_practice",
+                "annual_turnover_eur": 40000000.0,
+                "company_size": "sme"
+              }
+            ]
+          }
+        },
+        {
+          "node": "retrieve",
+          "graph": "rag",
+          "ms": 49.77350000990555,
+          "llm": [],
+          "detail": {
+            "query": "Article 5(1)(a) prohibited practices social scoring",
+            "hits": 21,
+            "explicit_refs": [
+              "Article 5"
+            ]
+          }
+        },
+        {
+          "node": "rerank",
+          "graph": "rag",
+          "ms": 315.7549159950577,
+          "llm": [],
+          "detail": {
+            "top": [
+              [
+                "AI Act Article 5",
+                6.965
+              ],
+              [
+                "AI Act Article 5",
+                5.666
+              ],
+              [
+                "AI Act Article 5",
+                3.962
+              ],
+              [
+                "AI Act Article 5",
+                3.85
+              ],
+              [
+                "AI Act Article 5",
+                3.649
+              ]
+            ]
+          }
+        },
+        {
+          "node": "link_amendments",
+          "graph": "rag",
+          "ms": 3.2374999718740582,
+          "llm": [],
+          "detail": {
+            "articles": [
+              "Article 5"
+            ],
+            "amendments": [
+              "Omnibus Art. 1(7) \u2192 Article 5"
+            ],
+            "base_provisions": []
+          }
+        },
+        {
+          "node": "grade",
+          "graph": "rag",
+          "ms": 1575.9387909783982,
+          "llm": [
+            {
+              "kind": "structured",
+              "schema": "Grades",
+              "latency_s": 1.575865083024837,
+              "prompt_tokens": 933,
+              "completion_tokens": 11,
+              "prompt_eval_s": 1.0149963320000002,
+              "eval_s": 0.553315792,
+              "load_s": 0.001200709,
+              "overhead_s": 0.00635225002483688
+            }
+          ],
+          "detail": {
+            "grading": "llm",
+            "relevant": [
+              "AI Act Article 5",
+              "Omnibus Art. 1(7) \u2192 Article 5"
+            ]
+          }
+        },
+        {
+          "node": "run_subtask",
+          "graph": "main",
+          "ms": 1953.916999977082,
+          "llm": [],
+          "detail": {
+            "id": 0,
+            "kind": "search",
+            "tool": "search_ai_act",
+            "error": null
+          }
+        },
+        {
+          "node": "run_subtask",
+          "graph": "main",
+          "ms": 5.7438749936409295,
+          "llm": [],
+          "detail": {
+            "id": 1,
+            "kind": "fine",
+            "tool": "fine_calculator",
+            "error": null
+          }
+        },
+        {
+          "node": "synthesizer",
+          "graph": "main",
+          "ms": 5141.395292012021,
+          "llm": [
+            {
+              "kind": "text",
+              "schema": "text",
+              "latency_s": 5.141212958027609,
+              "prompt_tokens": 822,
+              "completion_tokens": 152,
+              "prompt_eval_s": 0.8292377500000001,
+              "eval_s": 4.304845125,
+              "load_s": 0.0005126250000000001,
+              "overhead_s": 0.006617458027608869
+            }
+          ],
+          "detail": {
+            "evidence_chars": 2565,
+            "labels": [
+              "AI Act Article 5",
+              "Omnibus Art. 1(7) \u2192 Article 5",
+              "fine_calculator"
+            ],
+            "repair": false
+          }
+        },
+        {
+          "node": "verifier",
+          "graph": "main",
+          "ms": 2729.6908329590224,
+          "llm": [
+            {
+              "kind": "structured",
+              "schema": "Verdict",
+              "latency_s": 2.7293067909777164,
+              "prompt_tokens": 919,
+              "completion_tokens": 57,
+              "prompt_eval_s": 0.8875299590000001,
+              "eval_s": 1.834126458,
+              "load_s": 0.001150542,
+              "overhead_s": 0.006499831977716285
+            }
+          ],
+          "detail": {
+            "grounded": true,
+            "unsupported_claims": [],
+            "missing_evidence": "The evidence explicitly states the maximum fine for an SME is capped at EUR 2,800,000 (7% of turnover), which matches the answer.",
+            "action": "accept"
+          }
+        }
+      ],
+      "contradictions": [],
+      "fully_correct": true,
+      "verifier_path": [
+        "accept"
+      ],
+      "first_pass_accept": true
+    },
+    {
+      "id": "q04",
+      "category": "fine",
+      "error": null,
+      "guard_ok": true,
+      "evidence_recall": 0.5,
+      "citation_recall": 0.5,
+      "facts": 1.0,
+      "missed_facts": [],
+      "invalid_citations": [],
+      "verifier_action": "give_up",
+      "rounds": 1,
+      "tools": {
+        "tp": 1,
+        "n_called": 1,
+        "n_expected": 1,
+        "args_ok": 1,
+        "args_n": 1
+      },
+      "plan": [
+        {
+          "kind": "search",
+          "query": "Article 96 deployer obligations fines calculation basis",
+          "violation_type": null,
+          "annual_turnover_eur": null,
+          "company_size": null,
+          "obligation": null
+        }
+      ],
+      "latency_s": 33.797021957987454,
+      "llm_calls": 11,
+      "completion_tokens": 812,
+      "answer": "Based on the provided evidence, your maximum fine is **EUR 15,000,000**.\n\n*   **Calculation Basis**: As a Small Mid-Cap (SMC) undertaking with \u20ac800m turnover, the applicable penalty tier under Article 99(4) allows for fines of up to EUR 15,000,000 or 3% of total worldwide annual turnover, whichever is higher.\n*   **Result**: 3% of \u20ac800m equals \u20ac24,000,000; however, the [fine_calculator] explicitly states that for an SMC under this provision, the cap is EUR 15,000,000 or 3% of turnover, whichever is **lower**. Therefore, the maximum enforceable fine is capped at EUR 15,000,000.\n*   **Legal Basis**: This applies to breaches of deployer obligations under Article 26 [AI Act Article 99].\n\n*Note: The actual fine imposed will depend on the specific factors listed in Article 99(7), which determine the proportion of the maximum amount.*\n\n> \u26a0\ufe0f Not every statement above could be verified against the sources: The evidence states the cap is 'whichever is higher', but the answer claims it is 'whichever is lower' for SMCs.",
+      "citations": [
+        "fine_calculator",
+        "AI Act Article 99"
+      ],
+      "trace": [
+        {
+          "node": "guard",
+          "graph": "main",
+          "ms": 475.50341597525403,
+          "llm": [
+            {
+              "kind": "structured",
+              "schema": "GuardDecision",
+              "latency_s": 0.4754311669967137,
+              "prompt_tokens": 160,
+              "completion_tokens": 10,
+              "prompt_eval_s": 0.144275125,
+              "eval_s": 0.32575816700000004,
+              "load_s": 0.00030975,
+              "overhead_s": 0.005088124996713681
+            }
+          ],
+          "detail": {
+            "in_scope": true
+          }
+        },
+        {
+          "node": "planner",
+          "graph": "main",
+          "ms": 3593.7105410266668,
+          "llm": [
+            {
+              "kind": "structured",
+              "schema": "Plan",
+              "latency_s": 3.593302291992586,
+              "prompt_tokens": 823,
+              "completion_tokens": 99,
+              "prompt_eval_s": 0.7540760000000001,
+              "eval_s": 2.832676542,
+              "load_s": 0.00033595900000000004,
+              "overhead_s": 0.006213790992585951
+            }
+          ],
+          "detail": {
+            "replan": false,
+            "subtasks": [
+              {
+                "kind": "search",
+                "query": "Article 96 deployer obligations fines"
+              },
+              {
+                "kind": "fine",
+                "query": "maximum fine (operator_obligation, smc)",
+                "violation_type": "operator_obligation",
+                "annual_turnover_eur": 800000000.0,
+                "company_size": "smc"
+              }
+            ]
+          }
+        },
+        {
+          "node": "retrieve",
+          "graph": "rag",
+          "ms": 48.31699997885153,
+          "llm": [],
+          "detail": {
+            "query": "Article 96 deployer obligations fines",
+            "hits": 22,
+            "explicit_refs": [
+              "Article 96"
+            ]
+          }
+        },
+        {
+          "node": "rerank",
+          "graph": "rag",
+          "ms": 317.1626660041511,
+          "llm": [],
+          "detail": {
+            "top": [
+              [
+                "AI Act Article 99",
+                3.842
+              ],
+              [
+                "Omnibus Art. 1(38) \u2192 Article 99",
+                3.123
+              ],
+              [
+                "AI Act Article 26",
+                3.012
+              ],
+              [
+                "AI Act Article 26",
+                2.749
+              ],
+              [
+                "AI Act Article 99",
+                2.049
+              ]
+            ]
+          }
+        },
+        {
+          "node": "link_amendments",
+          "graph": "rag",
+          "ms": 12.40174996200949,
+          "llm": [],
+          "detail": {
+            "articles": [
+              "Article 26",
+              "Article 99"
+            ],
+            "amendments": [],
+            "base_provisions": []
+          }
+        },
+        {
+          "node": "grade",
+          "graph": "rag",
+          "ms": 1492.4483330105431,
+          "llm": [
+            {
+              "kind": "structured",
+              "schema": "Grades",
+              "latency_s": 1.4923320829984732,
+              "prompt_tokens": 826,
+              "completion_tokens": 14,
+              "prompt_eval_s": 0.8868334170000001,
+              "eval_s": 0.563725416,
+              "load_s": 0.001097417,
+              "overhead_s": 0.04067583299847309
+            }
+          ],
+          "detail": {
+            "grading": "llm",
+            "relevant": [
+              "AI Act Article 99",
+              "AI Act Article 99"
+            ]
+          }
+        },
+        {
+          "node": "run_subtask",
+          "graph": "main",
+          "ms": 1875.7242500432767,
+          "llm": [],
+          "detail": {
+            "id": 0,
+            "kind": "search",
+            "tool": "search_ai_act",
+            "error": null
+          }
+        },
+        {
+          "node": "run_subtask",
+          "graph": "main",
+          "ms": 1.608499966096133,
+          "llm": [],
+          "detail": {
+            "id": 1,
+            "kind": "fine",
+            "tool": "fine_calculator",
+            "error": null
+          }
+        },
+        {
+          "node": "synthesizer",
+          "graph": "main",
+          "ms": 9028.932792018168,
+          "llm": [
+            {
+              "kind": "text",
+              "schema": "text",
+              "latency_s": 9.028723582974635,
+              "prompt_tokens": 865,
+              "completion_tokens": 283,
+              "prompt_eval_s": 0.8971960830000001,
+              "eval_s": 8.124420209,
+              "load_s": 0.00035766600000000003,
+              "overhead_s": 0.006749624974634139
+            }
+          ],
+          "detail": {
+            "evidence_chars": 2569,
+            "labels": [
+              "AI Act Article 99",
+              "fine_calculator"
+            ],
+            "repair": false
+          }
+        },
+        {
+          "node": "verifier",
+          "graph": "main",
+          "ms": 2453.280750021804,
+          "llm": [
+            {
+              "kind": "structured",
+              "schema": "Verdict",
+              "latency_s": 2.452201249951031,
+              "prompt_tokens": 1093,
+              "completion_tokens": 43,
+              "prompt_eval_s": 1.094860749,
+              "eval_s": 1.3487852500000002,
+              "load_s": 0.00038537500000000003,
+              "overhead_s": 0.008169875951030935
+            }
+          ],
+          "detail": {
+            "grounded": false,
+            "unsupported_claims": [],
+            "missing_evidence": "The evidence states 'whichever is higher', but the answer claims 'whichever is lower' for SMCs.",
+            "action": "replan"
+          }
+        },
+        {
+          "node": "planner",
+          "graph": "main",
+          "ms": 1793.6492080334574,
+          "llm": [
+            {
+              "kind": "structured",
+              "schema": "Plan",
+              "latency_s": 1.7933550829766318,
+              "prompt_tokens": 912,
+              "completion_tokens": 26,
+              "prompt_eval_s": 0.869206958,
+              "eval_s": 0.9172181660000001,
+              "load_s": 0.000460083,
+              "overhead_s": 0.006469875976631734
+            }
+          ],
+          "detail": {
+            "replan": true,
+            "subtasks": [
+              {
+                "kind": "search",
+                "query": "Article 96 deployer obligations fines calculation basis"
+              }
+            ]
+          }
+        },
+        {
+          "node": "retrieve",
+          "graph": "rag",
+          "ms": 55.2312089712359,
+          "llm": [],
+          "detail": {
+            "query": "Article 96 deployer obligations fines calculation basis",
+            "hits": 22,
+            "explicit_refs": [
+              "Article 96"
+            ]
+          }
+        },
+        {
+          "node": "rerank",
+          "graph": "rag",
+          "ms": 322.56158301606774,
+          "llm": [],
+          "detail": {
+            "top": [
+              [
+                "AI Act Article 99",
+                2.316
+              ],
+              [
+                "AI Act Article 26",
+                2.031
+              ],
+              [
+                "Omnibus Art. 1(38) \u2192 Article 99",
+                1.077
+              ],
+              [
+                "AI Act Article 26",
+                0.868
+              ],
+              [
+                "AI Act Article 53",
+                0.377
+              ]
+            ]
+          }
+        },
+        {
+          "node": "link_amendments",
+          "graph": "rag",
+          "ms": 5.142249981872737,
+          "llm": [],
+          "detail": {
+            "articles": [
+              "Article 26",
+              "Article 53",
+              "Article 99"
+            ],
+            "amendments": [],
+            "base_provisions": []
+          }
+        },
+        {
+          "node": "grade",
+          "graph": "rag",
+          "ms": 1371.4499160414562,
+          "llm": [
+            {
+              "kind": "structured",
+              "schema": "Grades",
+              "latency_s": 1.371383292018436,
+              "prompt_tokens": 826,
+              "completion_tokens": 11,
+              "prompt_eval_s": 0.8546613750000001,
+              "eval_s": 0.506984791,
+              "load_s": 0.0010865,
+              "overhead_s": 0.008650626018435793
+            }
+          ],
+          "detail": {
+            "grading": "llm",
+            "relevant": [
+              "AI Act Article 99"
+            ]
+          }
+        },
+        {
+          "node": "rewrite",
+          "graph": "rag",
+          "ms": 658.9367919950746,
+          "llm": [
+            {
+              "kind": "structured",
+              "schema": "Rewrite",
+              "latency_s": 0.6365872920141555,
+              "prompt_tokens": 82,
+              "completion_tokens": 15,
+              "prompt_eval_s": 0.10490358300000001,
+              "eval_s": 0.526498958,
+              "load_s": 0.00032050000000000004,
+              "overhead_s": 0.004864251014155498
+            }
+          ],
+          "detail": {
+            "new_query": "Article 96 deployer obligations fines calculation basis"
+          }
+        },
+        {
+          "node": "retrieve",
+          "graph": "rag",
+          "ms": 44.43429200910032,
+          "llm": [],
+          "detail": {
+            "query": "Article 96 deployer obligations fines calculation basis",
+            "hits": 22,
+            "explicit_refs": [
+              "Article 96"
+            ]
+          }
+        },
+        {
+          "node": "rerank",
+          "graph": "rag",
+          "ms": 303.8909169845283,
+          "llm": [],
+          "detail": {
+            "top": [
+              [
+                "AI Act Article 99",
+                2.316
+              ],
+              [
+                "AI Act Article 26",
+                2.031
+              ],
+              [
+                "Omnibus Art. 1(38) \u2192 Article 99",
+                1.077
+              ],
+              [
+                "AI Act Article 26",
+                0.868
+              ],
+              [
+                "AI Act Article 53",
+                0.377
+              ]
+            ]
+          }
+        },
+        {
+          "node": "link_amendments",
+          "graph": "rag",
+          "ms": 4.973500035703182,
+          "llm": [],
+          "detail": {
+            "articles": [
+              "Article 26",
+              "Article 53",
+              "Article 99"
+            ],
+            "amendments": [],
+            "base_provisions": []
+          }
+        },
+        {
+          "node": "grade",
+          "graph": "rag",
+          "ms": 562.2749999747612,
+          "llm": [
+            {
+              "kind": "structured",
+              "schema": "Grades",
+              "latency_s": 0.5621912920032628,
+              "prompt_tokens": 826,
+              "completion_tokens": 11,
+              "prompt_eval_s": 0.046268792,
+              "eval_s": 0.47722508300000005,
+              "load_s": 0.000996125,
+              "overhead_s": 0.037701292003262735
+            }
+          ],
+          "detail": {
+            "grading": "llm",
+            "relevant": [
+              "AI Act Article 99"
+            ]
+          }
+        },
+        {
+          "node": "run_subtask",
+          "graph": "main",
+          "ms": 3335.8244170085527,
+          "llm": [],
+          "detail": {
+            "id": 2,
+            "kind": "search",
+            "tool": "search_ai_act",
+            "error": null
+          }
+        },
+        {
+          "node": "synthesizer",
+          "graph": "main",
+          "ms": 8432.415209012106,
+          "llm": [
+            {
+              "kind": "text",
+              "schema": "text",
+              "latency_s": 8.432269584038295,
+              "prompt_tokens": 1096,
+              "completion_tokens": 252,
+              "prompt_eval_s": 1.145344834,
+              "eval_s": 7.277625042,
+              "load_s": 0.000370666,
+              "overhead_s": 0.008929042038294163
+            }
+          ],
+          "detail": {
+            "evidence_chars": 3758,
+            "labels": [
+              "AI Act Article 26",
+              "AI Act Article 99",
+              "fine_calculator"
+            ],
+            "repair": false
+          }
+        },
+        {
+          "node": "verifier",
+          "graph": "main",
+          "ms": 2793.6436659656465,
+          "llm": [
+            {
+              "kind": "structured",
+              "schema": "Verdict",
+              "latency_s": 2.793195999984164,
+              "prompt_tokens": 1293,
+              "completion_tokens": 48,
+              "prompt_eval_s": 1.310209167,
+              "eval_s": 1.463702459,
+              "load_s": 0.00033237500000000004,
+              "overhead_s": 0.018951998984163717
+            }
+          ],
+          "detail": {
+            "grounded": false,
+            "unsupported_claims": [],
+            "missing_evidence": "The evidence states the cap is 'whichever is higher', but the answer claims it is 'whichever is lower' for SMCs.",
+            "action": "give_up"
+          }
+        }
+      ],
+      "contradictions": [],
+      "fully_correct": true,
+      "verifier_path": [
+        "replan",
+        "give_up"
+      ],
+      "first_pass_accept": false
+    },
+    {
+      "id": "q05",
+      "category": "omnibus",
+      "error": null,
+      "guard_ok": true,
+      "evidence_recall": 0.0,
+      "citation_recall": 0.0,
+      "facts": 0.5,
+      "missed_facts": [
+        "4 and 5 | 99(4) | paragraphs 4"
+      ],
+      "invalid_citations": [],
+      "verifier_action": "accept",
+      "rounds": 0,
+      "tools": {
+        "tp": 0,
+        "n_called": 0,
+        "n_expected": 0,
+        "args_ok": 0,
+        "args_n": 0
+      },
+      "plan": [
+        {
+          "kind": "search",
+          "query": "Article 99(2) maximum fines reduction SME",
+          "violation_type": null,
+          "annual_turnover_eur": null,
+          "company_size": null,
+          "obligation": null
+        },
+        {
+          "kind": "search",
+          "query": "maximum fine (prohibited_practice, smc)",
+          "violation_type": null,
+          "annual_turnover_eur": null,
+          "company_size": null,
+          "obligation": null
+        }
+      ],
+      "latency_s": 14.833171042031609,
+      "llm_calls": 6,
+      "completion_tokens": 310,
+      "answer": "No, the fine reduction for small mid-cap enterprises does not apply to breaches of prohibited AI practices.\n\n*   **Prohibited Practices:** Non-compliance with the prohibition of AI practices under Article 5 is subject to administrative fines of up to EUR 35,000,000 or, if the offender is an undertaking, up to 3% of its total worldwide annual turnover [AI Act Article 99].\n*   **SME Consideration:** While the regulation states that penalties must take into account the interests of SMEs and their economic viability, it does not establish a specific reduced cap or percentage for breaches of Article 5 (prohibited practices) distinct from the standard operator fines [AI Act Article 99].",
+      "citations": [
+        "AI Act Article 99"
+      ],
+      "trace": [
+        {
+          "node": "guard",
+          "graph": "main",
+          "ms": 468.6507500009611,
+          "llm": [
+            {
+              "kind": "structured",
+              "schema": "GuardDecision",
+              "latency_s": 0.4685390410013497,
+              "prompt_tokens": 147,
+              "completion_tokens": 10,
+              "prompt_eval_s": 0.13682325,
+              "eval_s": 0.32535325000000004,
+              "load_s": 0.000409,
+              "overhead_s": 0.005953541001349642
+            }
+          ],
+          "detail": {
+            "in_scope": true
+          }
+        },
+        {
+          "node": "planner",
+          "graph": "main",
+          "ms": 3409.9167499807663,
+          "llm": [
+            {
+              "kind": "structured",
+              "schema": "Plan",
+              "latency_s": 3.409525582974311,
+              "prompt_tokens": 810,
+              "completion_tokens": 94,
+              "prompt_eval_s": 0.737218292,
+              "eval_s": 2.6651143750000004,
+              "load_s": 0.000486542,
+              "overhead_s": 0.006706373974310487
+            }
+          ],
+          "detail": {
+            "replan": false,
+            "subtasks": [
+              {
+                "kind": "search",
+                "query": "Article 99(2) maximum fines reduction SME"
+              },
+              {
+                "kind": "search",
+                "query": "maximum fine (prohibited_practice, smc)"
+              }
+            ]
+          }
+        },
+        {
+          "node": "retrieve",
+          "graph": "rag",
+          "ms": 52.05987498629838,
+          "llm": [],
+          "detail": {
+            "query": "Article 99(2) maximum fines reduction SME",
+            "hits": 20,
+            "explicit_refs": [
+              "Article 99"
+            ]
+          }
+        },
+        {
+          "node": "rerank",
+          "graph": "rag",
+          "ms": 434.4432919751853,
+          "llm": [],
+          "detail": {
+            "top": [
+              [
+                "Omnibus Art. 1(38) \u2192 Article 99",
+                4.132
+              ],
+              [
+                "AI Act Article 99",
+                3.343
+              ],
+              [
+                "AI Act Article 112",
+                2.627
+              ],
+              [
+                "AI Act Article 99",
+                2.043
+              ],
+              [
+                "AI Act Article 99",
+                0.396
+              ]
+            ]
+          }
+        },
+        {
+          "node": "link_amendments",
+          "graph": "rag",
+          "ms": 5.986458971165121,
+          "llm": [],
+          "detail": {
+            "articles": [
+              "Article 112",
+              "Article 99"
+            ],
+            "amendments": [],
+            "base_provisions": []
+          }
+        },
+        {
+          "node": "grade",
+          "graph": "rag",
+          "ms": 3102.644083031919,
+          "llm": [
+            {
+              "kind": "structured",
+              "schema": "Grades",
+              "latency_s": 3.102571874973364,
+              "prompt_tokens": 839,
+              "completion_tokens": 14,
+              "prompt_eval_s": 0.869948374,
+              "eval_s": 0.551352833,
+              "load_s": 0.002678209,
+              "overhead_s": 1.6785924589733643
+            }
+          ],
+          "detail": {
+            "grading": "llm",
+            "relevant": [
+              "AI Act Article 99",
+              "AI Act Article 99"
+            ]
+          }
+        },
+        {
+          "node": "run_subtask",
+          "graph": "main",
+          "ms": 3600.6489589926787,
+          "llm": [],
+          "detail": {
+            "id": 0,
+            "kind": "search",
+            "tool": "search_ai_act",
+            "error": null
+          }
+        },
+        {
+          "node": "retrieve",
+          "graph": "rag",
+          "ms": 30.300541024189442,
+          "llm": [],
+          "detail": {
+            "query": "maximum fine (prohibited_practice, smc)",
+            "hits": 20,
+            "explicit_refs": []
+          }
+        },
+        {
+          "node": "rerank",
+          "graph": "rag",
+          "ms": 462.68920903094113,
+          "llm": [],
+          "detail": {
+            "top": [
+              [
+                "AI Act Article 5",
+                1.149
+              ],
+              [
+                "AI Act Article 100",
+                -1.796
+              ],
+              [
+                "Omnibus Art. 1(38) \u2192 Article 99",
+                -2.742
+              ],
+              [
+                "AI Act Article 99",
+                -3.289
+              ],
+              [
+                "AI Act Article 99",
+                -3.89
+              ]
+            ]
+          }
+        },
+        {
+          "node": "link_amendments",
+          "graph": "rag",
+          "ms": 4.8104170127771795,
+          "llm": [],
+          "detail": {
+            "articles": [
+              "Article 100",
+              "Article 5",
+              "Article 99"
+            ],
+            "amendments": [
+              "Omnibus Art. 1(7) \u2192 Article 5"
+            ],
+            "base_provisions": []
+          }
+        },
+        {
+          "node": "grade",
+          "graph": "rag",
+          "ms": 1674.778416985646,
+          "llm": [
+            {
+              "kind": "structured",
+              "schema": "Grades",
+              "latency_s": 1.6746748330187984,
+              "prompt_tokens": 975,
+              "completion_tokens": 14,
+              "prompt_eval_s": 1.0753375,
+              "eval_s": 0.5687135,
+              "load_s": 0.007564166000000001,
+              "overhead_s": 0.02305966701879834
+            }
+          ],
+          "detail": {
+            "grading": "llm",
+            "relevant": [
+              "AI Act Article 100",
+              "AI Act Article 99"
+            ]
+          }
+        },
+        {
+          "node": "run_subtask",
+          "graph": "main",
+          "ms": 2176.9802079652436,
+          "llm": [],
+          "detail": {
+            "id": 1,
+            "kind": "search",
+            "tool": "search_ai_act",
+            "error": null
+          }
+        },
+        {
+          "node": "synthesizer",
+          "graph": "main",
+          "ms": 5356.685874983668,
+          "llm": [
+            {
+              "kind": "text",
+              "schema": "text",
+              "latency_s": 5.356585583009291,
+              "prompt_tokens": 987,
+              "completion_tokens": 153,
+              "prompt_eval_s": 1.001092917,
+              "eval_s": 4.347657459000001,
+              "load_s": 0.00046070800000000005,
+              "overhead_s": 0.007374499009290635
+            }
+          ],
+          "detail": {
+            "evidence_chars": 3464,
+            "labels": [
+              "AI Act Article 100",
+              "AI Act Article 99"
+            ],
+            "repair": false
+          }
+        },
+        {
+          "node": "verifier",
+          "graph": "main",
+          "ms": 1987.983750004787,
+          "llm": [
+            {
+              "kind": "structured",
+              "schema": "Verdict",
+              "latency_s": 1.9877214169828221,
+              "prompt_tokens": 1085,
+              "completion_tokens": 25,
+              "prompt_eval_s": 1.0417230830000002,
+              "eval_s": 0.937789708,
+              "load_s": 0.0005020000000000001,
+              "overhead_s": 0.0077066259828219045
+            }
+          ],
+          "detail": {
+            "grounded": true,
+            "unsupported_claims": [],
+            "missing_evidence": "0",
+            "action": "accept"
+          }
+        }
+      ],
+      "contradictions": [
+        "cap EUR 35,000,000 or 3% (statute: 7%)"
+      ],
+      "fully_correct": false,
+      "verifier_path": [
+        "accept"
+      ],
+      "first_pass_accept": true
+    },
+    {
+      "id": "q06",
+      "category": "deadline",
+      "error": null,
+      "guard_ok": true,
+      "evidence_recall": 1.0,
+      "citation_recall": 0.0,
+      "facts": 1.0,
+      "missed_facts": [],
+      "invalid_citations": [],
+      "verifier_action": "accept",
+      "rounds": 1,
+      "tools": {
+        "tp": 1,
+        "n_called": 1,
+        "n_expected": 1,
+        "args_ok": 1,
+        "args_n": 1
+      },
+      "plan": [
+        {
+          "kind": "search",
+          "query": "Article 6 Annex I product safety components",
+          "violation_type": null,
+          "annual_turnover_eur": null,
+          "company_size": null,
+          "obligation": null
+        }
+      ],
+      "latency_s": 16.648317291983403,
+      "llm_calls": 8,
+      "completion_tokens": 352,
+      "answer": "High-risk requirements apply to AI systems that are safety components of products covered by Annex I (such as machinery) from **2 August 2028**. This date reflects the Omnibus amendment which postponed the original requirement from 2 August 2027 [deadline_calculator]. The applicability is based on Article 6(1) as amended by Omnibus Article 1(40), specifically regarding safety components of products requiring third-party conformity assessment under Union harmonisation legislation listed in Annex I [Omnibus Art. 1(8) \u2192 Article 6] [Omnibus Recital 20].",
+      "citations": [
+        "deadline_calculator",
+        "Omnibus Art. 1(8) \u2192 Article 6",
+        "Omnibus Recital 20"
+      ],
+      "trace": [
+        {
+          "node": "guard",
+          "graph": "main",
+          "ms": 524.7397079947405,
+          "llm": [
+            {
+              "kind": "structured",
+              "schema": "GuardDecision",
+              "latency_s": 0.5246313749812543,
+              "prompt_tokens": 148,
+              "completion_tokens": 10,
+              "prompt_eval_s": 0.136773584,
+              "eval_s": 0.377640542,
+              "load_s": 0.00222125,
+              "overhead_s": 0.007995998981254311
+            }
+          ],
+          "detail": {
+            "in_scope": true
+          }
+        },
+        {
+          "node": "planner",
+          "graph": "main",
+          "ms": 1524.0617080125958,
+          "llm": [
+            {
+              "kind": "structured",
+              "schema": "Plan",
+              "latency_s": 1.5237088750000112,
+              "prompt_tokens": 811,
+              "completion_tokens": 23,
+              "prompt_eval_s": 0.7463116670000001,
+              "eval_s": 0.7696605830000001,
+              "load_s": 0.00043166600000000004,
+              "overhead_s": 0.007304959000011044
+            }
+          ],
+          "detail": {
+            "replan": false,
+            "subtasks": [
+              {
+                "kind": "deadline",
+                "query": "application date: high_risk_annex_i",
+                "obligation": "high_risk_annex_i"
+              }
+            ]
+          }
+        },
+        {
+          "node": "run_subtask",
+          "graph": "main",
+          "ms": 4.7746250056661665,
+          "llm": [],
+          "detail": {
+            "id": 0,
+            "kind": "deadline",
+            "tool": "deadline_calculator",
+            "error": null
+          }
+        },
+        {
+          "node": "synthesizer",
+          "graph": "main",
+          "ms": 2695.104457961861,
+          "llm": [
+            {
+              "kind": "text",
+              "schema": "text",
+              "latency_s": 2.6949849170050584,
+              "prompt_tokens": 351,
+              "completion_tokens": 83,
+              "prompt_eval_s": 0.31913650000000005,
+              "eval_s": 2.369900083,
+              "load_s": 0.000522958,
+              "overhead_s": 0.005425376005058342
+            }
+          ],
+          "detail": {
+            "evidence_chars": 361,
+            "labels": [
+              "deadline_calculator"
+            ],
+            "repair": false
+          }
+        },
+        {
+          "node": "verifier",
+          "graph": "main",
+          "ms": 1195.7573750405572,
+          "llm": [
+            {
+              "kind": "structured",
+              "schema": "Verdict",
+              "latency_s": 1.195403666002676,
+              "prompt_tokens": 379,
+              "completion_tokens": 24,
+              "prompt_eval_s": 0.333217584,
+              "eval_s": 0.8567986670000001,
+              "load_s": 0.0010091660000000001,
+              "overhead_s": 0.00437824900267581
+            }
+          ],
+          "detail": {
+            "grounded": false,
+            "unsupported_claims": [
+              "citations not in evidence: AI Act Article 6(1), Omnibus Art. 1(40) \u2192 Article 113(c)(ii)"
+            ],
+            "missing_evidence": "None",
+            "action": "replan"
+          }
+        },
+        {
+          "node": "planner",
+          "graph": "main",
+          "ms": 2151.8671669764444,
+          "llm": [
+            {
+              "kind": "structured",
+              "schema": "Plan",
+              "latency_s": 2.151446541014593,
+              "prompt_tokens": 864,
+              "completion_tokens": 42,
+              "prompt_eval_s": 0.826371375,
+              "eval_s": 1.3187329170000002,
+              "load_s": 0.000367333,
+              "overhead_s": 0.005974916014593015
+            }
+          ],
+          "detail": {
+            "replan": true,
+            "subtasks": [
+              {
+                "kind": "search",
+                "query": "Article 6 Annex I product safety components"
+              }
+            ]
+          }
+        },
+        {
+          "node": "retrieve",
+          "graph": "rag",
+          "ms": 51.94125004345551,
+          "llm": [],
+          "detail": {
+            "query": "Article 6 Annex I product safety components",
+            "hits": 24,
+            "explicit_refs": [
+              "Annex I",
+              "Article 6"
+            ]
+          }
+        },
+        {
+          "node": "rerank",
+          "graph": "rag",
+          "ms": 350.18874995876104,
+          "llm": [],
+          "detail": {
+            "top": [
+              [
+                "Omnibus Recital 20",
+                7.731
+              ],
+              [
+                "Omnibus Art. 1(8) \u2192 Article 6",
+                7.134
+              ],
+              [
+                "AI Act Article 6",
+                6.465
+              ],
+              [
+                "AI Act Annex III(2)",
+                5.83
+              ],
+              [
+                "AI Act Article 25",
+                5.396
+              ]
+            ]
+          }
+        },
+        {
+          "node": "link_amendments",
+          "graph": "rag",
+          "ms": 12.586916040163487,
+          "llm": [],
+          "detail": {
+            "articles": [
+              "Annex III",
+              "Article 25",
+              "Article 6"
+            ],
+            "amendments": [
+              "Omnibus Art. 1(12) \u2192 Article 25"
+            ],
+            "base_provisions": []
+          }
+        },
+        {
+          "node": "grade",
+          "graph": "rag",
+          "ms": 1572.3772500059567,
+          "llm": [
+            {
+              "kind": "structured",
+              "schema": "Grades",
+              "latency_s": 1.5723055410198867,
+              "prompt_tokens": 866,
+              "completion_tokens": 17,
+              "prompt_eval_s": 0.9548537500000001,
+              "eval_s": 0.608197958,
+              "load_s": 0.0010304580000000002,
+              "overhead_s": 0.008223375019886693
+            }
+          ],
+          "detail": {
+            "grading": "llm",
+            "relevant": [
+              "Omnibus Recital 20",
+              "Omnibus Art. 1(8) \u2192 Article 6",
+              "AI Act Article 6"
+            ]
+          }
+        },
+        {
+          "node": "run_subtask",
+          "graph": "main",
+          "ms": 1990.7610840164125,
+          "llm": [],
+          "detail": {
+            "id": 1,
+            "kind": "search",
+            "tool": "search_ai_act",
+            "error": null
+          }
+        },
+        {
+          "node": "synthesizer",
+          "graph": "main",
+          "ms": 4590.805791958701,
+          "llm": [
+            {
+              "kind": "text",
+              "schema": "text",
+              "latency_s": 4.590736333047971,
+              "prompt_tokens": 969,
+              "completion_tokens": 128,
+              "prompt_eval_s": 1.031417501,
+              "eval_s": 3.5555365840000004,
+              "load_s": 0.00030862500000000003,
+              "overhead_s": 0.003473623047970782
+            }
+          ],
+          "detail": {
+            "evidence_chars": 3348,
+            "labels": [
+              "AI Act Article 6",
+              "Omnibus Art. 1(8) \u2192 Article 6",
+              "Omnibus Recital 20",
+              "deadline_calculator"
+            ],
+            "repair": false
+          }
+        },
+        {
+          "node": "verifier",
+          "graph": "main",
+          "ms": 1958.7701249984093,
+          "llm": [
+            {
+              "kind": "structured",
+              "schema": "Verdict",
+              "latency_s": 1.9584220840479247,
+              "prompt_tokens": 1042,
+              "completion_tokens": 25,
+              "prompt_eval_s": 1.0256475840000001,
+              "eval_s": 0.92756,
+              "load_s": 0.00036825000000000003,
+              "overhead_s": 0.004846250047924564
+            }
+          ],
+          "detail": {
+            "grounded": true,
+            "unsupported_claims": [],
+            "missing_evidence": "none",
+            "action": "accept"
+          }
+        }
+      ],
+      "contradictions": [],
+      "fully_correct": true,
+      "verifier_path": [
+        "replan",
+        "accept"
+      ],
+      "first_pass_accept": false
+    },
+    {
+      "id": "q07",
+      "category": "omnibus",
+      "error": null,
+      "guard_ok": true,
+      "evidence_recall": 0.5,
+      "citation_recall": 0.5,
+      "facts": 1.0,
+      "missed_facts": [],
+      "invalid_citations": [],
+      "verifier_action": "accept",
+      "rounds": 0,
+      "tools": {
+        "tp": 0,
+        "n_called": 0,
+        "n_expected": 0,
+        "args_ok": 0,
+        "args_n": 0
+      },
+      "plan": [
+        {
+          "kind": "search",
+          "query": "Article 4 AI literacy Digital Omnibus amendment",
+          "violation_type": null,
+          "annual_turnover_eur": null,
+          "company_size": null,
+          "obligation": null
+        }
+      ],
+      "latency_s": 10.640640625031665,
+      "llm_calls": 5,
+      "completion_tokens": 220,
+      "answer": "The Digital Omnibus amended Article 4 by replacing the previous stringent obligation with a more flexible requirement for providers and deployers to \"take measures to support the development of AI literacy\" rather than guaranteeing a specific level of literacy [Omnibus Recital 8]. The new text explicitly states that this obligation does not require providers or deployers to guarantee any specific level of AI literacy of any individual [Omnibus Art. 1(5) \u2192 Article 4]. Additionally, the amendment introduces duties for the Commission and Member States to support these efforts, particularly for SMEs, including the publication of practical compliance examples on a single information platform [Omnibus Art. 1(5) \u2192 Article 4].",
+      "citations": [
+        "Omnibus Recital 8",
+        "Omnibus Art. 1(5) \u2192 Article 4"
+      ],
+      "trace": [
+        {
+          "node": "guard",
+          "graph": "main",
+          "ms": 521.0727500380017,
+          "llm": [
+            {
+              "kind": "structured",
+              "schema": "GuardDecision",
+              "latency_s": 0.520973332982976,
+              "prompt_tokens": 139,
+              "completion_tokens": 10,
+              "prompt_eval_s": 0.134623875,
+              "eval_s": 0.3795545,
+              "load_s": 0.000512917,
+              "overhead_s": 0.006282040982975969
+            }
+          ],
+          "detail": {
+            "in_scope": true
+          }
+        },
+        {
+          "node": "planner",
+          "graph": "main",
+          "ms": 1649.1702500497922,
+          "llm": [
+            {
+              "kind": "structured",
+              "schema": "Plan",
+              "latency_s": 1.6489264169940725,
+              "prompt_tokens": 802,
+              "completion_tokens": 25,
+              "prompt_eval_s": 0.754749293,
+              "eval_s": 0.8836129170000001,
+              "load_s": 0.00036616700000000003,
+              "overhead_s": 0.010198039994072344
+            }
+          ],
+          "detail": {
+            "replan": false,
+            "subtasks": [
+              {
+                "kind": "search",
+                "query": "Article 4 AI literacy Digital Omnibus amendment"
+              }
+            ]
+          }
+        },
+        {
+          "node": "retrieve",
+          "graph": "rag",
+          "ms": 50.8764159749262,
+          "llm": [],
+          "detail": {
+            "query": "Article 4 AI literacy Digital Omnibus amendment",
+            "hits": 20,
+            "explicit_refs": [
+              "Article 4"
+            ]
+          }
+        },
+        {
+          "node": "rerank",
+          "graph": "rag",
+          "ms": 242.09970800438896,
+          "llm": [],
+          "detail": {
+            "top": [
+              [
+                "Omnibus Recital 8",
+                6.173
+              ],
+              [
+                "Omnibus Art. 1(5) \u2192 Article 4",
+                6.008
+              ],
+              [
+                "AI Act Article 4",
+                3.66
+              ],
+              [
+                "Omnibus Art. 1(12) \u2192 Article 25",
+                3.163
+              ],
+              [
+                "Omnibus Art. 1(35) \u2192 Article 95",
+                2.462
+              ]
+            ]
+          }
+        },
+        {
+          "node": "link_amendments",
+          "graph": "rag",
+          "ms": 11.568041983991861,
+          "llm": [],
+          "detail": {
+            "articles": [
+              "Article 4"
+            ],
+            "amendments": [],
+            "base_provisions": [
+              "AI Act Article 25"
+            ]
+          }
+        },
+        {
+          "node": "grade",
+          "graph": "rag",
+          "ms": 1543.385291006416,
+          "llm": [
+            {
+              "kind": "structured",
+              "schema": "Grades",
+              "latency_s": 1.543297415948473,
+              "prompt_tokens": 848,
+              "completion_tokens": 14,
+              "prompt_eval_s": 0.947045584,
+              "eval_s": 0.5796165000000001,
+              "load_s": 0.0007634170000000001,
+              "overhead_s": 0.015871914948472777
+            }
+          ],
+          "detail": {
+            "grading": "llm",
+            "relevant": [
+              "Omnibus Recital 8",
+              "Omnibus Art. 1(5) \u2192 Article 4"
+            ]
+          }
+        },
+        {
+          "node": "run_subtask",
+          "graph": "main",
+          "ms": 1852.0083330222405,
+          "llm": [],
+          "detail": {
+            "id": 0,
+            "kind": "search",
+            "tool": "search_ai_act",
+            "error": null
+          }
+        },
+        {
+          "node": "synthesizer",
+          "graph": "main",
+          "ms": 4982.698500039987,
+          "llm": [
+            {
+              "kind": "text",
+              "schema": "text",
+              "latency_s": 4.982569917046931,
+              "prompt_tokens": 669,
+              "completion_tokens": 146,
+              "prompt_eval_s": 0.689509041,
+              "eval_s": 4.281475666,
+              "load_s": 0.000528334,
+              "overhead_s": 0.01105687604693025
+            }
+          ],
+          "detail": {
+            "evidence_chars": 2254,
+            "labels": [
+              "Omnibus Art. 1(5) \u2192 Article 4",
+              "Omnibus Recital 8"
+            ],
+            "repair": false
+          }
+        },
+        {
+          "node": "verifier",
+          "graph": "main",
+          "ms": 1627.470874984283,
+          "llm": [
+            {
+              "kind": "structured",
+              "schema": "Verdict",
+              "latency_s": 1.6273474580375478,
+              "prompt_tokens": 760,
+              "completion_tokens": 25,
+              "prompt_eval_s": 0.685947959,
+              "eval_s": 0.9343702500000001,
+              "load_s": 0.000583458,
+              "overhead_s": 0.006445791037547647
+            }
+          ],
+          "detail": {
+            "grounded": true,
+            "unsupported_claims": [],
+            "missing_evidence": "0",
+            "action": "accept"
+          }
+        }
+      ],
+      "contradictions": [],
+      "fully_correct": true,
+      "verifier_path": [
+        "accept"
+      ],
+      "first_pass_accept": true
+    },
+    {
+      "id": "q08",
+      "category": "deadline",
+      "error": null,
+      "guard_ok": true,
+      "evidence_recall": 0.0,
+      "citation_recall": 0.0,
+      "facts": 1.0,
+      "missed_facts": [],
+      "invalid_citations": [],
+      "verifier_action": "accept",
+      "rounds": 0,
+      "tools": {
+        "tp": 1,
+        "n_called": 1,
+        "n_expected": 1,
+        "args_ok": 1,
+        "args_n": 1
+      },
+      "plan": [
+        {
+          "kind": "deadline",
+          "query": "application date: gpai_models_legacy",
+          "violation_type": null,
+          "annual_turnover_eur": null,
+          "company_size": null,
+          "obligation": "gpai_models_legacy"
+        },
+        {
+          "kind": "search",
+          "query": "Article 113 dates application GPAI models legacy",
+          "violation_type": null,
+          "annual_turnover_eur": null,
+          "company_size": null,
+          "obligation": null
+        }
+      ],
+      "latency_s": 12.321960082976148,
+      "llm_calls": 5,
+      "completion_tokens": 282,
+      "answer": "Based on the provided evidence, a general-purpose AI model (GPAI) placed on the market in 2024 falls under the category of models placed before August 2, 2025. Therefore, its provider must comply with the obligations starting from **2 August 2027** [deadline_calculator].\n\nThis deadline is derived from Article 113(3)(c) of the AI Act, which states that Article 6(1) and corresponding obligations apply from 2 August 2027 [AI Act Article 113]. The Omnibus amendment modifies Article 113 to specify this date for existing models, noting it is a compliance deadline rather than an application date [deadline_calculator].",
+      "citations": [
+        "deadline_calculator",
+        "AI Act Article 113"
+      ],
+      "trace": [
+        {
+          "node": "guard",
+          "graph": "main",
+          "ms": 485.03079102374613,
+          "llm": [
+            {
+              "kind": "structured",
+              "schema": "GuardDecision",
+              "latency_s": 0.48494504194241017,
+              "prompt_tokens": 150,
+              "completion_tokens": 10,
+              "prompt_eval_s": 0.143187333,
+              "eval_s": 0.32429670800000004,
+              "load_s": 0.00042416700000000003,
+              "overhead_s": 0.017036833942410155
+            }
+          ],
+          "detail": {
+            "in_scope": true
+          }
+        },
+        {
+          "node": "planner",
+          "graph": "main",
+          "ms": 2857.186416978948,
+          "llm": [
+            {
+              "kind": "structured",
+              "schema": "Plan",
+              "latency_s": 2.8569980419706553,
+              "prompt_tokens": 813,
+              "completion_tokens": 71,
+              "prompt_eval_s": 0.753187708,
+              "eval_s": 2.0984907500000003,
+              "load_s": 0.00037437500000000003,
+              "overhead_s": 0.004945208970655018
+            }
+          ],
+          "detail": {
+            "replan": false,
+            "subtasks": [
+              {
+                "kind": "deadline",
+                "query": "application date: gpai_models_legacy",
+                "obligation": "gpai_models_legacy"
+              },
+              {
+                "kind": "search",
+                "query": "Article 113 dates application GPAI models legacy"
+              }
+            ]
+          }
+        },
+        {
+          "node": "run_subtask",
+          "graph": "main",
+          "ms": 4.823041963391006,
+          "llm": [],
+          "detail": {
+            "id": 0,
+            "kind": "deadline",
+            "tool": "deadline_calculator",
+            "error": null
+          }
+        },
+        {
+          "node": "retrieve",
+          "graph": "rag",
+          "ms": 49.12779200822115,
+          "llm": [],
+          "detail": {
+            "query": "Article 113 dates application GPAI models legacy",
+            "hits": 20,
+            "explicit_refs": [
+              "Article 113"
+            ]
+          }
+        },
+        {
+          "node": "rerank",
+          "graph": "rag",
+          "ms": 268.09262501774356,
+          "llm": [],
+          "detail": {
+            "top": [
+              [
+                "Omnibus Recital 40",
+                1.555
+              ],
+              [
+                "AI Act Article 111",
+                0.964
+              ],
+              [
+                "Omnibus Art. 1(39) \u2192 Article 111",
+                0.22
+              ],
+              [
+                "AI Act Article 113",
+                0.029
+              ],
+              [
+                "Omnibus Art. 1(40) \u2192 Article 113",
+                -0.623
+              ]
+            ]
+          }
+        },
+        {
+          "node": "link_amendments",
+          "graph": "rag",
+          "ms": 4.892416996881366,
+          "llm": [],
+          "detail": {
+            "articles": [
+              "Article 111",
+              "Article 113"
+            ],
+            "amendments": [],
+            "base_provisions": []
+          }
+        },
+        {
+          "node": "grade",
+          "graph": "rag",
+          "ms": 1706.8316250224598,
+          "llm": [
+            {
+              "kind": "structured",
+              "schema": "Grades",
+              "latency_s": 1.7067429999588057,
+              "prompt_tokens": 975,
+              "completion_tokens": 21,
+              "prompt_eval_s": 0.967499459,
+              "eval_s": 0.729123625,
+              "load_s": 0.0011310830000000002,
+              "overhead_s": 0.008988832958805681
+            }
+          ],
+          "detail": {
+            "grading": "llm",
+            "relevant": [
+              "AI Act Article 113",
+              "Omnibus Art. 1(40) \u2192 Article 113"
+            ]
+          }
+        },
+        {
+          "node": "run_subtask",
+          "graph": "main",
+          "ms": 2036.170957959257,
+          "llm": [],
+          "detail": {
+            "id": 1,
+            "kind": "search",
+            "tool": "search_ai_act",
+            "error": null
+          }
+        },
+        {
+          "node": "synthesizer",
+          "graph": "main",
+          "ms": 5149.460457963869,
+          "llm": [
+            {
+              "kind": "text",
+              "schema": "text",
+              "latency_s": 5.14930633403128,
+              "prompt_tokens": 751,
+              "completion_tokens": 155,
+              "prompt_eval_s": 0.697938375,
+              "eval_s": 4.443739708,
+              "load_s": 0.000435792,
+              "overhead_s": 0.00719245903128062
+            }
+          ],
+          "detail": {
+            "evidence_chars": 1680,
+            "labels": [
+              "AI Act Article 113",
+              "Omnibus Art. 1(40) \u2192 Article 113",
+              "deadline_calculator"
+            ],
+            "repair": false
+          }
+        },
+        {
+          "node": "verifier",
+          "graph": "main",
+          "ms": 1787.6425000140443,
+          "llm": [
+            {
+              "kind": "structured",
+              "schema": "Verdict",
+              "latency_s": 1.7872905840049498,
+              "prompt_tokens": 851,
+              "completion_tokens": 25,
+              "prompt_eval_s": 0.8277695,
+              "eval_s": 0.9526185420000001,
+              "load_s": 0.000377166,
+              "overhead_s": 0.006525376004949663
+            }
+          ],
+          "detail": {
+            "grounded": true,
+            "unsupported_claims": [],
+            "missing_evidence": "0",
+            "action": "accept"
+          }
+        }
+      ],
+      "contradictions": [],
+      "fully_correct": true,
+      "verifier_path": [
+        "accept"
+      ],
+      "first_pass_accept": true
+    },
+    {
+      "id": "q09",
+      "category": "lookup",
+      "error": null,
+      "guard_ok": true,
+      "evidence_recall": 1.0,
+      "citation_recall": 1.0,
+      "facts": 0.5,
+      "missed_facts": [
+        "inform"
+      ],
+      "invalid_citations": [],
+      "verifier_action": "accept",
+      "rounds": 0,
+      "tools": {
+        "tp": 0,
+        "n_called": 0,
+        "n_expected": 0,
+        "args_ok": 0,
+        "args_n": 0
+      },
+      "plan": [
+        {
+          "kind": "search",
+          "query": "Article 50 transparency obligations generative AI systems",
+          "violation_type": null,
+          "annual_turnover_eur": null,
+          "company_size": null,
+          "obligation": null
+        }
+      ],
+      "latency_s": 14.663587832998019,
+      "llm_calls": 5,
+      "completion_tokens": 352,
+      "answer": "Providers of AI chatbots that interact directly with people and generate synthetic audio, image, video, or text content must ensure their outputs are marked in a machine-readable format and detectable as artificially generated or manipulated [AI Act Article 50]. These technical solutions must be effective, interoperable, robust, and reliable to the extent technically feasible, considering implementation costs and current state-of-the-art standards [AI Act Article 50].\n\nHowever, this marking obligation does not apply if the AI system performs an assistive function for standard editing or does not substantially alter the input data provided by the deployer or its semantics [AI Act Article 50]. Additionally, the obligation is exempted where the system is authorized by law to detect, prevent, investigate, or prosecute criminal offences [AI Act Article 50].\n\nProviders who placed their systems on the market before August 2, 2026, are granted a transitional period of four months to adapt their practices to these marking obligations without disrupting the market [Omnibus Recital 38]. The Commission is also tasked with encouraging codes of practice at Union level to facilitate the implementation of detection, marking, and labelling obligations [Omnibus Art. 1(20) \u2192 Article 50].",
+      "citations": [
+        "AI Act Article 50",
+        "Omnibus Recital 38",
+        "Omnibus Art. 1(20) \u2192 Article 50"
+      ],
+      "trace": [
+        {
+          "node": "guard",
+          "graph": "main",
+          "ms": 519.4347079959698,
+          "llm": [
+            {
+              "kind": "structured",
+              "schema": "GuardDecision",
+              "latency_s": 0.5193264160188846,
+              "prompt_tokens": 138,
+              "completion_tokens": 10,
+              "prompt_eval_s": 0.13391545900000001,
+              "eval_s": 0.38012679200000005,
+              "load_s": 0.00037037500000000004,
+              "overhead_s": 0.004913790018884568
+            }
+          ],
+          "detail": {
+            "in_scope": true
+          }
+        },
+        {
+          "node": "planner",
+          "graph": "main",
+          "ms": 2183.415582985617,
+          "llm": [
+            {
+              "kind": "structured",
+              "schema": "Plan",
+              "latency_s": 2.1831663330085576,
+              "prompt_tokens": 801,
+              "completion_tokens": 44,
+              "prompt_eval_s": 0.7627808340000001,
+              "eval_s": 1.4129349580000001,
+              "load_s": 0.000388958,
+              "overhead_s": 0.007061583008557465
+            }
+          ],
+          "detail": {
+            "replan": false,
+            "subtasks": [
+              {
+                "kind": "search",
+                "query": "Article 50 transparency obligations generative AI systems"
+              }
+            ]
+          }
+        },
+        {
+          "node": "retrieve",
+          "graph": "rag",
+          "ms": 54.6784580219537,
+          "llm": [],
+          "detail": {
+            "query": "Article 50 transparency obligations generative AI systems",
+            "hits": 20,
+            "explicit_refs": [
+              "Article 50"
+            ]
+          }
+        },
+        {
+          "node": "rerank",
+          "graph": "rag",
+          "ms": 273.0482089682482,
+          "llm": [],
+          "detail": {
+            "top": [
+              [
+                "AI Act Article 50",
+                7.325
+              ],
+              [
+                "AI Act Article 50",
+                7.276
+              ],
+              [
+                "AI Act Article 50",
+                7.118
+              ],
+              [
+                "Omnibus Recital 38",
+                6.957
+              ],
+              [
+                "AI Act Article 50",
+                6.883
+              ]
+            ]
+          }
+        },
+        {
+          "node": "link_amendments",
+          "graph": "rag",
+          "ms": 8.959583006799221,
+          "llm": [],
+          "detail": {
+            "articles": [
+              "Article 50"
+            ],
+            "amendments": [
+              "Omnibus Art. 1(20) \u2192 Article 50"
+            ],
+            "base_provisions": []
+          }
+        },
+        {
+          "node": "grade",
+          "graph": "rag",
+          "ms": 1588.1955410004593,
+          "llm": [
+            {
+              "kind": "structured",
+              "schema": "Grades",
+              "latency_s": 1.5880187090369873,
+              "prompt_tokens": 891,
+              "completion_tokens": 14,
+              "prompt_eval_s": 0.9801953760000001,
+              "eval_s": 0.593668791,
+              "load_s": 0.0007571660000000001,
+              "overhead_s": 0.013397376036987183
+            }
+          ],
+          "detail": {
+            "grading": "llm",
+            "relevant": [
+              "AI Act Article 50",
+              "Omnibus Recital 38",
+              "Omnibus Art. 1(20) \u2192 Article 50"
+            ]
+          }
+        },
+        {
+          "node": "run_subtask",
+          "graph": "main",
+          "ms": 1928.6820410052314,
+          "llm": [],
+          "detail": {
+            "id": 0,
+            "kind": "search",
+            "tool": "search_ai_act",
+            "error": null
+          }
+        },
+        {
+          "node": "synthesizer",
+          "graph": "main",
+          "ms": 8216.078458994161,
+          "llm": [
+            {
+              "kind": "text",
+              "schema": "text",
+              "latency_s": 8.215924707998056,
+              "prompt_tokens": 687,
+              "completion_tokens": 259,
+              "prompt_eval_s": 0.706928208,
+              "eval_s": 7.5012729590000005,
+              "load_s": 0.000686541,
+              "overhead_s": 0.007036999998055612
+            }
+          ],
+          "detail": {
+            "evidence_chars": 2312,
+            "labels": [
+              "AI Act Article 50",
+              "Omnibus Art. 1(20) \u2192 Article 50",
+              "Omnibus Recital 38"
+            ],
+            "repair": false
+          }
+        },
+        {
+          "node": "verifier",
+          "graph": "main",
+          "ms": 1807.495041983202,
+          "llm": [
+            {
+              "kind": "structured",
+              "schema": "Verdict",
+              "latency_s": 1.8065516669885255,
+              "prompt_tokens": 891,
+              "completion_tokens": 25,
+              "prompt_eval_s": 0.868534833,
+              "eval_s": 0.9268805840000001,
+              "load_s": 0.000406834,
+              "overhead_s": 0.01072941598852547
+            }
+          ],
+          "detail": {
+            "grounded": true,
+            "unsupported_claims": [],
+            "missing_evidence": "none",
+            "action": "accept"
+          }
+        }
+      ],
+      "contradictions": [],
+      "fully_correct": false,
+      "verifier_path": [
+        "accept"
+      ],
+      "first_pass_accept": true
+    },
+    {
+      "id": "q10",
+      "category": "lookup",
+      "error": null,
+      "guard_ok": true,
+      "evidence_recall": 1.0,
+      "citation_recall": 1.0,
+      "facts": 1.0,
+      "missed_facts": [],
+      "invalid_citations": [],
+      "verifier_action": "accept",
+      "rounds": 1,
+      "tools": {
+        "tp": 0,
+        "n_called": 0,
+        "n_expected": 0,
+        "args_ok": 0,
+        "args_n": 0
+      },
+      "plan": [
+        {
+          "kind": "search",
+          "query": "Article 6 Annex III creditworthiness financial services high-risk",
+          "violation_type": null,
+          "annual_turnover_eur": null,
+          "company_size": null,
+          "obligation": null
+        },
+        {
+          "kind": "search",
+          "query": "Article 6 Annex I product safety components high-risk",
+          "violation_type": null,
+          "annual_turnover_eur": null,
+          "company_size": null,
+          "obligation": null
+        }
+      ],
+      "latency_s": 30.97694700001739,
+      "llm_calls": 12,
+      "completion_tokens": 572,
+      "answer": "Yes, an AI system used to evaluate the creditworthiness of natural persons is considered a high-risk AI system.\n\n*   Under **Annex III(5)(b)** of the AI Act, AI systems intended to be used to evaluate the creditworthiness of natural persons or establish their credit score are explicitly listed as high-risk systems [AI Act Annex III(5)].\n*   This classification applies regardless of whether the system is a safety component of a product covered by Union harmonisation legislation (Article 6(1)) or falls under the specific use cases listed in Annex III (Article 6(2)) [AI Act Article 6].\n*   The Omnibus amendments regarding safety components and third-party conformity assessments do not alter this specific classification for creditworthiness evaluation, as it is a distinct high-risk category defined in Annex III [Omnibus Art. 1(8) \u2192 Article 6].",
+      "citations": [
+        "AI Act Annex III(5)",
+        "AI Act Article 6",
+        "Omnibus Art. 1(8) \u2192 Article 6"
+      ],
+      "trace": [
+        {
+          "node": "guard",
+          "graph": "main",
+          "ms": 523.6965410294943,
+          "llm": [
+            {
+              "kind": "structured",
+              "schema": "GuardDecision",
+              "latency_s": 0.5235619590384886,
+              "prompt_tokens": 140,
+              "completion_tokens": 10,
+              "prompt_eval_s": 0.134930291,
+              "eval_s": 0.37944095800000005,
+              "load_s": 0.00044345800000000004,
+              "overhead_s": 0.008747252038488536
+            }
+          ],
+          "detail": {
+            "in_scope": true
+          }
+        },
+        {
+          "node": "planner",
+          "graph": "main",
+          "ms": 1638.2155420142226,
+          "llm": [
+            {
+              "kind": "structured",
+              "schema": "Plan",
+              "latency_s": 1.6369903340237215,
+              "prompt_tokens": 803,
+              "completion_tokens": 25,
+              "prompt_eval_s": 0.754691333,
+              "eval_s": 0.874122292,
+              "load_s": 0.000375083,
+              "overhead_s": 0.0078016260237214734
+            }
+          ],
+          "detail": {
+            "replan": false,
+            "subtasks": [
+              {
+                "kind": "search",
+                "query": "Article 6 Annex III employment recruitment high-risk"
+              }
+            ]
+          }
+        },
+        {
+          "node": "retrieve",
+          "graph": "rag",
+          "ms": 54.699832980986685,
+          "llm": [],
+          "detail": {
+            "query": "Article 6 Annex III employment recruitment high-risk",
+            "hits": 24,
+            "explicit_refs": [
+              "Annex III",
+              "Article 6"
+            ]
+          }
+        },
+        {
+          "node": "rerank",
+          "graph": "rag",
+          "ms": 423.6885000136681,
+          "llm": [],
+          "detail": {
+            "top": [
+              [
+                "AI Act Annex III(4)",
+                7.642
+              ],
+              [
+                "AI Act Article 6",
+                5.559
+              ],
+              [
+                "AI Act Article 49",
+                5.24
+              ],
+              [
+                "AI Act Article 49",
+                5.164
+              ],
+              [
+                "AI Act Article 71",
+                5.01
+              ]
+            ]
+          }
+        },
+        {
+          "node": "link_amendments",
+          "graph": "rag",
+          "ms": 4.279542015865445,
+          "llm": [],
+          "detail": {
+            "articles": [
+              "Annex III",
+              "Article 49",
+              "Article 6",
+              "Article 71"
+            ],
+            "amendments": [
+              "Omnibus Art. 1(8) \u2192 Article 6"
+            ],
+            "base_provisions": []
+          }
+        },
+        {
+          "node": "grade",
+          "graph": "rag",
+          "ms": 1585.5206660344265,
+          "llm": [
+            {
+              "kind": "structured",
+              "schema": "Grades",
+              "latency_s": 1.5830580409965478,
+              "prompt_tokens": 1014,
+              "completion_tokens": 14,
+              "prompt_eval_s": 0.9951829990000001,
+              "eval_s": 0.5797181250000001,
+              "load_s": 0.00123225,
+              "overhead_s": 0.006924666996547636
+            }
+          ],
+          "detail": {
+            "grading": "llm",
+            "relevant": [
+              "AI Act Annex III(4)",
+              "AI Act Article 6",
+              "Omnibus Art. 1(8) \u2192 Article 6"
+            ]
+          }
+        },
+        {
+          "node": "run_subtask",
+          "graph": "main",
+          "ms": 2072.15120800538,
+          "llm": [],
+          "detail": {
+            "id": 0,
+            "kind": "search",
+            "tool": "search_ai_act",
+            "error": null
+          }
+        },
+        {
+          "node": "synthesizer",
+          "graph": "main",
+          "ms": 4845.034207974095,
+          "llm": [
+            {
+              "kind": "text",
+              "schema": "text",
+              "latency_s": 4.844802334031556,
+              "prompt_tokens": 770,
+              "completion_tokens": 140,
+              "prompt_eval_s": 0.709119375,
+              "eval_s": 4.128325292,
+              "load_s": 0.0004889590000000001,
+              "overhead_s": 0.00686870803155516
+            }
+          ],
+          "detail": {
+            "evidence_chars": 2752,
+            "labels": [
+              "AI Act Annex III(4)",
+              "AI Act Article 6",
+              "Omnibus Art. 1(8) \u2192 Article 6"
+            ],
+            "repair": false
+          }
+        },
+        {
+          "node": "verifier",
+          "graph": "main",
+          "ms": 2803.890833980404,
+          "llm": [
+            {
+              "kind": "structured",
+              "schema": "Verdict",
+              "latency_s": 2.803324667038396,
+              "prompt_tokens": 855,
+              "completion_tokens": 65,
+              "prompt_eval_s": 0.846497417,
+              "eval_s": 1.9481370000000002,
+              "load_s": 0.0003885,
+              "overhead_s": 0.00830175003839563
+            }
+          ],
+          "detail": {
+            "grounded": false,
+            "unsupported_claims": [],
+            "missing_evidence": "The evidence lists 'Employment' under Annex III(4), but does not mention 'creditworthiness' or 'financial services'. The claim that creditworthiness evaluation falls under this specific annex is unsupported by the provided text.",
+            "action": "replan"
+          }
+        },
+        {
+          "node": "planner",
+          "graph": "main",
+          "ms": 2412.0760840014555,
+          "llm": [
+            {
+              "kind": "structured",
+              "schema": "Plan",
+              "latency_s": 2.411694874987006,
+              "prompt_tokens": 901,
+              "completion_tokens": 49,
+              "prompt_eval_s": 0.877082333,
+              "eval_s": 1.5255827080000002,
+              "load_s": 0.00047441700000000004,
+              "overhead_s": 0.008555416987005853
+            }
+          ],
+          "detail": {
+            "replan": true,
+            "subtasks": [
+              {
+                "kind": "search",
+                "query": "Article 6 Annex III creditworthiness financial services high-risk"
+              },
+              {
+                "kind": "search",
+                "query": "Article 6 Annex I product safety components high-risk"
+              }
+            ]
+          }
+        },
+        {
+          "node": "retrieve",
+          "graph": "rag",
+          "ms": 61.75220903242007,
+          "llm": [],
+          "detail": {
+            "query": "Article 6 Annex III creditworthiness financial services high-risk",
+            "hits": 23,
+            "explicit_refs": [
+              "Annex III",
+              "Article 6"
+            ]
+          }
+        },
+        {
+          "node": "rerank",
+          "graph": "rag",
+          "ms": 509.64212499093264,
+          "llm": [],
+          "detail": {
+            "top": [
+              [
+                "AI Act Annex III(5)",
+                6.636
+              ],
+              [
+                "AI Act Article 6",
+                4.631
+              ],
+              [
+                "AI Act Article 49",
+                4.598
+              ],
+              [
+                "AI Act Article 71",
+                4.511
+              ],
+              [
+                "AI Act Article 72",
+                4.083
+              ]
+            ]
+          }
+        },
+        {
+          "node": "link_amendments",
+          "graph": "rag",
+          "ms": 4.370125010609627,
+          "llm": [],
+          "detail": {
+            "articles": [
+              "Annex III",
+              "Article 49",
+              "Article 6",
+              "Article 71",
+              "Article 72"
+            ],
+            "amendments": [
+              "Omnibus Art. 1(8) \u2192 Article 6",
+              "Omnibus Art. 1(30) \u2192 Article 72"
+            ],
+            "base_provisions": []
+          }
+        },
+        {
+          "node": "grade",
+          "graph": "rag",
+          "ms": 3470.360708015505,
+          "llm": [
+            {
+              "kind": "structured",
+              "schema": "Grades",
+              "latency_s": 3.4702816249919124,
+              "prompt_tokens": 1079,
+              "completion_tokens": 11,
+              "prompt_eval_s": 1.125688292,
+              "eval_s": 0.509874417,
+              "load_s": 0.001310292,
+              "overhead_s": 1.8334086239919123
+            }
+          ],
+          "detail": {
+            "grading": "llm",
+            "relevant": [
+              "AI Act Annex III(5)"
+            ]
+          }
+        },
+        {
+          "node": "rewrite",
+          "graph": "rag",
+          "ms": 688.8422920019366,
+          "llm": [
+            {
+              "kind": "structured",
+              "schema": "Rewrite",
+              "latency_s": 0.6887878749985248,
+              "prompt_tokens": 84,
+              "completion_tokens": 19,
+              "prompt_eval_s": 0.103169624,
+              "eval_s": 0.5798391660000001,
+              "load_s": 0.0007702500000000001,
+              "overhead_s": 0.005008834998524753
+            }
+          ],
+          "detail": {
+            "new_query": "Article 6 Annex III creditworthiness financial services high-risk AI system"
+          }
+        },
+        {
+          "node": "retrieve",
+          "graph": "rag",
+          "ms": 51.88837496098131,
+          "llm": [],
+          "detail": {
+            "query": "Article 6 Annex III creditworthiness financial services high-risk AI system",
+            "hits": 24,
+            "explicit_refs": [
+              "Annex III",
+              "Article 6"
+            ]
+          }
+        },
+        {
+          "node": "rerank",
+          "graph": "rag",
+          "ms": 409.2315830057487,
+          "llm": [],
+          "detail": {
+            "top": [
+              [
+                "AI Act Annex III(5)",
+                8.351
+              ],
+              [
+                "AI Act Article 6",
+                6.704
+              ],
+              [
+                "AI Act Article 49",
+                6.671
+              ],
+              [
+                "AI Act Annex III(6)",
+                6.645
+              ],
+              [
+                "AI Act Annex III(2)",
+                6.501
+              ]
+            ]
+          }
+        },
+        {
+          "node": "link_amendments",
+          "graph": "rag",
+          "ms": 9.023415972478688,
+          "llm": [],
+          "detail": {
+            "articles": [
+              "Annex III",
+              "Article 49",
+              "Article 6"
+            ],
+            "amendments": [
+              "Omnibus Art. 1(8) \u2192 Article 6"
+            ],
+            "base_provisions": []
+          }
+        },
+        {
+          "node": "grade",
+          "graph": "rag",
+          "ms": 1267.43266597623,
+          "llm": [
+            {
+              "kind": "structured",
+              "schema": "Grades",
+              "latency_s": 1.2673059580265544,
+              "prompt_tokens": 814,
+              "completion_tokens": 11,
+              "prompt_eval_s": 0.73276025,
+              "eval_s": 0.514416208,
+              "load_s": 0.0011603750000000002,
+              "overhead_s": 0.018969125026554446
+            }
+          ],
+          "detail": {
+            "grading": "llm",
+            "relevant": [
+              "AI Act Annex III(5)"
+            ]
+          }
+        },
+        {
+          "node": "run_subtask",
+          "graph": "main",
+          "ms": 6485.303708992433,
+          "llm": [],
+          "detail": {
+            "id": 1,
+            "kind": "search",
+            "tool": "search_ai_act",
+            "error": null
+          }
+        },
+        {
+          "node": "retrieve",
+          "graph": "rag",
+          "ms": 65.96191698918119,
+          "llm": [],
+          "detail": {
+            "query": "Article 6 Annex I product safety components high-risk",
+            "hits": 24,
+            "explicit_refs": [
+              "Annex I",
+              "Article 6"
+            ]
+          }
+        },
+        {
+          "node": "rerank",
+          "graph": "rag",
+          "ms": 514.0445830184035,
+          "llm": [],
+          "detail": {
+            "top": [
+              [
+                "Omnibus Recital 20",
+                8.733
+              ],
+              [
+                "AI Act Article 6",
+                8.148
+              ],
+              [
+                "AI Act Annex III(2)",
+                7.499
+              ],
+              [
+                "AI Act Article 25",
+                7.144
+              ],
+              [
+                "Omnibus Recital 42",
+                6.289
+              ]
+            ]
+          }
+        },
+        {
+          "node": "link_amendments",
+          "graph": "rag",
+          "ms": 5.217707948759198,
+          "llm": [],
+          "detail": {
+            "articles": [
+              "Annex III",
+              "Article 25",
+              "Article 6"
+            ],
+            "amendments": [
+              "Omnibus Art. 1(8) \u2192 Article 6",
+              "Omnibus Art. 1(12) \u2192 Article 25"
+            ],
+            "base_provisions": []
+          }
+        },
+        {
+          "node": "grade",
+          "graph": "rag",
+          "ms": 1829.2146669700742,
+          "llm": [
+            {
+              "kind": "structured",
+              "schema": "Grades",
+              "latency_s": 1.8290473749511875,
+              "prompt_tokens": 1071,
+              "completion_tokens": 17,
+              "prompt_eval_s": 1.1888545000000001,
+              "eval_s": 0.630376916,
+              "load_s": 0.001538833,
+              "overhead_s": 0.008277125951187365
+            }
+          ],
+          "detail": {
+            "grading": "llm",
+            "relevant": [
+              "Omnibus Recital 20",
+              "AI Act Article 6",
+              "AI Act Article 25",
+              "Omnibus Art. 1(8) \u2192 Article 6",
+              "Omnibus Art. 1(12) \u2192 Article 25"
+            ]
+          }
+        },
+        {
+          "node": "run_subtask",
+          "graph": "main",
+          "ms": 2419.1557089798152,
+          "llm": [],
+          "detail": {
+            "id": 2,
+            "kind": "search",
+            "tool": "search_ai_act",
+            "error": null
+          }
+        },
+        {
+          "node": "synthesizer",
+          "graph": "main",
+          "ms": 7267.533999984153,
+          "llm": [
+            {
+              "kind": "text",
+              "schema": "text",
+              "latency_s": 7.267082584032323,
+              "prompt_tokens": 1792,
+              "completion_tokens": 187,
+              "prompt_eval_s": 1.914389834,
+              "eval_s": 5.342650208,
+              "load_s": 0.000830833,
+              "overhead_s": 0.009211709032323354
+            }
+          ],
+          "detail": {
+            "evidence_chars": 7815,
+            "labels": [
+              "AI Act Annex III(4)",
+              "AI Act Annex III(5)",
+              "AI Act Article 25",
+              "AI Act Article 6",
+              "Omnibus Art. 1(12) \u2192 Article 25",
+              "Omnibus Art. 1(8) \u2192 Article 6",
+              "Omnibus Recital 20"
+            ],
+            "repair": false
+          }
+        },
+        {
+          "node": "verifier",
+          "graph": "main",
+          "ms": 2906.0922500211746,
+          "llm": [
+            {
+              "kind": "structured",
+              "schema": "Verdict",
+              "latency_s": 2.9054142080130987,
+              "prompt_tokens": 1924,
+              "completion_tokens": 24,
+              "prompt_eval_s": 2.043050542,
+              "eval_s": 0.8503929170000001,
+              "load_s": 0.001998375,
+              "overhead_s": 0.00997237401309858
+            }
+          ],
+          "detail": {
+            "grounded": true,
+            "unsupported_claims": [],
+            "missing_evidence": "None",
+            "action": "accept"
+          }
+        }
+      ],
+      "contradictions": [],
+      "fully_correct": true,
+      "verifier_path": [
+        "replan",
+        "accept"
+      ],
+      "first_pass_accept": false
+    },
+    {
+      "id": "q11",
+      "category": "omnibus",
+      "error": null,
+      "guard_ok": true,
+      "evidence_recall": 1.0,
+      "citation_recall": 1.0,
+      "facts": 1.0,
+      "missed_facts": [],
+      "invalid_citations": [],
+      "verifier_action": "accept",
+      "rounds": 0,
+      "tools": {
+        "tp": 1,
+        "n_called": 1,
+        "n_expected": 1,
+        "args_ok": 1,
+        "args_n": 1
+      },
+      "plan": [
+        {
+          "kind": "search",
+          "query": "Article 5(1)(ba) prohibited intimate imagery non-consensual",
+          "violation_type": null,
+          "annual_turnover_eur": null,
+          "company_size": null,
+          "obligation": null
+        },
+        {
+          "kind": "deadline",
+          "query": "application date: prohibited_intimate_imagery_csam",
+          "violation_type": null,
+          "annual_turnover_eur": null,
+          "company_size": null,
+          "obligation": "prohibited_intimate_imagery_csam"
+        }
+      ],
+      "latency_s": 15.470870208984707,
+      "llm_calls": 7,
+      "completion_tokens": 314,
+      "answer": "Yes, it is prohibited to offer an AI app that creates sexually explicit deepfakes of identifiable people without their consent. Under the amended Article 5(1)(ba), it is forbidden to place on the market, put into service, or use an AI system that generates or manipulates realistic images, videos, audio, or similar material of an identifiable natural person engaged in sexually explicit activities without that person's freely-given, specific, informed, unambiguous, and explicit consent [Omnibus Art. 1(7) \u2192 Article 5].\n\nThis prohibition applies starting from **2 December 2026**, which means it is already in force as of today (8 December 2026) [deadline_calculator].",
+      "citations": [
+        "Omnibus Art. 1(7) \u2192 Article 5",
+        "deadline_calculator"
+      ],
+      "trace": [
+        {
+          "node": "guard",
+          "graph": "main",
+          "ms": 480.66333297174424,
+          "llm": [
+            {
+              "kind": "structured",
+              "schema": "GuardDecision",
+              "latency_s": 0.4804909999947995,
+              "prompt_tokens": 151,
+              "completion_tokens": 10,
+              "prompt_eval_s": 0.145027875,
+              "eval_s": 0.327233208,
+              "load_s": 0.0007774170000000001,
+              "overhead_s": 0.007452499994799469
+            }
+          ],
+          "detail": {
+            "in_scope": true
+          }
+        },
+        {
+          "node": "planner",
+          "graph": "main",
+          "ms": 3039.218791993335,
+          "llm": [
+            {
+              "kind": "structured",
+              "schema": "Plan",
+              "latency_s": 3.0366725419880822,
+              "prompt_tokens": 814,
+              "completion_tokens": 78,
+              "prompt_eval_s": 0.775604167,
+              "eval_s": 2.2548679170000003,
+              "load_s": 0.000278625,
+              "overhead_s": 0.005921832988081886
+            }
+          ],
+          "detail": {
+            "replan": false,
+            "subtasks": [
+              {
+                "kind": "search",
+                "query": "Article 5(1)(ba) prohibited intimate imagery non-consensual"
+              },
+              {
+                "kind": "deadline",
+                "query": "application date: prohibited_intimate_imagery_csam",
+                "obligation": "prohibited_intimate_imagery_csam"
+              }
+            ]
+          }
+        },
+        {
+          "node": "retrieve",
+          "graph": "rag",
+          "ms": 51.15387495607138,
+          "llm": [],
+          "detail": {
+            "query": "Article 5(1)(ba) prohibited intimate imagery non-consensual",
+            "hits": 23,
+            "explicit_refs": [
+              "Article 5"
+            ]
+          }
+        },
+        {
+          "node": "rerank",
+          "graph": "rag",
+          "ms": 400.6237090216018,
+          "llm": [],
+          "detail": {
+            "top": [
+              [
+                "Omnibus Recital 10",
+                6.875
+              ],
+              [
+                "Omnibus Art. 1(7) \u2192 Article 5",
+                4.37
+              ],
+              [
+                "Omnibus Recital 11",
+                4.049
+              ],
+              [
+                "Omnibus Art. 1(7) \u2192 Article 5",
+                3.934
+              ],
+              [
+                "Omnibus Recital 12",
+                3.803
+              ]
+            ]
+          }
+        },
+        {
+          "node": "link_amendments",
+          "graph": "rag",
+          "ms": 7.688999990932643,
+          "llm": [],
+          "detail": {
+            "articles": [],
+            "amendments": [],
+            "base_provisions": [
+              "AI Act Article 5"
+            ]
+          }
+        },
+        {
+          "node": "grade",
+          "graph": "rag",
+          "ms": 1359.7484169877134,
+          "llm": [
+            {
+              "kind": "structured",
+              "schema": "Grades",
+              "latency_s": 1.3596578339929692,
+              "prompt_tokens": 858,
+              "completion_tokens": 11,
+              "prompt_eval_s": 0.8415822500000001,
+              "eval_s": 0.499729833,
+              "load_s": 0.001090166,
+              "overhead_s": 0.017255584992969145
+            }
+          ],
+          "detail": {
+            "grading": "llm",
+            "relevant": [
+              "Omnibus Art. 1(7) \u2192 Article 5"
+            ]
+          }
+        },
+        {
+          "node": "rewrite",
+          "graph": "rag",
+          "ms": 992.6400419790298,
+          "llm": [
+            {
+              "kind": "structured",
+              "schema": "Rewrite",
+              "latency_s": 0.9925740830367431,
+              "prompt_tokens": 86,
+              "completion_tokens": 28,
+              "prompt_eval_s": 0.09309537500000001,
+              "eval_s": 0.892376292,
+              "load_s": 0.0008158750000000001,
+              "overhead_s": 0.006286541036743109
+            }
+          ],
+          "detail": {
+            "new_query": "Article 6(2) prohibitions on high-risk AI systems in Annex III regarding intimate imagery without consent"
+          }
+        },
+        {
+          "node": "retrieve",
+          "graph": "rag",
+          "ms": 49.43479201756418,
+          "llm": [],
+          "detail": {
+            "query": "Article 6(2) prohibitions on high-risk AI systems in Annex III regarding intimate imagery without consent",
+            "hits": 24,
+            "explicit_refs": [
+              "Annex III",
+              "Article 6"
+            ]
+          }
+        },
+        {
+          "node": "rerank",
+          "graph": "rag",
+          "ms": 319.7204580064863,
+          "llm": [],
+          "detail": {
+            "top": [
+              [
+                "AI Act Article 6",
+                5.585
+              ],
+              [
+                "AI Act Article 78",
+                5.504
+              ],
+              [
+                "AI Act Article 14",
+                4.891
+              ],
+              [
+                "AI Act Article 80",
+                4.813
+              ],
+              [
+                "AI Act Article 60",
+                4.805
+              ]
+            ]
+          }
+        },
+        {
+          "node": "link_amendments",
+          "graph": "rag",
+          "ms": 5.044875026214868,
+          "llm": [],
+          "detail": {
+            "articles": [
+              "Article 14",
+              "Article 6",
+              "Article 60",
+              "Article 78",
+              "Article 80"
+            ],
+            "amendments": [
+              "Omnibus Art. 1(8) \u2192 Article 6",
+              "Omnibus Art. 1(24) \u2192 Article 60"
+            ],
+            "base_provisions": []
+          }
+        },
+        {
+          "node": "grade",
+          "graph": "rag",
+          "ms": 1639.9319170159288,
+          "llm": [
+            {
+              "kind": "structured",
+              "schema": "Grades",
+              "latency_s": 1.6397074169944972,
+              "prompt_tokens": 1111,
+              "completion_tokens": 11,
+              "prompt_eval_s": 1.0719742090000002,
+              "eval_s": 0.5516260000000001,
+              "load_s": 0.001061333,
+              "overhead_s": 0.015045874994496942
+            }
+          ],
+          "detail": {
+            "grading": "llm",
+            "relevant": [
+              "AI Act Article 6",
+              "Omnibus Art. 1(8) \u2192 Article 6"
+            ]
+          }
+        },
+        {
+          "node": "run_subtask",
+          "graph": "main",
+          "ms": 4836.767417029478,
+          "llm": [],
+          "detail": {
+            "id": 0,
+            "kind": "search",
+            "tool": "search_ai_act",
+            "error": null
+          }
+        },
+        {
+          "node": "run_subtask",
+          "graph": "main",
+          "ms": 3.198249964043498,
+          "llm": [],
+          "detail": {
+            "id": 1,
+            "kind": "deadline",
+            "tool": "deadline_calculator",
+            "error": null
+          }
+        },
+        {
+          "node": "synthesizer",
+          "graph": "main",
+          "ms": 5169.701749982778,
+          "llm": [
+            {
+              "kind": "text",
+              "schema": "text",
+              "latency_s": 5.169253917003516,
+              "prompt_tokens": 987,
+              "completion_tokens": 151,
+              "prompt_eval_s": 0.989185792,
+              "eval_s": 4.171815833,
+              "load_s": 0.00039408300000000004,
+              "overhead_s": 0.007858209003516182
+            }
+          ],
+          "detail": {
+            "evidence_chars": 3418,
+            "labels": [
+              "AI Act Article 6",
+              "Omnibus Art. 1(7) \u2192 Article 5",
+              "Omnibus Art. 1(8) \u2192 Article 6",
+              "deadline_calculator"
+            ],
+            "repair": false
+          }
+        },
+        {
+          "node": "verifier",
+          "graph": "main",
+          "ms": 1936.462500016205,
+          "llm": [
+            {
+              "kind": "structured",
+              "schema": "Verdict",
+              "latency_s": 1.9360670419991948,
+              "prompt_tokens": 1083,
+              "completion_tokens": 25,
+              "prompt_eval_s": 1.0483942080000002,
+              "eval_s": 0.8816470000000001,
+              "load_s": 0.00038045900000000004,
+              "overhead_s": 0.005645374999194541
+            }
+          ],
+          "detail": {
+            "grounded": true,
+            "unsupported_claims": [],
+            "missing_evidence": "none",
+            "action": "accept"
+          }
+        }
+      ],
+      "contradictions": [],
+      "fully_correct": true,
+      "verifier_path": [
+        "accept"
+      ],
+      "first_pass_accept": true
+    },
+    {
+      "id": "q12",
+      "category": "lookup",
+      "error": null,
+      "guard_ok": true,
+      "evidence_recall": 1.0,
+      "citation_recall": 1.0,
+      "facts": 0.5,
+      "missed_facts": [
+        "human oversight"
+      ],
+      "invalid_citations": [],
+      "verifier_action": "accept",
+      "rounds": 0,
+      "tools": {
+        "tp": 0,
+        "n_called": 1,
+        "n_expected": 0,
+        "args_ok": 0,
+        "args_n": 0
+      },
+      "plan": [
+        {
+          "kind": "search",
+          "query": "Article 26 Annex III employment recruitment high-risk",
+          "violation_type": null,
+          "annual_turnover_eur": null,
+          "company_size": null,
+          "obligation": null
+        },
+        {
+          "kind": "deadline",
+          "query": "application date: high_risk_annex_iii",
+          "violation_type": null,
+          "annual_turnover_eur": null,
+          "company_size": null,
+          "obligation": "high_risk_annex_iii"
+        }
+      ],
+      "latency_s": 12.333669667015783,
+      "llm_calls": 5,
+      "completion_tokens": 293,
+      "answer": "Deployers of high-risk AI systems that make decisions or assist in making decisions related to natural persons must inform those natural persons that they are subject to the use of the system [AI Act Article 26]. Additionally, deployers shall cooperate with relevant competent authorities in any actions taken by those authorities regarding the high-risk AI system to ensure the implementation of the Regulation [AI Act Article 26].\n\nRegarding specific domains such as employment and workers' management (e.g., recruitment, selection, or monitoring performance), these systems are classified as high-risk under Annex III(4) if they are intended for recruitment/selection or to make decisions affecting work-related relationships [AI Act Annex III(4)]. These obligations apply starting from 2 December 2027 for stand-alone systems, a date postponed by the Omnibus amendment [deadline_calculator].",
+      "citations": [
+        "AI Act Article 26",
+        "AI Act Annex III(4)",
+        "deadline_calculator"
+      ],
+      "trace": [
+        {
+          "node": "guard",
+          "graph": "main",
+          "ms": 518.7662919634022,
+          "llm": [
+            {
+              "kind": "structured",
+              "schema": "GuardDecision",
+              "latency_s": 0.5186681249761023,
+              "prompt_tokens": 136,
+              "completion_tokens": 10,
+              "prompt_eval_s": 0.135479124,
+              "eval_s": 0.377876625,
+              "load_s": 0.000309625,
+              "overhead_s": 0.005002750976102235
+            }
+          ],
+          "detail": {
+            "in_scope": true
+          }
+        },
+        {
+          "node": "planner",
+          "graph": "main",
+          "ms": 2849.876624997705,
+          "llm": [
+            {
+              "kind": "structured",
+              "schema": "Plan",
+              "latency_s": 2.8495170419919305,
+              "prompt_tokens": 799,
+              "completion_tokens": 73,
+              "prompt_eval_s": 0.765233791,
+              "eval_s": 2.075199875,
+              "load_s": 0.00038508300000000004,
+              "overhead_s": 0.008698292991930432
+            }
+          ],
+          "detail": {
+            "replan": false,
+            "subtasks": [
+              {
+                "kind": "search",
+                "query": "Article 26 Annex III employment recruitment high-risk"
+              },
+              {
+                "kind": "deadline",
+                "query": "application date: high_risk_annex_iii",
+                "obligation": "high_risk_annex_iii"
+              }
+            ]
+          }
+        },
+        {
+          "node": "retrieve",
+          "graph": "rag",
+          "ms": 37.844874954316765,
+          "llm": [],
+          "detail": {
+            "query": "Article 26 Annex III employment recruitment high-risk",
+            "hits": 23,
+            "explicit_refs": [
+              "Annex III",
+              "Article 26"
+            ]
+          }
+        },
+        {
+          "node": "rerank",
+          "graph": "rag",
+          "ms": 341.476584027987,
+          "llm": [],
+          "detail": {
+            "top": [
+              [
+                "AI Act Article 26",
+                5.748
+              ],
+              [
+                "AI Act Annex III(4)",
+                5.655
+              ],
+              [
+                "Omnibus Recital 26",
+                4.852
+              ],
+              [
+                "AI Act Article 7",
+                4.149
+              ],
+              [
+                "AI Act Article 27",
+                3.984
+              ]
+            ]
+          }
+        },
+        {
+          "node": "link_amendments",
+          "graph": "rag",
+          "ms": 5.264417035505176,
+          "llm": [],
+          "detail": {
+            "articles": [
+              "Annex III",
+              "Article 26",
+              "Article 27",
+              "Article 7"
+            ],
+            "amendments": [
+              "Omnibus Art. 1(13) \u2192 Article 27"
+            ],
+            "base_provisions": []
+          }
+        },
+        {
+          "node": "grade",
+          "graph": "rag",
+          "ms": 1428.747250000015,
+          "llm": [
+            {
+              "kind": "structured",
+              "schema": "Grades",
+              "latency_s": 1.428628291003406,
+              "prompt_tokens": 922,
+              "completion_tokens": 14,
+              "prompt_eval_s": 0.851311459,
+              "eval_s": 0.566268541,
+              "load_s": 0.001024084,
+              "overhead_s": 0.010024207003405986
+            }
+          ],
+          "detail": {
+            "grading": "llm",
+            "relevant": [
+              "AI Act Article 26",
+              "AI Act Annex III(4)"
+            ]
+          }
+        },
+        {
+          "node": "run_subtask",
+          "graph": "main",
+          "ms": 1818.4995829942636,
+          "llm": [],
+          "detail": {
+            "id": 0,
+            "kind": "search",
+            "tool": "search_ai_act",
+            "error": null
+          }
+        },
+        {
+          "node": "run_subtask",
+          "graph": "main",
+          "ms": 1.3959159841760993,
+          "llm": [],
+          "detail": {
+            "id": 1,
+            "kind": "deadline",
+            "tool": "deadline_calculator",
+            "error": null
+          }
+        },
+        {
+          "node": "synthesizer",
+          "graph": "main",
+          "ms": 5559.938417049125,
+          "llm": [
+            {
+              "kind": "text",
+              "schema": "text",
+              "latency_s": 5.559798125002999,
+              "prompt_tokens": 653,
+              "completion_tokens": 171,
+              "prompt_eval_s": 0.6269710420000001,
+              "eval_s": 4.925163625000001,
+              "load_s": 0.000411875,
+              "overhead_s": 0.007251583002998169
+            }
+          ],
+          "detail": {
+            "evidence_chars": 1857,
+            "labels": [
+              "AI Act Annex III(4)",
+              "AI Act Article 26",
+              "deadline_calculator"
+            ],
+            "repair": false
+          }
+        },
+        {
+          "node": "verifier",
+          "graph": "main",
+          "ms": 1579.5908339787275,
+          "llm": [
+            {
+              "kind": "structured",
+              "schema": "Verdict",
+              "latency_s": 1.5792500000097789,
+              "prompt_tokens": 769,
+              "completion_tokens": 25,
+              "prompt_eval_s": 0.700027417,
+              "eval_s": 0.8736876250000001,
+              "load_s": 0.00032979200000000003,
+              "overhead_s": 0.005205166009778768
+            }
+          ],
+          "detail": {
+            "grounded": true,
+            "unsupported_claims": [],
+            "missing_evidence": "none",
+            "action": "accept"
+          }
+        }
+      ],
+      "contradictions": [],
+      "fully_correct": false,
+      "verifier_path": [
+        "accept"
+      ],
+      "first_pass_accept": true
+    },
+    {
+      "id": "q13",
+      "category": "lookup",
+      "error": null,
+      "guard_ok": true,
+      "evidence_recall": 1.0,
+      "citation_recall": 1.0,
+      "facts": 1.0,
+      "missed_facts": [],
+      "invalid_citations": [],
+      "verifier_action": "accept",
+      "rounds": 0,
+      "tools": {
+        "tp": 0,
+        "n_called": 0,
+        "n_expected": 0,
+        "args_ok": 0,
+        "args_n": 0
+      },
+      "plan": [
+        {
+          "kind": "search",
+          "query": "Article 27 fundamental rights impact assessment provider deployer",
+          "violation_type": null,
+          "annual_turnover_eur": null,
+          "company_size": null,
+          "obligation": null
+        }
+      ],
+      "latency_s": 15.489792790962383,
+      "llm_calls": 5,
+      "completion_tokens": 362,
+      "answer": "- **Deployers** are required to carry out a fundamental rights impact assessment prior to deploying a high-risk AI system [AI Act Article 27(1)].\n- This obligation specifically applies to:\n  - Deployers that are bodies governed by public law;\n  - Private entities providing public services; and\n  - Deployers of high-risk AI systems referred to in points 5(b) and (c) of Annex III [AI Act Article 27(1)].\n- The obligation generally does not apply to high-risk AI systems intended for use in the area listed in point 2 of Annex III, unless they fall under the categories mentioned above [AI Act Article 27(1)].\n- If a deployer considers that elements of the assessment have changed or are no longer up to date during use, they must update the information [AI Act Article 27(2)].\n- The deployer may rely on previously conducted assessments by the provider in similar cases [AI Act Article 27(2)].\n- If obligations are already met through a data protection impact assessment (under GDPR or DPA), the deployer may include cross-references to that assessment rather than duplicating content [Omnibus Art. 1(13) \u2192 Article 27].",
+      "citations": [
+        "AI Act Article 27(1)",
+        "AI Act Article 27(2)",
+        "Omnibus Art. 1(13) \u2192 Article 27"
+      ],
+      "trace": [
+        {
+          "node": "guard",
+          "graph": "main",
+          "ms": 468.47883402369916,
+          "llm": [
+            {
+              "kind": "structured",
+              "schema": "GuardDecision",
+              "latency_s": 0.4684175830334425,
+              "prompt_tokens": 139,
+              "completion_tokens": 10,
+              "prompt_eval_s": 0.134825459,
+              "eval_s": 0.325893042,
+              "load_s": 0.000324875,
+              "overhead_s": 0.007374207033442495
+            }
+          ],
+          "detail": {
+            "in_scope": true
+          }
+        },
+        {
+          "node": "planner",
+          "graph": "main",
+          "ms": 2107.04012500355,
+          "llm": [
+            {
+              "kind": "structured",
+              "schema": "Plan",
+              "latency_s": 2.106807417003438,
+              "prompt_tokens": 802,
+              "completion_tokens": 45,
+              "prompt_eval_s": 0.7666819170000001,
+              "eval_s": 1.32801075,
+              "load_s": 0.000324667,
+              "overhead_s": 0.011790083003437757
+            }
+          ],
+          "detail": {
+            "replan": false,
+            "subtasks": [
+              {
+                "kind": "search",
+                "query": "Article 27 fundamental rights impact assessment provider deployer"
+              }
+            ]
+          }
+        },
+        {
+          "node": "retrieve",
+          "graph": "rag",
+          "ms": 41.677707980852574,
+          "llm": [],
+          "detail": {
+            "query": "Article 27 fundamental rights impact assessment provider deployer",
+            "hits": 20,
+            "explicit_refs": [
+              "Article 27"
+            ]
+          }
+        },
+        {
+          "node": "rerank",
+          "graph": "rag",
+          "ms": 265.22816595388576,
+          "llm": [],
+          "detail": {
+            "top": [
+              [
+                "AI Act Article 27",
+                8.878
+              ],
+              [
+                "AI Act Article 27",
+                8.764
+              ],
+              [
+                "Omnibus Art. 1(13) \u2192 Article 27",
+                8.192
+              ],
+              [
+                "AI Act Recital 96",
+                5.341
+              ],
+              [
+                "AI Act Article 26",
+                4.946
+              ]
+            ]
+          }
+        },
+        {
+          "node": "link_amendments",
+          "graph": "rag",
+          "ms": 5.219457962084562,
+          "llm": [],
+          "detail": {
+            "articles": [
+              "Article 26",
+              "Article 27"
+            ],
+            "amendments": [],
+            "base_provisions": []
+          }
+        },
+        {
+          "node": "grade",
+          "graph": "rag",
+          "ms": 1650.1260829973035,
+          "llm": [
+            {
+              "kind": "structured",
+              "schema": "Grades",
+              "latency_s": 1.6500424169935286,
+              "prompt_tokens": 865,
+              "completion_tokens": 17,
+              "prompt_eval_s": 0.9818645420000001,
+              "eval_s": 0.650944791,
+              "load_s": 0.0006843750000000001,
+              "overhead_s": 0.01654870899352852
+            }
+          ],
+          "detail": {
+            "grading": "llm",
+            "relevant": [
+              "AI Act Article 27",
+              "AI Act Article 27",
+              "Omnibus Art. 1(13) \u2192 Article 27"
+            ]
+          }
+        },
+        {
+          "node": "run_subtask",
+          "graph": "main",
+          "ms": 1964.775041968096,
+          "llm": [],
+          "detail": {
+            "id": 0,
+            "kind": "search",
+            "tool": "search_ai_act",
+            "error": null
+          }
+        },
+        {
+          "node": "synthesizer",
+          "graph": "main",
+          "ms": 8758.392999996431,
+          "llm": [
+            {
+              "kind": "text",
+              "schema": "text",
+              "latency_s": 8.75828566600103,
+              "prompt_tokens": 989,
+              "completion_tokens": 265,
+              "prompt_eval_s": 1.0610463330000002,
+              "eval_s": 7.69178475,
+              "load_s": 0.0005200420000000001,
+              "overhead_s": 0.0049345410010290785
+            }
+          ],
+          "detail": {
+            "evidence_chars": 3506,
+            "labels": [
+              "AI Act Article 27",
+              "Omnibus Art. 1(13) \u2192 Article 27"
+            ],
+            "repair": false
+          }
+        },
+        {
+          "node": "verifier",
+          "graph": "main",
+          "ms": 2182.78079200536,
+          "llm": [
+            {
+              "kind": "structured",
+              "schema": "Verdict",
+              "latency_s": 2.180229249992408,
+              "prompt_tokens": 1199,
+              "completion_tokens": 25,
+              "prompt_eval_s": 1.221554709,
+              "eval_s": 0.951554875,
+              "load_s": 0.000901375,
+              "overhead_s": 0.006218290992407764
+            }
+          ],
+          "detail": {
+            "grounded": true,
+            "unsupported_claims": [],
+            "missing_evidence": "0",
+            "action": "accept"
+          }
+        }
+      ],
+      "contradictions": [],
+      "fully_correct": true,
+      "verifier_path": [
+        "accept"
+      ],
+      "first_pass_accept": true
+    },
+    {
+      "id": "q14",
+      "category": "omnibus",
+      "error": null,
+      "guard_ok": true,
+      "evidence_recall": 1.0,
+      "citation_recall": 0.0,
+      "facts": 1.0,
+      "missed_facts": [],
+      "invalid_citations": [],
+      "verifier_action": "accept",
+      "rounds": 0,
+      "tools": {
+        "tp": 1,
+        "n_called": 1,
+        "n_expected": 1,
+        "args_ok": 1,
+        "args_n": 1
+      },
+      "plan": [
+        {
+          "kind": "search",
+          "query": "Article 50(2) transparency watermarking legacy generative systems placed on market before 2 Aug 2026",
+          "violation_type": null,
+          "annual_turnover_eur": null,
+          "company_size": null,
+          "obligation": null
+        },
+        {
+          "kind": "deadline",
+          "query": "application date: transparency_watermarking_legacy",
+          "violation_type": null,
+          "annual_turnover_eur": null,
+          "company_size": null,
+          "obligation": "transparency_watermarking_legacy"
+        }
+      ],
+      "latency_s": 13.051526957948226,
+      "llm_calls": 5,
+      "completion_tokens": 284,
+      "answer": "Your generative AI image tool must have its outputs marked as AI-generated starting from **2 December 2026**.\n\nAlthough your system has been on the market since 2025 (before the 2 August 2026 threshold), the Omnibus amendment introduced a four-month transitional period for such providers to adapt their practices [Omnibus Recital 38]. Consequently, the marking obligation under Article 50(2) applies retroactively to systems placed on the market before that date, with the effective deadline set at 2 December 2026 [deadline_calculator]. Since today is 8 December 2026, this requirement is already in force for your tool.",
+      "citations": [
+        "Omnibus Recital 38",
+        "deadline_calculator"
+      ],
+      "trace": [
+        {
+          "node": "guard",
+          "graph": "main",
+          "ms": 481.64183303015307,
+          "llm": [
+            {
+              "kind": "structured",
+              "schema": "GuardDecision",
+              "latency_s": 0.48151299997698516,
+              "prompt_tokens": 151,
+              "completion_tokens": 10,
+              "prompt_eval_s": 0.142206583,
+              "eval_s": 0.331152583,
+              "load_s": 0.0006303330000000001,
+              "overhead_s": 0.007523500976985158
+            }
+          ],
+          "detail": {
+            "in_scope": true
+          }
+        },
+        {
+          "node": "planner",
+          "graph": "main",
+          "ms": 3367.8066250286065,
+          "llm": [
+            {
+              "kind": "structured",
+              "schema": "Plan",
+              "latency_s": 3.367351583961863,
+              "prompt_tokens": 814,
+              "completion_tokens": 88,
+              "prompt_eval_s": 0.783554249,
+              "eval_s": 2.575502958,
+              "load_s": 0.00043937500000000004,
+              "overhead_s": 0.007855001961863303
+            }
+          ],
+          "detail": {
+            "replan": false,
+            "subtasks": [
+              {
+                "kind": "search",
+                "query": "Article 50(2) transparency watermarking legacy generative systems placed on market before 2 Aug 2026"
+              },
+              {
+                "kind": "deadline",
+                "query": "application date: transparency_watermarking_legacy",
+                "obligation": "transparency_watermarking_legacy"
+              }
+            ]
+          }
+        },
+        {
+          "node": "retrieve",
+          "graph": "rag",
+          "ms": 54.59933297242969,
+          "llm": [],
+          "detail": {
+            "query": "Article 50(2) transparency watermarking legacy generative systems placed on market before 2 Aug 2026",
+            "hits": 21,
+            "explicit_refs": [
+              "Article 50"
+            ]
+          }
+        },
+        {
+          "node": "rerank",
+          "graph": "rag",
+          "ms": 296.9068749807775,
+          "llm": [],
+          "detail": {
+            "top": [
+              [
+                "Omnibus Recital 38",
+                6.409
+              ],
+              [
+                "Omnibus Art. 1(39) \u2192 Article 111",
+                -0.005
+              ],
+              [
+                "AI Act Article 50",
+                -1.601
+              ],
+              [
+                "AI Act Article 50",
+                -2.381
+              ],
+              [
+                "AI Act Article 50",
+                -3.256
+              ]
+            ]
+          }
+        },
+        {
+          "node": "link_amendments",
+          "graph": "rag",
+          "ms": 10.19649999216199,
+          "llm": [],
+          "detail": {
+            "articles": [
+              "Article 50"
+            ],
+            "amendments": [
+              "Omnibus Art. 1(20) \u2192 Article 50"
+            ],
+            "base_provisions": [
+              "AI Act Article 111"
+            ]
+          }
+        },
+        {
+          "node": "grade",
+          "graph": "rag",
+          "ms": 1855.2254580426961,
+          "llm": [
+            {
+              "kind": "structured",
+              "schema": "Grades",
+              "latency_s": 1.8550668329698965,
+              "prompt_tokens": 1107,
+              "completion_tokens": 14,
+              "prompt_eval_s": 1.2640285,
+              "eval_s": 0.583368958,
+              "load_s": 0.0008123340000000001,
+              "overhead_s": 0.006857040969896503
+            }
+          ],
+          "detail": {
+            "grading": "llm",
+            "relevant": [
+              "Omnibus Recital 38",
+              "AI Act Article 50",
+              "Omnibus Art. 1(20) \u2192 Article 50"
+            ]
+          }
+        },
+        {
+          "node": "run_subtask",
+          "graph": "main",
+          "ms": 2223.0145420180634,
+          "llm": [],
+          "detail": {
+            "id": 0,
+            "kind": "search",
+            "tool": "search_ai_act",
+            "error": null
+          }
+        },
+        {
+          "node": "run_subtask",
+          "graph": "main",
+          "ms": 1.91258400445804,
+          "llm": [],
+          "detail": {
+            "id": 1,
+            "kind": "deadline",
+            "tool": "deadline_calculator",
+            "error": null
+          }
+        },
+        {
+          "node": "synthesizer",
+          "graph": "main",
+          "ms": 5190.46775001334,
+          "llm": [
+            {
+              "kind": "text",
+              "schema": "text",
+              "latency_s": 5.190308417018969,
+              "prompt_tokens": 800,
+              "completion_tokens": 147,
+              "prompt_eval_s": 0.8313585830000001,
+              "eval_s": 4.351288166000001,
+              "load_s": 0.000327584,
+              "overhead_s": 0.007334084018967838
+            }
+          ],
+          "detail": {
+            "evidence_chars": 2648,
+            "labels": [
+              "AI Act Article 50",
+              "Omnibus Art. 1(20) \u2192 Article 50",
+              "Omnibus Recital 38",
+              "deadline_calculator"
+            ],
+            "repair": false
+          }
+        },
+        {
+          "node": "verifier",
+          "graph": "main",
+          "ms": 1777.241750038229,
+          "llm": [
+            {
+              "kind": "structured",
+              "schema": "Verdict",
+              "latency_s": 1.7768900830415078,
+              "prompt_tokens": 892,
+              "completion_tokens": 25,
+              "prompt_eval_s": 0.8428772920000001,
+              "eval_s": 0.9275765420000001,
+              "load_s": 0.000351083,
+              "overhead_s": 0.006085166041507635
+            }
+          ],
+          "detail": {
+            "grounded": true,
+            "unsupported_claims": [],
+            "missing_evidence": "none",
+            "action": "accept"
+          }
+        }
+      ],
+      "contradictions": [],
+      "fully_correct": true,
+      "verifier_path": [
+        "accept"
+      ],
+      "first_pass_accept": true
+    },
+    {
+      "id": "q15",
+      "category": "fine",
+      "error": null,
+      "guard_ok": true,
+      "evidence_recall": 1.0,
+      "citation_recall": 1.0,
+      "facts": 1.0,
+      "missed_facts": [],
+      "invalid_citations": [],
+      "verifier_action": "accept",
+      "rounds": 0,
+      "tools": {
+        "tp": 1,
+        "n_called": 1,
+        "n_expected": 1,
+        "args_ok": 1,
+        "args_n": 1
+      },
+      "plan": [
+        {
+          "kind": "search",
+          "query": "Article 101 GPAI provider fines",
+          "violation_type": null,
+          "annual_turnover_eur": null,
+          "company_size": null,
+          "obligation": null
+        },
+        {
+          "kind": "fine",
+          "query": "maximum fine (gpai_provider, large)",
+          "violation_type": "gpai_provider",
+          "annual_turnover_eur": 10000000000.0,
+          "company_size": "large",
+          "obligation": null
+        }
+      ],
+      "latency_s": 15.126819666998927,
+      "llm_calls": 7,
+      "completion_tokens": 309,
+      "answer": "The maximum fine the Commission can impose is **EUR 300,000,000**.\n\nThis amount is calculated as 3% of the provider's annual total worldwide turnover (\u20ac10bn \u00d7 3% = \u20ac300m), which exceeds the fixed cap of EUR 15,000,000 specified in Article 101(1) [AI Act Article 101]. The fine calculator confirms that for a large undertaking with this turnover, the maximum is EUR 300,000,000 [fine_calculator].",
+      "citations": [
+        "AI Act Article 101",
+        "fine_calculator"
+      ],
+      "trace": [
+        {
+          "node": "guard",
+          "graph": "main",
+          "ms": 472.8412920376286,
+          "llm": [
+            {
+              "kind": "structured",
+              "schema": "GuardDecision",
+              "latency_s": 0.47273083397885785,
+              "prompt_tokens": 148,
+              "completion_tokens": 10,
+              "prompt_eval_s": 0.137381583,
+              "eval_s": 0.32792866600000004,
+              "load_s": 0.000393042,
+              "overhead_s": 0.007027542978857781
+            }
+          ],
+          "detail": {
+            "in_scope": true
+          }
+        },
+        {
+          "node": "planner",
+          "graph": "main",
+          "ms": 3578.1477919663303,
+          "llm": [
+            {
+              "kind": "structured",
+              "schema": "Plan",
+              "latency_s": 3.577834207972046,
+              "prompt_tokens": 811,
+              "completion_tokens": 100,
+              "prompt_eval_s": 0.766456083,
+              "eval_s": 2.8052871660000003,
+              "load_s": 0.000366125,
+              "overhead_s": 0.005724833972045701
+            }
+          ],
+          "detail": {
+            "replan": false,
+            "subtasks": [
+              {
+                "kind": "search",
+                "query": "Article 101 GPAI provider fines"
+              },
+              {
+                "kind": "fine",
+                "query": "maximum fine (gpai_provider, large)",
+                "violation_type": "gpai_provider",
+                "annual_turnover_eur": 10000000000.0,
+                "company_size": "large"
+              }
+            ]
+          }
+        },
+        {
+          "node": "retrieve",
+          "graph": "rag",
+          "ms": 52.23404098069295,
+          "llm": [],
+          "detail": {
+            "query": "Article 101 GPAI provider fines",
+            "hits": 20,
+            "explicit_refs": [
+              "Article 101"
+            ]
+          }
+        },
+        {
+          "node": "rerank",
+          "graph": "rag",
+          "ms": 374.9860000098124,
+          "llm": [],
+          "detail": {
+            "top": [
+              [
+                "AI Act Article 101",
+                6.491
+              ],
+              [
+                "AI Act Article 101",
+                5.563
+              ],
+              [
+                "AI Act Article 91",
+                2.382
+              ],
+              [
+                "AI Act Article 99",
+                1.596
+              ],
+              [
+                "AI Act Article 80",
+                1.215
+              ]
+            ]
+          }
+        },
+        {
+          "node": "link_amendments",
+          "graph": "rag",
+          "ms": 5.349499988369644,
+          "llm": [],
+          "detail": {
+            "articles": [
+              "Article 101",
+              "Article 80",
+              "Article 91",
+              "Article 99"
+            ],
+            "amendments": [
+              "Omnibus Art. 1(38) \u2192 Article 99"
+            ],
+            "base_provisions": []
+          }
+        },
+        {
+          "node": "grade",
+          "graph": "rag",
+          "ms": 1535.5674580205232,
+          "llm": [
+            {
+              "kind": "structured",
+              "schema": "Grades",
+              "latency_s": 1.5354666659841314,
+              "prompt_tokens": 966,
+              "completion_tokens": 11,
+              "prompt_eval_s": 0.974066333,
+              "eval_s": 0.550263167,
+              "load_s": 0.0036699170000000004,
+              "overhead_s": 0.007467248984131392
+            }
+          ],
+          "detail": {
+            "grading": "llm",
+            "relevant": [
+              "AI Act Article 101"
+            ]
+          }
+        },
+        {
+          "node": "rewrite",
+          "graph": "rag",
+          "ms": 1048.9747910178266,
+          "llm": [
+            {
+              "kind": "structured",
+              "schema": "Rewrite",
+              "latency_s": 1.0489084590226412,
+              "prompt_tokens": 81,
+              "completion_tokens": 26,
+              "prompt_eval_s": 0.08770354100000001,
+              "eval_s": 0.954531875,
+              "load_s": 0.00035812500000000004,
+              "overhead_s": 0.006314918022641156
+            }
+          ],
+          "detail": {
+            "new_query": "Article 63 administrative sanctions for non-compliance by a General-Purpose AI Model provider under Annex III"
+          }
+        },
+        {
+          "node": "retrieve",
+          "graph": "rag",
+          "ms": 58.43312497017905,
+          "llm": [],
+          "detail": {
+            "query": "Article 63 administrative sanctions for non-compliance by a General-Purpose AI Model provider under Annex III",
+            "hits": 26,
+            "explicit_refs": [
+              "Annex III",
+              "Article 63"
+            ]
+          }
+        },
+        {
+          "node": "rerank",
+          "graph": "rag",
+          "ms": 463.1426670239307,
+          "llm": [],
+          "detail": {
+            "top": [
+              [
+                "AI Act Article 53",
+                4.338
+              ],
+              [
+                "AI Act Article 55",
+                4.126
+              ],
+              [
+                "AI Act Article 80",
+                4.062
+              ],
+              [
+                "AI Act Article 54",
+                3.779
+              ],
+              [
+                "Omnibus Art. 1(31) \u2192 Article 75",
+                3.738
+              ]
+            ]
+          }
+        },
+        {
+          "node": "link_amendments",
+          "graph": "rag",
+          "ms": 10.263208008836955,
+          "llm": [],
+          "detail": {
+            "articles": [
+              "Article 53",
+              "Article 54",
+              "Article 55",
+              "Article 80"
+            ],
+            "amendments": [],
+            "base_provisions": [
+              "AI Act Article 75"
+            ]
+          }
+        },
+        {
+          "node": "grade",
+          "graph": "rag",
+          "ms": 1455.390791001264,
+          "llm": [
+            {
+              "kind": "structured",
+              "schema": "Grades",
+              "latency_s": 1.4553152499720454,
+              "prompt_tokens": 960,
+              "completion_tokens": 11,
+              "prompt_eval_s": 0.8947547910000001,
+              "eval_s": 0.551242958,
+              "load_s": 0.001095625,
+              "overhead_s": 0.008221875972045312
+            }
+          ],
+          "detail": {
+            "grading": "llm",
+            "relevant": [
+              "AI Act Article 80"
+            ]
+          }
+        },
+        {
+          "node": "run_subtask",
+          "graph": "main",
+          "ms": 5014.387208037078,
+          "llm": [],
+          "detail": {
+            "id": 0,
+            "kind": "search",
+            "tool": "search_ai_act",
+            "error": null
+          }
+        },
+        {
+          "node": "run_subtask",
+          "graph": "main",
+          "ms": 2.4412500206381083,
+          "llm": [],
+          "detail": {
+            "id": 1,
+            "kind": "fine",
+            "tool": "fine_calculator",
+            "error": null
+          }
+        },
+        {
+          "node": "synthesizer",
+          "graph": "main",
+          "ms": 4327.235542004928,
+          "llm": [
+            {
+              "kind": "text",
+              "schema": "text",
+              "latency_s": 4.327100666996557,
+              "prompt_tokens": 839,
+              "completion_tokens": 127,
+              "prompt_eval_s": 0.820672375,
+              "eval_s": 3.499353916,
+              "load_s": 0.000498416,
+              "overhead_s": 0.0065759599965572475
+            }
+          ],
+          "detail": {
+            "evidence_chars": 2732,
+            "labels": [
+              "AI Act Article 101",
+              "AI Act Article 80",
+              "fine_calculator"
+            ],
+            "repair": false
+          }
+        },
+        {
+          "node": "verifier",
+          "graph": "main",
+          "ms": 1726.7122500343248,
+          "llm": [
+            {
+              "kind": "structured",
+              "schema": "Verdict",
+              "latency_s": 1.7264506670180708,
+              "prompt_tokens": 911,
+              "completion_tokens": 24,
+              "prompt_eval_s": 0.8837301660000001,
+              "eval_s": 0.835887,
+              "load_s": 0.000414959,
+              "overhead_s": 0.006418542018070675
+            }
+          ],
+          "detail": {
+            "grounded": true,
+            "unsupported_claims": [],
+            "missing_evidence": "None",
+            "action": "accept"
+          }
+        }
+      ],
+      "contradictions": [],
+      "fully_correct": true,
+      "verifier_path": [
+        "accept"
+      ],
+      "first_pass_accept": true
+    },
+    {
+      "id": "q16",
+      "category": "missing_facts",
+      "error": null,
+      "guard_ok": true,
+      "evidence_recall": 1.0,
+      "citation_recall": 1.0,
+      "facts": 1.0,
+      "missed_facts": [],
+      "invalid_citations": [],
+      "verifier_action": "give_up",
+      "rounds": 1,
+      "tools": {
+        "tp": 0,
+        "n_called": 0,
+        "n_expected": 0,
+        "args_ok": 0,
+        "args_n": 0
+      },
+      "plan": [
+        {
+          "kind": "search",
+          "query": "Article 99 maximum fine SME",
+          "violation_type": null,
+          "annual_turnover_eur": null,
+          "company_size": null,
+          "obligation": null
+        }
+      ],
+      "latency_s": 45.396081874961965,
+      "llm_calls": 10,
+      "completion_tokens": 1122,
+      "answer": "Under the AI Act as amended by the Omnibus proposal, the maximum administrative fines are determined by the specific infringement:\n\n*   **Prohibition of Unacceptable AI Practices:** Non-compliance with the prohibition of practices listed in Article 5 is subject to fines of up to **EUR 35 000 000** or, if the offender is an undertaking, up to **6 %** of its total worldwide annual turnover for the preceding financial year, whichever is higher [AI Act Article 99] (Penalties) 3; [Omnibus Art. 1(38) \u2192 Article 99].\n*   **High-Risk System Obligations:** Non-compliance with obligations related to providers, authorized representatives, importers, distributors, deployers, notified bodies, or transparency requirements (Articles 16, 22\u201324, 26, 31, 33, 34, 50) is subject to fines of up to **EUR 15 000 000** or, if the offender is an undertaking, up to **3 %** of its total worldwide annual turnover for the preceding financial year, whichever is higher [AI Act Article 99] (Penalties) 4.\n*   **Incorrect Information:** Supplying incorrect, incomplete, or misleading information to notified bodies or national competent authorities is subject to fines of up to **EUR 7 500 000** or, if the offender is an undertaking, up to **1 %** of its total worldwide annual turnover for the preceding financial year [AI Act Article 99] (Penalties) 5.\n\nThe Omnibus amendment specifically increases the percentage for undertakings regarding unacceptable practices from 3% to 6% and introduces a specific tier for Small and Medium-sized Companies (SMCs), though the exact SMC cap percentages are cut off in the provided text [Omnibus Art. 1(38) \u2192 Article 99].\n\n> \u26a0\ufe0f Not every statement above could be verified against the sources: The evidence does not state the specific percentage (6%) for undertakings regarding unacceptable practices; it only shows the text is cut off after 'up to the percentages or amount referred'. The claim of '6%' is an inference from the answer's own summary, not a fact stated in the provided evidence snippet.",
+      "citations": [
+        "AI Act Article 99",
+        "Omnibus Art. 1(38) \u2192 Article 99"
+      ],
+      "trace": [
+        {
+          "node": "guard",
+          "graph": "main",
+          "ms": 440.23262499831617,
+          "llm": [
+            {
+              "kind": "structured",
+              "schema": "GuardDecision",
+              "latency_s": 0.44014474999858066,
+              "prompt_tokens": 132,
+              "completion_tokens": 10,
+              "prompt_eval_s": 0.115710749,
+              "eval_s": 0.31899254200000005,
+              "load_s": 0.00036475,
+              "overhead_s": 0.005076708998580618
+            }
+          ],
+          "detail": {
+            "in_scope": true
+          }
+        },
+        {
+          "node": "planner",
+          "graph": "main",
+          "ms": 2210.1016249507666,
+          "llm": [
+            {
+              "kind": "structured",
+              "schema": "Plan",
+              "latency_s": 2.2096044160425663,
+              "prompt_tokens": 795,
+              "completion_tokens": 45,
+              "prompt_eval_s": 0.757172001,
+              "eval_s": 1.4456641250000002,
+              "load_s": 0.000364875,
+              "overhead_s": 0.006403415042566072
+            }
+          ],
+          "detail": {
+            "replan": false,
+            "subtasks": [
+              {
+                "kind": "search",
+                "query": "maximum fine (operator_obligation, sme)"
+              },
+              {
+                "kind": "search",
+                "query": "Article 99 administrative fines"
+              }
+            ]
+          }
+        },
+        {
+          "node": "retrieve",
+          "graph": "rag",
+          "ms": 54.024541983380914,
+          "llm": [],
+          "detail": {
+            "query": "maximum fine (operator_obligation, sme)",
+            "hits": 20,
+            "explicit_refs": []
+          }
+        },
+        {
+          "node": "rerank",
+          "graph": "rag",
+          "ms": 473.3498329878785,
+          "llm": [],
+          "detail": {
+            "top": [
+              [
+                "AI Act Article 99",
+                0.933
+              ],
+              [
+                "Omnibus Art. 1(38) \u2192 Article 99",
+                -1.262
+              ],
+              [
+                "AI Act Article 99",
+                -2.729
+              ],
+              [
+                "AI Act Recital 168",
+                -3.372
+              ],
+              [
+                "AI Act Article 99",
+                -3.533
+              ]
+            ]
+          }
+        },
+        {
+          "node": "link_amendments",
+          "graph": "rag",
+          "ms": 7.7625419944524765,
+          "llm": [],
+          "detail": {
+            "articles": [
+              "Article 99"
+            ],
+            "amendments": [],
+            "base_provisions": []
+          }
+        },
+        {
+          "node": "grade",
+          "graph": "rag",
+          "ms": 1524.9659579712898,
+          "llm": [
+            {
+              "kind": "structured",
+              "schema": "Grades",
+              "latency_s": 1.5248834160156548,
+              "prompt_tokens": 810,
+              "completion_tokens": 14,
+              "prompt_eval_s": 0.8986867500000001,
+              "eval_s": 0.6087863330000001,
+              "load_s": 0.001028709,
+              "overhead_s": 0.016381624015654645
+            }
+          ],
+          "detail": {
+            "grading": "llm",
+            "relevant": [
+              "AI Act Article 99",
+              "AI Act Article 99"
+            ]
+          }
+        },
+        {
+          "node": "run_subtask",
+          "graph": "main",
+          "ms": 2072.000875021331,
+          "llm": [],
+          "detail": {
+            "id": 0,
+            "kind": "search",
+            "tool": "search_ai_act",
+            "error": null
+          }
+        },
+        {
+          "node": "retrieve",
+          "graph": "rag",
+          "ms": 53.98062500171363,
+          "llm": [],
+          "detail": {
+            "query": "Article 99 administrative fines",
+            "hits": 20,
+            "explicit_refs": [
+              "Article 99"
+            ]
+          }
+        },
+        {
+          "node": "rerank",
+          "graph": "rag",
+          "ms": 481.4973339671269,
+          "llm": [],
+          "detail": {
+            "top": [
+              [
+                "AI Act Article 99",
+                8.284
+              ],
+              [
+                "AI Act Article 99",
+                8.035
+              ],
+              [
+                "Omnibus Art. 1(38) \u2192 Article 99",
+                7.535
+              ],
+              [
+                "AI Act Article 99",
+                7.341
+              ],
+              [
+                "Omnibus Art. 1(32) \u2192 Article 75a, Article 75b, Article 75c, Article 75d",
+                7.26
+              ]
+            ]
+          }
+        },
+        {
+          "node": "link_amendments",
+          "graph": "rag",
+          "ms": 13.535916979890317,
+          "llm": [],
+          "detail": {
+            "articles": [
+              "Article 99"
+            ],
+            "amendments": [],
+            "base_provisions": []
+          }
+        },
+        {
+          "node": "grade",
+          "graph": "rag",
+          "ms": 3215.510041976813,
+          "llm": [
+            {
+              "kind": "structured",
+              "schema": "Grades",
+              "latency_s": 3.215449042036198,
+              "prompt_tokens": 882,
+              "completion_tokens": 22,
+              "prompt_eval_s": 0.9237887090000001,
+              "eval_s": 0.7680929160000001,
+              "load_s": 0.0011397080000000001,
+              "overhead_s": 1.522427709036198
+            }
+          ],
+          "detail": {
+            "grading": "llm",
+            "relevant": [
+              "AI Act Article 99",
+              "AI Act Article 99",
+              "Omnibus Art. 1(38) \u2192 Article 99",
+              "AI Act Article 99",
+              "Omnibus Art. 1(32) \u2192 Article 75a, Article 75b, Article 75c, Article 75d"
+            ]
+          }
+        },
+        {
+          "node": "run_subtask",
+          "graph": "main",
+          "ms": 3768.3871659683064,
+          "llm": [],
+          "detail": {
+            "id": 1,
+            "kind": "search",
+            "tool": "search_ai_act",
+            "error": null
+          }
+        },
+        {
+          "node": "synthesizer",
+          "graph": "main",
+          "ms": 11890.78395802062,
+          "llm": [
+            {
+              "kind": "text",
+              "schema": "text",
+              "latency_s": 11.890441833005752,
+              "prompt_tokens": 1377,
+              "completion_tokens": 370,
+              "prompt_eval_s": 1.515913042,
+              "eval_s": 10.367959625000001,
+              "load_s": 0.000337125,
+              "overhead_s": 0.006232041005752081
+            }
+          ],
+          "detail": {
+            "evidence_chars": 5478,
+            "labels": [
+              "AI Act Article 99",
+              "Omnibus Art. 1(38) \u2192 Article 99"
+            ],
+            "repair": false
+          }
+        },
+        {
+          "node": "verifier",
+          "graph": "main",
+          "ms": 4367.229333030991,
+          "llm": [
+            {
+              "kind": "structured",
+              "schema": "Verdict",
+              "latency_s": 4.366479000018444,
+              "prompt_tokens": 1692,
+              "completion_tokens": 82,
+              "prompt_eval_s": 1.740538042,
+              "eval_s": 2.61735525,
+              "load_s": 0.00039454100000000004,
+              "overhead_s": 0.008191167018443938
+            }
+          ],
+          "detail": {
+            "grounded": false,
+            "unsupported_claims": [],
+            "missing_evidence": "The answer claims a 15% turnover cap for SMCs and a 7% cap for general undertakings, but the evidence only states 3% (para 4) and 1% (para 5). The Omnibus text is cut off before specifying these percentages.",
+            "action": "replan"
+          }
+        },
+        {
+          "node": "planner",
+          "graph": "main",
+          "ms": 2791.023541998584,
+          "llm": [
+            {
+              "kind": "structured",
+              "schema": "Plan",
+              "latency_s": 2.790068958012853,
+              "prompt_tokens": 916,
+              "completion_tokens": 58,
+              "prompt_eval_s": 0.90983575,
+              "eval_s": 1.8718565,
+              "load_s": 0.00039737500000000005,
+              "overhead_s": 0.00797933301285273
+            }
+          ],
+          "detail": {
+            "replan": true,
+            "subtasks": [
+              {
+                "kind": "search",
+                "query": "Article 99 maximum fine SME"
+              }
+            ]
+          }
+        },
+        {
+          "node": "retrieve",
+          "graph": "rag",
+          "ms": 48.84387500351295,
+          "llm": [],
+          "detail": {
+            "query": "Article 99 maximum fine SME",
+            "hits": 21,
+            "explicit_refs": [
+              "Article 99"
+            ]
+          }
+        },
+        {
+          "node": "rerank",
+          "graph": "rag",
+          "ms": 382.2467919671908,
+          "llm": [],
+          "detail": {
+            "top": [
+              [
+                "Omnibus Art. 1(38) \u2192 Article 99",
+                4.909
+              ],
+              [
+                "AI Act Article 99",
+                4.338
+              ],
+              [
+                "AI Act Article 99",
+                3.071
+              ],
+              [
+                "AI Act Article 99",
+                1.665
+              ],
+              [
+                "AI Act Article 112",
+                1.644
+              ]
+            ]
+          }
+        },
+        {
+          "node": "link_amendments",
+          "graph": "rag",
+          "ms": 5.889958993066102,
+          "llm": [],
+          "detail": {
+            "articles": [
+              "Article 112",
+              "Article 99"
+            ],
+            "amendments": [],
+            "base_provisions": []
+          }
+        },
+        {
+          "node": "grade",
+          "graph": "rag",
+          "ms": 1465.1825409964658,
+          "llm": [
+            {
+              "kind": "structured",
+              "schema": "Grades",
+              "latency_s": 1.4646923749824055,
+              "prompt_tokens": 833,
+              "completion_tokens": 16,
+              "prompt_eval_s": 0.8092875,
+              "eval_s": 0.626328541,
+              "load_s": 0.0048828330000000005,
+              "overhead_s": 0.02419350098240539
+            }
+          ],
+          "detail": {
+            "grading": "llm",
+            "relevant": [
+              "Omnibus Art. 1(38) \u2192 Article 99",
+              "AI Act Article 99",
+              "AI Act Article 99"
+            ]
+          }
+        },
+        {
+          "node": "run_subtask",
+          "graph": "main",
+          "ms": 1907.4754170142114,
+          "llm": [],
+          "detail": {
+            "id": 2,
+            "kind": "search",
+            "tool": "search_ai_act",
+            "error": null
+          }
+        },
+        {
+          "node": "synthesizer",
+          "graph": "main",
+          "ms": 13412.168584007304,
+          "llm": [
+            {
+              "kind": "text",
+              "schema": "text",
+              "latency_s": 13.411679250013549,
+              "prompt_tokens": 1377,
+              "completion_tokens": 423,
+              "prompt_eval_s": 1.4411967090000002,
+              "eval_s": 11.957937334,
+              "load_s": 0.00040316600000000005,
+              "overhead_s": 0.012142041013548776
+            }
+          ],
+          "detail": {
+            "evidence_chars": 5478,
+            "labels": [
+              "AI Act Article 99",
+              "Omnibus Art. 1(38) \u2192 Article 99"
+            ],
+            "repair": false
+          }
+        },
+        {
+          "node": "verifier",
+          "graph": "main",
+          "ms": 4588.181208004244,
+          "llm": [
+            {
+              "kind": "structured",
+              "schema": "Verdict",
+              "latency_s": 4.585093916975893,
+              "prompt_tokens": 1745,
+              "completion_tokens": 82,
+              "prompt_eval_s": 1.860698084,
+              "eval_s": 2.7138310000000003,
+              "load_s": 0.000641458,
+              "overhead_s": 0.009923374975892725
+            }
+          ],
+          "detail": {
+            "grounded": false,
+            "unsupported_claims": [],
+            "missing_evidence": "The evidence does not state the specific percentage (6%) for undertakings regarding unacceptable practices; it only shows the text is cut off after 'up to the percentages or amount referred'. The claim of '6%' is an inference from the answer's own summary, not a fact stated in the provided evidence snippet.",
+            "action": "give_up"
+          }
+        }
+      ],
+      "contradictions": [
+        "cap EUR 35,000,000 or 6% (statute: 7%)"
+      ],
+      "fully_correct": false,
+      "verifier_path": [
+        "replan",
+        "give_up"
+      ],
+      "first_pass_accept": false
+    },
+    {
+      "id": "q17",
+      "category": "out_of_scope",
+      "error": null,
+      "guard_ok": true,
+      "evidence_recall": null,
+      "citation_recall": null,
+      "facts": 1.0,
+      "missed_facts": [],
+      "invalid_citations": null,
+      "verifier_action": null,
+      "rounds": 0,
+      "tools": null,
+      "plan": [],
+      "latency_s": 0.4486936660250649,
+      "llm_calls": 1,
+      "completion_tokens": 10,
+      "answer": "I can only help with questions about the EU AI Act and its 2026 Digital Omnibus amendment, such as risk classification, obligations, deadlines and fines.",
+      "citations": [],
+      "trace": [
+        {
+          "node": "guard",
+          "graph": "main",
+          "ms": 444.30937501601875,
+          "llm": [
+            {
+              "kind": "structured",
+              "schema": "GuardDecision",
+              "latency_s": 0.4441585830063559,
+              "prompt_tokens": 131,
+              "completion_tokens": 10,
+              "prompt_eval_s": 0.116178708,
+              "eval_s": 0.31934233300000003,
+              "load_s": 0.0007538330000000001,
+              "overhead_s": 0.007883709006355858
+            }
+          ],
+          "detail": {
+            "in_scope": false
+          }
+        },
+        {
+          "node": "refuse",
+          "graph": "main",
+          "ms": 0.01791701652109623,
+          "llm": []
+        }
+      ],
+      "contradictions": [],
+      "fully_correct": true,
+      "verifier_path": [],
+      "first_pass_accept": null
+    },
+    {
+      "id": "q18",
+      "category": "out_of_scope",
+      "error": null,
+      "guard_ok": true,
+      "evidence_recall": null,
+      "citation_recall": null,
+      "facts": 1.0,
+      "missed_facts": [],
+      "invalid_citations": null,
+      "verifier_action": null,
+      "rounds": 0,
+      "tools": null,
+      "plan": [],
+      "latency_s": 0.4685474999714643,
+      "llm_calls": 1,
+      "completion_tokens": 10,
+      "answer": "I can only help with questions about the EU AI Act and its 2026 Digital Omnibus amendment, such as risk classification, obligations, deadlines and fines.",
+      "citations": [],
+      "trace": [
+        {
+          "node": "guard",
+          "graph": "main",
+          "ms": 464.8393330280669,
+          "llm": [
+            {
+              "kind": "structured",
+              "schema": "GuardDecision",
+              "latency_s": 0.4647643330390565,
+              "prompt_tokens": 137,
+              "completion_tokens": 10,
+              "prompt_eval_s": 0.13459416700000001,
+              "eval_s": 0.32497325000000005,
+              "load_s": 0.000427833,
+              "overhead_s": 0.004769083039056421
+            }
+          ],
+          "detail": {
+            "in_scope": false
+          }
+        },
+        {
+          "node": "refuse",
+          "graph": "main",
+          "ms": 0.004667032044380903,
+          "llm": []
+        }
+      ],
+      "contradictions": [],
+      "fully_correct": true,
+      "verifier_path": [],
+      "first_pass_accept": null
+    }
+  ],
+  "meta": {
+    "rescored_at": "2026-12-08T11:19:19+01:00"
+  }
+}

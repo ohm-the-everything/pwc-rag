@@ -44,8 +44,11 @@ st.caption("Agentic RAG over Regulation (EU) 2024/1689 as amended by the Digital
 with st.sidebar:
     st.subheader("Backend")
     try:
-        h = httpx.get(f"{API_URL}/health", timeout=5).json()
-        st.success(f"API ok · {h['llm']}\n\nstore: {h['store']}\n\ngrading: {h['grade_mode']}")
+        resp = httpx.get(f"{API_URL}/health", timeout=5)
+        h = resp.json()
+        (st.success if resp.status_code == 200 and h.get("llm_status", "ok") == "ok" else st.warning)(
+            f"API {h.get('status')} · {h.get('llm')} ({h.get('llm_status', '?')})\n\n"
+            f"store: {h.get('store')}\n\ngrading: {h.get('grade_mode')}")
     except Exception as e:
         st.error(f"API not reachable at {API_URL}: {e}")
     st.subheader("Examples")
@@ -58,6 +61,15 @@ question = st.text_area("Question", key="question", height=90,
 go = st.button("Ask", type="primary", disabled=not question)
 
 
+def _step_label(s: dict) -> str:
+    if s.get("kind") == "fine":
+        return (f"fine({s.get('violation_type')}, {s.get('company_size')}, "
+                f"€{(s.get('annual_turnover_eur') or 0):,.0f})")
+    if s.get("kind") == "deadline":
+        return f"deadline({s.get('obligation')})"
+    return f"search `{s.get('query', '')}`"
+
+
 def describe(ev: dict) -> str:
     d = ev.get("detail") or {}
     node = ev["node"]
@@ -66,7 +78,7 @@ def describe(ev: dict) -> str:
     if node == "planner":
         tag = " (replan)" if d.get("replan") else ""
         return f"{len(d.get('subtasks', []))} subtasks{tag}: " + "; ".join(
-            st.get("query", "") for st in d.get("subtasks", []))
+            _step_label(s) for s in d.get("subtasks", []))
     if node == "run_subtask":
         return f"#{d.get('id')} {d.get('kind')} → `{d.get('tool')}`" + (
             f" ❌ {d['error']}" if d.get("error") else "")
@@ -92,23 +104,34 @@ def describe(ev: dict) -> str:
 if go and question:
     steps_box = st.status("Agent running…", expanded=True)
     final: dict | None = None
+    branches: dict[str, int] = {}  # parallel RAG branches, numbered in order of appearance
     with httpx.stream("POST", f"{API_URL}/chat", json={"question": question},
                       timeout=httpx.Timeout(600.0)) as r:
-        for line in r.iter_lines():
+        if r.status_code != 200:
+            r.read()
+            try:
+                msg = r.json().get("detail", r.text)
+            except ValueError:
+                msg = r.text
+            st.error(f"API error {r.status_code}: {msg}")
+        for line in (r.iter_lines() if r.status_code == 200 else []):
             if not line:
                 continue
             ev = json.loads(line)
-            if ev["type"] == "step":
+            if ev.get("type") == "step":
                 llm = ev.get("llm", [])
                 tok = sum(c.get("completion_tokens", 0) for c in llm)
                 meta = f"{ev['ms'] / 1000:.1f}s" + (f" · {len(llm)} LLM call, {tok} tok" if llm else "")
-                indent = "  ↳ " if ev["graph"] == "rag" else ""
+                indent = ""
+                if ev["graph"] == "rag":
+                    b = branches.setdefault(ev.get("branch") or "?", len(branches) + 1)
+                    indent = f"  ↳ [search {b}] "
                 steps_box.markdown(f"{indent}{NODE_LABEL.get(ev['node'], ev['node'])} "
                                    f"<small>({meta})</small><br>{indent}{describe(ev)}",
                                    unsafe_allow_html=True)
-            elif ev["type"] == "final":
+            elif ev.get("type") == "final":
                 final = ev
-            elif ev["type"] == "error":
+            elif ev.get("type") == "error":
                 st.error(ev["error"])
     if final:
         steps_box.update(label=f"Done in {final['latency_s']:.1f}s", state="complete",

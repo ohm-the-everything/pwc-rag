@@ -93,12 +93,10 @@ async def link_amendments(state: RagState) -> dict:
     refs = sorted({p["ref"] for p in passages
                    if p["source"] == "ai_act" and p["doc_type"] in ("article", "annex")})
     found = await asyncio.to_thread(store.amendments_for, refs)
-    # one chunk per amendment point is enough context
-    linked, seen_points = [], set()
-    for a in found:
-        if a.id not in have and a.ref not in seen_points:
-            seen_points.add(a.ref)
-            linked.append(dict(a.to_dict(), linked=True))
+    # every chunk of each amendment point: the operative change can sit in any part
+    # (Omnibus point 38 inserts Art. 99(6a) in its last part)
+    linked = [dict(a.to_dict(), linked=True)
+              for a in sorted(found, key=lambda a: (a.ref, a.id)) if a.id not in have]
     targets = sorted({t for p in passages if p["doc_type"] == "amendment"
                       for t in p.get("amends", []) if t not in refs})
     if targets:
@@ -124,8 +122,9 @@ async def grade(state: RagState) -> dict:
     if mode == "off" or not passages:
         keep, how = list(range(len(passages))), "off"
     elif mode == "reranker":  # cross-encoder score as the relevance judge: no LLM call
+        # no score (reranker disabled for an ablation): nothing to judge by, keep the hit
         keep = [i for i, p in enumerate(passages) if not p.get("linked")
-                and (p.get("rerank_score") or float("-inf")) >= s.rerank_floor]
+                and (p.get("rerank_score") is None or p["rerank_score"] >= s.rerank_floor)]
         how = "reranker"
     else:
         listing = "\n\n".join(f"[{i + 1}] {p['citation']}: {p['text'][:PASSAGE_CHARS]}"
@@ -136,10 +135,15 @@ async def grade(state: RagState) -> dict:
             fallback=Grades(relevant=list(range(1, len(passages) + 1))))
         keep, how = [i - 1 for i in grades.relevant if 1 <= i <= len(passages)], "llm"
     keep_set = set(keep)
-    # an amendment of a kept provision is always relevant: it changes what that text says
-    kept_refs = {passages[i]["ref"] for i in keep_set if not passages[i].get("linked")}
-    keep_set |= {i for i, p in enumerate(passages)
-                 if p.get("linked") and set(p.get("amends", [])) & kept_refs}
+    # Linked passages follow what they are linked to: an amendment of a kept provision
+    # changes what that text says, and the provision a kept amendment changes is the
+    # context needed to read it.
+    kept = [passages[i] for i in keep_set if not passages[i].get("linked")]
+    kept_refs = {p["ref"] for p in kept}
+    amended_by_kept = {t for p in kept for t in p.get("amends", [])}
+    keep_set |= {i for i, p in enumerate(passages) if p.get("linked") and (
+        set(p.get("amends", [])) & kept_refs
+        or (p["doc_type"] != "amendment" and p["ref"] in amended_by_kept))}
     for i, p in enumerate(passages):
         p["relevant"] = i in keep_set
     seen = {p["id"] for p in state.get("relevant", [])}

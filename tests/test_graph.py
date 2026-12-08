@@ -101,6 +101,109 @@ def test_citation_parsing_and_validation():
     cits = main_graph.extract_citations(ans)
     assert cits == ["deadline_calculator", "AI Act Article 99", "AI Act Article 26(2)",
                     "Omnibus Art. 1(40) → Article 113"]
-    labels = {"deadline_calculator", "AI Act Article 99", "AI Act Article 26"}
+    labels = {"deadline_calculator", "AI Act Article 99", "AI Act Article 26"}  # labels only
     assert main_graph.citation_valid("AI Act Article 26(2)", labels)
     assert not main_graph.citation_valid("AI Act Article 260", labels)
+
+
+def test_amount_and_date_matching_is_token_exact():
+    assert not main_graph.mentions_amount("a cap of €160 million", 60_000_000)
+    assert main_graph.mentions_amount("EUR 60 000 000 or", 60_000_000)
+    assert not main_graph.mentions_date("from 12 December 2027", "2027-12-02")
+    assert main_graph.mentions_date("from 2 December 2027.", "2027-12-02")
+
+
+def test_fine_cap_pair_must_match_the_evidence():
+    evidence = ("3. Non-compliance with Article 5 shall be subject to fines of up to "
+                "EUR 35 000 000 or, if the offender is an undertaking, up to 7 % of its turnover. "
+                "4. ... up to EUR 15 000 000 or, if the offender is an undertaking, up to 3 %")
+    known = main_graph.cap_pairs(evidence)
+    assert known == {(35_000_000, 7.0), (15_000_000, 3.0)}
+    wrong = "The maximum fine is **EUR 35,000,000** or **3% of total worldwide turnover**."
+    assert main_graph.cap_pairs(wrong) - known == {(35_000_000, 3.0)}
+    right = "up to €35 million or 7% of worldwide turnover"
+    assert main_graph.cap_pairs(right) <= known
+
+
+def test_citation_paragraph_must_exist_in_the_evidence():
+    labels = {"AI Act Article 26": "1. Deployers shall ...\n2. Deployers shall assign ..."}
+    assert main_graph.citation_valid("AI Act Article 26(2)", labels)
+    assert not main_graph.citation_valid("AI Act Article 26(9)", labels)
+    assert not main_graph.citation_valid("AI Act Article 26 and more", labels)
+
+
+def test_planner_invented_turnover_is_not_used():
+    q = "What is the maximum fine for a prohibited practice?"
+    st = Subtask(kind="fine", violation_type="prohibited_practice",
+                 annual_turnover_eur=1e9, company_size="large")
+    [out] = main_graph.validate_plan([st], q, 4)
+    assert out.kind == "search"
+    q2 = "Our worldwide turnover is EUR 40,000,000. Maximum fine for a prohibited practice?"
+    st2 = Subtask(kind="fine", violation_type="prohibited_practice",
+                  annual_turnover_eur=40_000_000, company_size="large")
+    assert main_graph.validate_plan([st2], q2, 4)[0].kind == "fine"
+
+
+def test_zero_turnover_is_kept():
+    st = Subtask(kind="fine", violation_type="operator_obligation", annual_turnover_eur=0.0,
+                 company_size="sme")
+    assert main_graph.validate_plan([st], "turnover of 0 EUR", 4)[0].annual_turnover_eur == 0.0
+
+
+def test_subtask_identity_uses_arguments():
+    a = Subtask(kind="fine", query="maximum fine", violation_type="prohibited_practice",
+                annual_turnover_eur=1e9, company_size="large")
+    b = a.model_copy(update={"annual_turnover_eur": 2e9})
+    assert main_graph.subtask_key(a) != main_graph.subtask_key(b)
+
+
+async def test_verifier_does_not_accept_with_missing_evidence(monkeypatch):
+    from aiact.graph.state import Verdict
+
+    class Judge:
+        async def structured(self, *a, **k):
+            return Verdict(grounded=True, missing_evidence="the fine part is not covered")
+
+    monkeypatch.setattr(main_graph, "get_llm", lambda: Judge())
+    state = {"question": "q", "answer": "Annex III applies [AI Act Annex III(4)].",
+             "citations": ["AI Act Annex III(4)"], "round": 0,
+             "results": [{"id": 0, "kind": "search", "query": "q", "output": {"passages": [
+                 {"id": "x", "citation": "AI Act Annex III(4)", "title": "", "doc_type": "annex",
+                  "text": "4. Employment"}]}}]}
+    out = await main_graph.verifier(state)
+    assert out["verdict"]["action"] == "replan"
+    assert out["verdict"]["invalid_citations"] == []
+
+
+def test_deadline_kinds_use_the_right_verb():
+    from datetime import date
+
+    from aiact.tools.deadlines import compute_deadline
+    legacy = compute_deadline("transparency_watermarking_legacy", date(2026, 12, 8))
+    assert "must comply by 2 December 2026" in legacy["explanation"]
+    assert legacy["kind"] == "compliance_deadline"
+    hr = compute_deadline("high_risk_annex_iii", date(2026, 12, 8))
+    assert "except Art. 6(5)" in hr["note"] and "applies from 2 December 2027" in hr["explanation"]
+
+
+def test_none_like_verifier_fields_are_blank():
+    for v in ("None", "none", "0", "[]", "", " N/A. ", "null"):
+        assert main_graph._blank_if_none(v) == ""
+    assert main_graph._blank_if_none("the fine part") == "the fine part"
+
+
+async def test_verifier_accepts_when_model_writes_none(monkeypatch):
+    from aiact.graph.state import Verdict
+
+    class Judge:
+        async def structured(self, *a, **k):
+            return Verdict(grounded=True, missing_evidence="None")
+
+    monkeypatch.setattr(main_graph, "get_llm", lambda: Judge())
+    state = {"question": "q", "answer": "For an SME with €40m turnover, 7% is €2.8m [fine_calculator].",
+             "citations": ["fine_calculator"], "round": 0,
+             "results": [{"id": 0, "kind": "fine", "query": "f", "output": {
+                 "max_fine_eur": 2_800_000, "explanation":
+                 "the cap is EUR 35,000,000 or 7% of turnover (EUR 2,800,000), whichever is lower"}}]}
+    out = await main_graph.verifier(state)
+    assert out["verdict"]["action"] == "accept", out["verdict"]

@@ -1,6 +1,9 @@
 # Design: EU AI Act agentic RAG assistant
 
-Status: approved 2026-12-08 (architecture "plan, then execute").
+Status: approved 2026-12-08 09:45 (architecture "plan, then execute"). This is the
+**original design note**, written before implementation. Where the implementation
+diverged, §8 says so. The current behaviour is specified in
+[TECHNICAL_SPEC.md](TECHNICAL_SPEC.md).
 
 ## 1. Problem
 
@@ -142,3 +145,30 @@ per-node / per-LLM-call timings (Ollama `prompt_eval_duration`, `eval_duration`,
 queueing), so the bottleneck is measured, not guessed. Expected: LLM decode
 dominates, and the queue at Ollama dominates under concurrency. Optimisations will
 be measured, e.g. `OLLAMA_NUM_PARALLEL`, merging grade into rerank, caching.
+
+## 8. Design review (Codex, 2026-12-08 ~09:55) and dispositions
+
+After the first modules were written, the design and code were reviewed by OpenAI
+Codex (codex-cli 0.174, read-only sandbox). Its findings, and what we did:
+
+| # | Finding (summary) | Disposition |
+|---|---|---|
+| M1 | The flagship question lacks facts (company size, violation tier); don't guess | **Partly adopted.** The planner fills tool arguments only from stated facts; a fine without a turnover becomes a search (eval q16). Tool outputs name the assumed size ("for a large undertaking"). We do not ask clarifying questions: one-shot API. |
+| M2 | Calculator errors: GPAI explanation cited Art. 99(7); missing Art. 25(2)/(4); non-finite input; application dates vs legacy deadlines; `reference_date` semantics | **Adopted.** Art. 101 wording, `allow_inf_nan=False`, the 25(2)/(4) tier note, a `note` field for legacy rules (Art. 111(1)–(4)), `reference_date` documented as countdown-only. |
+| M3 | Fan-out/retry semantics: narrow typed worker input, stable ids, don't let completion order leak, retry only what failed, RAG subgraph with its own I/O schema | **Adopted.** `SubtaskState` payload for `Send`; ids are stable and results re-sorted before synthesis; replan drops already-executed subtasks; `RagInput`/`RagOutput` schemas; namespaced subgraph streaming to the UI. |
+| M4 | The verifier must check claims, not only citation presence; distinguish missing evidence from wording | **Adopted.** Code checks (valid labels, tool amounts/dates stated) plus an LLM claim check. `replan` (missing evidence) vs `repair` (unsupported wording); on budget exhaustion the unverified claims are listed explicitly. |
+| M5 | Resolve amendments *before* grading; exact lookup for named articles; dedupe; the 50-hit scroll limit | **Adopted.** `link_amendments` runs before `grade` (later bidirectional); `by_refs` exact lookup; one chunk per amendment point; limit 200. |
+| M6 | Prove a clean Docker run, including the container → host Ollama URL | **Adopted.** `host.docker.internal` verified under Colima; Compose with health-checked ordering; dummy mode tested end to end. |
+| S1 | Provision-level chunks (Annex III point 4 merged with point 3); include titles in reranker input | **Adopted.** Annex chunks per top-level point (`Annex III(4)`); reranker input = citation + title + text; parser unit tests. |
+| S2 | Concurrency: embedded Qdrant lock, build into a fresh collection, wait for upload | **Mostly adopted.** Server Qdrant in Compose; embedded mode documented as single-process; `wait=True`. Building into a fresh collection and then swapping is not done (the indexer is a one-shot step before the API starts). |
+| S3 | Eval: freeze the as-of date, provision-level gold, per-question failures, single-shot baseline, identical budgets in ablations | **Adopted.** All of it (see EVAL_JOURNAL.md). |
+| S4 | Load test: concurrency 1/2/4, cold vs warm, first-progress latency, error rates, by route and retry count | **Mostly adopted.** c=1 and c=4, warm (the API warms up at start), first-step latency, per-category and per-subtask breakdowns, retry/revision rates. c=2 dropped for time. |
+| S5 | Cut 9B calls before tuning parallelism; cap output tokens; measure 4B rather than claim | **Adopted.** Token diet and reranker grading (−37% output tokens, 6.2 → 4.7 calls); the 4B claim is labelled unmeasured. |
+| N1/N2 | Compose after the Dockerfile works; open-loop arrival-rate test | Compose done; open-loop test not done (closed-loop only, stated as such). |
+
+### Where the implementation diverged from §2–§7 above
+* The main graph's routing after the verifier has **two** corrective paths (replan,
+  repair), not one.
+* The RAG subgraph order is `retrieve → rerank → link_amendments → grade`, and grading
+  defaults to the cross-encoder threshold (`GRADE_MODE=reranker`), not an LLM call.
+* The eval set has 18 questions (16 in scope + 2 out of scope), not 16.

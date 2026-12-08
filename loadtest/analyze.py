@@ -31,9 +31,33 @@ def pct(xs, p):
     return float(np.percentile(xs, p)) if xs else float("nan")
 
 
+def busy_time(intervals: list[tuple[float, float]]) -> float:
+    """Length of the union of [start, end) intervals: wall time with >= 1 call in flight."""
+    total, cur_s, cur_e = 0.0, None, None
+    for s_, e_ in sorted(intervals):
+        if cur_e is None or s_ > cur_e:
+            if cur_e is not None:
+                total += cur_e - cur_s
+            cur_s, cur_e = s_, e_
+        else:
+            cur_e = max(cur_e, e_)
+    return total + ((cur_e - cur_s) if cur_e is not None else 0.0)
+
+
+def llm_wall_s(r: dict) -> float:
+    """Wall-clock seconds this request spent waiting for >= 1 LLM call. Parallel subtasks
+    overlap, so summing call latencies would double-count."""
+    calls = [c for e in r["trace"] for c in e.get("llm", [])]
+    if calls and all(c.get("started_at") for c in calls):
+        return busy_time([(c["started_at"], c["started_at"] + c["latency_s"]) for c in calls])
+    return sum(c["latency_s"] for c in calls)  # older runs without start times
+
+
 def analyse(tag: str) -> dict:
     rows, meta = load(tag)
     ok = [r for r in rows if r["ok"]]
+    if not ok:
+        return {"tag": tag, **meta, "ok": 0, "errors": len(rows), "_lat": [], "_rows": []}
     lat = [r["latency_s"] for r in ok]
     full = [r for r in ok if r.get("in_scope")]
 
@@ -49,13 +73,14 @@ def analyse(tag: str) -> dict:
                 for k in ("latency_s", "prompt_eval_s", "eval_s", "load_s", "overhead_s",
                           "prompt_tokens", "completion_tokens"):
                     d[k] += c.get(k, 0) or 0
-    llm_total = sum(d["latency_s"] for d in llm.values())
+    llm_total = sum(d["latency_s"] for d in llm.values())  # call-seconds (work), may overlap
     prefill = sum(d["prompt_eval_s"] for d in llm.values())
     decode = sum(d["eval_s"] for d in llm.values())
     overhead = sum(d["overhead_s"] for d in llm.values())
-    # wall time per request not spent waiting for the LLM (retrieval, rerank, tools, glue)
-    req_llm = [sum(c["latency_s"] for e in r["trace"] for c in e.get("llm", [])) for r in ok]
-    non_llm = [r["server_latency_s"] - x for r, x in zip(ok, req_llm, strict=True)]
+    # wall time per request with an LLM call in flight (union of intervals), and the rest:
+    # retrieval, rerank, tools, graph glue
+    req_llm = [llm_wall_s(r) for r in ok]
+    non_llm = [max(r["server_latency_s"] - x, 0.0) for r, x in zip(ok, req_llm, strict=True)]
     return {
         "tag": tag, **meta, "ok": len(ok), "errors": len(rows) - len(ok),
         "p50": pct(lat, 50), "p90": pct(lat, 90), "p95": pct(lat, 95), "p99": pct(lat, 99),
@@ -64,7 +89,9 @@ def analyse(tag: str) -> dict:
         "full_p50": pct([r["latency_s"] for r in full], 50),
         "refused_p50": pct([r["latency_s"] for r in ok if r.get("in_scope") is False], 50),
         "llm_calls_per_req": sum(d["calls"] for d in llm.values()) / max(len(ok), 1),
-        "llm_share_of_server_time": llm_total / max(sum(r["server_latency_s"] for r in ok), 1e-9),
+        # share of request wall time with an LLM call in flight (overlap counted once)
+        "llm_share_of_server_time": sum(req_llm) / max(sum(r["server_latency_s"] for r in ok), 1e-9),
+        "llm_call_s_per_req": llm_total / len(ok),
         "prefill_s": prefill, "decode_s": decode, "llm_overhead_s": overhead,
         "llm_total_s": llm_total, "non_llm_p50_s": pct(non_llm, 50),
         "decode_tok_per_s": sum(d["completion_tokens"] for d in llm.values()) / max(decode, 1e-9),
@@ -85,6 +112,9 @@ def charts(results: list[dict]) -> list[str]:
     files = []
     # 1) latency CDF per run
     fig, ax = plt.subplots(figsize=(7, 4))
+    results = [r for r in results if r["ok"]]
+    if not results:
+        return files
     for r in results:
         xs = np.sort(r["_lat"])
         ax.plot(xs, np.linspace(0, 1, len(xs)), label=f"{r['tag']} (c={r['concurrency']})")
@@ -125,17 +155,22 @@ def charts(results: list[dict]) -> list[str]:
 
 def report(results: list[dict]) -> str:
     lines = ["# Load test results", "",
-             "| run | conc. | n | errors | p50 s | p90 s | p95 s | p99 s | max s | first step p50 s | throughput q/min | LLM calls/req |",
+             "| run | conc. | n | errors | p50 s | p90 s | p95 s | p99 s | max s | first step p50 s | throughput q/min (ok) | LLM calls/req |",
              "|---|---|---|---|---|---|---|---|---|---|---|---|"]
+    bad = [r for r in results if not r["ok"]]
+    results = [r for r in results if r["ok"]]
+    lines += [f"| {r['tag']} | {r['concurrency']} | {r['n']} | {r['errors']} | all failed |||||||| " for r in bad]
     for r in results:
         lines.append(f"| {r['tag']} | {r['concurrency']} | {r['n']} | {r['errors']} | {r['p50']:.1f} | "
                      f"{r['p90']:.1f} | {r['p95']:.1f} | {r['p99']:.1f} | {r['max']:.1f} | "
                      f"{r['first_step_p50']:.1f} | {r['throughput_qpm']:.2f} | {r['llm_calls_per_req']:.1f} |")
-    lines += ["", "| run | LLM share of server time | decode s/req | prefill s/req | queue+HTTP s/req | non-LLM p50 s | decode tok/s | prefill tok/s | RAG retry rate | revision rate |",
-              "|---|---|---|---|---|---|---|---|---|---|"]
+    lines += ["", "LLM wall share = share of request time with >= 1 LLM call in flight (parallel "
+              "calls counted once). The per-request seconds below are summed call-seconds (work).",
+              "", "| run | LLM wall share | LLM call-s/req | decode s/req | prefill s/req | queue+HTTP s/req | non-LLM p50 s | decode tok/s | prefill tok/s | RAG retry rate | revision rate |",
+              "|---|---|---|---|---|---|---|---|---|---|---|"]
     for r in results:
         n = r["ok"]
-        lines.append(f"| {r['tag']} | {r['llm_share_of_server_time']:.1%} | {r['decode_s'] / n:.1f} | "
+        lines.append(f"| {r['tag']} | {r['llm_share_of_server_time']:.1%} | {r['llm_call_s_per_req']:.1f} | {r['decode_s'] / n:.1f} | "
                      f"{r['prefill_s'] / n:.1f} | {r['llm_overhead_s'] / n:.1f} | {r['non_llm_p50_s']:.2f} | "
                      f"{r['decode_tok_per_s']:.0f} | {r['prefill_tok_per_s']:.0f} | "
                      f"{r['rag_retry_rate']:.0%} | {r['revision_rate']:.0%} |")

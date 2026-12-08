@@ -44,3 +44,10 @@ def test_chunks_bounded_and_footnotes_stripped():
 def test_normalise_flattens_table_rows():
     md = "|     |     |\n| --- | --- |\n| (a) | prohibitions of certain AI practices; |"
     assert normalise_lines(md) == ["(a) prohibitions of certain AI practices;"]
+
+
+def test_chunk_ids_are_unique_and_annex_sections_disambiguated():
+    ids = [x.id for x in CORPUS]
+    assert len(ids) == len(set(ids))
+    assert by_citation("AI Act Annex VIII Sec. B(1)")[0].text.startswith("Section B")
+    assert by_citation("AI Act Annex III(4)")  # unsectioned annexes keep plain citations

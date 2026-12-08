@@ -7,3 +7,4 @@ data/qdrant/
 *.pyc
 .DS_Store
 *.pdf
+data/models/

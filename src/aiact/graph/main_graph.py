@@ -37,8 +37,11 @@ from aiact.tools.deadlines import SCHEDULE, deadline_calculator
 from aiact.tools.fines import fine_calculator
 
 MAX_PASSAGES_PER_SEARCH = 4
-MAX_LINKED_PER_SEARCH = 3  # linked amendments / base articles
-EVIDENCE_CHARS = 1100
+MAX_LINKED_PER_SEARCH = 4  # linked amendments / base articles
+# Whole chunks (<= 1500 chars by construction). Truncating at 1100 once cut the inserted
+# Art. 99(6a) out of the evidence and made the verifier reject a correct SMC answer (q04).
+# Prefill is cheap here (~1000 tok/s vs ~35 tok/s decode), so full text costs little.
+EVIDENCE_CHARS = 1600
 TOOL_LABELS = {"fine": "fine_calculator", "deadline": "deadline_calculator"}
 OBLIGATION_MENU = "\n".join(f"  {k}: {v[2]}" for k, v in SCHEDULE.items())
 
@@ -79,6 +82,23 @@ def parse_turnover(text: str) -> float | None:
     return None
 
 
+def turnover_stated(question: str, value: float) -> bool:
+    """Did the question state this turnover? Guards against a planner-invented figure."""
+    digits = re.sub(r"(?<=\d)[ ,.\u00a0\u202f](?=\d{3})", "", question)
+    return f"{value:.0f}" in digits or any(
+        f"{value / scale:g}" in question.replace(",", ".") for scale in (1e6, 1e9, 1e3))
+
+
+def subtask_key(st: Subtask | dict) -> str:
+    """Identity of a unit of work: a search by its query, a tool call by its arguments."""
+    d = st if isinstance(st, dict) else st.model_dump()
+    if d.get("kind") == "search":
+        return "search:" + (d.get("query") or "").lower().strip()
+    args = {k: d.get(k) for k in ("violation_type", "annual_turnover_eur", "company_size",
+                                  "obligation") if d.get(k) is not None}
+    return f"{d.get('kind')}:" + json.dumps(args, sort_keys=True)
+
+
 def validate_plan(subtasks: list[Subtask], question: str, max_n: int) -> list[Subtask]:
     """Repair what a small model gets wrong: tool calls with missing arguments become
     searches; duplicates are dropped; an empty plan becomes one search."""
@@ -86,14 +106,18 @@ def validate_plan(subtasks: list[Subtask], question: str, max_n: int) -> list[Su
     seen: set[str] = set()
     for st in subtasks:
         if st.kind == "fine":
-            st.annual_turnover_eur = st.annual_turnover_eur or parse_turnover(question)
+            parsed = parse_turnover(question)
+            if parsed is not None:  # a figure in the question wins over the model's reading
+                st.annual_turnover_eur = parsed
+            elif st.annual_turnover_eur is not None and not turnover_stated(
+                    question, st.annual_turnover_eur):
+                st.annual_turnover_eur = None  # invented by the planner: don't compute with it
             st.company_size = st.company_size or "large"
-            if not st.violation_type or not st.annual_turnover_eur:
+            if not st.violation_type or st.annual_turnover_eur is None:
                 st = Subtask(kind="search", query=st.query or question)
         elif st.kind == "deadline" and st.obligation not in SCHEDULE:
             st = Subtask(kind="search", query=st.query or question)
-        key = (st.query.lower().strip() if st.kind == "search" else
-               json.dumps(st.model_dump(exclude={"query"}), sort_keys=True))
+        key = subtask_key(st)
         if key and key not in seen:
             seen.add(key)
             out.append(st)
@@ -107,8 +131,9 @@ async def planner(state: AgentState) -> dict:
     user = f"Question: {state['question']}"
     verdict = state.get("verdict") or {}
     replanning = verdict.get("action") == "replan"
+    succeeded = [r for r in state.get("results", []) if not r.get("error")]
     if replanning:
-        done = [f"{r['kind']}: {r['query']}" for r in state.get("results", [])]
+        done = [f"{r['kind']}: {r['query']}" for r in succeeded]
         user += "\n\n" + prompts.REPLAN.format(feedback=verdict.get("missing_evidence", ""),
                                                done="; ".join(done))
     plan = await get_llm().structured(
@@ -116,8 +141,11 @@ async def planner(state: AgentState) -> dict:
         fallback=Plan(subtasks=[SearchStep(kind="search", query=state["question"])]))
     subtasks = validate_plan(plan.to_subtasks(), state["question"], s.max_subtasks)
     if replanning:  # only new work: never re-run a subtask that already succeeded
-        done_keys = {(r["kind"], r["query"].lower()) for r in state.get("results", [])}
-        subtasks = [t for t in subtasks if (t.kind, t.query.lower()) not in done_keys] or subtasks
+        done_keys = {r["key"] for r in succeeded if r.get("key")}
+        subtasks = [t for t in subtasks if subtask_key(t) not in done_keys]
+        if not subtasks:  # nothing new planned: search for what the verifier said is missing
+            gap = (verdict.get("missing_evidence") or state["question"])[:300]
+            subtasks = [Subtask(kind="search", query=gap)]
     return {"plan": [st.model_dump() for st in subtasks],
             "_detail": {"replan": replanning,
                         "subtasks": [st.model_dump(exclude_none=True) for st in subtasks]}}
@@ -140,7 +168,8 @@ def fan_out(state: AgentState) -> list[Send]:
 @traced("run_subtask")
 async def run_subtask(state: SubtaskState, config: RunnableConfig) -> dict:
     st = Subtask(**state["subtask"])
-    result = {"id": state["id"], "round": state["round"], "kind": st.kind, "query": st.query}
+    result = {"id": state["id"], "round": state["round"], "kind": st.kind, "query": st.query,
+              "key": subtask_key(st), "args": st.model_dump(exclude_none=True)}
     trace: list = []
     try:
         if st.kind == "fine":
@@ -180,17 +209,31 @@ def extract_citations(answer: str) -> list[str]:
     return list(dict.fromkeys(out))
 
 
-def citation_valid(cited: str, labels: set[str]) -> bool:
-    """Exact label, or a paragraph-level refinement of one ('AI Act Article 26(2)')."""
-    return cited in labels or any(cited.startswith(lab + "(") for lab in labels)
+_REFINEMENT = re.compile(r"^\((\d+[a-z]?)\)(?:\([a-z0-9]+\))*(?:,? (?:first|second|third) "
+                         r"subparagraph)?$")
+
+
+def citation_valid(cited: str, labels: set[str] | dict[str, str]) -> bool:
+    """Exact label, or a paragraph refinement of one ('AI Act Article 26(2)'). When the
+    evidence texts are given (label -> text), the paragraph must exist in that text."""
+    if cited in labels:
+        return True
+    for lab in labels:
+        if cited.startswith(lab + "(") and (m := _REFINEMENT.match(cited[len(lab):])):
+            if not isinstance(labels, dict):
+                return True
+            if re.search(rf"(?:^|\n){re.escape(m[1])}\.\s", labels[lab]):
+                return True
+    return False
 
 
 # --------------------------------------------------------------------------- synthesize
 
 
-def build_evidence(results: list[dict]) -> tuple[str, set[str]]:
-    """Render subtask results as labelled evidence blocks; return text and valid labels."""
-    blocks, labels, seen = [], set(), set()
+def build_evidence(results: list[dict]) -> tuple[str, dict[str, str]]:
+    """Render subtask results as labelled evidence blocks. Returns the text and the valid
+    labels, each mapped to the evidence text shown under it."""
+    blocks, labels, seen = [], {}, set()
     for r in sorted(results, key=lambda r: r["id"]):
         if r.get("error"):
             blocks.append(f"(subtask '{r['query']}' failed: {r['error']})")
@@ -198,8 +241,9 @@ def build_evidence(results: list[dict]) -> tuple[str, set[str]]:
         out = r.get("output", {})
         if r["kind"] in TOOL_LABELS:
             label = TOOL_LABELS[r["kind"]]
-            labels.add(label)
-            blocks.append(f"[{label}] {out.get('explanation', json.dumps(out))}")
+            text = out.get("explanation", json.dumps(out))
+            labels[label] = labels.get(label, "") + "\n" + text
+            blocks.append(f"[{label}] {text}")
             continue
         passages = out.get("passages", [])
         base = [p for p in passages if not p.get("linked")][:MAX_PASSAGES_PER_SEARCH]
@@ -208,7 +252,7 @@ def build_evidence(results: list[dict]) -> tuple[str, set[str]]:
             if p["id"] in seen:
                 continue
             seen.add(p["id"])
-            labels.add(p["citation"])
+            labels[p["citation"]] = labels.get(p["citation"], "") + "\n" + p["text"][:EVIDENCE_CHARS]
             title = f" ({p['title']})" if p.get("title") and p["doc_type"] != "amendment" else ""
             weak = " (low relevance)" if p.get("weak") else ""
             blocks.append(f"[{p['citation']}]{title}{weak}\n{p['text'][:EVIDENCE_CHARS]}")
@@ -243,20 +287,55 @@ def _norm(text: str) -> str:
     return re.sub(r"[\s\u00a0\u202f]+", " ", text.lower())
 
 
+def _has(t: str, form: str) -> bool:
+    """`form` occurs in `t` as a whole token: '60 million' must not match '160 million'."""
+    return re.search(rf"(?<![\w.,]){re.escape(form)}(?![\w]|[.,]\d)", t) is not None
+
+
+def amounts_in(text: str) -> set[float]:
+    """Every euro amount written in the text, normalised to a number:
+    'EUR 35 000 000', '€35,000,000', '35 million', '€35m', '1.5 billion', '€2bn'."""
+    t = _norm(text)
+    t = re.sub(r"(?<=\d)[ ,](?=\d{3}(?!\d))", "", t)  # 35 000 000 / 35,000,000 -> 35000000
+    out = set()
+    for m in re.finditer(r"(\d+(?:\.\d+)?)\s*(billion|bn|million|m|mn)?(?![\w%])", t):
+        scale = {"billion": 1e9, "bn": 1e9, "million": 1e6, "m": 1e6, "mn": 1e6}.get(m[2] or "", 1)
+        out.add(round(float(m[1]) * scale, 2))
+    return out
+
+
 def mentions_amount(text: str, eur: float) -> bool:
-    """'60,000,000', '60 000 000', '60 million', '€60m', '60.0 million' all count."""
-    t = _norm(text).replace(" 000", ",000")
-    m = eur / 1e6
-    forms = {f"{eur:,.0f}", f"{m:g} million", f"{m:g}m", f"{m:g} m", f"{m:.1f} million"}
-    if eur >= 1e9:
-        forms |= {f"{eur / 1e9:g} billion", f"{eur / 1e9:g}bn"}
-    return any(f in t for f in forms)
+    """'60,000,000', '60 000 000', '60 million', '€60m', '60.0 million' all count;
+    '160 million' does not."""
+    return round(eur, 2) in amounts_in(text)
 
 
 def mentions_date(text: str, iso: str) -> bool:
     d, t = date.fromisoformat(iso), _norm(text)
     forms = {iso, f"{d:%-d %B %Y}", f"{d:%-d %b %Y}", f"{d:%B %-d, %Y}", f"{d:%-d.%-m.%Y}"}
-    return any(f.lower() in t for f in forms)
+    return any(_has(t, f.lower()) for f in forms)
+
+
+_CAP_PAIR = re.compile(r"((?:eur|€)\s*[\d][\d ,.]*(?:\s*(?:million|billion|m|bn))?)"
+                       r"[^.\n%]{0,90}?(\d+(?:\.\d+)?)\s?%")
+
+
+def cap_pairs(text: str) -> set[tuple[float, float]]:
+    """Fine caps written as '<EUR amount> ... or <n>%' -> {(amount, n)}."""
+    out = set()
+    for m in _CAP_PAIR.finditer(_norm(text)):
+        amounts = amounts_in(m[1])
+        if amounts:
+            out.add((max(amounts), float(m[2])))
+    return out
+
+
+_NONE_LIKE = re.compile(r"^\W*(none|null|n/?a|nil|nothing|no|0|\[\]|-|empty)?\W*$", re.I)
+
+
+def _blank_if_none(text: str) -> str:
+    """The model writes 'None', '0' or '[]' into a field it was told to leave empty."""
+    return "" if _NONE_LIKE.match(text or "") else text
 
 
 @traced("verifier")
@@ -273,8 +352,18 @@ async def verifier(state: AgentState) -> dict:
     problems: list[str] = []
     if invalid:
         problems.append(f"citations not in evidence: {', '.join(invalid)}")
-    if not cited and labels:
+    if not labels:
+        problems.append("no evidence was retrieved")
+    elif not cited:
         problems.append("answer has no citations")
+    # a fine cap stated as 'EUR X or n%' must be a pair the evidence states (q16: 35m or 3%)
+    # (only amounts the evidence states as caps are compared: "EUR 40m turnover ... 7%" is
+    # a turnover, not a cap)
+    known = cap_pairs(evidence)
+    cap_amounts = {a for a, _ in known}
+    for amount, pct in sorted(cap_pairs(answer) - known):
+        if amount in cap_amounts:
+            problems.append(f"fine cap 'EUR {amount:,.0f} or {pct:g}%' does not match the evidence")
     for r in results:  # tool figures must survive into the answer unchanged
         out = r.get("output") or {}
         if r["kind"] == "fine" and out and not mentions_amount(answer, out["max_fine_eur"]):
@@ -282,13 +371,22 @@ async def verifier(state: AgentState) -> dict:
         if r["kind"] == "deadline" and out and not mentions_date(answer, out["applies_from"]):
             problems.append(f"date {out['applies_from']} not stated")
 
-    verdict = await get_llm().structured(  # on invalid output, rely on the code checks
+    verdict = await get_llm().structured(
         prompts.VERIFIER,
         f"QUESTION:\n{state['question']}\n\nEVIDENCE:\n{evidence}\n\nANSWER:\n{answer}", Verdict,
-        ctx={"answer": answer, "evidence": evidence}, fallback=Verdict(grounded=True))
+        ctx={"answer": answer, "evidence": evidence}, fallback=None)
+    llm_checked = verdict is not None  # invalid output twice: only the code checks ran
+    verdict = verdict or Verdict(grounded=True)
     v = verdict.model_dump()
+    v["llm_checked"] = llm_checked
+    v["missing_evidence"] = _blank_if_none(v["missing_evidence"])
+    v["unsupported_claims"] = [c for c in v["unsupported_claims"] if _blank_if_none(c)]
+    v["invalid_citations"] = invalid
+    v["code_problems"] = problems
     v["unsupported_claims"] = v["unsupported_claims"] + problems
-    v["grounded"] = v["grounded"] and not problems
+    # the model's flags count even when it also says grounded=true
+    v["grounded"] = (v["grounded"] and not v["unsupported_claims"]
+                     and not v["missing_evidence"].strip())
 
     rnd = state.get("round", 0)
     if v["grounded"]:
@@ -307,6 +405,9 @@ async def verifier(state: AgentState) -> dict:
         issues = "; ".join(v["unsupported_claims"]) or v["missing_evidence"] or "unspecified"
         update["answer"] = (answer + "\n\n> ⚠️ Not every statement above could be verified "
                             f"against the sources: {issues}")
+    elif not llm_checked:
+        update["answer"] = (answer + "\n\n> ℹ️ The automatic claim check was unavailable for "
+                            "this answer; citations and tool figures were checked.")
     return update
 
 

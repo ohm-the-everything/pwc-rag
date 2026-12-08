@@ -43,6 +43,7 @@ class Chunk:
     amends: list[str] = field(default_factory=list)  # for omnibus amendments
     part: int = 0
     point: str = ""  # top-level annex point, e.g. "4" for Annex III point 4
+    section: str = ""  # annex section ("A" in Annex VIII Section A); numbering restarts per section
 
     @property
     def citation(self) -> str:
@@ -51,7 +52,8 @@ class Chunk:
             target = f" → {', '.join(self.amends)}" if self.amends else ""
             return f"{short} Art. 1({self.ref.split()[-1]}){target}"
         if self.point:
-            return f"{short} {self.ref}({self.point})"
+            sec = f" Sec. {self.section}" if self.section else ""
+            return f"{short} {self.ref}{sec}({self.point})"
         return f"{short} {self.ref}"
 
     def to_payload(self) -> dict:
@@ -64,7 +66,7 @@ class Chunk:
         """Text used for embedding: header + body, so titles help retrieval."""
         head = f"{SOURCE_LABEL[self.source]} — {self.ref}"
         if self.point:
-            head += f" point {self.point}"
+            head += f" section {self.section} point {self.point}" if self.section else f" point {self.point}"
         if self.title:
             head += f": {self.title}"
         if self.amends:
@@ -157,34 +159,46 @@ def _split(lines: list[str], max_chars: int = MAX_CHARS) -> list[str]:
 
 def _emit(chunks: list[Chunk], *, source: str, doc_type: str, ref: str, title: str,
           body: list[str], chapter: str = "", amends: list[str] | None = None,
-          point: str = "") -> None:
-    slug = re.sub(r"\W+", "-", f"{ref} {point}".lower()).strip("-")
+          point: str = "", section: str = "") -> None:
+    slug = re.sub(r"\W+", "-", f"{ref} {section} {point}".lower()).strip("-")
     for i, text in enumerate(_split(body)):
         chunks.append(Chunk(
             id=f"{source}:{slug}:{i}", source=source, doc_type=doc_type, ref=ref,
             title=title, text=text, chapter=chapter, amends=list(amends or []), part=i,
-            point=point,
+            point=point, section=section,
         ))
 
 
 _TOP_POINT = re.compile(r"^(\d+)\.\s")
+_ANNEX_SECTION = re.compile(r"^Section ([A-Z]|\d+)\b")
 
 
 def _emit_annex(chunks: list[Chunk], ref: str, title: str, body: list[str]) -> None:
-    """One chunk group per top-level annex point, so 'Annex III point 4' is citable."""
-    groups: list[tuple[str, list[str]]] = [("", [])]
+    """One chunk group per top-level annex point, so 'Annex III point 4' is citable.
+    Some annexes restart point numbering per section (Annex VIII Sections A-C), so the
+    section is part of the identity: 'Annex VIII Sec. B(1)'."""
+    groups: list[list] = [["", "", []]]  # [section, point, lines]
+    section, pending = "", []
     for line in body:
-        if m := _TOP_POINT.match(line):
-            groups.append((m[1], [line]))
+        if m := _ANNEX_SECTION.match(line):
+            section = m[1]
+            pending.append(line)  # the heading travels with the section's first point
+        elif m := _TOP_POINT.match(line):
+            groups.append([section, m[1], pending + [line]])
+            pending = []
+        elif pending:
+            pending.append(line)
         else:
-            groups[-1][1].append(line)
-    if len(groups) > 1 and groups[0][1]:  # intro text: keep it with the first point
-        intro = groups.pop(0)[1]
-        groups[0] = (groups[0][0], intro + groups[0][1])
-    for point, lines in groups:
+            groups[-1][2].append(line)
+    if pending:
+        groups[-1][2].extend(pending)
+    if len(groups) > 1 and groups[0][2]:  # intro text: keep it with the first point
+        groups[1][2] = groups[0][2] + groups[1][2]
+        groups.pop(0)
+    for sec, point, lines in groups:
         if lines:
             _emit(chunks, source=AI_ACT, doc_type="annex", ref=ref, title=title, body=lines,
-                  point=point)
+                  point=point, section=sec)
 
 
 # --------------------------------------------------------------------------- AI Act

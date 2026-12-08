@@ -2,6 +2,10 @@
 
 The Omnibus (Reg. 2026/1744, in force 27 July 2026) moved several dates. A model's
 training data predates it, so dates come from this table, never from the LLM.
+
+Two kinds of date are distinguished: an *application date* (Art. 113: the rules apply
+from that day) and a *compliance deadline* (Art. 111: existing systems must comply by
+that day). The explanation wording follows the kind.
 """
 
 from __future__ import annotations
@@ -30,65 +34,80 @@ Obligation = Literal[
     "general_application",
 ]
 
-# Caveats the answer must carry for legacy (already-on-the-market) systems.
+# Caveats the answer must carry.
 NOTES: dict[str, str] = {
     "high_risk_annex_iii": (
-        "Systems placed on the market before this date are covered only if significantly "
-        "changed in design afterwards (Art. 111(2)); legacy systems used by public "
-        "authorities must comply by 2 August 2030. Art. 6(5) is excluded from the deferral."),
+        "The deferred date covers Chapter III Sections 1-3 except Art. 6(5). High-risk systems "
+        "placed on the market or put into service before this date are covered only if "
+        "significantly changed in design afterwards (Art. 111(2)); providers and deployers of "
+        "such systems intended to be used by public authorities must comply by 2 August 2030."),
     "high_risk_annex_i": (
-        "Same legacy rule as Annex III systems (Art. 111(2), significant design change)."),
+        "The deferred date covers Chapter III Sections 1-3 except Art. 6(5). The same legacy "
+        "rule applies as for Annex III systems (Art. 111(2), significant design change)."),
     "large_scale_it_systems": (
-        "Applies to AI components of Annex X systems placed on the market before 2 August 2027."),
-    "gpai_models_legacy": "A compliance deadline for existing models, not an application date.",
+        "AI components of Annex X systems placed on the market or put into service before "
+        "2 August 2027 must be brought into compliance by this date."),
+    "gpai_models_legacy": "Providers of these existing models must comply by this date.",
     "transparency_watermarking_legacy": (
-        "A compliance deadline for systems already on the market, not an application date."),
+        "Providers of these existing generative systems must comply with Art. 50(2) by this date."),
+    "ai_literacy": (
+        "Art. 4 applied from this date; the Omnibus (Art. 1(5)) replaced its wording from "
+        "27 July 2026, turning it into an obligation to support AI literacy measures."),
+    "governance_and_penalties": (
+        "Chapter XII applies from this date except Art. 101 (Commission fines on GPAI "
+        "providers), which applies from 2 August 2026."),
 }
 
-# obligation -> (applies_from, original date if the Omnibus changed it, description, basis)
-SCHEDULE: dict[str, tuple[date, date | None, str, str]] = {
-    "ai_literacy": (date(2025, 2, 2), None,
-                    "AI literacy (Art. 4; replaced by Omnibus Art. 1(5))",
-                    "Art. 113(a) AI Act"),
+# obligation -> (date, original date if the Omnibus changed it, description, basis, kind)
+# kind: "applies" = application date (Art. 113); "deadline" = compliance deadline (Art. 111)
+SCHEDULE: dict[str, tuple[date, date | None, str, str, str]] = {
+    "ai_literacy": (date(2025, 2, 2), None, "AI literacy (Art. 4)", "Art. 113(a) AI Act",
+                    "applies"),
     "prohibited_practices": (date(2025, 2, 2), None, "Prohibited AI practices (Art. 5(1)(a)-(h))",
-                             "Art. 113(a) AI Act"),
+                             "Art. 113(a) AI Act", "applies"),
     "prohibited_intimate_imagery_csam": (
         date(2026, 12, 2), None,
-        "New prohibitions on non-consensual intimate imagery and CSAM (Art. 5(1)(ba),(bb))",
-        "Art. 113(a) as amended by Omnibus Art. 1(40)"),
-    "gpai_models": (date(2025, 8, 2), None, "Obligations for general-purpose AI model providers (Chapter V)",
-                    "Art. 113(b) AI Act"),
+        "New prohibitions on non-consensual intimate imagery and CSAM (Art. 5(1)(ba),(bb), "
+        "Art. 5(1a),(1b))",
+        "Art. 113(a) as amended by Omnibus Art. 1(40)", "applies"),
+    "gpai_models": (date(2025, 8, 2), None,
+                    "Obligations for general-purpose AI model providers (Chapter V)",
+                    "Art. 113(b) AI Act", "applies"),
     "gpai_models_legacy": (date(2027, 8, 2), None,
-                           "GPAI models placed on the market before 2 Aug 2025",
-                           "Art. 111(3) AI Act"),
+                           "GPAI models placed on the market before 2 August 2025",
+                           "Art. 111(3) AI Act", "deadline"),
     "gpai_fines": (date(2026, 8, 2), None, "Commission fines on GPAI providers (Art. 101)",
-                   "Art. 113 (general date; Art. 101 excluded from point (b))"),
+                   "Art. 113 (general date; Art. 101 is excepted from point (b))", "applies"),
     "governance_and_penalties": (date(2025, 8, 2), None,
-                                 "Governance (Chapter VII) and penalties (Chapter XII)",
-                                 "Art. 113(b) AI Act"),
-    "notified_bodies": (date(2025, 8, 2), None, "Notifying authorities and notified bodies (Chapter III Section 4)",
-                        "Art. 113(b) AI Act"),
+                                 "Governance (Chapter VII) and penalties (Chapter XII, except Art. 101)",
+                                 "Art. 113(b) AI Act", "applies"),
+    "notified_bodies": (date(2025, 8, 2), None,
+                        "Notifying authorities and notified bodies (Chapter III Section 4)",
+                        "Art. 113(b) AI Act", "applies"),
     "transparency": (date(2026, 8, 2), None, "Transparency obligations (Art. 50)",
-                     "Art. 113 AI Act (general date of application)"),
+                     "Art. 113 AI Act (general date of application)", "applies"),
     "transparency_watermarking_legacy": (
         date(2026, 12, 2), None,
-        "Art. 50(2) marking of synthetic content for generative systems placed on the market before 2 Aug 2026",
-        "Art. 111(4), inserted by Omnibus Art. 1(39)"),
+        "Art. 50(2) marking of synthetic content by generative systems placed on the market "
+        "before 2 August 2026",
+        "Art. 111(4), added by Omnibus Art. 1(39)", "deadline"),
     "high_risk_annex_iii": (date(2027, 12, 2), date(2026, 8, 2),
-                            "High-risk AI systems under Art. 6(2) and Annex III (stand-alone)",
-                            "Art. 113(c)(i) as amended by Omnibus Art. 1(40)"),
+                            "High-risk rules (Chapter III Sections 1-3) for AI systems classified "
+                            "under Art. 6(2) and Annex III",
+                            "Art. 113(c)(i) as amended by Omnibus Art. 1(40)", "applies"),
     "high_risk_annex_i": (date(2028, 8, 2), date(2027, 8, 2),
-                          "High-risk AI systems under Art. 6(1) and Annex I (product safety components)",
-                          "Art. 113(c)(ii) as amended by Omnibus Art. 1(40)"),
+                          "High-risk rules (Chapter III Sections 1-3) for AI systems classified "
+                          "under Art. 6(1) and Annex I (product safety components)",
+                          "Art. 113(c)(ii) as amended by Omnibus Art. 1(40)", "applies"),
     "high_risk_legacy_public_authorities": (
         date(2030, 8, 2), None,
-        "Legacy high-risk systems used by public authorities",
-        "Art. 111(2) AI Act (as replaced by Omnibus Art. 1(39))"),
+        "Existing high-risk AI systems intended to be used by public authorities",
+        "Art. 111(2) AI Act (as replaced by Omnibus Art. 1(39))", "deadline"),
     "large_scale_it_systems": (date(2030, 12, 31), None,
                                "AI components of large-scale EU IT systems (Annex X)",
-                               "Art. 111(1) AI Act"),
+                               "Art. 111(1) AI Act", "deadline"),
     "general_application": (date(2026, 8, 2), None, "General date of application of the AI Act",
-                            "Art. 113 AI Act"),
+                            "Art. 113 AI Act", "applies"),
 }
 
 
@@ -107,23 +126,29 @@ def deadline_calculator(obligation: Obligation, reference_date: date | None = No
 
 
 def compute_deadline(obligation: Obligation, reference_date: date | None = None) -> dict:
-    applies_from, original, what, basis = SCHEDULE[obligation]
+    when, original, what, basis, kind = SCHEDULE[obligation]
     ref = reference_date or date.today()
-    days = (applies_from - ref).days
-    status = "already applies" if days <= 0 else f"applies in {days} days"
+    days = (when - ref).days
+    if kind == "applies":
+        status = "already applies" if days <= 0 else f"applies in {days} days"
+        verb = "applies from"
+    else:
+        status = "deadline passed" if days < 0 else f"{days} days left to comply"
+        verb = "must comply by"
     changed = (f" The Omnibus postponed this from {original:%-d %B %Y}." if original else "")
+    note = NOTES.get(obligation)
     return {
         "obligation": obligation,
         "description": what,
-        "applies_from": applies_from.isoformat(),
+        "kind": "application_date" if kind == "applies" else "compliance_deadline",
+        "applies_from": when.isoformat(),
         "original_date": original.isoformat() if original else None,
         "changed_by_omnibus": original is not None,
         "reference_date": ref.isoformat(),
         "days_remaining": max(days, 0),
         "status": status,
         "legal_basis": basis,
-        "note": NOTES.get(obligation),
-        "explanation": f"{what}: applies from {applies_from:%-d %B %Y} ({status} as of "
-                       f"{ref:%-d %B %Y}).{changed} Basis: {basis}."
-                       + (f" Note: {NOTES[obligation]}" if obligation in NOTES else ""),
+        "note": note,
+        "explanation": f"{what}: {verb} {when:%-d %B %Y} ({status} as of {ref:%-d %B %Y})."
+                       f"{changed} Basis: {basis}." + (f" Note: {note}" if note else ""),
     }

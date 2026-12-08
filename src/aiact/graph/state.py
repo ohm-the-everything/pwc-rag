@@ -39,8 +39,10 @@ class SearchStep(BaseModel):
 class FineStep(BaseModel):
     kind: Literal["fine"]
     violation_type: ViolationType
-    annual_turnover_eur: float
-    company_size: CompanySize
+    # Optional on purpose: a missing figure must not invalidate the whole plan (and its
+    # valid sibling steps). validate_plan turns a fine step without a turnover into a search.
+    annual_turnover_eur: float | None = None
+    company_size: CompanySize | None = None
 
 
 class DeadlineStep(BaseModel):

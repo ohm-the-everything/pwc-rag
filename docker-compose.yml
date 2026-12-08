@@ -1,6 +1,8 @@
 # docker compose up --build            -> uses Ollama running on the host (recommended on macOS: GPU)
 # LLM_BACKEND=dummy docker compose up  -> no LLM needed at all
 # docker compose --profile ollama up   -> Ollama in a container too (CPU only; slow)
+#                                         see docs/USER_GUIDE.md section 4 for the steps
+# Ports are published on 127.0.0.1 only: the API and Qdrant have no authentication.
 
 x-app: &app
   build: .
@@ -19,7 +21,7 @@ services:
   qdrant:
     image: qdrant/qdrant:v1.16.3
     volumes: [qdrant_data:/qdrant/storage]
-    ports: ["6333:6333"]
+    ports: ["127.0.0.1:6333:6333"]
     healthcheck:
       test: ["CMD-SHELL", "bash -c ':> /dev/tcp/127.0.0.1/6333' || exit 1"]
       interval: 3s
@@ -34,7 +36,7 @@ services:
 
   api:
     <<: *app
-    ports: ["8000:8000"]
+    ports: ["127.0.0.1:8000:8000"]
     depends_on:
       indexer: {condition: service_completed_successfully}
     healthcheck:
@@ -47,15 +49,15 @@ services:
     command: ["streamlit", "run", "ui/app.py", "--server.address=0.0.0.0", "--server.port=8501"]
     environment:
       API_URL: http://api:8000
-    ports: ["8501:8501"]
+    ports: ["127.0.0.1:8501:8501"]
     depends_on:
       api: {condition: service_healthy}
 
   ollama:
     profiles: ["ollama"]
-    image: ollama/ollama:latest
+    image: ollama/ollama:0.40.21  # same version as the host install used for the results
     volumes: [ollama_models:/root/.ollama]
-    ports: ["11434:11434"]
+    ports: ["127.0.0.1:11434:11434"]
 
 volumes:
   qdrant_data:

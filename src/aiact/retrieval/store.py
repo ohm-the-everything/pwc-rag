@@ -3,6 +3,8 @@ then reranked by a cross-encoder. All models are ONNX via fastembed (no PyTorch)
 
 from __future__ import annotations
 
+import hashlib
+import json
 import threading
 import time
 from dataclasses import dataclass
@@ -69,27 +71,51 @@ class Store:
     def reranker(self) -> TextCrossEncoder:
         return TextCrossEncoder(self.s.rerank_model, cache_dir=self.s.fastembed_cache)
 
+    def count(self) -> int:
+        with self._lock:
+            return self.client.count(self.s.collection).count
+
     def warmup(self) -> None:
         self.search("warm up", k=1)
         if self.s.use_reranker:
             list(self.reranker.rerank("warm up", ["text"]))
 
     # -- indexing ----------------------------------------------------------------------
-    def build(self, chunks: list[Chunk], batch: int = 64) -> None:
+    def fingerprint(self, chunks: list[Chunk]) -> str:
+        """Identity of an index: corpus content, chunk payloads and embedding models."""
+        h = hashlib.sha256(f"{self.s.dense_model}|{self.s.sparse_model}".encode())
+        for c in chunks:
+            h.update(json.dumps(c.to_payload(), sort_keys=True).encode())
+            h.update(c.embed_text().encode())
+        return h.hexdigest()[:12]
+
+    def live_collection(self) -> str | None:
+        """The physical collection the alias points to (None if there is no alias)."""
+        for a in self.client.get_aliases().aliases:
+            if a.alias_name == self.s.collection:
+                return a.collection_name
+        return None
+
+    def build(self, chunks: list[Chunk], batch: int = 64) -> str:
+        """Index into a new collection '<name>_<fingerprint>', then switch the alias
+        '<name>' to it in one step: readers never see a half-built index, and a failed
+        build leaves the previous one serving. Old versions are removed afterwards."""
+        fp = self.fingerprint(chunks)
+        target = f"{self.s.collection}_{fp}"
         texts = [c.embed_text() for c in chunks]
         t0 = time.perf_counter()
         dense = list(self.dense.embed(texts, batch_size=batch))
         sparse = list(self.sparse.embed(texts, batch_size=batch))
         dim = len(dense[0])
-        if self.client.collection_exists(self.s.collection):
-            self.client.delete_collection(self.s.collection)
+        if self.client.collection_exists(target):
+            self.client.delete_collection(target)
         self.client.create_collection(
-            self.s.collection,
+            target,
             vectors_config={DENSE: models.VectorParams(size=dim, distance=models.Distance.COSINE)},
             sparse_vectors_config={SPARSE: models.SparseVectorParams(modifier=models.Modifier.IDF)},
         )
         for field in ("source", "doc_type", "ref", "amends"):
-            self.client.create_payload_index(self.s.collection, field, "keyword")
+            self.client.create_payload_index(target, field, "keyword")
         points = [
             models.PointStruct(
                 id=i,
@@ -100,8 +126,26 @@ class Store:
             )
             for i, (c, d, sp) in enumerate(zip(chunks, dense, sparse, strict=True))
         ]
-        self.client.upload_points(self.s.collection, points, batch_size=256, wait=True)
-        print(f"indexed {len(points)} chunks (dim={dim}) in {time.perf_counter() - t0:.1f}s")
+        self.client.upload_points(target, points, batch_size=256, wait=True)
+        if self.client.count(target).count != len(points):
+            raise RuntimeError(f"index build incomplete: {target}")
+        old = self.live_collection()
+        ops: list = []
+        if old:
+            ops.append(models.DeleteAliasOperation(
+                delete_alias=models.DeleteAlias(alias_name=self.s.collection)))
+        elif self.client.collection_exists(self.s.collection):
+            # pre-alias layout: a real collection holds the name; it must go first
+            self.client.delete_collection(self.s.collection)
+        ops.append(models.CreateAliasOperation(create_alias=models.CreateAlias(
+            collection_name=target, alias_name=self.s.collection)))
+        self.client.update_collection_aliases(change_aliases_operations=ops)
+        for c in self.client.get_collections().collections:  # drop superseded versions
+            if c.name.startswith(self.s.collection + "_") and c.name != target:
+                self.client.delete_collection(c.name)
+        print(f"indexed {len(points)} chunks (dim={dim}) into {target} "
+              f"in {time.perf_counter() - t0:.1f}s")
+        return target
 
     # -- search ------------------------------------------------------------------------
     def search(self, query: str, k: int | None = None, mode: str = "hybrid",

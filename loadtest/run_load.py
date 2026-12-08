@@ -16,6 +16,7 @@ import asyncio
 import json
 import random
 import time
+from datetime import datetime
 from pathlib import Path
 
 import httpx
@@ -69,10 +70,13 @@ MIX = {"multi_part": 0.3, "lookup": 0.3, "tool": 0.15, "omnibus": 0.15, "out_of_
 
 
 def make_queries(n: int, seed: int) -> list[dict]:
-    rng = random.Random(seed)
-    cats = rng.choices(list(MIX), weights=list(MIX.values()), k=n)
+    """Query i depends only on (seed, i), so the first 50 of a 100-query run are exactly
+    the 50-query run. Templates repeat by design (realistic for an FAQ-like assistant);
+    the number of distinct prompts is reported in the run's meta file."""
     out = []
-    for i, cat in enumerate(cats):
+    for i in range(n):
+        rng = random.Random(f"{seed}:{i}")
+        cat = rng.choices(list(MIX), weights=list(MIX.values()))[0]
         sys_, _ = rng.choice(SYSTEMS)
         q = rng.choice(TEMPLATES[cat]).format(sys=sys_, to=rng.choice(TURNOVERS),
                                               size=rng.choice(SIZES))
@@ -98,7 +102,8 @@ async def one(client: httpx.AsyncClient, url: str, q: dict, today: str, t_start:
                                server_latency_s=ev["latency_s"], in_scope=ev["in_scope"],
                                action=(ev.get("verdict") or {}).get("action"),
                                rounds=ev.get("round", 0),
-                               n_subtasks=len(ev.get("plan", [])), trace=ev["trace"],
+                               # every executed subtask, all rounds (plan holds the last round only)
+                               n_subtasks=len(ev.get("results", [])), trace=ev["trace"],
                                rag_retries=sum((r.get("output") or {}).get("retries", 0)
                                                for r in ev.get("results", [])))
                 elif ev["type"] == "error":
@@ -107,15 +112,21 @@ async def one(client: httpx.AsyncClient, url: str, q: dict, today: str, t_start:
         rec.update(ok=False, error=f"{type(e).__name__}: {e}", latency_s=time.perf_counter() - t0)
     if not rec.setdefault("ok", False):
         rec.setdefault("error", "stream ended without a final event")
+        rec.setdefault("latency_s", time.perf_counter() - t0)
     return rec
 
 
-async def run(url: str, queries: list[dict], concurrency: int, today: str, out_path: Path) -> None:
+async def run(url: str, queries: list[dict], concurrency: int, today: str, out_path: Path,
+              extra_meta: dict) -> None:
     sem = asyncio.Semaphore(concurrency)
     t_start = time.perf_counter()
     done = 0
     limits = httpx.Limits(max_connections=concurrency + 2)
     async with httpx.AsyncClient(timeout=httpx.Timeout(900.0), limits=limits) as client:
+        try:
+            health = (await client.get(f"{url}/health")).json()
+        except Exception as e:
+            health = {"error": str(e)}
         with out_path.open("w") as f:
             async def worker(q):
                 nonlocal done
@@ -131,8 +142,14 @@ async def run(url: str, queries: list[dict], concurrency: int, today: str, out_p
                       flush=True)
             await asyncio.gather(*(worker(q) for q in queries))
     wall = time.perf_counter() - t_start
-    meta = {"concurrency": concurrency, "n": len(queries), "wall_s": wall,
-            "throughput_qpm": len(queries) / wall * 60}
+    rows = [json.loads(line) for line in out_path.read_text().splitlines() if line]
+    n_ok = sum(r["ok"] for r in rows)
+    meta = {"concurrency": concurrency, "n": len(queries), "ok": n_ok, "wall_s": wall,
+            "attempted_qpm": len(queries) / wall * 60, "throughput_qpm": n_ok / wall * 60,
+            "distinct_prompts": len({q["question"] for q in queries}),
+            "started_at": datetime.fromtimestamp(time.time() - wall).astimezone()
+            .isoformat(timespec="seconds"),
+            "server": health, **extra_meta}
     out_path.with_suffix(".meta.json").write_text(json.dumps(meta, indent=2))
     print(json.dumps(meta))
 
@@ -145,10 +162,12 @@ def main() -> None:
     ap.add_argument("--seed", type=int, default=7)
     ap.add_argument("--today", default="2026-12-08")
     ap.add_argument("--tag", required=True)
+    ap.add_argument("--note", default="", help="free text stored in the meta, e.g. Ollama slots")
     a = ap.parse_args()
     OUT.mkdir(exist_ok=True)
     queries = make_queries(a.n, a.seed)
-    asyncio.run(run(a.url, queries, a.concurrency, a.today, OUT / f"{a.tag}.jsonl"))
+    asyncio.run(run(a.url, queries, a.concurrency, a.today, OUT / f"{a.tag}.jsonl",
+                    {"seed": a.seed, "today": a.today, "mix": MIX, "note": a.note}))
 
 
 if __name__ == "__main__":

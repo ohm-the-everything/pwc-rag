@@ -29,6 +29,8 @@ _DEADLINE = [
     (r"intimate|csam|child sexual|nudif", "prohibited_intimate_imagery_csam"),
     (r"literacy", "ai_literacy"),
     (r"prohibit", "prohibited_practices"),
+    (r"(gpai|general[- ]purpose).*(20(1\d|2[0-4])|placed on the market before|already on the market)",
+     "gpai_models_legacy"),
     (r"gpai|general[- ]purpose", "gpai_models"),
     (r"watermark|synthetic|mark", "transparency_watermarking_legacy"),
     (r"transparen|chatbot|deepfake", "transparency"),
@@ -57,8 +59,9 @@ def respond(schema: type[BaseModel], ctx: dict, user: str) -> BaseModel:
     if schema is Plan:
         subtasks: list = [SearchStep(kind="search", query=q)]
         if re.search(r"fine|penalt|how much", q, re.I) and (t := parse_turnover(q)):
-            size = "sme" if re.search(r"\bsme\b|start-?up|small", q, re.I) else (
-                "smc" if re.search(r"\bsmc\b|mid-?cap", q, re.I) else "large")
+            # SMC first: "small mid-cap" must not match the SME rule's "small"
+            size = "smc" if re.search(r"\bsmc\b|mid-?cap", q, re.I) else (
+                "sme" if re.search(r"\bsme\b|start-?up|small", q, re.I) else "large")
             subtasks.append(FineStep(kind="fine",
                                      violation_type=_first(_VIOLATION, q, "operator_obligation"),
                                      annual_turnover_eur=t, company_size=size))

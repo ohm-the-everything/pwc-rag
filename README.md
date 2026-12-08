@@ -9,6 +9,19 @@ Everything runs locally on an open-weight model (`qwen3.5:9b` via Ollama), with 
 
 > Prototype for a take-home assignment. Not legal advice.
 
+**Documentation**
+
+| Document | Contents |
+|---|---|
+| this README | problem, architecture, design rationale, results summary, quick start |
+| [docs/USER_GUIDE.md](docs/USER_GUIDE.md) | install and run (native / Docker / dummy), UI walkthrough, API, configuration, troubleshooting |
+| [docs/TECHNICAL_SPEC.md](docs/TECHNICAL_SPEC.md) | components, data pipeline, state and node contracts, tools, API contract, config reference, failure handling |
+| [docs/TECHNOLOGIES.md](docs/TECHNOLOGIES.md) | every technology used, alternatives considered, trade-offs taken |
+| [docs/EVAL_JOURNAL.md](docs/EVAL_JOURNAL.md) | timed journal of all evaluation runs and the changes each one triggered |
+| [docs/LOADTEST.md](docs/LOADTEST.md) | load-test method, latency results, bottleneck analysis, optimisations |
+| [docs/DESIGN.md](docs/DESIGN.md) | the original design note and the external design review |
+| [docs/REVIEW.md](docs/REVIEW.md) | final independent review of code and docs, and how each finding was handled |
+
 ---
 
 ## 1. Problem and goal
@@ -106,13 +119,18 @@ prohibited practices"). People need a fast first answer that is **cited and chec
   and one per Omnibus amendment point, tagged with `amends=["Article 99"]`. The
   `link_amendments` node is a metadata join, so the grader and the synthesizer always see
   the amended rule next to the 2024 text.
+* **Relevance gate = cross-encoder, not LLM.** The RAG `grade` node keeps passages
+  above a reranker threshold and only calls the LLM to *rewrite* the query when
+  retrieval is weak. The evaluation showed that LLM grading cost 1.5 extra calls per
+  question and gave *worse* answers (75% vs 94% fully correct). See the eval journal.
 * **Hybrid retrieval + rerank.** Legal text mixes exact terms (article numbers, "Annex
   III", "deployer") with paraphrase. Dense `bge-small-en-v1.5` + BM25 sparse vectors
   are fused with RRF in Qdrant, and an `ms-marco-MiniLM-L-6-v2` cross-encoder reranks
   the top 20 down to 5. Queries that name a provision ("Article 50") also get an exact
   metadata lookup. All models are ONNX via fastembed: no PyTorch, small image.
-* **Corrective loops with budgets.** RAG: 1 query rewrite. Main: 1 revision (replan *or*
-  repair). Worst-case cost is bounded, which matters for the load test.
+* **Corrective loops with budgets.** RAG: 1 query rewrite. Main: 1 revision (replan
+  when evidence is *missing*, repair when the wording is *unsupported*). Worst-case cost
+  is bounded, which matters for the load test.
 * **Verifier = code + LLM.** Code checks that every cited label exists in the evidence,
   that there is at least one citation, and that tool amounts and dates appear unchanged.
   The LLM checks claim support. When the budget is spent, the answer goes out with an
@@ -127,7 +145,7 @@ prohibited practices"). People need a fast first answer that is **cited and chec
 
 | Option | Why not / trade-off |
 |---|---|
-| qwen3.5:4b / 2b | Faster (smaller decode cost per token), but expected to plan and grade multi-part legal questions less reliably (see §6 for a measured comparison) |
+| qwen3.5:4b / 2b | Faster (smaller decode cost per token), but expected to plan and grade multi-part legal questions less reliably; not measured here (a next step) |
 | qwen3.5:27b, gemma4 27b | Better reasoning, but needs 17–20 GB, which doesn't fit next to Docker in 16 GB |
 | Paid API models | Not allowed by the brief |
 | LLM inside Docker | Docker on macOS has no GPU access; CPU inference of a 9B model is about 10× slower |
@@ -136,12 +154,75 @@ Thinking mode is disabled (`reasoning=False`): it multiplies decode tokens, and 
 call here is a narrow structured decision. Output is capped per call type (400 tokens
 for structured calls, 700 for the answer).
 
-## 3. Repository layout
+## 3. Results
+
+### Functional evaluation (18 questions, gold-labelled)
+
+`eval/questions.yaml` has 16 in-scope questions (lookups, multi-part, fines, deadlines,
+Omnibus-specific, one with missing facts) and 2 out-of-scope traps. Each has gold
+provisions, expected tool calls with arguments, and required facts. Metrics are computed
+per node and end to end (`eval/run_eval.py`). The final configuration compared with
+two controls on the same questions, model and retriever:
+
+| | single-shot RAG | agent, LLM grading | **agent (final)** |
+|---|---|---|---|
+| questions fully correct | 50% | 75% | **94%** |
+| required facts covered | 62% | 86% | **98%** |
+| out-of-scope refused | 0/2 | 2/2 | **2/2** |
+| gold provisions in evidence / cited | 0.72 / 0.72 | 0.75 / 0.62 | **0.94 / 0.84** |
+| tool selection P / R, arguments exact | – | 0.92 / 1.00, 1.00 | 0.94 / 1.00, 1.00 |
+| answers with invalid citations | 0% | 0% | 0% |
+| LLM calls / question | 1.0 | 6.2 | 4.7 |
+| latency p50 / max (sequential) | 7.0 s / 13.4 s | 15.0 s / 45.4 s | 14.3 s / 40.9 s |
+
+* **Single-shot RAG**, with the same retriever and model, invented a 10% fine rate,
+  missed every Omnibus date change and has no scope check.
+* **The agent's value** comes from decomposition plus deterministic tools (fines and
+  dates are exact in every run) and amendment linking.
+
+**How we got there.** Seven runs over one morning took the agent from 62% to 94% fully
+correct and cut p50 latency by 28%. Each change was driven by a failure the eval
+exposed: JSON truncation, an under-described tool enum, retrieval drift, citation-format
+false alarms, and an LLM grader that hurt more than it helped. The full timed record,
+with the reasoning behind each change, is in [docs/EVAL_JOURNAL.md](docs/EVAL_JOURNAL.md).
+
+**Retrieval ablation (node level, raw questions):** dense recall@5 0.72 / MRR 0.52;
+BM25 0.75 / 0.53; hybrid RRF 0.72 / **0.62**; hybrid + rerank + links **0.78** / 0.58.
+
+### Load test and bottleneck
+
+See [docs/LOADTEST.md](docs/LOADTEST.md) for the full method, tables and charts.
+
+LOADTEST_SUMMARY
+
+## 4. Quick start
+
+```bash
+# native (macOS, Apple Silicon): best performance
+brew install uv ollama && brew services start ollama && ollama pull qwen3.5:9b
+uv sync --all-extras
+uv run python -m aiact.ingest.build_index
+uv run uvicorn aiact.api.server:app --port 8000 &
+uv run streamlit run ui/app.py                      # http://localhost:8501
+
+# Docker Compose (Ollama on the host; Colima or Docker Desktop)
+docker compose up --build                           # UI http://localhost:8501, API :8000
+
+# no model at all
+LLM_BACKEND=dummy docker compose up --build
+
+# tests (no model, no index needed)
+uv run pytest
+```
+
+Details, the other modes, and troubleshooting: [docs/USER_GUIDE.md](docs/USER_GUIDE.md).
+
+## 5. Repository layout
 
 ```
 src/aiact/
   config.py               settings (env vars)
-  llm.py                  Ollama / dummy LLM, per-call timing + token stats
+  llm.py                  Ollama / dummy LLM; JSON-schema output, retry + fallback, per-call stats
   ingest/parse.py         EUR-Lex text → structure-aware, citable chunks
   ingest/build_index.py   embeddings → Qdrant (dense + BM25 sparse)
   retrieval/store.py      hybrid search, rerank, amendment join, exact lookup
@@ -153,9 +234,25 @@ src/aiact/
   graph/prompts.py, tracing.py, dummy_rules.py
   api/server.py           FastAPI, NDJSON streaming of node events
 ui/app.py                 Streamlit UI
-eval/                     questions.yaml (18 gold-labelled), run_eval.py
-loadtest/                 run_load.py (closed-loop), analyze.py (report + charts)
+eval/                     questions.yaml, run_eval.py, compare.py, calibrate_grading.py, results/
+loadtest/                 run_load.py, analyze.py, run_all.sh, results/
 tests/                    parser, tools, graph paths (dummy LLM, fake store)
 data/raw/                 the two regulations as fetched from EUR-Lex (Markdown)
-docs/DESIGN.md            design notes
+docs/                     user guide, technical spec, technologies, eval journal, load test, design, review
 ```
+
+## 6. Limitations and next steps
+
+* **Evaluation size:** 16 in-scope questions written by one person. Differences between
+  variants are directional, not statistically significant. Next: an independently
+  written set of 50+ questions, and LLM-as-judge plus human scoring of claim support.
+* **Long enumerations:** Art. 5 spans 4 chunks, and lists can come back incomplete
+  (eval q02). Next: neighbour-chunk expansion.
+* **Throughput:** with one Ollama slot, requests queue at the model. See the load-test
+  recommendations.
+* **Law as code:** fine and date rules are hand-encoded and need review when the law
+  changes. Next: generate the tool tables from the consolidated text, with tests.
+* **No multi-turn memory or authentication.** The graph accepts a checkpointer for
+  conversation state, but it is not wired in.
+* **Smaller model for cheap steps:** route the guard (and the rewriter) to `qwen3.5:4b` and
+  measure the effect on quality and latency.

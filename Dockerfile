@@ -1,5 +1,6 @@
 # One image for the indexer, the API and the UI (different commands in docker-compose).
-FROM python:3.12-slim AS base
+# Tags are pinned to minor versions; uv.lock pins every Python package exactly.
+FROM python:3.12.16-slim AS base
 
 ENV PYTHONUNBUFFERED=1 \
     UV_COMPILE_BYTECODE=1 \

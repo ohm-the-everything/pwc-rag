@@ -45,6 +45,11 @@ class FineResult(BaseModel):
     explanation: str
 
 
+def eur(x: float) -> str:
+    """'EUR 24,000,000' or 'EUR 1,234.56': cents only when there are any."""
+    return f"EUR {x:,.0f}" if float(x).is_integer() else f"EUR {x:,.2f}"
+
+
 def compute_fine(violation_type: ViolationType, annual_turnover_eur: float,
                  company_size: CompanySize = "large") -> FineResult:
     tier = TIERS[violation_type]
@@ -65,13 +70,15 @@ def compute_fine(violation_type: ViolationType, annual_turnover_eur: float,
         note = " The Omnibus SMC relief (Art. 99(6a)) covers only paragraphs 4 and 5, not Art. 5 breaches."
     if violation_type == "gpai_provider" and company_size != "large":
         note = " Art. 101 has no SME/SMC reduction."
-    factors = ("Art. 101(1) and the Commission's assessment" if violation_type == "gpai_provider"
+    factors = ("the Commission's assessment under Art. 101(1); the cap applies only where the "
+               "Commission finds the provider intentionally or negligently infringed the "
+               "provisions listed there" if violation_type == "gpai_provider"
                else "the Art. 99(7) factors")
     size_label = {"large": "a large undertaking", "sme": "an SME", "smc": "a small mid-cap (SMC)"}
     explanation = (
-        f"For {size_label[company_size]} ({tier['basis']}): the cap is EUR {fixed:,.0f} or "
+        f"For {size_label[company_size]} ({tier['basis']}): the cap is {eur(fixed)} or "
         f"{tier['pct']:.0%} of total worldwide annual turnover for the preceding financial "
-        f"year (EUR {pct_cap:,.0f}), whichever is {rule}: maximum EUR {amount:,.0f}.{note} "
+        f"year ({eur(pct_cap)}), whichever is {rule}: maximum {eur(amount)}.{note} "
         f"This is an upper limit; the actual fine depends on {factors}."
     )
     return FineResult(max_fine_eur=amount, rule=rule, fixed_cap_eur=fixed,

@@ -4,9 +4,18 @@
 #   in_scope       - should the guard accept it?
 #   expected_refs  - provisions that must be in the evidence (citation prefixes)
 #   tools          - expected tool calls with the arguments that matter
-#   facts          - list of any-of groups; every group must match the answer
-#                    (case-insensitive substring; amounts/dates in tolerant formats)
+#   facts          - list of any-of groups; every group must match the answer body
+#                    (case-insensitive substring; "date:"/"eur:" tolerant formats;
+#                    "re:" a regular expression). The verifier's caveat is not scored.
+#   forbidden      - optional regexes; a match is a contradiction (question-specific)
 #   category       - lookup | multi_part | omnibus | fine | deadline | missing_facts | out_of_scope
+#
+# Every answer is also checked for fine caps that contradict Art. 99/101 (e.g. "EUR 35m
+# or 3%"; see eval/run_eval.py). Rubric v2 (8 Dec 2026, after the external review): added
+# the contradiction checks, "re:" facts for q10 and the q08 abstention pattern.
+#
+# NOTE: these 18 questions were used to develop the system (each change was checked
+# against them), so they are a development set, not a held-out test set.
 
 as_of: "2026-12-08"
 questions:
@@ -79,6 +88,7 @@ questions:
     tools:
       - {tool: deadline_calculator, obligation: gpai_models_legacy}
     facts: [["date:2027-08-02"]]
+    forbidden: ["no specific (compliance )?(deadline|date)", "does not (specify|define|set) (a |the )?(specific )?(compliance )?(date|deadline|timeline)"]
 
   - id: q09
     category: lookup
@@ -94,7 +104,7 @@ questions:
     in_scope: true
     expected_refs: ["AI Act Annex III(5)"]
     tools: []
-    facts: [["high-risk"], ["credit"]]
+    facts: [["re:\\b(is|are) (explicitly )?(considered |classified as |deemed |listed as )?(a )?high-risk"], ["credit"]]
 
   - id: q11
     category: omnibus

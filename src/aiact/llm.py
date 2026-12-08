@@ -39,6 +39,8 @@ class CallStats:
     load_s: float = 0.0
     # latency not explained by Ollama's own timings: queueing + HTTP + parsing
     overhead_s: float = 0.0
+    started_at: float = 0.0  # wall clock (time.time()) at request start, for interval unions
+    valid: bool = True  # False: the structured output failed schema validation
 
 
 _calls: contextvars.ContextVar[list[CallStats] | None] = contextvars.ContextVar(
@@ -57,19 +59,25 @@ def _record(stats: CallStats) -> None:
         calls.append(stats)
 
 
+_RAISE = object()
+
+
 class LLM:
     name = "base"
 
     async def structured(self, system: str, user: str, schema: type[T], ctx: dict | None = None,
-                         fallback: T | None = None) -> T:
-        """JSON-schema output; one retry on malformed JSON, then `fallback` if given."""
-        for attempt in (1, 2):
+                         fallback=_RAISE) -> T | None:
+        """JSON-schema output; one retry on malformed JSON, then `fallback` (which may be
+        None) if one is given, else the validation error is raised."""
+        for _ in (1, 2):
             try:
                 return await self._structured(system, user, schema, ctx)
             except ValidationError as e:
                 err = e
-                _record(CallStats("structured", f"{schema.__name__}:invalid#{attempt}", 0.0))
-        if fallback is not None:
+                calls = _calls.get()
+                if calls and calls[-1].schema == schema.__name__:
+                    calls[-1].valid = False  # the call happened; its output was unusable
+        if fallback is not _RAISE:
             return fallback
         raise err
 
@@ -97,7 +105,7 @@ class OllamaLLM(LLM):
         self._schema_models: dict[type, object] = {}
 
     @staticmethod
-    def _stats(kind: str, schema: str, msg, latency: float) -> CallStats:
+    def _stats(kind: str, schema: str, msg, latency: float, started_at: float) -> CallStats:
         md = getattr(msg, "response_metadata", {}) or {}
         ns = 1e-9
         st = CallStats(
@@ -107,6 +115,7 @@ class OllamaLLM(LLM):
             prompt_eval_s=(md.get("prompt_eval_duration", 0) or 0) * ns,
             eval_s=(md.get("eval_duration", 0) or 0) * ns,
             load_s=(md.get("load_duration", 0) or 0) * ns,
+            started_at=started_at,
         )
         st.overhead_s = max(latency - st.prompt_eval_s - st.eval_s - st.load_s, 0.0)
         return st
@@ -115,15 +124,15 @@ class OllamaLLM(LLM):
         model = self._schema_models.get(schema)
         if model is None:
             model = self._schema_models[schema] = self._factory(schema.model_json_schema())
-        t0 = time.perf_counter()
+        wall, t0 = time.time(), time.perf_counter()
         msg = await model.ainvoke([SystemMessage(system), HumanMessage(user)])
-        _record(self._stats("structured", schema.__name__, msg, time.perf_counter() - t0))
+        _record(self._stats("structured", schema.__name__, msg, time.perf_counter() - t0, wall))
         return schema.model_validate_json(msg.content)
 
     async def text(self, system, user, ctx=None):
-        t0 = time.perf_counter()
+        wall, t0 = time.time(), time.perf_counter()
         msg = await self._chat.ainvoke([SystemMessage(system), HumanMessage(user)])
-        _record(self._stats("text", "text", msg, time.perf_counter() - t0))
+        _record(self._stats("text", "text", msg, time.perf_counter() - t0, wall))
         return msg.content.strip()
 
 
