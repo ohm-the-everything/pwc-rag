@@ -1,0 +1,53 @@
+"""Runtime settings, read from environment variables (or a .env file)."""
+
+from functools import lru_cache
+from pathlib import Path
+
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+
+    # LLM
+    llm_backend: str = "ollama"  # "ollama" | "dummy"
+    ollama_base_url: str = "http://localhost:11434"
+    ollama_model: str = "qwen3.5:9b"
+    llm_temperature: float = 0.0
+    llm_num_ctx: int = 8192
+    llm_timeout_s: float = 300.0
+    max_tokens_structured: int = 400
+    max_tokens_text: int = 700
+
+    # Vector store: a server URL, or a local on-disk path (embedded mode)
+    qdrant_url: str | None = None
+    qdrant_path: str = str(ROOT / "data" / "qdrant")
+    collection: str = "aiact"
+
+    # Retrieval models (ONNX via fastembed, no PyTorch)
+    dense_model: str = "BAAI/bge-small-en-v1.5"
+    sparse_model: str = "Qdrant/bm25"
+    rerank_model: str = "Xenova/ms-marco-MiniLM-L-6-v2"
+    fastembed_cache: str | None = None
+
+    # Agent behaviour
+    retrieve_k: int = 20
+    rerank_k: int = 5
+    min_relevant: int = 2
+    max_rag_retries: int = 1
+    max_revisions: int = 1  # corrective loops after the verifier (replan or repair)
+    max_subtasks: int = 4
+    use_reranker: bool = True
+    grade_mode: str = "llm"  # llm | adaptive | off
+    rerank_accept: float = 3.0  # adaptive: reranker logit counted as "confident"
+    rerank_floor: float = 0.0  # adaptive: minimum logit to keep a passage
+    today: str | None = None  # freeze "today" (ISO date) for reproducible evaluation
+
+    raw_dir: Path = ROOT / "data" / "raw"
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()

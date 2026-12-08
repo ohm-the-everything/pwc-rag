@@ -1,0 +1,329 @@
+"""Structure-aware parsing of the EUR-Lex texts into citable chunks.
+
+The EUR-Lex HTML (stored as Markdown in data/raw/) encodes list items as small tables
+and uses non-breaking spaces in headings. We normalise that first, then walk the
+document as a state machine: recitals -> chapters/sections/articles -> annexes for the
+AI Act; recitals -> numbered amendment points -> other articles for the Omnibus.
+Chunks follow the legal structure (article / paragraph / annex point / amendment), so
+every retrieved passage maps to a precise citation.
+"""
+
+from __future__ import annotations
+
+import re
+from dataclasses import asdict, dataclass, field
+from pathlib import Path
+
+MAX_CHARS = 1500
+
+AI_ACT = "ai_act"
+OMNIBUS = "omnibus"
+SOURCE_LABEL = {AI_ACT: "AI Act (Reg. 2024/1689)", OMNIBUS: "Digital Omnibus (Reg. 2026/1744)"}
+
+_FOOTNOTE = re.compile(r"\[\((?:\*?\d+)\)\]\([^)]*\)|\[\(\*\d+\)\]\([^)]*\)")
+_LINK = re.compile(r"\[([^\]]*)\]\([^)]*\)")
+_RECITAL = re.compile(r"^\((\d+)\)\s+(.*)")
+_ARTICLE = re.compile(r"^Article (\d+[a-z]?)$")
+_CHAPTER = re.compile(r"^CHAPTER ([IVXL]+)$")
+_SECTION = re.compile(r"^SECTION (\d+)$")
+_ANNEX = re.compile(r"^ANNEX ([IVXL]+)$")
+_PARA = re.compile(r"^\d+[a-z]?\.\s")
+_REF = re.compile(r"\b(Article \d+[a-z]?|Annex [IVXL]+)\b", re.IGNORECASE)
+
+
+@dataclass
+class Chunk:
+    id: str
+    source: str  # ai_act | omnibus
+    doc_type: str  # article | annex | recital | amendment
+    ref: str  # "Article 6", "Annex III", "Recital 53", "Amendment 40"
+    title: str
+    text: str
+    chapter: str = ""
+    amends: list[str] = field(default_factory=list)  # for omnibus amendments
+    part: int = 0
+    point: str = ""  # top-level annex point, e.g. "4" for Annex III point 4
+
+    @property
+    def citation(self) -> str:
+        short = "AI Act" if self.source == AI_ACT else "Omnibus"
+        if self.doc_type == "amendment":
+            target = f" → {', '.join(self.amends)}" if self.amends else ""
+            return f"{short} Art. 1({self.ref.split()[-1]}){target}"
+        if self.point:
+            return f"{short} {self.ref}({self.point})"
+        return f"{short} {self.ref}"
+
+    def to_payload(self) -> dict:
+        d = asdict(self)
+        d["citation"] = self.citation
+        d["source_label"] = SOURCE_LABEL[self.source]
+        return d
+
+    def embed_text(self) -> str:
+        """Text used for embedding: header + body, so titles help retrieval."""
+        head = f"{SOURCE_LABEL[self.source]} — {self.ref}"
+        if self.point:
+            head += f" point {self.point}"
+        if self.title:
+            head += f": {self.title}"
+        if self.amends:
+            head += f" (amends {', '.join(self.amends)})"
+        return f"{head}\n{self.text}"
+
+
+# --------------------------------------------------------------------------- normalise
+
+
+def normalise_lines(markdown: str) -> list[str]:
+    """Flatten EUR-Lex table rows to plain lines and strip links/footnotes."""
+    out: list[str] = []
+    for raw in markdown.replace("\xa0", " ").splitlines():
+        line = raw.strip()
+        if not line or set(line) <= set("|- *"):
+            continue
+        line = _FOOTNOTE.sub("", line)
+        line = _LINK.sub(r"\1", line)
+        if line.startswith("|"):
+            cells = [c.strip() for c in line.strip("|").split("|")]
+            line = " ".join(c for c in cells if c)
+        for part in line.replace("<br>", "\n").split("\n"):
+            part = re.sub(r"\s+", " ", part).strip()
+            if part and part not in {";", "; |", "\\`"}:
+                out.append(part.rstrip("`").strip())
+    return [line for line in out if line]
+
+
+# --------------------------------------------------------------------------- splitting
+
+
+def _split_long_line(line: str, max_chars: int) -> list[str]:
+    """Break a single over-long line (e.g. a long recital) at sentence boundaries."""
+    if len(line) <= max_chars:
+        return [line]
+    pieces, buf = [], ""
+    for sentence in re.split(r"(?<=[.;])\s+", line):
+        if buf and len(buf) + len(sentence) > max_chars:
+            pieces.append(buf)
+            buf = ""
+        buf = f"{buf} {sentence}".strip()
+    if buf:
+        pieces.append(buf)
+    return pieces
+
+
+def _canonical_ref(ref: str) -> str:
+    kind, num = ref.split(maxsplit=1)
+    if kind.lower() == "annex":
+        return f"Annex {num.upper()}"
+    return f"Article {num.lower()}"
+
+
+def _split(lines: list[str], max_chars: int = MAX_CHARS) -> list[str]:
+    """Pack lines into chunks <= max_chars, preferring breaks at numbered paragraphs."""
+    lines = [piece for line in lines for piece in _split_long_line(line, max_chars)]
+    units: list[list[str]] = []
+    for line in lines:
+        if not units or _PARA.match(line):
+            units.append([line])
+        else:
+            units[-1].append(line)
+
+    chunks: list[str] = []
+    buf: list[str] = []
+
+    def flush() -> None:
+        if buf:
+            chunks.append("\n".join(buf))
+            buf.clear()
+
+    for unit in units:
+        unit_text = "\n".join(unit)
+        if len(unit_text) > max_chars:  # oversized paragraph: split on its lines
+            flush()
+            for line in unit:
+                if buf and len("\n".join(buf)) + len(line) > max_chars:
+                    flush()
+                buf.append(line)
+            flush()
+        elif buf and len("\n".join(buf)) + len(unit_text) > max_chars:
+            flush()
+            buf.extend(unit)
+        else:
+            buf.extend(unit)
+    flush()
+    return chunks
+
+
+def _emit(chunks: list[Chunk], *, source: str, doc_type: str, ref: str, title: str,
+          body: list[str], chapter: str = "", amends: list[str] | None = None,
+          point: str = "") -> None:
+    slug = re.sub(r"\W+", "-", f"{ref} {point}".lower()).strip("-")
+    for i, text in enumerate(_split(body)):
+        chunks.append(Chunk(
+            id=f"{source}:{slug}:{i}", source=source, doc_type=doc_type, ref=ref,
+            title=title, text=text, chapter=chapter, amends=list(amends or []), part=i,
+            point=point,
+        ))
+
+
+_TOP_POINT = re.compile(r"^(\d+)\.\s")
+
+
+def _emit_annex(chunks: list[Chunk], ref: str, title: str, body: list[str]) -> None:
+    """One chunk group per top-level annex point, so 'Annex III point 4' is citable."""
+    groups: list[tuple[str, list[str]]] = [("", [])]
+    for line in body:
+        if m := _TOP_POINT.match(line):
+            groups.append((m[1], [line]))
+        else:
+            groups[-1][1].append(line)
+    if len(groups) > 1 and groups[0][1]:  # intro text: keep it with the first point
+        intro = groups.pop(0)[1]
+        groups[0] = (groups[0][0], intro + groups[0][1])
+    for point, lines in groups:
+        if lines:
+            _emit(chunks, source=AI_ACT, doc_type="annex", ref=ref, title=title, body=lines,
+                  point=point)
+
+
+# --------------------------------------------------------------------------- AI Act
+
+
+def parse_ai_act(markdown: str) -> list[Chunk]:
+    lines = normalise_lines(markdown)
+    chunks: list[Chunk] = []
+
+    start = next(i for i, ln in enumerate(lines) if ln.startswith("HAVE ADOPTED"))
+    end = next(i for i, ln in enumerate(lines) if ln.startswith("Done at Brussels"))
+    _parse_recitals(lines[:start], AI_ACT, chunks)
+
+    # Body: chapters, sections, articles
+    chapter = section = ctx = ""
+    ref = title = ""
+    body: list[str] = []
+    i = start + 1
+    while i < end:
+        line = lines[i]
+        if m := _CHAPTER.match(line):
+            chapter, section = f"Chapter {m[1]} — {lines[i + 1]}", ""
+            i += 2
+            continue
+        if m := _SECTION.match(line):
+            section = f"Section {m[1]} — {lines[i + 1]}"
+            i += 2
+            continue
+        if m := _ARTICLE.match(line):
+            if ref:
+                _emit(chunks, source=AI_ACT, doc_type="article", ref=ref, title=title,
+                      body=body, chapter=ctx)
+            ref, title, body = f"Article {m[1]}", lines[i + 1], []
+            ctx = " / ".join(x for x in (chapter, section) if x)
+            i += 2
+            continue
+        body.append(line)
+        i += 1
+    if ref:
+        _emit(chunks, source=AI_ACT, doc_type="article", ref=ref, title=title, body=body,
+              chapter=ctx)
+
+    # Annexes
+    ann_start = next(i for i in range(end, len(lines)) if _ANNEX.match(lines[i]))
+    ref = ""
+    for i in range(ann_start, len(lines)):
+        line = lines[i]
+        if line.startswith("ELI:"):
+            break
+        if m := _ANNEX.match(line):
+            if ref:
+                _emit_annex(chunks, ref, title, body)
+            ref, title, body = f"Annex {m[1]}", lines[i + 1], []
+            continue
+        if body or line != title:
+            body.append(line)
+    if ref:
+        _emit_annex(chunks, ref, title, body)
+    return chunks
+
+
+def _parse_recitals(lines: list[str], source: str, chunks: list[Chunk]) -> None:
+    try:
+        start = next(i for i, ln in enumerate(lines) if ln.startswith("Whereas"))
+    except StopIteration:
+        return
+    expected = 1
+    current: tuple[int, list[str]] | None = None
+    for line in lines[start + 1:]:
+        m = _RECITAL.match(line)
+        if m and int(m[1]) == expected:
+            if current:
+                _emit(chunks, source=source, doc_type="recital", ref=f"Recital {current[0]}",
+                      title="", body=current[1])
+            current = (expected, [m[2]])
+            expected += 1
+        elif current:
+            current[1].append(line)
+    if current:
+        _emit(chunks, source=source, doc_type="recital", ref=f"Recital {current[0]}",
+              title="", body=current[1])
+
+
+# --------------------------------------------------------------------------- Omnibus
+
+
+def _amended_refs(first_line: str, body: list[str]) -> list[str]:
+    """Which AI Act provisions an amendment point changes or inserts."""
+    refs = _REF.findall(first_line)
+    if not refs or "inserted" in first_line or "added" in first_line:
+        # "the following Article is inserted": the new article's number is in the body
+        refs += [m[1] for line in body
+                 if (m := re.match(r"^[‘']?(Article \d+[a-z]?|Annex [IVXL]+)$", line, re.I))]
+    seen: list[str] = []
+    for ref in map(_canonical_ref, refs):
+        if ref not in seen:
+            seen.append(ref)
+    return seen
+
+
+def parse_omnibus(markdown: str) -> list[Chunk]:
+    lines = normalise_lines(markdown)
+    chunks: list[Chunk] = []
+    start = next(i for i, ln in enumerate(lines) if ln.startswith("HAVE ADOPTED"))
+    end = next((i for i, ln in enumerate(lines) if ln.startswith("Done at")), len(lines))
+    _parse_recitals(lines[:start], OMNIBUS, chunks)
+
+    # Article 1: numbered amendment points (1)..(n), matched strictly in sequence so
+    # nested "(1)" inside inserted text does not start a new point.
+    art_idx = [i for i in range(start, end) if _ARTICLE.match(lines[i])]
+    art1, art2 = art_idx[0], next(i for i in art_idx if lines[i] == "Article 2")
+    expected, point_no, body = 1, 0, []
+    first_line = ""
+
+    def flush_point() -> None:
+        if point_no:
+            _emit(chunks, source=OMNIBUS, doc_type="amendment", ref=f"Amendment {point_no}",
+                  title=first_line[:200], body=body,
+                  amends=_amended_refs(first_line, body[1:]))
+
+    for line in lines[art1 + 2: art2]:
+        m = _RECITAL.match(line)
+        if m and int(m[1]) == expected:
+            flush_point()
+            point_no, first_line, body = expected, m[2], [m[2]]
+            expected += 1
+        elif point_no:
+            body.append(line)
+    flush_point()
+
+    # Articles 2.. (amendments to other acts, entry into force)
+    for i in (a for a in art_idx if a >= art2):
+        nxt = next((a for a in art_idx if a > i), end)
+        _emit(chunks, source=OMNIBUS, doc_type="article", ref=lines[i], title=lines[i + 1],
+              body=lines[i + 2: nxt])
+    return chunks
+
+
+def load_corpus(raw_dir: Path) -> list[Chunk]:
+    act = parse_ai_act((raw_dir / "ai_act_2024_1689.md").read_text())
+    omni = parse_omnibus((raw_dir / "omnibus_2026_1744.md").read_text())
+    return act + omni

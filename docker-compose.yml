@@ -1,0 +1,62 @@
+# docker compose up --build            -> uses Ollama running on the host (recommended on macOS: GPU)
+# LLM_BACKEND=dummy docker compose up  -> no LLM needed at all
+# docker compose --profile ollama up   -> Ollama in a container too (CPU only; slow)
+
+x-app: &app
+  build: .
+  image: aiact-agent:latest
+  environment:
+    QDRANT_URL: http://qdrant:6333
+    LLM_BACKEND: ${LLM_BACKEND:-ollama}
+    OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://host.docker.internal:11434}
+    OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen3.5:9b}
+    GRADE_MODE: ${GRADE_MODE:-llm}
+    FASTEMBED_CACHE: /models
+  extra_hosts:
+    - "host.docker.internal:host-gateway"
+
+services:
+  qdrant:
+    image: qdrant/qdrant:v1.16.3
+    volumes: [qdrant_data:/qdrant/storage]
+    ports: ["6333:6333"]
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c ':> /dev/tcp/127.0.0.1/6333' || exit 1"]
+      interval: 3s
+      retries: 20
+
+  indexer:
+    <<: *app
+    command: ["python", "-m", "aiact.ingest.build_index", "--if-missing"]
+    depends_on:
+      qdrant: {condition: service_healthy}
+    restart: "no"
+
+  api:
+    <<: *app
+    ports: ["8000:8000"]
+    depends_on:
+      indexer: {condition: service_completed_successfully}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 5s
+      retries: 60
+
+  ui:
+    <<: *app
+    command: ["streamlit", "run", "ui/app.py", "--server.address=0.0.0.0", "--server.port=8501"]
+    environment:
+      API_URL: http://api:8000
+    ports: ["8501:8501"]
+    depends_on:
+      api: {condition: service_healthy}
+
+  ollama:
+    profiles: ["ollama"]
+    image: ollama/ollama:latest
+    volumes: [ollama_models:/root/.ollama]
+    ports: ["11434:11434"]
+
+volumes:
+  qdrant_data:
+  ollama_models:

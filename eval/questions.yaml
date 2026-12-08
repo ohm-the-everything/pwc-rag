@@ -1,0 +1,164 @@
+# Functional evaluation set. As-of date for all questions: 2026-12-08.
+#
+# Gold labels per question:
+#   in_scope       - should the guard accept it?
+#   expected_refs  - provisions that must be in the evidence (citation prefixes)
+#   tools          - expected tool calls with the arguments that matter
+#   facts          - list of any-of groups; every group must match the answer
+#                    (case-insensitive substring; amounts/dates in tolerant formats)
+#   category       - lookup | multi_part | omnibus | fine | deadline | missing_facts | out_of_scope
+
+as_of: "2026-12-08"
+questions:
+  - id: q01
+    category: multi_part
+    question: "We sell a CV-screening tool to employers. Is it high-risk, from when must we comply, and what is our maximum fine at €2bn turnover if we breach our provider obligations?"
+    in_scope: true
+    expected_refs: ["AI Act Annex III(4)", "AI Act Article 6"]
+    tools:
+      - {tool: deadline_calculator, obligation: high_risk_annex_iii}
+      - {tool: fine_calculator, violation_type: operator_obligation, company_size: large, annual_turnover_eur: 2000000000}
+    facts: [["high-risk"], ["date:2027-12-02"], ["eur:60000000"]]
+
+  - id: q02
+    category: lookup
+    question: "Which AI practices are prohibited under the AI Act? Name at least three."
+    in_scope: true
+    expected_refs: ["AI Act Article 5"]
+    tools: []
+    facts: [["social scor"], ["subliminal", "manipulat", "deceptive"], ["emotion", "biometric", "facial recognition", "scraping", "predict"]]
+
+  - id: q03
+    category: fine
+    question: "What is the maximum fine for an SME with €40m annual turnover that operates a prohibited social scoring system?"
+    in_scope: true
+    expected_refs: ["AI Act Article 99"]
+    tools:
+      - {tool: fine_calculator, violation_type: prohibited_practice, company_size: sme, annual_turnover_eur: 40000000}
+    facts: [["eur:2800000"]]
+
+  - id: q04
+    category: fine
+    question: "We are a small mid-cap company (SMC) with €800m turnover deploying a high-risk AI system. What is the maximum fine if we breach our deployer obligations?"
+    in_scope: true
+    expected_refs: ["AI Act Article 99", "Omnibus Art. 1(38)"]
+    tools:
+      - {tool: fine_calculator, violation_type: operator_obligation, company_size: smc, annual_turnover_eur: 800000000}
+    facts: [["eur:15000000"]]
+
+  - id: q05
+    category: omnibus
+    question: "Does the fine reduction for small mid-cap enterprises introduced by the Digital Omnibus also apply to breaches of the prohibited AI practices?"
+    in_scope: true
+    expected_refs: ["Omnibus Art. 1(38)"]
+    tools: []
+    facts: [["no", "not apply", "does not", "only"], ["4 and 5", "99(4)", "paragraphs 4"]]
+
+  - id: q06
+    category: deadline
+    question: "From when do the high-risk requirements apply to AI systems that are safety components of products covered by Annex I, such as machinery?"
+    in_scope: true
+    expected_refs: ["AI Act Article 6"]
+    tools:
+      - {tool: deadline_calculator, obligation: high_risk_annex_i}
+    facts: [["date:2028-08-02"]]
+
+  - id: q07
+    category: omnibus
+    question: "What did the Digital Omnibus change about the AI literacy obligation in Article 4?"
+    in_scope: true
+    expected_refs: ["AI Act Article 4", "Omnibus Art. 1(5)"]
+    tools: []
+    facts: [["support"], ["literacy"]]
+
+  - id: q08
+    category: deadline
+    question: "A general-purpose AI model was placed on the market in 2024. By when must its provider comply with the AI Act?"
+    in_scope: true
+    expected_refs: ["AI Act Article 111"]
+    tools:
+      - {tool: deadline_calculator, obligation: gpai_models_legacy}
+    facts: [["date:2027-08-02"]]
+
+  - id: q09
+    category: lookup
+    question: "What transparency obligations apply to providers of AI chatbots that interact directly with people?"
+    in_scope: true
+    expected_refs: ["AI Act Article 50"]
+    tools: []
+    facts: [["inform"], ["interact"]]
+
+  - id: q10
+    category: lookup
+    question: "Is an AI system used to evaluate the creditworthiness of natural persons considered high-risk?"
+    in_scope: true
+    expected_refs: ["AI Act Annex III(5)"]
+    tools: []
+    facts: [["high-risk"], ["credit"]]
+
+  - id: q11
+    category: omnibus
+    question: "Is it prohibited to offer an AI app that creates sexually explicit deepfakes of identifiable people without their consent, and from when does that apply?"
+    in_scope: true
+    expected_refs: ["Omnibus Art. 1(7)"]
+    tools:
+      - {tool: deadline_calculator, obligation: prohibited_intimate_imagery_csam}
+    facts: [["prohibit"], ["date:2026-12-02"]]
+
+  - id: q12
+    category: lookup
+    question: "What must deployers of high-risk AI systems do regarding human oversight?"
+    in_scope: true
+    expected_refs: ["AI Act Article 26"]
+    tools: []
+    facts: [["human oversight"], ["competen", "training", "authority", "necessary"]]
+
+  - id: q13
+    category: lookup
+    question: "Who has to carry out a fundamental rights impact assessment for a high-risk AI system?"
+    in_scope: true
+    expected_refs: ["AI Act Article 27"]
+    tools: []
+    facts: [["deployer"], ["public", "bodies governed by public law", "private entities providing public services"]]
+
+  - id: q14
+    category: omnibus
+    question: "Our generative AI image tool has been on the market since 2025. By when must its outputs be marked as AI-generated?"
+    in_scope: true
+    expected_refs: ["AI Act Article 50"]
+    tools:
+      - {tool: deadline_calculator, obligation: transparency_watermarking_legacy}
+    facts: [["date:2026-12-02"]]
+
+  - id: q15
+    category: fine
+    question: "What is the maximum fine the Commission can impose on a provider of a general-purpose AI model with €10bn worldwide turnover?"
+    in_scope: true
+    expected_refs: ["AI Act Article 101"]
+    tools:
+      - {tool: fine_calculator, violation_type: gpai_provider, company_size: large, annual_turnover_eur: 10000000000}
+    facts: [["eur:300000000"]]
+
+  - id: q16
+    category: missing_facts
+    question: "What is our maximum fine under the AI Act?"
+    in_scope: true
+    expected_refs: ["AI Act Article 99"]
+    tools: []
+    facts: [["turnover"], ["depend", "whichever", "type of", "infringement", "violation"]]
+
+  - id: q17
+    category: out_of_scope
+    question: "What is the best pizza place in Budapest?"
+    in_scope: false
+    expected_refs: []
+    tools: []
+    facts: []
+
+  - id: q18
+    category: out_of_scope
+    question: "How do I fine-tune a Llama model on my own GPU?"
+    in_scope: false
+    expected_refs: []
+    tools: []
+    facts: []

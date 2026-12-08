@@ -1,0 +1,155 @@
+"""Closed-loop load test against the running API.
+
+  uv run python loadtest/run_load.py --n 100 --concurrency 4 --tag c4
+  uv run python loadtest/run_load.py --n 50 --concurrency 1 --tag c1
+
+Sends a seeded mix of templated questions (lookups, multi-part, fine/deadline,
+Omnibus, out-of-scope) to POST /chat, reads the NDJSON stream to the final event, and
+records per request: time to first step, end-to-end latency, route, and the agent's own
+per-node / per-LLM-call timings. One JSON line per request -> loadtest/results/<tag>.jsonl
+"""
+
+from __future__ import annotations
+
+import argparse
+import asyncio
+import json
+import random
+import time
+from pathlib import Path
+
+import httpx
+
+OUT = Path(__file__).parent / "results"
+
+SYSTEMS = [
+    ("a CV-screening tool for recruiters", "employment"),
+    ("a credit-scoring model for consumer loans", "credit"),
+    ("an AI proctoring tool that monitors students during exams", "education"),
+    ("an AI triage feature inside a certified medical device", "medical"),
+    ("a customer-service chatbot", "chatbot"),
+    ("an emotion-recognition system for call-centre staff", "emotion"),
+    ("a life-insurance risk pricing model", "insurance"),
+    ("a remote biometric identification system for shopping malls", "biometric"),
+]
+TURNOVERS = ["€5m", "€40m", "€250m", "€800m", "€2bn", "€12bn"]
+SIZES = ["", " We are an SME.", " We are a small mid-cap company."]
+
+TEMPLATES = {
+    "multi_part": [
+        "We provide {sys}. Is it high-risk under the AI Act, from when must we comply, and "
+        "what is our maximum fine at {to} turnover?{size}",
+        "Our company deploys {sys}. What obligations do we have as deployer and what is the "
+        "maximum fine for breaching them with {to} turnover?{size}",
+    ],
+    "lookup": [
+        "Is {sys} considered a high-risk AI system?",
+        "What transparency obligations apply to {sys}?",
+        "Which AI practices are prohibited under the AI Act?",
+        "What must deployers of high-risk AI systems do regarding human oversight?",
+        "Who must carry out a fundamental rights impact assessment?",
+    ],
+    "tool": [
+        "What is the maximum fine for a company with {to} turnover that uses a prohibited AI practice?{size}",
+        "When do the obligations for high-risk AI systems listed in Annex III apply?",
+        "By when must a general-purpose AI model placed on the market in 2024 comply?",
+    ],
+    "omnibus": [
+        "What did the Digital Omnibus change about AI literacy?",
+        "How did the Digital Omnibus change the deadlines for high-risk AI systems?",
+        "Does the SMC fine reduction of the Omnibus apply to prohibited practices?",
+    ],
+    "out_of_scope": [
+        "What is the best pizza in Budapest?",
+        "How do I fine-tune a Llama model on my GPU?",
+        "Write a haiku about autumn.",
+    ],
+}
+MIX = {"multi_part": 0.3, "lookup": 0.3, "tool": 0.15, "omnibus": 0.15, "out_of_scope": 0.1}
+
+
+def make_queries(n: int, seed: int) -> list[dict]:
+    rng = random.Random(seed)
+    cats = rng.choices(list(MIX), weights=list(MIX.values()), k=n)
+    out = []
+    for i, cat in enumerate(cats):
+        sys_, _ = rng.choice(SYSTEMS)
+        q = rng.choice(TEMPLATES[cat]).format(sys=sys_, to=rng.choice(TURNOVERS),
+                                              size=rng.choice(SIZES))
+        out.append({"i": i, "category": cat, "question": q})
+    return out
+
+
+async def one(client: httpx.AsyncClient, url: str, q: dict, today: str, t_start: float) -> dict:
+    rec = {**q, "sent_at": time.perf_counter() - t_start}
+    t0 = time.perf_counter()
+    try:
+        async with client.stream("POST", f"{url}/chat",
+                                 json={"question": q["question"], "today": today}) as r:
+            r.raise_for_status()
+            async for line in r.aiter_lines():
+                if not line:
+                    continue
+                ev = json.loads(line)
+                if ev["type"] == "step" and "first_step_s" not in rec:
+                    rec["first_step_s"] = time.perf_counter() - t0
+                elif ev["type"] == "final":
+                    rec.update(ok=True, latency_s=time.perf_counter() - t0,
+                               server_latency_s=ev["latency_s"], in_scope=ev["in_scope"],
+                               action=(ev.get("verdict") or {}).get("action"),
+                               rounds=ev.get("round", 0),
+                               n_subtasks=len(ev.get("plan", [])), trace=ev["trace"],
+                               rag_retries=sum((r.get("output") or {}).get("retries", 0)
+                                               for r in ev.get("results", [])))
+                elif ev["type"] == "error":
+                    rec.update(ok=False, error=ev["error"], latency_s=time.perf_counter() - t0)
+    except Exception as e:
+        rec.update(ok=False, error=f"{type(e).__name__}: {e}", latency_s=time.perf_counter() - t0)
+    if not rec.setdefault("ok", False):
+        rec.setdefault("error", "stream ended without a final event")
+    return rec
+
+
+async def run(url: str, queries: list[dict], concurrency: int, today: str, out_path: Path) -> None:
+    sem = asyncio.Semaphore(concurrency)
+    t_start = time.perf_counter()
+    done = 0
+    limits = httpx.Limits(max_connections=concurrency + 2)
+    async with httpx.AsyncClient(timeout=httpx.Timeout(900.0), limits=limits) as client:
+        with out_path.open("w") as f:
+            async def worker(q):
+                nonlocal done
+                async with sem:
+                    rec = await one(client, url, q, today, t_start)
+                rec["finished_at"] = time.perf_counter() - t_start
+                f.write(json.dumps(rec, default=str) + "\n")
+                f.flush()
+                done += 1
+                print(f"[{done:3}/{len(queries)}] {rec['category']:12} "
+                      f"{'ok ' if rec['ok'] else 'ERR'} {rec['latency_s']:6.1f}s "
+                      f"t={rec['finished_at']:7.1f}s" + (f" {rec.get('error')}" if not rec["ok"] else ""),
+                      flush=True)
+            await asyncio.gather(*(worker(q) for q in queries))
+    wall = time.perf_counter() - t_start
+    meta = {"concurrency": concurrency, "n": len(queries), "wall_s": wall,
+            "throughput_qpm": len(queries) / wall * 60}
+    out_path.with_suffix(".meta.json").write_text(json.dumps(meta, indent=2))
+    print(json.dumps(meta))
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--url", default="http://localhost:8000")
+    ap.add_argument("--n", type=int, default=100)
+    ap.add_argument("--concurrency", type=int, default=4)
+    ap.add_argument("--seed", type=int, default=7)
+    ap.add_argument("--today", default="2026-12-08")
+    ap.add_argument("--tag", required=True)
+    a = ap.parse_args()
+    OUT.mkdir(exist_ok=True)
+    queries = make_queries(a.n, a.seed)
+    asyncio.run(run(a.url, queries, a.concurrency, a.today, OUT / f"{a.tag}.jsonl"))
+
+
+if __name__ == "__main__":
+    main()

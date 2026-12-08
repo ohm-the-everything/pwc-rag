@@ -1,0 +1,7 @@
+.venv
+data/qdrant
+**/__pycache__
+.git
+*.pdf
+eval/results
+loadtest/results

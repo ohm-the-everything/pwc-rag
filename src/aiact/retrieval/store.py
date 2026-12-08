@@ -1,0 +1,170 @@
+"""Hybrid retrieval over Qdrant: dense (bge-small) + sparse (BM25), fused with RRF,
+then reranked by a cross-encoder. All models are ONNX via fastembed (no PyTorch)."""
+
+from __future__ import annotations
+
+import threading
+import time
+from dataclasses import dataclass
+from functools import cached_property, lru_cache
+
+from fastembed import SparseTextEmbedding, TextEmbedding
+from fastembed.rerank.cross_encoder import TextCrossEncoder
+from qdrant_client import QdrantClient, models
+
+from aiact.config import Settings, get_settings
+from aiact.ingest.parse import Chunk
+
+DENSE, SPARSE = "dense", "bm25"
+
+
+@dataclass
+class Passage:
+    id: str
+    citation: str
+    ref: str
+    source: str
+    doc_type: str
+    title: str
+    text: str
+    amends: list[str]
+    point: str = ""
+    score: float = 0.0
+    rerank_score: float | None = None
+    relevant: bool | None = None
+
+    @classmethod
+    def from_point(cls, point) -> Passage:
+        p = point.payload
+        return cls(id=p["id"], citation=p["citation"], ref=p["ref"], source=p["source"],
+                   point=p.get("point", ""),
+                   doc_type=p["doc_type"], title=p.get("title", ""), text=p["text"],
+                   amends=p.get("amends", []), score=float(getattr(point, "score", 0.0) or 0.0))
+
+    def to_dict(self) -> dict:
+        return self.__dict__.copy()
+
+
+class Store:
+    def __init__(self, settings: Settings | None = None):
+        self.s = settings or get_settings()
+        self._lock = threading.Lock()  # embedded Qdrant is not thread-safe
+
+    # -- models (lazy: the API process loads them once) --------------------------------
+    @cached_property
+    def client(self) -> QdrantClient:
+        if self.s.qdrant_url:
+            return QdrantClient(url=self.s.qdrant_url, timeout=30)
+        return QdrantClient(path=self.s.qdrant_path)
+
+    @cached_property
+    def dense(self) -> TextEmbedding:
+        return TextEmbedding(self.s.dense_model, cache_dir=self.s.fastembed_cache)
+
+    @cached_property
+    def sparse(self) -> SparseTextEmbedding:
+        return SparseTextEmbedding(self.s.sparse_model, cache_dir=self.s.fastembed_cache)
+
+    @cached_property
+    def reranker(self) -> TextCrossEncoder:
+        return TextCrossEncoder(self.s.rerank_model, cache_dir=self.s.fastembed_cache)
+
+    def warmup(self) -> None:
+        self.search("warm up", k=1)
+        if self.s.use_reranker:
+            list(self.reranker.rerank("warm up", ["text"]))
+
+    # -- indexing ----------------------------------------------------------------------
+    def build(self, chunks: list[Chunk], batch: int = 64) -> None:
+        texts = [c.embed_text() for c in chunks]
+        t0 = time.perf_counter()
+        dense = list(self.dense.embed(texts, batch_size=batch))
+        sparse = list(self.sparse.embed(texts, batch_size=batch))
+        dim = len(dense[0])
+        if self.client.collection_exists(self.s.collection):
+            self.client.delete_collection(self.s.collection)
+        self.client.create_collection(
+            self.s.collection,
+            vectors_config={DENSE: models.VectorParams(size=dim, distance=models.Distance.COSINE)},
+            sparse_vectors_config={SPARSE: models.SparseVectorParams(modifier=models.Modifier.IDF)},
+        )
+        for field in ("source", "doc_type", "ref", "amends"):
+            self.client.create_payload_index(self.s.collection, field, "keyword")
+        points = [
+            models.PointStruct(
+                id=i,
+                vector={DENSE: d.tolist(),
+                        SPARSE: models.SparseVector(indices=sp.indices.tolist(),
+                                                    values=sp.values.tolist())},
+                payload=c.to_payload(),
+            )
+            for i, (c, d, sp) in enumerate(zip(chunks, dense, sparse, strict=True))
+        ]
+        self.client.upload_points(self.s.collection, points, batch_size=256, wait=True)
+        print(f"indexed {len(points)} chunks (dim={dim}) in {time.perf_counter() - t0:.1f}s")
+
+    # -- search ------------------------------------------------------------------------
+    def search(self, query: str, k: int | None = None, mode: str = "hybrid",
+               flt: models.Filter | None = None) -> list[Passage]:
+        """mode: 'hybrid' (RRF of dense+bm25), 'dense' or 'sparse'."""
+        k = k or self.s.retrieve_k
+        qd = next(iter(self.dense.query_embed(query))).tolist()
+        qs = next(iter(self.sparse.query_embed(query)))
+        sv = models.SparseVector(indices=qs.indices.tolist(), values=qs.values.tolist())
+        with self._lock:
+            if mode == "dense":
+                res = self.client.query_points(self.s.collection, query=qd, using=DENSE,
+                                               limit=k, query_filter=flt)
+            elif mode == "sparse":
+                res = self.client.query_points(self.s.collection, query=sv, using=SPARSE,
+                                               limit=k, query_filter=flt)
+            else:
+                res = self.client.query_points(
+                    self.s.collection,
+                    prefetch=[
+                        models.Prefetch(query=qd, using=DENSE, limit=k * 2, filter=flt),
+                        models.Prefetch(query=sv, using=SPARSE, limit=k * 2, filter=flt),
+                    ],
+                    query=models.FusionQuery(fusion=models.Fusion.RRF),
+                    limit=k,
+                )
+        return [Passage.from_point(p) for p in res.points]
+
+    def rerank(self, query: str, passages: list[Passage], k: int | None = None) -> list[Passage]:
+        k = k or self.s.rerank_k
+        if not passages:
+            return []
+        docs = [f"{p.citation} {p.title}\n{p.text}" for p in passages]  # header helps
+        scores = list(self.reranker.rerank(query, docs))
+        for p, s in zip(passages, scores, strict=True):
+            p.rerank_score = float(s)
+        return sorted(passages, key=lambda p: p.rerank_score, reverse=True)[:k]
+
+    def amendments_for(self, refs: list[str]) -> list[Passage]:
+        """Omnibus amendment chunks that change any of the given AI Act provisions."""
+        if not refs:
+            return []
+        flt = models.Filter(must=[
+            models.FieldCondition(key="doc_type", match=models.MatchValue(value="amendment")),
+            models.FieldCondition(key="amends", match=models.MatchAny(any=list(refs))),
+        ])
+        with self._lock:
+            points, _ = self.client.scroll(self.s.collection, scroll_filter=flt, limit=200)
+        return [Passage.from_point(p) for p in points]
+
+    def by_refs(self, refs: list[str], limit: int = 6) -> list[Passage]:
+        """Exact lookup of AI Act provisions named in a query ("Article 6", "Annex III")."""
+        if not refs:
+            return []
+        flt = models.Filter(must=[
+            models.FieldCondition(key="source", match=models.MatchValue(value="ai_act")),
+            models.FieldCondition(key="ref", match=models.MatchAny(any=list(refs))),
+        ])
+        with self._lock:
+            points, _ = self.client.scroll(self.s.collection, scroll_filter=flt, limit=limit)
+        return [Passage.from_point(p) for p in points]
+
+
+@lru_cache
+def get_store() -> Store:
+    return Store()
