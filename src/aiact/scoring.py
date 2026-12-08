@@ -9,7 +9,15 @@ from __future__ import annotations
 
 import re
 
-from aiact.graph.main_graph import cap_pairs, citation_valid, mentions_amount, mentions_date
+from aiact.graph.main_graph import (
+    TOOL_LABELS,
+    build_evidence,
+    cap_pairs,
+    citation_valid,
+    mentions_amount,
+    mentions_date,
+)
+from aiact.grounding import tier_misattributions, ungrounded_figures
 
 # Statutory caps: amount -> percentage (Art. 99(3)-(5), Art. 101(1)).
 STATUTORY_CAPS = {35_000_000.0: 7.0, 15_000_000.0: 3.0, 7_500_000.0: 1.0}
@@ -103,8 +111,20 @@ def verifier_path(trace: list[dict]) -> list[str]:
     return [(ev.get("detail") or {}).get("action") for ev in trace if ev.get("node") == "verifier"]
 
 
+def grounding(q: dict, body: str, results: list[dict] | None, as_of: str) -> list[str] | None:
+    """Figures in the answer found in no evidence passage, tool result or the question.
+    None when the evidence text was not saved (runs before Run 11)."""
+    # every result must carry its output (older runs saved only labels)
+    if not results or not all(r.get("output") or r.get("error") for r in results):
+        return None
+    evidence, _ = build_evidence(results)
+    tools = [r.get("output") or {} for r in results if r["kind"] in TOOL_LABELS]
+    return ungrounded_figures(body, [evidence, q["question"]], tools, as_of)
+
+
 def score_row(q: dict, answer: str, citations: list[str], trace: list[dict],
-              labels, in_scope: bool | None) -> dict:
+              labels, in_scope: bool | None, results: list[dict] | None = None,
+              as_of: str = "") -> dict:
     """Metrics that can be recomputed from a saved row (used by run and rescore)."""
     body = answer_body(answer)
     fscore, missed = facts_score(q["facts"], body)
@@ -118,6 +138,10 @@ def score_row(q: dict, answer: str, citations: list[str], trace: list[dict],
         "fully_correct": fscore == 1.0 and not contra,
         "citation_recall": ref_recall(q["expected_refs"], citations),
         "invalid_citations": invalid,
+        # grounding: figures with no source (None: evidence text not saved), and fine caps
+        # tied to a provision of another penalty tier
+        "ungrounded_figures": grounding(q, body, results, as_of) if q["in_scope"] else [],
+        "tier_misattributions": tier_misattributions(body) if q["in_scope"] else [],
         "verifier_path": path,
         "first_pass_accept": (path[0] == "accept") if path else None,
         "tools": tool_scores(q["tools"], trace) if q["in_scope"] and trace else None,

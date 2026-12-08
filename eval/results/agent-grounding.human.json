@@ -1,0 +1,24 @@
+{
+  "run": "agent-grounding",
+  "read_at": "2026-12-08T16:20+01:00",
+  "method": "One reader (the developer, with Claude) read every in-scope answer in full against the AI Act and Omnibus texts. correct = the conclusion and its stated legal basis are right; partly = right conclusion with a wrong or invented supporting statement; wrong = the main answer is wrong or materially incomplete.",
+  "verdicts": {
+    "q01": {"verdict": "correct", "note": "The first draft invented 'EUR 100,000,000'; the figure check caught it and the repaired answer is clean. EUR 60m large / EUR 15m SME, 2 Dec 2027."},
+    "q02": {"verdict": "correct", "note": ""},
+    "q03": {"verdict": "correct", "note": "EUR 2.8m."},
+    "q04": {"verdict": "correct", "note": "EUR 15m via Art. 99(6a); replanned once."},
+    "q05": {"verdict": "partly", "note": "Right conclusion (no SMC relief for prohibited practices), wrong basis: retrieval missed Omnibus point 38, and the answer presents the Art. 100 EUR 1.5m cap for Union institutions as the fine for Art. 5 breaches. An invented 'EUR 30m / 6%' was caught and removed in the repair round."},
+    "q06": {"verdict": "correct", "note": "2 Aug 2028. The caveat is a citation-format issue ('Omnibus Art. 1(40)' without the target), not a wrong statement."},
+    "q07": {"verdict": "correct", "note": ""},
+    "q08": {"verdict": "correct", "note": ""},
+    "q09": {"verdict": "correct", "note": ""},
+    "q10": {"verdict": "wrong", "note": "The planner searched 'employment recruitment' for a credit-scoring question; Annex III(5)(b) was not retrieved and the answer says the system is not automatically high-risk."},
+    "q11": {"verdict": "correct", "note": ""},
+    "q12": {"verdict": "correct", "note": ""},
+    "q13": {"verdict": "correct", "note": ""},
+    "q14": {"verdict": "correct", "note": ""},
+    "q15": {"verdict": "correct", "note": ""},
+    "q16": {"verdict": "partly", "note": "Now lists all four tiers exactly and asks for breach, size and turnover (wrong in Runs 9-11). But it limits the SME reduction (Art. 99(6)) to the 99(4)/(5) tiers; it covers 99(3) too. The tool text was ambiguous on this; reworded after the run. A re-run of q16 alone (agent-grounding-q16) states the opposite error explicitly ('SMEs do not receive a reduction for prohibited practices'), so the wording fix did not cure it: a non-numeric legal claim neither code check can see."}
+  },
+  "summary": {"correct": 13, "partly": 2, "wrong": 1, "in_scope": 16}
+}

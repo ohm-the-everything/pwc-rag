@@ -8,7 +8,7 @@
 <header class="top"><button id="menu" aria-label="Menu">☰</button>
 <a class="brand" href="index.html">⚖️ EU AI Act <span>assistant</span></a>
 <span class="tag">LangGraph · local LLM · docs</span><span class="spacer"></span>
-<span class="meta">built 2026-12-08 15:31</span></header>
+<span class="meta">built 2026-12-08 16:20</span></header>
 <div class="layout">
 <nav class="side" id="side"><div class="group">Start</div><a href="index.html">Start here</a><div class="group">Use</div><a href="overview.html">Overview & results</a><a href="user-guide.html" class="active">User guide</a><div class="group">Understand</div><a href="technical-spec.html">Technical specification</a><a href="design.html">Design</a><a href="technologies.html">Technologies & trade-offs</a><div class="group">Evidence</div><a href="eval-journal.html">Eval journal</a><a href="loadtest.html">Load test</a><a href="review.html">External review</a></nav>
 <main><article><h1>User guide</h1>
@@ -92,7 +92,7 @@ time:</p>
 <tr>
 <td>Fact-checker</td>
 <td><strong>verifier</strong></td>
-<td>checks citations, figures and claims; can send the work back <strong>once</strong> (to the lead for more evidence, or to the writer for a fix)</td>
+<td>checks citations, figures and claims: every amount, percentage and date must come from a source (code); can send the work back <strong>once</strong> (to the lead for more evidence, or to the writer for a fix); a figure that still has no source is removed</td>
 <td>yes, plus code checks</td>
 </tr>
 </tbody>
@@ -288,6 +288,14 @@ if every check in this table passes:</p>
 <tr>
 <td>invalid citations</td>
 <td>every citation is in the evidence the writer was shown</td>
+</tr>
+<tr>
+<td>figures without a source</td>
+<td>every amount, percentage and date in the answer appears in the evidence, a tool result or the question</td>
+</tr>
+<tr>
+<td>fine tier tied to the wrong provision</td>
+<td>no sentence ties a fine cap (e.g. EUR 35m / 7%) to a provision of another tier</td>
 </tr>
 </tbody>
 </table></div>

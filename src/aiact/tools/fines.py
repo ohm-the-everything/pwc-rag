@@ -85,6 +85,35 @@ def compute_fine(violation_type: ViolationType, annual_turnover_eur: float,
                       turnover_cap_eur=pct_cap, legal_basis=basis, explanation=explanation)
 
 
+TIER_SCOPE = {
+    "prohibited_practice": "prohibited AI practices (Article 5)",
+    "operator_obligation": ("obligations of providers, authorised representatives, importers, "
+                            "distributors and deployers, notified bodies, and the transparency "
+                            "obligations (e.g. Articles 16, 22-24, 26, 31-34, 50)"),
+    "incorrect_information": ("supplying incorrect, incomplete or misleading information to "
+                              "notified bodies or national competent authorities in reply to a request"),
+    "gpai_provider": "providers of general-purpose AI models (Commission fines)",
+}
+
+
+def fine_tiers() -> dict:
+    """All fine tiers with their exact caps: the answer for a fine question that does not
+    give the breach, the turnover or the company size, instead of guessing a figure."""
+    tiers = [{"violation_type": k, "fixed_cap_eur": t["fixed"], "turnover_pct": t["pct"] * 100,
+              "legal_basis": t["basis"], "covers": TIER_SCOPE[k]} for k, t in TIERS.items()]
+    lines = [f"{eur(t['fixed'])} or {t['pct']:.0%} of total worldwide annual turnover "
+             f"({t['basis']}) for {TIER_SCOPE[k]}" for k, t in TIERS.items()]
+    explanation = (
+        "The maximum fine depends on the provision breached: " + "; ".join(lines) + ". "
+        "For a large undertaking the higher of the two amounts applies. For an SME the lower "
+        "amount applies in every Art. 99 tier, including prohibited practices (Art. 99(6)). "
+        "For a small mid-cap (SMC) the lower amount applies only in the Art. 99(4) and 99(5) "
+        "tiers, not for prohibited practices (Art. 99(6a), inserted by Omnibus Art. 1(38)). "
+        "Art. 101 has no SME/SMC reduction. A figure needs the breach, the company size and the worldwide annual "
+        "turnover; the actual fine within the cap depends on the Art. 99(7) factors.")
+    return {"kind": "tiers", "tiers": tiers, "explanation": explanation}
+
+
 @tool("fine_calculator", args_schema=FineInput)
 def fine_calculator(violation_type: ViolationType, annual_turnover_eur: float,
                     company_size: CompanySize = "large") -> dict:

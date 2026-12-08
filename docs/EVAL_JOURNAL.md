@@ -435,7 +435,7 @@ The other findings (a request-scoped configuration revision, strict config valid
 index rebuilds that could delete the live index, Test bench pass rules) are code fixes;
 see [REVIEW.md](REVIEW.md) §4.
 
-## Run 11: after the second review (current system)
+## Run 11: after the second review
 **15:24–15:29** (4.7 min) · `agent-review2-fixes` · model `d63f830f28d5`
 
 | fully correct | facts | contradictions | evidence recall | tool calls: correct / args exact | verifier: first pass / eventual / give-up | invalid citations | LLM calls/q | output tok/q | p50 | max |
@@ -465,11 +465,91 @@ see [REVIEW.md](REVIEW.md) §4.
 * **Invalid citations 1/16 is not a regression.** It is the first run checked at
   paragraph level.
 
+## Grounded figures (15:45–16:20)
+**Question asked (15:45):** how do we stop the system stating false information? The
+human read of Run 11 showed two failures the checks could not see: q01 invented an
+SME threshold ("turnover >€150M"; its citation was valid, the figure was in no source),
+and q16 called €15m/3% "the maximum fine". Four options were weighed:
+1. a code check on every figure
+2. quote-backed claims
+3. fine tiers handled by code
+4. removing unproven claims instead of flagging them
+
+1 and 3 were built first, because they are cheap and aim at the failures actually seen.
+
+**What was built (15:50–16:05):**
+* **Figure check** (`aiact.grounding`): every euro amount, percentage and date in the
+  answer must be found in the evidence, a tool result or the question. It allows 0.5%
+  for rounding and does not treat article numbers or years as figures. A failure is a
+  verifier problem, so the writer gets one repair round. If the figure is still there,
+  the sentence is removed with a note, unless it also carries a calculator figure, in
+  which case it stays and is listed in the caveat.
+* **Tier attribution:** a sentence with one statutory cap pair whose provisions all
+  belong to another tier is flagged. A contrasting sentence ("excluding Article 5") is
+  skipped.
+* **Tier overview:** a fine question without the breach, the size or the turnover now
+  gets every tier from the fine tool, and the writer is told to list them and ask for
+  the facts.
+* **Calibrated before use on saved answers:**
+  * Figure check on Run 11's 16 answers (the only run with evidence text saved): it
+    flags exactly q01's €150M.
+  * Tier check on all 216 saved answers: a first version flagged a correct sentence
+    ("excluding those under Article 5"). After adding exclusion words, it flags only the
+    real error, `agent-v3` q16 (€35m/7% for Articles 16 and 101).
+  * It does **not** catch the Run 9/10 q16 error: that error cites the right paragraph
+    (99(3)) and describes it wrongly. A code check cannot see that.
+* **Rubric v3:** q16 must state the €35m tier, and the tier overview is its expected
+  tool call. Re-scored, Run 11 falls from 16/16 to 15/16 (q16), matching the human read.
+  Run 10's q16 still passes, because it mentions €35m while misdescribing it.
+
+**Run 12 (16:07–16:12, `agent-grounding-crashed`): crashed on 2 questions.** The
+verifier's older tool-figure check read `max_fine_eur`, which the tier overview does not
+have (q04, q16). Fixed, with a regression test. The run still showed the check working:
+* q01's first draft invented "EUR 100,000,000"; the check caught it.
+* q05's first draft invented "€30m / 6%"; also caught, both fixed in the repair round.
+
+## Run 13: grounded figures (current system)
+**16:12–16:17** · `agent-grounding` · rubric v3
+
+| fully correct (rubric v3) | facts | answers with an unsourced figure | tier misattributions | evidence recall | tool calls: correct / args exact | verifier first pass / give-up | invalid citations | LLM calls/q | p50 | max |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 14/16 | 94% | **0/16** (Run 11: 1/16) | **0** | 0.69 | 10/12 / 10/10 | 13/16 / 1/16 | 1/16 | 4.2 | 14.0 s | 37.9 s |
+
+**Human read** (`agent-grounding.human.json`): **13 correct, 2 partly, 1 wrong.**
+* **What improved:**
+  * No final answer states a figure without a source. Two invented figures (q01, q05)
+    were caught and fixed before the user saw them.
+  * q16 is no longer wrong: it lists all four tiers exactly and asks for the breach,
+    the size and the turnover.
+* **What failed:**
+  * q05 and q10 failed for retrieval reasons. For the same prompt, the planner chose
+    different search queries than in Run 11 (q10 searched "employment recruitment" for
+    credit scoring). This is the planner's run-to-run variance, not the new checks; it
+    is the same q05 miss as in Runs 9–10.
+  * q16 still has a legal error with no figure in it: it limits the SME reduction to
+    the 99(4)/(5) tiers, while Art. 99(6) covers prohibited practices too. The tool's
+    wording was ambiguous and was clarified (16:18). A re-run of q16 alone then stated
+    the opposite error outright ("SMEs do not receive a reduction for prohibited
+    practices"), against the tool text, so better wording alone does not fix it.
+
+**Reading.**
+* **Figures are now grounded by code.** That held in all 16 answers and was tested on
+  the earlier failures.
+* **Statements without figures are not**, and the model can still contradict a tool's
+  prose. The next step is option 2, quote-backed claims: each claim must carry a
+  verbatim quote that code finds in the cited passage.
+* **The planner's search queries vary between runs** and drive the remaining retrieval
+  misses. Searching with the user's question as well as the planner's query is the
+  cheap fix to try next.
+* **Within the noise of one run of 16 questions:** 14/16 on the rubric (v3) and 13/16
+  on the human read, against 15 and 14 for Run 11 on the same rubric. The failures are
+  different, retrieval rather than invention.
+
 ---
 
 ## Summary
 
-| | Run 1 | Run 5 (as reported at 10:45) | Run 5 (rubric v2) | Run 9 | Run 10 | **Run 11 (current)** |
+| | Run 1 | Run 5 (as reported at 10:45) | Run 5 (rubric v2) | Run 9 | Run 10 | Run 11 (rubric v2) |
 |---|---|---|---|---|---|---|
 | fully correct (rubric) | 10/16 | 15/16 | 13/16 | 15/16 | 15/16 | **16/16** |
 | correct (human read) | – | – | – | 14/16 | 14/16 (3 answers re-read) | **14/16** (+1 partly) |
@@ -481,6 +561,18 @@ see [REVIEW.md](REVIEW.md) §4.
 | LLM calls / question | – | 4.7 | 4.7 | 4.8 | 4.3 | 4.7 |
 | output tokens / question | 641 | 406 | 406 | 456 | 408 | 395 |
 | p50 / max latency | 19.9 / 60.0 s | 14.3 / 40.9 s | 14.3 / 40.9 s | 13.7 / 59.6 s | 13.4 / 58.4 s | 13.6 / 31.7 s |
+
+Rubric v3 (q16 must state the €35m tier) and the grounding metrics:
+
+| | Run 11 (re-scored, v3) | **Run 13 (current)** |
+|---|---|---|
+| fully correct (rubric v3) | 15/16 | **14/16** |
+| correct (human read) | 14/16 (+1 partly) | **13/16** (+2 partly) |
+| answers with a figure in no source | 1/16 | **0/16** |
+| fine-tier misattributions (code) | 0 | **0** |
+| evidence recall | 0.81 | 0.69 |
+| LLM calls / question | 4.7 | 4.2 |
+| p50 / max latency | 13.6 / 31.7 s | 14.0 / 37.9 s |
 
 ## Lessons
 
@@ -508,11 +600,10 @@ see [REVIEW.md](REVIEW.md) §4.
 
 ## Known remaining failures and next steps
 
-* **Invented supporting statements (q01 in Run 11):** the verifier accepted an SME
-  threshold that is not in the evidence. Numeric claims other than tool figures are not
-  checked by code.
-* **Incomplete answers to open questions (q16):** "what is our maximum fine?" should list
-  the tiers and ask for size and turnover. Next: a planner rule for missing facts.
+* **Legal statements without figures are not checked by code** (q16, Run 13: the SME
+  reduction scope). Invented figures are (Run 13). Next: quote-backed claims.
+* **Planner query variance** causes the remaining retrieval misses (q05, q10). Next:
+  also search with the user's question.
 
 * **Small development set:** 16 in-scope questions by one author, used throughout
   development. Next: an independently written held-out set of 50+ questions, scored

@@ -148,10 +148,15 @@ process may open `data/qdrant`.
 | `verifier` | `Verdict{grounded, unsupported_claims, missing_evidence}` | question, results, answer | verdict, round, answer (caveat on give-up) | `after_verify`: planner (replan) \| synthesizer (repair) \| END |
 
 **Planner post-processing (`validate_plan`).**
-* **Fine steps:** a fine step needs a turnover. A figure in the question (`€2bn`,
-  `EUR 40 million`) wins over the model's reading. A turnover the question does not
-  state is discarded (`turnover_stated`), so the tool never computes with an invented
-  figure. With no turnover, the step becomes a search. A turnover of 0 is valid.
+* **Fine steps:** a computed fine needs a breach type and a turnover. A figure in the
+  question (`€2bn`, `EUR 40 million`) wins over the model's reading. A turnover the
+  question does not state is discarded (`turnover_stated`), so the tool never computes
+  with an invented figure. A turnover of 0 is valid.
+* **Fine tier overview:** a fine step without a breach type or turnover becomes the
+  tier overview (`fine_tiers()`: all four caps with their legal basis and scope, plus
+  the SME/SMC rules) and a search. A question asking for a fine amount
+  (`_FINE_AMOUNT_Q`, e.g. "what is our maximum fine") always gets a fine step, so the
+  writer sees every tier and does not pick one.
 * **Deadline steps:** a deadline step with an unknown obligation becomes a search.
 * **Duplicates and limits:** duplicates (by `subtask_key`: a search by its query, a
   tool call by its arguments) are dropped, and the list is capped at `MAX_SUBTASKS=4`.
@@ -169,13 +174,25 @@ problems = invalid citations   (not an evidence label, nor a paragraph of one th
          + tool amount not stated   (whole-token match: 60,000,000 / 60 million / €60m,
                                      but not €160 million)
          + tool date not stated     (2 December 2027 / 2 Dec 2027 / December 2, 2027 / ISO)
+         + ungrounded figure: a euro amount, percentage or date in the answer that is in
+           no evidence passage, tool output or the question (aiact.grounding;
+           0.5% tolerance for rounding; bare numbers such as article numbers and
+           years are not figures)
+         + tier misattribution: a sentence with exactly one statutory cap pair
+           (35m/7%, 15m/3%, 7.5m/1%) whose provisions all belong to another tier
+           (Art. 99(3)-(5), 101, 5, 16, 22-24, 26, 31-34, 50); contrasting sentences
+           ("not", "unlike", "excluding" ...) are skipped
 LLM verdict: unsupported_claims, missing_evidence ("None", "0", "[]" normalised to empty)
 grounded = LLM.grounded and no unsupported claims and no missing evidence and no problems
 action   = accept   if grounded
-         | give_up  if round >= MAX_REVISIONS   (answer + "⚠️ not verified: …")
+         | give_up  if round >= MAX_REVISIONS   (sentences with an ungrounded figure are
+                                                removed, "ℹ️ Removed …"; other problems
+                                                stay as "⚠️ not verified: …")
          | replan   if missing_evidence
          | repair   otherwise
 ```
+On give-up, a sentence with an ungrounded figure is kept if it also states a tool figure
+(the calculated fine or date must stay); the issue is then listed in the caveat.
 If the verifier's output is malformed twice, the code checks decide alone and the
 answer says that the automatic claim check was unavailable (`llm_checked=false`).
 
@@ -375,6 +392,10 @@ The HTML documentation (`docs/site/`), static files. `GET /` redirects there.
   keys, atomic rejection), reset, a request keeping its revision while the configuration
   changes, `/chat` reporting its revision, 403/422 over HTTP, the docs mount, and the
   Test bench scenario file.
+* `tests/test_grounding.py`: figure extraction (amount, percent and date formats; bare
+  numbers ignored), the q01 invented threshold, rounding tolerance, sentence removal that
+  keeps tool figures, tier misattribution with its non-flag cases (contrast, several
+  pairs, no article), the fine tier overview, and the verifier's repair → removal path.
 * `tests/test_index_versions.py`: rebuilds never delete the live collection before the
   alias switch, and only the superseded version is removed (temporary embedded store;
   skipped without the cached ONNX models).

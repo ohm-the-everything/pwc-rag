@@ -32,9 +32,16 @@ from aiact.graph.state import (
     Verdict,
 )
 from aiact.graph.tracing import traced
+from aiact.grounding import (
+    drop_ungrounded,
+    figures_in,
+    find_ungrounded,
+    tier_misattributions,
+    ungrounded_figures,
+)
 from aiact.llm import CITATION_RE, get_llm
 from aiact.tools.deadlines import SCHEDULE, deadline_calculator
-from aiact.tools.fines import fine_calculator
+from aiact.tools.fines import fine_calculator, fine_tiers
 
 MAX_PASSAGES_PER_SEARCH = 4
 MAX_LINKED_PER_SEARCH = 4  # linked amendments / base articles
@@ -127,11 +134,26 @@ def subtask_key(st: Subtask | dict) -> str:
     return f"{d.get('kind')}:" + json.dumps(args, sort_keys=True)
 
 
+_FINE_AMOUNT_Q = re.compile(
+    r"\b(?:maximum|max\.?|how (?:much|high)|amount|up to|highest)\b[^?.]{0,60}\b(?:fines?|penalt\w*)\b"
+    r"|\b(?:fines?|penalt\w*)\b[^?.]{0,60}\b(?:maximum|how (?:much|high)|amount|up to)\b", re.I)
+
+
+def fine_tiers_step() -> Subtask:
+    """A fine subtask without arguments: run_subtask answers it with all tiers."""
+    return Subtask(kind="fine", query="maximum fine tiers (Art. 99, Art. 101)")
+
+
 def validate_plan(subtasks: list[Subtask], question: str, max_n: int) -> list[Subtask]:
-    """Repair what a small model gets wrong: tool calls with missing arguments become
-    searches; duplicates are dropped; an empty plan becomes one search."""
+    """Repair what a small model gets wrong:
+    * a fine call without a stated turnover or breach becomes the fine-tier overview
+      (all tiers, exact) plus a search, instead of a guessed figure
+    * a question asking for a fine amount always gets a fine step
+    * a deadline call with an unknown obligation becomes a search
+    * duplicates are dropped; an empty plan becomes one search."""
     out: list[Subtask] = []
     seen: set[str] = set()
+    expanded: list[Subtask] = []
     for st in subtasks:
         if st.kind == "fine":
             parsed = parse_turnover(question)
@@ -140,10 +162,23 @@ def validate_plan(subtasks: list[Subtask], question: str, max_n: int) -> list[Su
             elif st.annual_turnover_eur is not None and not turnover_stated(
                     question, st.annual_turnover_eur):
                 st.annual_turnover_eur = None  # invented by the planner: don't compute with it
-            st.company_size = st.company_size or "large"
             if not st.violation_type or st.annual_turnover_eur is None:
-                st = Subtask(kind="search", query=st.query or question)
-        elif st.kind == "deadline" and st.obligation not in SCHEDULE:
+                expanded += [fine_tiers_step(), Subtask(kind="search", query=st.query or question)]
+                continue
+        expanded.append(st)
+    if _FINE_AMOUNT_Q.search(question) and not any(st.kind == "fine" for st in expanded):
+        expanded.insert(0, fine_tiers_step())
+    for st in expanded:
+        if st.kind == "fine":
+            parsed = parse_turnover(question)
+            if parsed is not None:  # a figure in the question wins over the model's reading
+                st.annual_turnover_eur = parsed
+            elif st.annual_turnover_eur is not None and not turnover_stated(
+                    question, st.annual_turnover_eur):
+                st.annual_turnover_eur = None  # invented by the planner: don't compute with it
+            if st.violation_type and st.annual_turnover_eur is not None:
+                st.company_size = st.company_size or "large"
+        if st.kind == "deadline" and st.obligation not in SCHEDULE:
             st = Subtask(kind="search", query=st.query or question)
         key = subtask_key(st)
         if key and key not in seen:
@@ -200,7 +235,10 @@ async def run_subtask(state: SubtaskState, config: RunnableConfig) -> dict:
               "key": subtask_key(st), "args": st.model_dump(exclude_none=True)}
     trace: list = []
     try:
-        if st.kind == "fine":
+        if st.kind == "fine" and (st.violation_type is None or st.annual_turnover_eur is None):
+            result["tool"] = "fine_calculator"
+            result["output"] = fine_tiers()
+        elif st.kind == "fine":
             result["tool"] = "fine_calculator"
             args = {"violation_type": st.violation_type,
                     "annual_turnover_eur": st.annual_turnover_eur}
@@ -420,9 +458,20 @@ async def verifier(state: AgentState) -> dict:
     for amount, pct in sorted(cap_pairs(answer) - known):
         if amount in cap_amounts:
             problems.append(f"fine cap 'EUR {amount:,.0f} or {pct:g}%' does not match the evidence")
+    # every amount, percentage and date must be in the evidence, a tool result or the
+    # question (q01, Run 11: an invented "turnover >EUR 150M" threshold)
+    tool_outputs = [r.get("output") or {} for r in results if r["kind"] in TOOL_LABELS]
+    sources = [evidence, state["question"]]
+    ungrounded = find_ungrounded(answer, sources, tool_outputs, state.get("today", ""))
+    ungrounded_labels = ungrounded_figures(answer, sources, tool_outputs, state.get("today", ""))
+    for label in ungrounded_labels:
+        problems.append(f"the figure {label} is not in the evidence, a tool result or the question")
+    # a fine cap tied to a provision of another penalty tier
+    problems += tier_misattributions(answer)
     for r in results:  # tool figures must survive into the answer unchanged
         out = r.get("output") or {}
-        if r["kind"] == "fine" and out and not mentions_amount(answer, out["max_fine_eur"]):
+        if (r["kind"] == "fine" and "max_fine_eur" in out  # not the tier overview
+                and not mentions_amount(answer, out["max_fine_eur"])):
             problems.append(f"fine amount EUR {out['max_fine_eur']:,.0f} not stated")
         if r["kind"] == "deadline" and out and not mentions_date(answer, out["applies_from"]):
             problems.append(f"date {out['applies_from']} not stated")
@@ -438,6 +487,7 @@ async def verifier(state: AgentState) -> dict:
     v["missing_evidence"] = _blank_if_none(v["missing_evidence"])
     v["unsupported_claims"] = [c for c in v["unsupported_claims"] if _blank_if_none(c)]
     v["invalid_citations"] = invalid
+    v["ungrounded_figures"] = ungrounded_labels
     v["code_problems"] = problems
     v["unsupported_claims"] = v["unsupported_claims"] + problems
     # the model's flags count even when it also says grounded=true
@@ -458,9 +508,21 @@ async def verifier(state: AgentState) -> dict:
     if v["action"] in ("replan", "repair"):
         update["round"] = rnd + 1
     elif v["action"] == "give_up":
-        issues = "; ".join(v["unsupported_claims"]) or v["missing_evidence"] or "unspecified"
-        update["answer"] = (answer + "\n\n> ⚠️ Not every statement above could be verified "
-                            f"against the sources: {issues}")
+        # an invented figure is removed rather than shown with a warning, unless its
+        # sentence also carries a tool result (which must stay)
+        keep = set().union(*(figures_in(o.get("explanation", "")) for o in tool_outputs))
+        answer, removed = drop_ungrounded(answer, ungrounded, keep)
+        v["removed_figures"] = removed
+        if removed:
+            v["unsupported_claims"] = [c for c in v["unsupported_claims"]
+                                       if not any(f"figure {x} " in c for x in removed)]
+            answer += ("\n\n> ℹ️ Removed a statement with a figure not found in the sources: "
+                       + ", ".join(removed) + ".")
+        issues = "; ".join(v["unsupported_claims"]) or v["missing_evidence"]
+        if issues:
+            answer += ("\n\n> ⚠️ Not every statement above could be verified against the "
+                       f"sources: {issues}")
+        update["answer"] = answer
     elif not llm_checked:
         update["answer"] = (answer + "\n\n> ℹ️ The automatic claim check was unavailable for "
                             "this answer; citations and tool figures were checked.")

@@ -49,6 +49,11 @@ the evidence below. Rules:
   written, e.g. [AI Act Article 6] or [Omnibus Art. 1(40) → Article 113].
 - For amounts and dates use the TOOL results verbatim; cite them as [fine_calculator] or
   [deadline_calculator].
+- Every amount, percentage and date you write must appear in the evidence, a tool result
+  or the question. Never add thresholds, examples or figures of your own.
+- If the question does not give what a fine figure needs (the breach, the company size,
+  the turnover), list the fine tiers from the fine_calculator and say which facts are
+  needed; do not present one tier as "the" maximum.
 - Where an Omnibus amendment changes an AI Act provision, state the amended rule.
 - If the evidence does not cover part of the question, say so.
 - Be concise: short paragraphs or bullets, one per part of the question.

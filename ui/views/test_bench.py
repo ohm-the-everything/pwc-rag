@@ -36,7 +36,8 @@ def check(sc: dict, final: dict) -> dict:
     _, labels = build_evidence(final.get("results", []))
     trace = final.get("trace", [])
     m = score_row(sc, final["answer"], final.get("citations", []), trace,
-                  labels, final.get("in_scope"))
+                  labels, final.get("in_scope"), final.get("results", []), final.get("today", ""))
+    ungrounded = m["ungrounded_figures"] or []
     llm = [c for e in trace for c in e.get("llm", [])]
     t = m["tools"]
     in_scope = sc["in_scope"]
@@ -45,6 +46,7 @@ def check(sc: dict, final: dict) -> dict:
     tools_ok = not sc["tools"] or (t is not None and t["tp"] == t["n_expected"]
                                    and t["args_ok"] == t["args_n"])
     gates = [m["guard_ok"]] + ([substantive, m["fully_correct"], not m["invalid_citations"],
+                                not ungrounded, not m["tier_misattributions"],
                                 refs_ok, tools_ok] if in_scope else [])
     extra = t["n_called"] - t["tp"] if t else 0
     return {
@@ -61,6 +63,10 @@ def check(sc: dict, final: dict) -> dict:
         "expected provisions cited": "–" if m["citation_recall"] is None else (
             f"{'✅' if refs_ok else '❌'} {m['citation_recall']:.0%} of {', '.join(sc['expected_refs'])}"),
         "invalid citations": "✅ none" if not m["invalid_citations"] else "❌ " + ", ".join(m["invalid_citations"]),
+        "figures without a source": "–" if not in_scope else (
+            "✅ none" if not ungrounded else "❌ " + ", ".join(ungrounded)),
+        "fine tier tied to the wrong provision": "–" if not in_scope else (
+            "✅ none" if not m["tier_misattributions"] else "❌ " + "; ".join(m["tier_misattributions"])),
         "verifier (info)": " → ".join(m["verifier_path"]) or "–",
         "latency (info)": f"{final['latency_s']:.1f} s",
         "LLM calls / output tokens (info)": f"{len(llm)} / {sum(c.get('completion_tokens', 0) for c in llm)}",

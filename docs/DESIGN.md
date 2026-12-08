@@ -180,3 +180,13 @@ Codex (codex-cli 0.174, read-only sandbox). Its findings, and what we did:
     retrieved (the synthesizer gets up to 4 linked passages per search).
   * Annex chunks carry their section.
   * The index is versioned by a fingerprint behind an alias.
+* After the human read of Run 11 (grounding, 8 Dec):
+  * Every amount, percentage and date in an answer must be found in the evidence, a
+    tool result or the question (code, `aiact.grounding`); one that still is not after
+    the repair round is removed with a note rather than shown with a warning.
+  * A fine cap tied to a provision of another penalty tier is flagged by code.
+  * Fine questions without the breach, size or turnover get the exact tier overview
+    from the fine tool, and the writer is told to list tiers and ask for the facts.
+  * Not adopted (yet): quote-backed claims (each claim with a verbatim supporting quote
+    checked by code). It would catch invented non-numeric statements too, but costs
+    about 30-40% more output tokens; the numeric check covers the failures seen so far.

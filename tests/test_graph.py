@@ -136,8 +136,10 @@ def test_planner_invented_turnover_is_not_used():
     q = "What is the maximum fine for a prohibited practice?"
     st = Subtask(kind="fine", violation_type="prohibited_practice",
                  annual_turnover_eur=1e9, company_size="large")
-    [out] = main_graph.validate_plan([st], q, 4)
-    assert out.kind == "search"
+    # no turnover in the question: no computed figure, but the exact tier overview
+    out = main_graph.validate_plan([st], q, 4)
+    assert [o.kind for o in out] == ["fine", "search"]
+    assert out[0].annual_turnover_eur is None and out[0].violation_type is None
     q2 = "Our worldwide turnover is EUR 40,000,000. Maximum fine for a prohibited practice?"
     st2 = Subtask(kind="fine", violation_type="prohibited_practice",
                   annual_turnover_eur=40_000_000, company_size="large")
@@ -209,7 +211,8 @@ async def test_verifier_accepts_when_model_writes_none(monkeypatch):
             return Verdict(grounded=True, missing_evidence="None")
 
     monkeypatch.setattr(main_graph, "get_llm", lambda: Judge())
-    state = {"question": "q", "answer": "For an SME with €40m turnover, 7% is €2.8m [fine_calculator].",
+    state = {"question": "Max fine for an SME with €40m turnover for a prohibited practice?",
+             "answer": "For an SME with €40m turnover, 7% is €2.8m [fine_calculator].",
              "citations": ["fine_calculator"], "round": 0,
              "results": [{"id": 0, "kind": "fine", "query": "f", "output": {
                  "max_fine_eur": 2_800_000, "explanation":

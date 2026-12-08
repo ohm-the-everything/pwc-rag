@@ -8,7 +8,7 @@
 <header class="top"><button id="menu" aria-label="Menu">☰</button>
 <a class="brand" href="index.html">⚖️ EU AI Act <span>assistant</span></a>
 <span class="tag">LangGraph · local LLM · docs</span><span class="spacer"></span>
-<span class="meta">built 2026-12-08 15:31</span></header>
+<span class="meta">built 2026-12-08 16:20</span></header>
 <div class="layout">
 <nav class="side" id="side"><div class="group">Start</div><a href="index.html">Start here</a><div class="group">Use</div><a href="overview.html">Overview & results</a><a href="user-guide.html">User guide</a><div class="group">Understand</div><a href="technical-spec.html">Technical specification</a><a href="design.html" class="active">Design</a><a href="technologies.html">Technologies & trade-offs</a><div class="group">Evidence</div><a href="eval-journal.html">Eval journal</a><a href="loadtest.html">Load test</a><a href="review.html">External review</a></nav>
 <main><article><h1>Design: EU AI Act agentic RAG assistant</h1>
@@ -251,6 +251,19 @@ citations, whole-token amount/date matching).</li>
 retrieved (the synthesizer gets up to 4 linked passages per search).</li>
 <li>Annex chunks carry their section.</li>
 <li>The index is versioned by a fingerprint behind an alias.</li>
+</ul>
+</li>
+<li>After the human read of Run 11 (grounding, 8 Dec):
+<ul>
+<li>Every amount, percentage and date in an answer must be found in the evidence, a
+tool result or the question (code, <code>aiact.grounding</code>); one that still is not after
+the repair round is removed with a note rather than shown with a warning.</li>
+<li>A fine cap tied to a provision of another penalty tier is flagged by code.</li>
+<li>Fine questions without the breach, size or turnover get the exact tier overview
+from the fine tool, and the writer is told to list tiers and ask for the facts.</li>
+<li>Not adopted (yet): quote-backed claims (each claim with a verbatim supporting quote
+checked by code). It would catch invented non-numeric statements too, but costs
+about 30-40% more output tokens; the numeric check covers the failures seen so far.</li>
 </ul>
 </li>
 </ul>

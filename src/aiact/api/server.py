@@ -106,7 +106,8 @@ def _final(state: dict, t0: float, rev: runtime_config.Revision) -> dict:
     return {"type": "final", "answer": state.get("answer", ""),
             "config_revision": rev.id, "config_changes": list(rev.changes),
             "citations": state.get("citations", []), "verdict": state.get("verdict", {}),
-            "in_scope": state.get("in_scope"), "plan": state.get("plan", []),
+            "in_scope": state.get("in_scope"), "today": state.get("today"),
+            "plan": state.get("plan", []),
             "results": state.get("results", []), "trace": state.get("trace", []),
             "round": state.get("round", 0), "latency_s": time.perf_counter() - t0}
 

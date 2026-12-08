@@ -8,7 +8,7 @@
 <header class="top"><button id="menu" aria-label="Menu">☰</button>
 <a class="brand" href="index.html">⚖️ EU AI Act <span>assistant</span></a>
 <span class="tag">LangGraph · local LLM · docs</span><span class="spacer"></span>
-<span class="meta">built 2026-12-08 15:31</span></header>
+<span class="meta">built 2026-12-08 16:20</span></header>
 <div class="layout">
 <nav class="side" id="side"><div class="group">Start</div><a href="index.html">Start here</a><div class="group">Use</div><a href="overview.html">Overview & results</a><a href="user-guide.html">User guide</a><div class="group">Understand</div><a href="technical-spec.html" class="active">Technical specification</a><a href="design.html">Design</a><a href="technologies.html">Technologies & trade-offs</a><div class="group">Evidence</div><a href="eval-journal.html">Eval journal</a><a href="loadtest.html">Load test</a><a href="review.html">External review</a></nav>
 <main><article><h1>Technical specification</h1>
@@ -375,10 +375,15 @@ process may open <code>data/qdrant</code>.</p>
 </table></div>
 <p><strong>Planner post-processing (<code>validate_plan</code>).</strong></p>
 <ul>
-<li><strong>Fine steps:</strong> a fine step needs a turnover. A figure in the question (<code>€2bn</code>,
-<code>EUR 40 million</code>) wins over the model's reading. A turnover the question does not
-state is discarded (<code>turnover_stated</code>), so the tool never computes with an invented
-figure. With no turnover, the step becomes a search. A turnover of 0 is valid.</li>
+<li><strong>Fine steps:</strong> a computed fine needs a breach type and a turnover. A figure in the
+question (<code>€2bn</code>, <code>EUR 40 million</code>) wins over the model's reading. A turnover the
+question does not state is discarded (<code>turnover_stated</code>), so the tool never computes
+with an invented figure. A turnover of 0 is valid.</li>
+<li><strong>Fine tier overview:</strong> a fine step without a breach type or turnover becomes the
+tier overview (<code>fine_tiers()</code>: all four caps with their legal basis and scope, plus
+the SME/SMC rules) and a search. A question asking for a fine amount
+(<code>_FINE_AMOUNT_Q</code>, e.g. &quot;what is our maximum fine&quot;) always gets a fine step, so the
+writer sees every tier and does not pick one.</li>
 <li><strong>Deadline steps:</strong> a deadline step with an unknown obligation becomes a search.</li>
 <li><strong>Duplicates and limits:</strong> duplicates (by <code>subtask_key</code>: a search by its query, a
 tool call by its arguments) are dropped, and the list is capped at <code>MAX_SUBTASKS=4</code>.
@@ -395,14 +400,26 @@ new is left, one search for the missing part is made instead.</li>
          + tool amount not stated   (whole-token match: 60,000,000 / 60 million / €60m,
                                      but not €160 million)
          + tool date not stated     (2 December 2027 / 2 Dec 2027 / December 2, 2027 / ISO)
+         + ungrounded figure: a euro amount, percentage or date in the answer that is in
+           no evidence passage, tool output or the question (aiact.grounding;
+           0.5% tolerance for rounding; bare numbers such as article numbers and
+           years are not figures)
+         + tier misattribution: a sentence with exactly one statutory cap pair
+           (35m/7%, 15m/3%, 7.5m/1%) whose provisions all belong to another tier
+           (Art. 99(3)-(5), 101, 5, 16, 22-24, 26, 31-34, 50); contrasting sentences
+           (&quot;not&quot;, &quot;unlike&quot;, &quot;excluding&quot; ...) are skipped
 LLM verdict: unsupported_claims, missing_evidence (&quot;None&quot;, &quot;0&quot;, &quot;[]&quot; normalised to empty)
 grounded = LLM.grounded and no unsupported claims and no missing evidence and no problems
 action   = accept   if grounded
-         | give_up  if round &gt;= MAX_REVISIONS   (answer + &quot;⚠️ not verified: …&quot;)
+         | give_up  if round &gt;= MAX_REVISIONS   (sentences with an ungrounded figure are
+                                                removed, &quot;ℹ️ Removed …&quot;; other problems
+                                                stay as &quot;⚠️ not verified: …&quot;)
          | replan   if missing_evidence
          | repair   otherwise
 </code></pre>
-<p>If the verifier's output is malformed twice, the code checks decide alone and the
+<p>On give-up, a sentence with an ungrounded figure is kept if it also states a tool figure
+(the calculated fine or date must stay); the issue is then listed in the caveat.
+If the verifier's output is malformed twice, the code checks decide alone and the
 answer says that the automatic claim check was unavailable (<code>llm_checked=false</code>).</p>
 <h3 id="53-rag-subgraph-rag_graph-input-query-output-query-relevant-retries-grading-trace">5.3 RAG subgraph (<code>rag_graph</code>, input <code>{query}</code>, output <code>{query, relevant, retries, grading, trace}</code>) <a class="header-anchor" href="#53-rag-subgraph-rag_graph-input-query-output-query-relevant-retries-grading-trace">#</a></h3>
 <div class="table-wrap"><table>
@@ -878,6 +895,10 @@ citation parsing and paragraph-level validation</li>
 keys, atomic rejection), reset, a request keeping its revision while the configuration
 changes, <code>/chat</code> reporting its revision, 403/422 over HTTP, the docs mount, and the
 Test bench scenario file.</li>
+<li><code>tests/test_grounding.py</code>: figure extraction (amount, percent and date formats; bare
+numbers ignored), the q01 invented threshold, rounding tolerance, sentence removal that
+keeps tool figures, tier misattribution with its non-flag cases (contrast, several
+pairs, no article), the fine tier overview, and the verifier's repair → removal path.</li>
 <li><code>tests/test_index_versions.py</code>: rebuilds never delete the live collection before the
 alias switch, and only the superseded version is removed (temporary embedded store;
 skipped without the cached ONNX models).</li>

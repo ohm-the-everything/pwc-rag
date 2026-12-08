@@ -1,0 +1,906 @@
+{
+  "summary": {
+    "n": 1,
+    "n_in_scope": 1,
+    "fully_correct": 1.0,
+    "fully_correct_n": 1,
+    "facts_coverage": 1.0,
+    "contradiction_rate": 0.0,
+    "out_of_scope_refused": "0/0",
+    "guard_accuracy": 1.0,
+    "evidence_recall": 1.0,
+    "retrieved_recall": 1.0,
+    "citation_recall": 1.0,
+    "invalid_citation_rate": 0.0,
+    "citation_check": [
+      "paragraph"
+    ],
+    "ungrounded_rate": 0.0,
+    "tier_misattribution_rate": 0.0,
+    "tool_precision": "1/1",
+    "tool_recall": "1/1",
+    "tool_args_exact": "1/1",
+    "verifier_first_pass_accept": 1.0,
+    "verifier_eventual_accept": 1.0,
+    "verifier_give_up": 0.0,
+    "errors": 0,
+    "latency_p50_s": 24.62758562498493,
+    "latency_max_s": 24.62758562498493,
+    "llm_calls_mean": 5,
+    "completion_tokens_mean": 654
+  },
+  "rows": [
+    {
+      "id": "q16",
+      "category": "missing_facts",
+      "error": null,
+      "in_scope": true,
+      "guard_ok": true,
+      "facts": 1.0,
+      "missed_facts": [],
+      "contradictions": [],
+      "fully_correct": true,
+      "citation_recall": 1.0,
+      "invalid_citations": [],
+      "ungrounded_figures": [],
+      "tier_misattributions": [],
+      "verifier_path": [
+        "accept"
+      ],
+      "first_pass_accept": true,
+      "tools": {
+        "tp": 1,
+        "n_called": 1,
+        "n_expected": 1,
+        "args_ok": 1,
+        "args_n": 1
+      },
+      "evidence_recall": 1.0,
+      "retrieved_recall": 1.0,
+      "verifier_action": "accept",
+      "rounds": 0,
+      "plan": [
+        {
+          "kind": "search",
+          "query": "Article 99 administrative fines tiers",
+          "violation_type": null,
+          "annual_turnover_eur": null,
+          "company_size": null,
+          "obligation": null
+        },
+        {
+          "kind": "fine",
+          "query": "maximum fine tiers (Art. 99, Art. 101)",
+          "violation_type": null,
+          "annual_turnover_eur": null,
+          "company_size": null,
+          "obligation": null
+        },
+        {
+          "kind": "search",
+          "query": "maximum fine (operator_obligation, None)",
+          "violation_type": null,
+          "annual_turnover_eur": null,
+          "company_size": null,
+          "obligation": null
+        }
+      ],
+      "latency_s": 24.62758562498493,
+      "llm_calls": 5,
+      "invalid_llm_outputs": 0,
+      "completion_tokens": 654,
+      "prompt_tokens": 6470,
+      "answer": "The maximum fine under the AI Act depends on the specific provision breached and the size of the undertaking:\n\n*   **Prohibited AI practices (Article 5):** The maximum is EUR 35,000,000 or 7% of total worldwide annual turnover, whichever is higher [fine_calculator].\n*   **Obligations of providers, authorised representatives, importers, distributors, deployers, and notified bodies (Article 99(4)):** The maximum is EUR 15,000,000 or 3% of total worldwide annual turnover, whichever is higher [fine_calculator].\n*   **Supplying incorrect information to authorities (Article 99(5)):** The maximum is EUR 7,500,000 or 1% of total worldwide annual turnover, whichever is higher [fine_calculator].\n*   **Providers of general-purpose AI models (Article 101(1)):** The maximum is EUR 15,000,000 or 3% of total worldwide annual turnover, whichever is higher [fine_calculator].\n\nFor **SMEs**, including start-ups, the fine in Articles 99(4) and 99(5) is capped at the lower percentage or amount specified in those paragraphs [AI Act Article 99] (Penalties) paragraph 6. However, for prohibited practices under Article 99(3), SMEs do not receive a reduction; they are subject to the same maximum as other undertakings unless the Omnibus amendment applies specific SMC rules [Omnibus Art. 1(38) \u2192 Article 99] paragraph 6a.\n\nFor **Small and Mid-sized Companies (SMCs)**, the Omnibus amendment states that fines referred to in Article 99(4) and 99(5) shall be up to the percentages or amounts therein, whichever is lower [Omnibus Art. 1(38) \u2192 Article 99] paragraph 6a(c). This reduction does not apply to prohibited practices under Article 99(3) or general-purpose AI model provisions under Article 101 [fine_calculator].\n\nTo determine the exact maximum fine applicable to your organization, the following facts are needed:\n1.  The specific breach committed (e.g., prohibited practice vs. transparency obligation).\n2.  Your company size classification (SME, SMC, or large undertaking).\n3.  Your total worldwide annual turnover for the preceding financial year [fine_calculator].",
+      "citations": [
+        "fine_calculator",
+        "AI Act Article 99",
+        "Omnibus Art. 1(38) \u2192 Article 99"
+      ],
+      "evidence_labels": [
+        "AI Act Article 100",
+        "AI Act Article 26",
+        "AI Act Article 80",
+        "AI Act Article 99",
+        "Omnibus Art. 1(38) \u2192 Article 99",
+        "fine_calculator"
+      ],
+      "results": [
+        {
+          "id": 0,
+          "round": 0,
+          "kind": "search",
+          "query": "Article 99 administrative fines tiers",
+          "key": "search:article 99 administrative fines tiers",
+          "args": {
+            "kind": "search",
+            "query": "Article 99 administrative fines tiers"
+          },
+          "tool": "search_ai_act",
+          "passages": [
+            {
+              "citation": "AI Act Article 99",
+              "rerank_score": 5.805328845977783,
+              "linked": false,
+              "weak": false
+            },
+            {
+              "citation": "AI Act Article 99",
+              "rerank_score": 5.232706069946289,
+              "linked": false,
+              "weak": false
+            },
+            {
+              "citation": "Omnibus Art. 1(38) \u2192 Article 99",
+              "rerank_score": 5.119110107421875,
+              "linked": false,
+              "weak": false
+            },
+            {
+              "citation": "AI Act Article 99",
+              "rerank_score": 4.902301788330078,
+              "linked": false,
+              "weak": false
+            },
+            {
+              "citation": "Omnibus Art. 1(32) \u2192 Article 75a, Article 75b, Article 75c, Article 75d",
+              "rerank_score": 4.623531818389893,
+              "linked": false,
+              "weak": false
+            }
+          ],
+          "tool_output": null,
+          "output": {
+            "passages": [
+              {
+                "id": "ai_act:article-99:4",
+                "citation": "AI Act Article 99",
+                "ref": "Article 99",
+                "source": "ai_act",
+                "doc_type": "article",
+                "title": "Penalties",
+                "text": "8. Each Member State shall lay down rules on to what extent administrative fines may be imposed on public authorities and bodies established in that Member State.\n9. Depending on the legal system of the Member States, the rules on administrative fines may be applied in such a manner that the fines are imposed by competent national courts or by other bodies, as applicable in those Member States. The application of such rules in those Member States shall have an equivalent effect.\n10. The exercise of powers under this Article shall be subject to appropriate procedural safeguards in accordance with Union and national law, including effective judicial remedies and due process.\n11. Member States shall, on an annual basis, report to the Commission about the administrative fines they have issued during that year, in accordance with this Article, and about any related litigation or judicial proceedings.",
+                "amends": [],
+                "point": "",
+                "score": 0.5,
+                "rerank_score": 5.805328845977783,
+                "relevant": true
+              },
+              {
+                "id": "ai_act:article-99:2",
+                "citation": "AI Act Article 99",
+                "ref": "Article 99",
+                "source": "ai_act",
+                "doc_type": "article",
+                "title": "Penalties",
+                "text": "7. When deciding whether to impose an administrative fine and when deciding on the amount of the administrative fine in each individual case, all relevant circumstances of the specific situation shall be taken into account and, as appropriate, regard shall be given to the following:\n(a) the nature, gravity and duration of the infringement and of its consequences, taking into account the purpose of the AI system, as well as, where appropriate, the number of affected persons and the level of damage suffered by them;\n(b) whether administrative fines have already been applied by other market surveillance authorities to the same operator for the same infringement;\n(c) whether administrative fines have already been applied by other authorities to the same operator for infringements of other Union or national law, when such infringements result from the same activity or omission constituting a relevant infringement of this Regulation;\n(d) the size, the annual turnover and market share of the operator committing the infringement;\n(e) any other aggravating or mitigating factor applicable to the circumstances of the case, such as financial benefits gained, or losses avoided, directly or indirectly, from the infringement;\n(f) the degree of cooperation with the national competent authorities, in order to remedy the infringement and mitigate the possible adverse effects of the infringement;",
+                "amends": [],
+                "point": "",
+                "score": 0.39285714285714285,
+                "rerank_score": 5.232706069946289,
+                "relevant": true
+              },
+              {
+                "id": "omnibus:amendment-38:0",
+                "citation": "Omnibus Art. 1(38) \u2192 Article 99",
+                "ref": "Amendment 38",
+                "source": "omnibus",
+                "doc_type": "amendment",
+                "title": "Article 99 is amended as follows:",
+                "text": "Article 99 is amended as follows:\n(a) paragraph 1 is replaced by the following:\n\u20181. In accordance with the terms and conditions laid down in this Regulation, Member States shall lay down the rules on penalties and other enforcement measures, which may also include administrative fines, warnings and non-monetary measures, applicable to any infringement of this Regulation by operators, and shall take all measures necessary to ensure that they are properly and effectively implemented, thereby taking into account the guidelines issued by the Commission pursuant to Article 96. The penalties provided for shall be effective, proportionate and dissuasive. The Member States shall take into account the interests of SMEs, including start-ups, and SMCs, and their economic viability when imposing penalties.\u2019\n(b) in paragraph 4, the following point is inserted:\n\u2018(da) obligations of providers and operators pursuant to Article 25(2) and (4)\u2019\n(c) the following paragraph is inserted:\n\u20186a. In the case of SMCs, each fine referred to in paragraphs 4 and 5 shall be up to the percentages or amount referred therein, whichever is lower.\u2019",
+                "amends": [
+                  "Article 99"
+                ],
+                "point": "",
+                "score": 0.7,
+                "rerank_score": 5.119110107421875,
+                "relevant": true
+              },
+              {
+                "id": "ai_act:article-99:1",
+                "citation": "AI Act Article 99",
+                "ref": "Article 99",
+                "source": "ai_act",
+                "doc_type": "article",
+                "title": "Penalties",
+                "text": "4. Non-compliance with any of the following provisions related to operators or notified bodies, other than those laid down in Articles 5, shall be subject to administrative fines of up to EUR 15 000 000 or, if the offender is an undertaking, up to 3 % of its total worldwide annual turnover for the preceding financial year, whichever is higher:\n(a) obligations of providers pursuant to Article 16;\n(b) obligations of authorised representatives pursuant to Article 22;\n(c) obligations of importers pursuant to Article 23;\n(d) obligations of distributors pursuant to Article 24;\n(e) obligations of deployers pursuant to Article 26;\n(f) requirements and obligations of notified bodies pursuant to Article 31, Article 33(1), (3) and (4) or Article 34;\n(g) transparency obligations for providers and deployers pursuant to Article 50.\n5. The supply of incorrect, incomplete or misleading information to notified bodies or national competent authorities in reply to a request shall be subject to administrative fines of up to EUR 7 500 000 or, if the offender is an undertaking, up to 1 % of its total worldwide annual turnover for the preceding financial year, whichever is higher.\n6. In the case of SMEs, including start-ups, each fine referred to in this Article shall be up to the percentages or amount referred to in paragraphs 3, 4 and 5, whichever thereof is lower.",
+                "amends": [],
+                "point": "",
+                "score": 0.41666666666666663,
+                "rerank_score": 4.902301788330078,
+                "relevant": true
+              },
+              {
+                "id": "omnibus:amendment-32:10",
+                "citation": "Omnibus Art. 1(32) \u2192 Article 75a, Article 75b, Article 75c, Article 75d",
+                "ref": "Amendment 32",
+                "source": "omnibus",
+                "doc_type": "amendment",
+                "title": "the following articles are inserted:",
+                "text": "4. A decision adopted pursuant to paragraph 1 of this Article may be accompanied by the imposition of penalties in accordance with Article 99(3) to (7), which provisions shall apply mutatis mutandis to the AI Office in the execution of its supervision and enforcement tasks referred to in Article 75(1).\nIn particular, the following shall be subject to administrative fines as referred to in Article 99(4):\n(a) infringement of any applicable provision of this Regulation, including those not listed in Article 99(4);\n(b) failure to comply with decisions or measures adopted pursuant to the powers listed in Article 14(4) or Article 16(3) of Regulation (EU) 2019/1020, as well as those specified in Article 75a of this Regulation;\n(c) failure to comply with a commitment made binding by a decision pursuant to Article 75b.\nThe supply of incorrect, incomplete or misleading information to the AI Office in reply to a request shall be subject to administrative fines as referred to in Article 99(5).",
+                "amends": [
+                  "Article 75a",
+                  "Article 75b",
+                  "Article 75c",
+                  "Article 75d"
+                ],
+                "point": "",
+                "score": 0.8333333333333333,
+                "rerank_score": 4.623531818389893,
+                "relevant": true
+              }
+            ],
+            "query": "Article 99 administrative fines tiers",
+            "retries": 0,
+            "grading": "reranker"
+          }
+        },
+        {
+          "id": 1,
+          "round": 0,
+          "kind": "fine",
+          "query": "maximum fine tiers (Art. 99, Art. 101)",
+          "key": "fine:{}",
+          "args": {
+            "kind": "fine",
+            "query": "maximum fine tiers (Art. 99, Art. 101)"
+          },
+          "tool": "fine_calculator",
+          "passages": [],
+          "tool_output": {
+            "kind": "tiers",
+            "tiers": [
+              {
+                "violation_type": "prohibited_practice",
+                "fixed_cap_eur": 35000000,
+                "turnover_pct": 7.000000000000001,
+                "legal_basis": "Art. 99(3) AI Act",
+                "covers": "prohibited AI practices (Article 5)"
+              },
+              {
+                "violation_type": "operator_obligation",
+                "fixed_cap_eur": 15000000,
+                "turnover_pct": 3.0,
+                "legal_basis": "Art. 99(4) AI Act",
+                "covers": "obligations of providers, authorised representatives, importers, distributors and deployers, notified bodies, and the transparency obligations (e.g. Articles 16, 22-24, 26, 31-34, 50)"
+              },
+              {
+                "violation_type": "incorrect_information",
+                "fixed_cap_eur": 7500000,
+                "turnover_pct": 1.0,
+                "legal_basis": "Art. 99(5) AI Act",
+                "covers": "supplying incorrect, incomplete or misleading information to notified bodies or national competent authorities in reply to a request"
+              },
+              {
+                "violation_type": "gpai_provider",
+                "fixed_cap_eur": 15000000,
+                "turnover_pct": 3.0,
+                "legal_basis": "Art. 101(1) AI Act",
+                "covers": "providers of general-purpose AI models (Commission fines)"
+              }
+            ],
+            "explanation": "The maximum fine depends on the provision breached: EUR 35,000,000 or 7% of total worldwide annual turnover (Art. 99(3) AI Act) for prohibited AI practices (Article 5); EUR 15,000,000 or 3% of total worldwide annual turnover (Art. 99(4) AI Act) for obligations of providers, authorised representatives, importers, distributors and deployers, notified bodies, and the transparency obligations (e.g. Articles 16, 22-24, 26, 31-34, 50); EUR 7,500,000 or 1% of total worldwide annual turnover (Art. 99(5) AI Act) for supplying incorrect, incomplete or misleading information to notified bodies or national competent authorities in reply to a request; EUR 15,000,000 or 3% of total worldwide annual turnover (Art. 101(1) AI Act) for providers of general-purpose AI models (Commission fines). For a large undertaking the higher of the two amounts applies. For an SME the lower amount applies in every Art. 99 tier, including prohibited practices (Art. 99(6)). For a small mid-cap (SMC) the lower amount applies only in the Art. 99(4) and 99(5) tiers, not for prohibited practices (Art. 99(6a), inserted by Omnibus Art. 1(38)). Art. 101 has no SME/SMC reduction. A figure needs the breach, the company size and the worldwide annual turnover; the actual fine within the cap depends on the Art. 99(7) factors."
+          },
+          "output": {
+            "kind": "tiers",
+            "tiers": [
+              {
+                "violation_type": "prohibited_practice",
+                "fixed_cap_eur": 35000000,
+                "turnover_pct": 7.000000000000001,
+                "legal_basis": "Art. 99(3) AI Act",
+                "covers": "prohibited AI practices (Article 5)"
+              },
+              {
+                "violation_type": "operator_obligation",
+                "fixed_cap_eur": 15000000,
+                "turnover_pct": 3.0,
+                "legal_basis": "Art. 99(4) AI Act",
+                "covers": "obligations of providers, authorised representatives, importers, distributors and deployers, notified bodies, and the transparency obligations (e.g. Articles 16, 22-24, 26, 31-34, 50)"
+              },
+              {
+                "violation_type": "incorrect_information",
+                "fixed_cap_eur": 7500000,
+                "turnover_pct": 1.0,
+                "legal_basis": "Art. 99(5) AI Act",
+                "covers": "supplying incorrect, incomplete or misleading information to notified bodies or national competent authorities in reply to a request"
+              },
+              {
+                "violation_type": "gpai_provider",
+                "fixed_cap_eur": 15000000,
+                "turnover_pct": 3.0,
+                "legal_basis": "Art. 101(1) AI Act",
+                "covers": "providers of general-purpose AI models (Commission fines)"
+              }
+            ],
+            "explanation": "The maximum fine depends on the provision breached: EUR 35,000,000 or 7% of total worldwide annual turnover (Art. 99(3) AI Act) for prohibited AI practices (Article 5); EUR 15,000,000 or 3% of total worldwide annual turnover (Art. 99(4) AI Act) for obligations of providers, authorised representatives, importers, distributors and deployers, notified bodies, and the transparency obligations (e.g. Articles 16, 22-24, 26, 31-34, 50); EUR 7,500,000 or 1% of total worldwide annual turnover (Art. 99(5) AI Act) for supplying incorrect, incomplete or misleading information to notified bodies or national competent authorities in reply to a request; EUR 15,000,000 or 3% of total worldwide annual turnover (Art. 101(1) AI Act) for providers of general-purpose AI models (Commission fines). For a large undertaking the higher of the two amounts applies. For an SME the lower amount applies in every Art. 99 tier, including prohibited practices (Art. 99(6)). For a small mid-cap (SMC) the lower amount applies only in the Art. 99(4) and 99(5) tiers, not for prohibited practices (Art. 99(6a), inserted by Omnibus Art. 1(38)). Art. 101 has no SME/SMC reduction. A figure needs the breach, the company size and the worldwide annual turnover; the actual fine within the cap depends on the Art. 99(7) factors."
+          }
+        },
+        {
+          "id": 2,
+          "round": 0,
+          "kind": "search",
+          "query": "maximum fine (operator_obligation, None)",
+          "key": "search:maximum fine (operator_obligation, none)",
+          "args": {
+            "kind": "search",
+            "query": "maximum fine (operator_obligation, None)"
+          },
+          "tool": "search_ai_act",
+          "passages": [
+            {
+              "citation": "AI Act Article 99",
+              "rerank_score": 6.0045905113220215,
+              "linked": false,
+              "weak": false
+            },
+            {
+              "citation": "AI Act Article 100",
+              "rerank_score": 4.803287029266357,
+              "linked": false,
+              "weak": false
+            },
+            {
+              "citation": "AI Act Article 80",
+              "rerank_score": 4.146819114685059,
+              "linked": false,
+              "weak": false
+            },
+            {
+              "citation": "AI Act Article 26",
+              "rerank_score": 3.0700020790100098,
+              "linked": false,
+              "weak": false
+            },
+            {
+              "citation": "AI Act Article 80",
+              "rerank_score": 2.562448263168335,
+              "linked": false,
+              "weak": false
+            },
+            {
+              "citation": "Omnibus Art. 1(38) \u2192 Article 99",
+              "rerank_score": null,
+              "linked": true,
+              "weak": false
+            }
+          ],
+          "tool_output": null,
+          "output": {
+            "passages": [
+              {
+                "id": "ai_act:article-99:1",
+                "citation": "AI Act Article 99",
+                "ref": "Article 99",
+                "source": "ai_act",
+                "doc_type": "article",
+                "title": "Penalties",
+                "text": "4. Non-compliance with any of the following provisions related to operators or notified bodies, other than those laid down in Articles 5, shall be subject to administrative fines of up to EUR 15 000 000 or, if the offender is an undertaking, up to 3 % of its total worldwide annual turnover for the preceding financial year, whichever is higher:\n(a) obligations of providers pursuant to Article 16;\n(b) obligations of authorised representatives pursuant to Article 22;\n(c) obligations of importers pursuant to Article 23;\n(d) obligations of distributors pursuant to Article 24;\n(e) obligations of deployers pursuant to Article 26;\n(f) requirements and obligations of notified bodies pursuant to Article 31, Article 33(1), (3) and (4) or Article 34;\n(g) transparency obligations for providers and deployers pursuant to Article 50.\n5. The supply of incorrect, incomplete or misleading information to notified bodies or national competent authorities in reply to a request shall be subject to administrative fines of up to EUR 7 500 000 or, if the offender is an undertaking, up to 1 % of its total worldwide annual turnover for the preceding financial year, whichever is higher.\n6. In the case of SMEs, including start-ups, each fine referred to in this Article shall be up to the percentages or amount referred to in paragraphs 3, 4 and 5, whichever thereof is lower.",
+                "amends": [],
+                "point": "",
+                "score": 1.0,
+                "rerank_score": 6.0045905113220215,
+                "relevant": true
+              },
+              {
+                "id": "ai_act:article-100:2",
+                "citation": "AI Act Article 100",
+                "ref": "Article 100",
+                "source": "ai_act",
+                "doc_type": "article",
+                "title": "Administrative fines on Union institutions, bodies, offices and agencies",
+                "text": "2. Non-compliance with the prohibition of the AI practices referred to in Article 5 shall be subject to administrative fines of up to EUR 1 500 000.\n3. The non-compliance of the AI system with any requirements or obligations under this Regulation, other than those laid down in Article 5, shall be subject to administrative fines of up to EUR 750 000.\n4. Before taking decisions pursuant to this Article, the European Data Protection Supervisor shall give the Union institution, body, office or agency which is the subject of the proceedings conducted by the European Data Protection Supervisor the opportunity of being heard on the matter regarding the possible infringement. The European Data Protection Supervisor shall base his or her decisions only on elements and circumstances on which the parties concerned have been able to comment. Complainants, if any, shall be associated closely with the proceedings.\n5. The rights of defence of the parties concerned shall be fully respected in the proceedings. They shall be entitled to have access to the European Data Protection Supervisor\u2019s file, subject to the legitimate interest of individuals or undertakings in the protection of their personal data or business secrets.\n6. Funds collected by imposition of fines in this Article shall contribute to the general budget of the Union. The fines shall not affect the effective operation of the Union institution, body, office or agency fined.",
+                "amends": [],
+                "point": "",
+                "score": 0.2,
+                "rerank_score": 4.803287029266357,
+                "relevant": true
+              },
+              {
+                "id": "ai_act:article-80:1",
+                "citation": "AI Act Article 80",
+                "ref": "Article 80",
+                "source": "ai_act",
+                "doc_type": "article",
+                "title": "Procedure for dealing with AI systems classified by the provider as non-high-risk in application of Annex III",
+                "text": "4. The provider shall ensure that all necessary action is taken to bring the AI system into compliance with the requirements and obligations laid down in this Regulation. Where the provider of an AI system concerned does not bring the AI system into compliance with those requirements and obligations within the period referred to in paragraph 2 of this Article, the provider shall be subject to fines in accordance with Article 99.\n5. The provider shall ensure that all appropriate corrective action is taken in respect of all the AI systems concerned that it has made available on the Union market.\n6. Where the provider of the AI system concerned does not take adequate corrective action within the period referred to in paragraph 2 of this Article, Article 79(5) to (9) shall apply.\n7. Where, in the course of the evaluation pursuant to paragraph 1 of this Article, the market surveillance authority establishes that the AI system was misclassified by the provider as non-high-risk in order to circumvent the application of requirements in Chapter III, Section 2, the provider shall be subject to fines in accordance with Article 99.\n8. In exercising their power to monitor the application of this Article, and in accordance with Article 11 of Regulation (EU) 2019/1020, market surveillance authorities may perform appropriate checks, taking into account in particular information stored in the EU database referred to in Article 71 of this Regulation.",
+                "amends": [],
+                "point": "",
+                "score": 0.5,
+                "rerank_score": 4.146819114685059,
+                "relevant": true
+              },
+              {
+                "id": "ai_act:article-26:7",
+                "citation": "AI Act Article 26",
+                "ref": "Article 26",
+                "source": "ai_act",
+                "doc_type": "article",
+                "title": "Obligations of deployers of high-risk AI systems",
+                "text": "11. Without prejudice to Article 50 of this Regulation, deployers of high-risk AI systems referred to in Annex III that make decisions or assist in making decisions related to natural persons shall inform the natural persons that they are subject to the use of the high-risk AI system. For high-risk AI systems used for law enforcement purposes Article 13 of Directive (EU) 2016/680 shall apply.\n12. Deployers shall cooperate with the relevant competent authorities in any action those authorities take in relation to the high-risk AI system in order to implement this Regulation.",
+                "amends": [],
+                "point": "",
+                "score": 0.08210180623973727,
+                "rerank_score": 3.0700020790100098,
+                "relevant": true
+              },
+              {
+                "id": "ai_act:article-80:0",
+                "citation": "AI Act Article 80",
+                "ref": "Article 80",
+                "source": "ai_act",
+                "doc_type": "article",
+                "title": "Procedure for dealing with AI systems classified by the provider as non-high-risk in application of Annex III",
+                "text": "1. Where a market surveillance authority has sufficient reason to consider that an AI system classified by the provider as non-high-risk pursuant to Article 6(3) is indeed high-risk, the market surveillance authority shall carry out an evaluation of the AI system concerned in respect of its classification as a high-risk AI system based on the conditions set out in Article 6(3) and the Commission guidelines.\n2. Where, in the course of that evaluation, the market surveillance authority finds that the AI system concerned is high-risk, it shall without undue delay require the relevant provider to take all necessary actions to bring the AI system into compliance with the requirements and obligations laid down in this Regulation, as well as take appropriate corrective action within a period the market surveillance authority may prescribe.\n3. Where the market surveillance authority considers that the use of the AI system concerned is not restricted to its national territory, it shall inform the Commission and the other Member States without undue delay of the results of the evaluation and of the actions which it has required the provider to take.",
+                "amends": [],
+                "point": "",
+                "score": 0.1511111111111111,
+                "rerank_score": 2.562448263168335,
+                "relevant": true
+              },
+              {
+                "id": "omnibus:amendment-38:0",
+                "citation": "Omnibus Art. 1(38) \u2192 Article 99",
+                "ref": "Amendment 38",
+                "source": "omnibus",
+                "doc_type": "amendment",
+                "title": "Article 99 is amended as follows:",
+                "text": "Article 99 is amended as follows:\n(a) paragraph 1 is replaced by the following:\n\u20181. In accordance with the terms and conditions laid down in this Regulation, Member States shall lay down the rules on penalties and other enforcement measures, which may also include administrative fines, warnings and non-monetary measures, applicable to any infringement of this Regulation by operators, and shall take all measures necessary to ensure that they are properly and effectively implemented, thereby taking into account the guidelines issued by the Commission pursuant to Article 96. The penalties provided for shall be effective, proportionate and dissuasive. The Member States shall take into account the interests of SMEs, including start-ups, and SMCs, and their economic viability when imposing penalties.\u2019\n(b) in paragraph 4, the following point is inserted:\n\u2018(da) obligations of providers and operators pursuant to Article 25(2) and (4)\u2019\n(c) the following paragraph is inserted:\n\u20186a. In the case of SMCs, each fine referred to in paragraphs 4 and 5 shall be up to the percentages or amount referred therein, whichever is lower.\u2019",
+                "amends": [
+                  "Article 99"
+                ],
+                "point": "",
+                "score": 0.0,
+                "rerank_score": null,
+                "relevant": true,
+                "linked": true
+              }
+            ],
+            "query": "maximum administrative penalty for non-compliance with obligations of an AI system provider or deployer under Annex III",
+            "retries": 1,
+            "grading": "reranker"
+          }
+        }
+      ],
+      "trace": [
+        {
+          "node": "guard",
+          "graph": "main",
+          "ms": 511.0862500150688,
+          "llm": [
+            {
+              "kind": "structured",
+              "schema": "GuardDecision",
+              "latency_s": 0.47591087501496077,
+              "prompt_tokens": 132,
+              "completion_tokens": 10,
+              "prompt_eval_s": 0.067177291,
+              "eval_s": 0.392451792,
+              "load_s": 0.00101175,
+              "overhead_s": 0.015270042014960716,
+              "started_at": 1796743077.087281,
+              "valid": true,
+              "stop_reason": "stop"
+            }
+          ],
+          "detail": {
+            "in_scope": true
+          }
+        },
+        {
+          "node": "planner",
+          "graph": "main",
+          "ms": 2422.3088329890743,
+          "llm": [
+            {
+              "kind": "structured",
+              "schema": "Plan",
+              "latency_s": 2.4078056669677608,
+              "prompt_tokens": 827,
+              "completion_tokens": 55,
+              "prompt_eval_s": 0.734329541,
+              "eval_s": 1.667243959,
+              "load_s": 0.00027475000000000004,
+              "overhead_s": 0.005957416967760522,
+              "started_at": 1796743077.579117,
+              "valid": true,
+              "stop_reason": "stop"
+            }
+          ],
+          "detail": {
+            "replan": false,
+            "subtasks": [
+              {
+                "kind": "search",
+                "query": "Article 99 administrative fines tiers"
+              },
+              {
+                "kind": "fine",
+                "query": "maximum fine tiers (Art. 99, Art. 101)"
+              },
+              {
+                "kind": "search",
+                "query": "maximum fine (operator_obligation, None)"
+              }
+            ]
+          }
+        },
+        {
+          "node": "retrieve",
+          "graph": "rag",
+          "ms": 283.5859999759123,
+          "llm": [],
+          "detail": {
+            "query": "Article 99 administrative fines tiers",
+            "hits": 20,
+            "explicit_refs": [
+              "Article 99"
+            ]
+          }
+        },
+        {
+          "node": "rerank",
+          "graph": "rag",
+          "ms": 576.6970840049908,
+          "llm": [],
+          "detail": {
+            "top": [
+              [
+                "AI Act Article 99",
+                5.805
+              ],
+              [
+                "AI Act Article 99",
+                5.233
+              ],
+              [
+                "Omnibus Art. 1(38) \u2192 Article 99",
+                5.119
+              ],
+              [
+                "AI Act Article 99",
+                4.902
+              ],
+              [
+                "Omnibus Art. 1(32) \u2192 Article 75a, Article 75b, Article 75c, Article 75d",
+                4.624
+              ]
+            ]
+          }
+        },
+        {
+          "node": "link_amendments",
+          "graph": "rag",
+          "ms": 13.412167027126998,
+          "llm": [],
+          "detail": {
+            "articles": [
+              "Article 99"
+            ],
+            "amendments": [],
+            "base_provisions": []
+          }
+        },
+        {
+          "node": "grade",
+          "graph": "rag",
+          "ms": 0.01645804150030017,
+          "llm": [],
+          "detail": {
+            "grading": "reranker",
+            "relevant": [
+              "AI Act Article 99",
+              "AI Act Article 99",
+              "Omnibus Art. 1(38) \u2192 Article 99",
+              "AI Act Article 99",
+              "Omnibus Art. 1(32) \u2192 Article 75a, Article 75b, Article 75c, Article 75d"
+            ]
+          }
+        },
+        {
+          "node": "run_subtask",
+          "graph": "main",
+          "ms": 878.2147080055438,
+          "llm": [],
+          "detail": {
+            "id": 0,
+            "kind": "search",
+            "tool": "search_ai_act",
+            "error": null
+          }
+        },
+        {
+          "node": "run_subtask",
+          "graph": "main",
+          "ms": 0.09208300616592169,
+          "llm": [],
+          "detail": {
+            "id": 1,
+            "kind": "fine",
+            "tool": "fine_calculator",
+            "error": null
+          }
+        },
+        {
+          "node": "retrieve",
+          "graph": "rag",
+          "ms": 283.44662504969165,
+          "llm": [],
+          "detail": {
+            "query": "maximum fine (operator_obligation, None)",
+            "hits": 20,
+            "explicit_refs": []
+          }
+        },
+        {
+          "node": "rerank",
+          "graph": "rag",
+          "ms": 593.6056660139002,
+          "llm": [],
+          "detail": {
+            "top": [
+              [
+                "AI Act Article 99",
+                0.878
+              ],
+              [
+                "AI Act Article 99",
+                -2.778
+              ],
+              [
+                "Omnibus Art. 1(32) \u2192 Article 75a, Article 75b, Article 75c, Article 75d",
+                -4.651
+              ],
+              [
+                "AI Act Article 100",
+                -5.529
+              ],
+              [
+                "AI Act Article 101",
+                -6.178
+              ]
+            ]
+          }
+        },
+        {
+          "node": "link_amendments",
+          "graph": "rag",
+          "ms": 8.462291967589408,
+          "llm": [],
+          "detail": {
+            "articles": [
+              "Article 100",
+              "Article 101",
+              "Article 99"
+            ],
+            "amendments": [
+              "Omnibus Art. 1(38) \u2192 Article 99"
+            ],
+            "base_provisions": []
+          }
+        },
+        {
+          "node": "grade",
+          "graph": "rag",
+          "ms": 0.006833986844867468,
+          "llm": [],
+          "detail": {
+            "grading": "reranker",
+            "relevant": []
+          }
+        },
+        {
+          "node": "rewrite",
+          "graph": "rag",
+          "ms": 972.8179579833522,
+          "llm": [
+            {
+              "kind": "structured",
+              "schema": "Rewrite",
+              "latency_s": 0.9683849580469541,
+              "prompt_tokens": 82,
+              "completion_tokens": 25,
+              "prompt_eval_s": 0.10790120800000001,
+              "eval_s": 0.852374292,
+              "load_s": 0.003285458,
+              "overhead_s": 0.004824000046954066,
+              "started_at": 1796743080.883775,
+              "valid": true,
+              "stop_reason": "stop"
+            }
+          ],
+          "detail": {
+            "new_query": "maximum administrative penalty for non-compliance with obligations of an AI system provider or deployer under Annex III"
+          }
+        },
+        {
+          "node": "retrieve",
+          "graph": "rag",
+          "ms": 71.34495803620666,
+          "llm": [],
+          "detail": {
+            "query": "maximum administrative penalty for non-compliance with obligations of an AI system provider or deployer under Annex III",
+            "hits": 26,
+            "explicit_refs": [
+              "Annex III"
+            ]
+          }
+        },
+        {
+          "node": "rerank",
+          "graph": "rag",
+          "ms": 293.1186250061728,
+          "llm": [],
+          "detail": {
+            "top": [
+              [
+                "AI Act Article 99",
+                6.005
+              ],
+              [
+                "AI Act Article 100",
+                4.803
+              ],
+              [
+                "AI Act Article 80",
+                4.147
+              ],
+              [
+                "AI Act Article 26",
+                3.07
+              ],
+              [
+                "AI Act Article 80",
+                2.562
+              ]
+            ]
+          }
+        },
+        {
+          "node": "link_amendments",
+          "graph": "rag",
+          "ms": 4.060625040438026,
+          "llm": [],
+          "detail": {
+            "articles": [
+              "Article 100",
+              "Article 26",
+              "Article 80",
+              "Article 99"
+            ],
+            "amendments": [
+              "Omnibus Art. 1(38) \u2192 Article 99"
+            ],
+            "base_provisions": []
+          }
+        },
+        {
+          "node": "grade",
+          "graph": "rag",
+          "ms": 0.008541974239051342,
+          "llm": [],
+          "detail": {
+            "grading": "reranker",
+            "relevant": [
+              "AI Act Article 99",
+              "AI Act Article 100",
+              "AI Act Article 80",
+              "AI Act Article 26",
+              "AI Act Article 80",
+              "Omnibus Art. 1(38) \u2192 Article 99"
+            ]
+          }
+        },
+        {
+          "node": "run_subtask",
+          "graph": "main",
+          "ms": 2231.7317919805646,
+          "llm": [],
+          "detail": {
+            "id": 2,
+            "kind": "search",
+            "tool": "search_ai_act",
+            "error": null
+          }
+        },
+        {
+          "node": "synthesizer",
+          "graph": "main",
+          "ms": 15492.826125002466,
+          "llm": [
+            {
+              "kind": "text",
+              "schema": "text",
+              "latency_s": 15.492162709007971,
+              "prompt_tokens": 2518,
+              "completion_tokens": 539,
+              "prompt_eval_s": 2.7115085420000002,
+              "eval_s": 12.769834458,
+              "load_s": 0.001214416,
+              "overhead_s": 0.009605293007970247,
+              "started_at": 1796743082.2234502,
+              "valid": true,
+              "stop_reason": "stop"
+            }
+          ],
+          "detail": {
+            "evidence_chars": 10044,
+            "labels": [
+              "AI Act Article 100",
+              "AI Act Article 26",
+              "AI Act Article 80",
+              "AI Act Article 99",
+              "Omnibus Art. 1(38) \u2192 Article 99",
+              "fine_calculator"
+            ],
+            "repair": false
+          }
+        },
+        {
+          "node": "verifier",
+          "graph": "main",
+          "ms": 3957.1913330000825,
+          "llm": [
+            {
+              "kind": "structured",
+              "schema": "Verdict",
+              "latency_s": 3.9310668330290355,
+              "prompt_tokens": 2911,
+              "completion_tokens": 25,
+              "prompt_eval_s": 2.951988333,
+              "eval_s": 0.971979125,
+              "load_s": 0.00038020800000000004,
+              "overhead_s": 0.006719167029035349,
+              "started_at": 1796743097.745057,
+              "valid": true,
+              "stop_reason": "stop"
+            }
+          ],
+          "detail": {
+            "grounded": true,
+            "unsupported_claims": [],
+            "missing_evidence": "",
+            "llm_checked": true,
+            "invalid_citations": [],
+            "ungrounded_figures": [],
+            "code_problems": [],
+            "action": "accept"
+          }
+        }
+      ]
+    }
+  ],
+  "meta": {
+    "started_at": "2026-12-08T16:17:57+01:00",
+    "finished_at": "2026-12-08T16:18:21+01:00",
+    "questions_sha256": "9be848555f40",
+    "settings": {
+      "llm_backend": "ollama",
+      "ollama_base_url": "http://localhost:11434",
+      "ollama_model": "qwen3.5:9b",
+      "llm_temperature": 0.0,
+      "llm_num_ctx": 8192,
+      "llm_timeout_s": 300.0,
+      "max_tokens_structured": 1024,
+      "max_tokens_text": 700,
+      "qdrant_url": null,
+      "collection": "aiact",
+      "dense_model": "BAAI/bge-small-en-v1.5",
+      "sparse_model": "Qdrant/bm25",
+      "rerank_model": "Xenova/ms-marco-MiniLM-L-6-v2",
+      "retrieve_k": 20,
+      "rerank_k": 5,
+      "min_relevant": 2,
+      "max_rag_retries": 1,
+      "max_revisions": 1,
+      "max_subtasks": 4,
+      "use_reranker": true,
+      "grade_mode": "reranker",
+      "rerank_floor": 1.0,
+      "today": null,
+      "allow_runtime_config": true
+    },
+    "git_commit": "579d1e1+dirty",
+    "model_digest": "d63f830f28d5",
+    "ollama_version": "0.40.21"
+  }
+}

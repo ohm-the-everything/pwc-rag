@@ -24,7 +24,7 @@ time:
 | Researchers | **RAG subgraph** (one per search, in parallel) | find the legal text: hybrid search → rerank → attach Omnibus amendments → keep the relevant passages → rewrite the query once if too little was found | only to rewrite |
 | Calculators | **fine / deadline tools** | exact legal arithmetic and dates, written as code and unit-tested | no |
 | Writer | **synthesizer** | writes the answer using only the evidence, with a citation for every statement | yes |
-| Fact-checker | **verifier** | checks citations, figures and claims; can send the work back **once** (to the lead for more evidence, or to the writer for a fix) | yes, plus code checks |
+| Fact-checker | **verifier** | checks citations, figures and claims: every amount, percentage and date must come from a source (code); can send the work back **once** (to the lead for more evidence, or to the writer for a fix); a figure that still has no source is removed | yes, plus code checks |
 
 Three ideas explain most of its behaviour:
 
@@ -174,6 +174,8 @@ For structured user testing.
    | tools | each expected tool call was planned, with exactly the expected arguments (one call per expectation) |
    | expected provisions cited | at least one of the expected provisions is cited |
    | invalid citations | every citation is in the evidence the writer was shown |
+   | figures without a source | every amount, percentage and date in the answer appears in the evidence, a tool result or the question |
+   | fine tier tied to the wrong provision | no sentence ties a fine cap (e.g. EUR 35m / 7%) to a provision of another tier |
 
    Extra tool calls, the verifier's path, latency and LLM calls are shown for
    information only. The checks are keyword-based: they cannot judge reasoning, which is

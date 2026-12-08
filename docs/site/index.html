@@ -8,7 +8,7 @@
 <header class="top"><button id="menu" aria-label="Menu">☰</button>
 <a class="brand" href="index.html">⚖️ EU AI Act <span>assistant</span></a>
 <span class="tag">LangGraph · local LLM · docs</span><span class="spacer"></span>
-<span class="meta">built 2026-12-08 15:31</span></header>
+<span class="meta">built 2026-12-08 16:20</span></header>
 <div class="layout">
 <nav class="side" id="side"><div class="group">Start</div><a href="index.html" class="active">Start here</a><div class="group">Use</div><a href="overview.html">Overview & results</a><a href="user-guide.html">User guide</a><div class="group">Understand</div><a href="technical-spec.html">Technical specification</a><a href="design.html">Design</a><a href="technologies.html">Technologies & trade-offs</a><div class="group">Evidence</div><a href="eval-journal.html">Eval journal</a><a href="loadtest.html">Load test</a><a href="review.html">External review</a></nav>
 <main><article><section class="hero">
@@ -20,8 +20,8 @@
 </section>
 
 <div class="cards stats">
-  <div class="stat"><b>16 / 16</b><span>evaluation questions fully correct by the automatic rubric; 14 / 16 correct on a human read of every answer</span></div>
-  <div class="stat"><b>0</b><span>contradictions found by the rubric; 1 / 16 answers with a citation not in the evidence (paragraph-level check)</span></div>
+  <div class="stat"><b>14 / 16</b><span>evaluation questions fully correct by the automatic rubric; 13 / 16 correct on a human read of every answer</span></div>
+  <div class="stat"><b>0 / 16</b><span>answers stating an amount, percentage or date found in no source (code check); 1 / 16 with a citation not in the evidence</span></div>
   <div class="stat"><b>15 s</b><span>median answer time, one user, Mac mini M6</span></div>
   <div class="stat"><b>3–4 / min</b><span>questions per minute on one machine</span></div>
 </div>
@@ -134,7 +134,7 @@ graph. Four of them think with the language model (yellow); the calculators are 
   <div class="member llm"><div class="ico">📝</div><div><h4>Writer <small>· synthesizer</small></h4>
     <p>Writes the answer from the evidence only, citing every statement as <code>[AI Act Article 6]</code> or <code>[fine_calculator]</code>.</p></div></div>
   <div class="member llm"><div class="ico">🔍</div><div><h4>Fact-checker <small>· verifier</small></h4>
-    <p>Code checks citations, figures and fine caps; the LLM checks claim support. It can send the work back once.</p></div></div>
+    <p>Code checks that every citation, amount, percentage and date comes from a source, and that fine caps match their provision; the LLM checks that each claim is supported. It can send the work back once; a figure that still has no source is removed.</p></div></div>
 </div>
 
 <h2 id="principles">Three ideas that explain its behaviour</h2>
@@ -150,25 +150,32 @@ graph. Four of them think with the language model (yellow); the calculators are 
 <h2 id="one-question">One question, step by step</h2>
 <p><i>"We sell a CV-screening tool to employers. Is it high-risk, from when must we comply,
 and what is our maximum fine at €2bn turnover if we breach our provider obligations?"</i>
-Timings are from the evaluation run of 2026-12-08 15:24.</p>
+Timings are from the evaluation run of 2026-12-08 16:12.</p>
 <div class="timeline">
-<div class="step llm"><div class="t">t =  0.0 s · 0.6 s</div><h4>🛡️ guard</h4><p>In scope: about the AI Act. Work can start.</p></div>
-<div class="step llm"><div class="t">t =  0.6 s · 2.8 s</div><h4>🧭 planner</h4><p>Plans 3 subtasks: search “Article 6 Annex III employment recruitment high-risk”; deadline (high_risk_annex_iii); fine (operator_obligation, large, €2,000,000,000).</p></div>
-<div class="step "><div class="t">t =  3.4 s · 0.5 s</div><h4>⚙️ Research and calculations (in parallel, 3 subtasks)</h4><p>search: best passages AI Act Annex III(4) (score 7.6), AI Act Article 6 (score 5.6); amendments attached: Omnibus Art. 1(8) → Article 6; 2 calculator call(s), exact, a few milliseconds.</p></div>
-<div class="step llm"><div class="t">t =  4.0 s · 9.2 s</div><h4>📝 synthesizer</h4><p>Writes the answer from 6 labelled evidence blocks, citing each statement.</p></div>
-<div class="step llm"><div class="t">t = 13.2 s · 3.0 s</div><h4>🔍 verifier</h4><p>Decision: <b>accept</b>. Citations valid, tool figures present, all claims supported.</p></div>
-<div class="step"><div class="t">t = 16.2 s</div><h4>✅ Answer</h4><p>4 LLM calls and 415 output tokens in total. The answer, as returned:</p><blockquote><ul>
+<div class="step llm"><div class="t">t =  0.0 s · 0.5 s</div><h4>🛡️ guard</h4><p>In scope: about the AI Act. Work can start.</p></div>
+<div class="step llm"><div class="t">t =  0.5 s · 3.5 s</div><h4>🧭 planner</h4><p>Plans 3 subtasks: search “Article 6 Annex III employment recruitment high-risk”; deadline (high_risk_annex_iii); fine (operator_obligation, large, €2,000,000,000).</p></div>
+<div class="step "><div class="t">t =  4.1 s · 0.5 s</div><h4>⚙️ Research and calculations (in parallel, 3 subtasks)</h4><p>search: best passages AI Act Annex III(4) (score 7.6), AI Act Article 6 (score 5.6); amendments attached: Omnibus Art. 1(8) → Article 6; 2 calculator call(s), exact, a few milliseconds.</p></div>
+<div class="step llm"><div class="t">t =  4.6 s · 10.7 s</div><h4>📝 synthesizer</h4><p>Writes the answer from 6 labelled evidence blocks, citing each statement.</p></div>
+<div class="step llm"><div class="t">t = 15.3 s · 3.1 s</div><h4>🔍 verifier</h4><p>Decision: <b>repair</b>. Citations valid, tool figures present; problem: the figure EUR 100,000,000 is not in the evidence, a tool result or the question</p></div>
+<div class="step llm"><div class="t">t = 18.4 s · 8.5 s</div><h4>📝 synthesizer</h4><p>Writes the answer from 6 labelled evidence blocks, citing each statement.</p></div>
+<div class="step llm"><div class="t">t = 26.9 s · 3.2 s</div><h4>🔍 verifier</h4><p>Decision: <b>accept</b>. Citations valid, tool figures present, all claims supported.</p></div>
+<div class="step"><div class="t">t = 30.2 s</div><h4>✅ Answer</h4><p>6 LLM calls and 835 output tokens in total. The answer, as returned:</p><blockquote><ul>
 <li>
-<p><strong>Is it high-risk?</strong> Yes. Your CV-screening tool falls under Annex III(4)(a) as an AI system intended to analyse and filter job applications or evaluate candidates [AI Act Annex III(4)]. It is considered high-risk unless you can document that it does not pose a significant risk of harm (e.g., by performing only a narrow procedural task or improving a prior human assessment without influencing the outcome) [AI Act Article 6].</p>
+<p><strong>High-Risk Classification</strong>: Yes, your CV-screening tool is classified as high-risk. It falls under Annex III(4)(a) for AI systems used to &quot;analyse and filter job applications&quot; and &quot;evaluate candidates&quot; [AI Act Annex III(4)]. While Article 6(3) allows derogation if the system performs only a narrow procedural task or improves a human assessment without replacing it, your description implies direct evaluation of candidates, which typically triggers high-risk status unless specific exemptions apply [AI Act Article 6].</p>
 </li>
 <li>
-<p><strong>From when must we comply?</strong> You must comply with High-risk rules (Chapter III Sections 1–3) starting from <strong>2 December 2027</strong> [deadline_calculator]. The Omnibus amendment postponed this date from the original 2 August 2026 [deadline_calculator]. Note that systems placed on the market before this date are generally exempt unless significantly changed in design afterwards, though public authority deployers have a later deadline of 2 August 2030 [deadline_calculator].</p>
+<p><strong>Compliance Deadline</strong>: You must comply with High-risk rules (Chapter III Sections 1-3) from <strong>2 December 2027</strong>. The Omnibus amendment postponed the original deadline of 2 August 2026 to this date [deadline_calculator]. Note that systems placed on the market before this date are generally not covered unless significantly changed in design afterwards.</p>
 </li>
 <li>
-<p><strong>What is our maximum fine?</strong> If you are a large undertaking (turnover &gt;€150M), the maximum fine for breaching provider obligations is <strong>€60,000,000</strong> (or 3% of total worldwide annual turnover, whichever is higher) [fine_calculator]. If you are an SME, the maximum fine is <strong>€15,000,000</strong> [fine_calculator].</p>
+<p><strong>Maximum Fine</strong>: If you breach provider obligations, the maximum fine depends on your company size:</p>
+<ul>
+<li>If you are a <strong>large undertaking</strong>, the cap is <strong>€60,000,000</strong> (3% of total worldwide annual turnover for the preceding financial year) [fine_calculator].</li>
+<li>If you are an <strong>SME</strong>, the maximum fine is <strong>€15,000,000</strong> [fine_calculator].
+<em>(Note: The actual fine amount depends on specific factors under Article 99(7), but these are the statutory caps based on your stated €2bn turnover.)</em></li>
+</ul>
 </li>
 </ul>
-</blockquote><p class="meta">Human read: <b>partly</b>. High-risk, 2 Dec 2027 and EUR 60m (large) / EUR 15m (SME) are right, and the size assumption is stated. But it invents an SME threshold (&#x27;large undertaking (turnover &gt;EUR 150M)&#x27;) that is not in the evidence, and the verifier accepted it.</p></div>
+</blockquote><p class="meta">Human read: <b>correct</b>. The first draft invented &#x27;EUR 100,000,000&#x27;; the figure check caught it and the repaired answer is clean. EUR 60m large / EUR 15m SME, 2 Dec 2027.</p></div>
 </div>
 <p>The UI shows exactly this as it happens: every step, its time, its LLM calls, the plan,
 the passages with their scores, and where the time went.</p>

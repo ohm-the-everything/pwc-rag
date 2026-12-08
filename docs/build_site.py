@@ -29,7 +29,7 @@ SRC, OUT = DOCS / "site_src", DOCS / "site"
 
 # The current evaluation run: the start page's numbers and its worked example (q01) come
 # from this file, its human read (<run>.human.json) and the load-test summary.
-EXAMPLE = ROOT / "eval" / "results" / "agent-review2-fixes.json"
+EXAMPLE = ROOT / "eval" / "results" / "agent-grounding.json"
 EXAMPLE_ID = "q01"
 
 # (group, file, page, title)
@@ -185,7 +185,7 @@ def timeline(run: Path, qid: str) -> tuple[str, str]:
             act = d.get("action") or ("accept" if d.get("grounded") else "revise")
             text = (f"Decision: <b>{act}</b>. Citations valid, tool figures present"
                     + (", all claims supported." if d.get("grounded") else
-                       f"; problem: {html.escape(str(d.get('missing_evidence') or d.get('unsupported_claims')))[:160]}"))
+                       f"; problem: {html.escape(d.get('missing_evidence') or '; '.join(d.get('unsupported_claims') or []))[:160]}"))
             title = "🔍 verifier"
         elif node == "synthesizer":
             title, text = "📝 synthesizer", WHAT["synthesizer"].format(n=len(row.get("evidence_labels") or []) or "the")
@@ -223,7 +223,7 @@ def facts() -> dict[str, str]:
     return {"FULLY_CORRECT": f"{summary['fully_correct_n']} / {n}",
             "HUMAN": f"{human['correct']} / {n}",
             "P50": f"{load['c1']['p50']:.0f} s",
-            "CONTRA": f"{round(summary['contradiction_rate'] * n)}",
+            "UNGROUNDED": f"{round(summary['ungrounded_rate'] * n)} / {n}",
             "INVALID": f"{round(summary['invalid_citation_rate'] * n)} / {n}"}
 
 

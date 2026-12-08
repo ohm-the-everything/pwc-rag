@@ -15,9 +15,11 @@
     "citation_check": [
       "label"
     ],
+    "ungrounded_rate": null,
+    "tier_misattribution_rate": 0.0,
     "tool_precision": "9/11",
-    "tool_recall": "9/9",
-    "tool_args_exact": "9/9",
+    "tool_recall": "9/10",
+    "tool_args_exact": "9/10",
     "verifier_first_pass_accept": 0.6875,
     "verifier_eventual_accept": 0.875,
     "verifier_give_up": 0.125,
@@ -516,6 +518,8 @@
       "citation_check": "label",
       "contradictions": [],
       "fully_correct": true,
+      "ungrounded_figures": null,
+      "tier_misattributions": [],
       "verifier_path": [
         "replan",
         "accept"
@@ -762,6 +766,8 @@
       "citation_check": "label",
       "contradictions": [],
       "fully_correct": false,
+      "ungrounded_figures": null,
+      "tier_misattributions": [],
       "verifier_path": [
         "accept"
       ],
@@ -1031,6 +1037,8 @@
       "citation_check": "label",
       "contradictions": [],
       "fully_correct": true,
+      "ungrounded_figures": null,
+      "tier_misattributions": [],
       "verifier_path": [
         "accept"
       ],
@@ -1564,6 +1572,8 @@
       "citation_check": "label",
       "contradictions": [],
       "fully_correct": true,
+      "ungrounded_figures": null,
+      "tier_misattributions": [],
       "verifier_path": [
         "replan",
         "give_up"
@@ -1914,6 +1924,8 @@
         "cap EUR 35,000,000 or 3% (statute: 7%)"
       ],
       "fully_correct": false,
+      "ungrounded_figures": null,
+      "tier_misattributions": [],
       "verifier_path": [
         "accept"
       ],
@@ -2252,6 +2264,8 @@
       "citation_check": "label",
       "contradictions": [],
       "fully_correct": true,
+      "ungrounded_figures": null,
+      "tier_misattributions": [],
       "verifier_path": [
         "replan",
         "accept"
@@ -2493,6 +2507,8 @@
       "citation_check": "label",
       "contradictions": [],
       "fully_correct": true,
+      "ungrounded_figures": null,
+      "tier_misattributions": [],
       "verifier_path": [
         "accept"
       ],
@@ -2758,6 +2774,8 @@
       "citation_check": "label",
       "contradictions": [],
       "fully_correct": true,
+      "ungrounded_figures": null,
+      "tier_misattributions": [],
       "verifier_path": [
         "accept"
       ],
@@ -3003,6 +3021,8 @@
       "citation_check": "label",
       "contradictions": [],
       "fully_correct": false,
+      "ungrounded_figures": null,
+      "tier_misattributions": [],
       "verifier_path": [
         "accept"
       ],
@@ -3652,6 +3672,8 @@
       "citation_check": "label",
       "contradictions": [],
       "fully_correct": true,
+      "ungrounded_figures": null,
+      "tier_misattributions": [],
       "verifier_path": [
         "replan",
         "accept"
@@ -4027,6 +4049,8 @@
       "citation_check": "label",
       "contradictions": [],
       "fully_correct": true,
+      "ungrounded_figures": null,
+      "tier_misattributions": [],
       "verifier_path": [
         "accept"
       ],
@@ -4300,6 +4324,8 @@
       "citation_check": "label",
       "contradictions": [],
       "fully_correct": false,
+      "ungrounded_figures": null,
+      "tier_misattributions": [],
       "verifier_path": [
         "accept"
       ],
@@ -4541,6 +4567,8 @@
       "citation_check": "label",
       "contradictions": [],
       "fully_correct": true,
+      "ungrounded_figures": null,
+      "tier_misattributions": [],
       "verifier_path": [
         "accept"
       ],
@@ -4811,6 +4839,8 @@
       "citation_check": "label",
       "contradictions": [],
       "fully_correct": true,
+      "ungrounded_figures": null,
+      "tier_misattributions": [],
       "verifier_path": [
         "accept"
       ],
@@ -5188,6 +5218,8 @@
       "citation_check": "label",
       "contradictions": [],
       "fully_correct": true,
+      "ungrounded_figures": null,
+      "tier_misattributions": [],
       "verifier_path": [
         "accept"
       ],
@@ -5208,9 +5240,9 @@
       "tools": {
         "tp": 0,
         "n_called": 0,
-        "n_expected": 0,
+        "n_expected": 1,
         "args_ok": 0,
-        "args_n": 0
+        "args_n": 1
       },
       "plan": [
         {
@@ -5698,6 +5730,8 @@
         "cap EUR 35,000,000 or 6% (statute: 7%)"
       ],
       "fully_correct": false,
+      "ungrounded_figures": null,
+      "tier_misattributions": [],
       "verifier_path": [
         "replan",
         "give_up"
@@ -5755,6 +5789,8 @@
       "citation_check": "label",
       "contradictions": [],
       "fully_correct": true,
+      "ungrounded_figures": [],
+      "tier_misattributions": [],
       "verifier_path": [],
       "first_pass_accept": null
     },
@@ -5809,11 +5845,13 @@
       "citation_check": "label",
       "contradictions": [],
       "fully_correct": true,
+      "ungrounded_figures": [],
+      "tier_misattributions": [],
       "verifier_path": [],
       "first_pass_accept": null
     }
   ],
   "meta": {
-    "rescored_at": "2026-12-08T15:22:20+01:00"
+    "rescored_at": "2026-12-08T16:19:35+01:00"
   }
 }

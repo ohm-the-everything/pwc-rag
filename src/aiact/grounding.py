@@ -1,0 +1,230 @@
+"""Deterministic grounding checks on a written answer.
+
+Two checks, both pure code (no LLM call, microseconds):
+
+* `ungrounded_figures`: every euro amount, percentage and calendar date in the answer
+  must appear in what the writer was shown: the evidence passages, the tool outputs, or
+  the question itself (the user's own premises). A figure found in none of them was
+  invented (q01, Run 11: "a large undertaking (turnover >EUR 150M)").
+* `tier_misattributions`: a fine cap pair ("EUR 35 000 000 or 7 %") must not be tied to a
+  provision of a different penalty tier (Runs 9-10, q16: the Art. 99(3) cap for an
+  Art. 26 deployer duty).
+
+Both are deliberately narrow: they flag what they can prove from the text and stay silent
+otherwise, because a false alarm costs a repair round (about 5 s) and can degrade a
+correct answer.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+from datetime import date
+
+_MONTHS = {m: i for i, m in enumerate(
+    ["january", "february", "march", "april", "may", "june", "july", "august",
+     "september", "october", "november", "december"], 1)}
+_SCALE = {"billion": 1e9, "bn": 1e9, "b": 1e9, "million": 1e6, "mn": 1e6, "m": 1e6,
+          "thousand": 1e3, "k": 1e3}
+
+# one number: '35 000 000', '35,000,000', '1.500.000', '2.8', '2,8', '40'
+_NUM = r"\d{1,3}(?:[ ,.]\d{3})+(?:[.,]\d+)?|\d+(?:[.,]\d+)?"
+_MONEY_PREFIX = re.compile(
+    rf"(?:eur|€)\s?({_NUM})(?:\s?(billion|bn|million|mn|thousand|m|b|k)\b)?")
+_MONEY_SUFFIX = re.compile(
+    rf"(?<![\w.,])({_NUM})\s?(?:(billion|bn|million|mn)\b\s*(?:eur(?:os?)?\b|€)?|(eur(?:os?)?\b|€))")
+_PCT = re.compile(rf"(?<![\w.,])({_NUM})\s?(?:%|per ?cent\b)")
+_DATE_DMY = re.compile(r"\b(\d{1,2})(?:st|nd|rd|th)? (" + "|".join(_MONTHS) + r"),? (\d{4})\b")
+_DATE_MDY = re.compile(r"\b(" + "|".join(_MONTHS) + r") (\d{1,2})(?:st|nd|rd|th)?,? (\d{4})\b")
+_DATE_ISO = re.compile(r"\b(\d{4})-(\d{2})-(\d{2})\b")
+
+
+def _norm(text: str) -> str:
+    return re.sub(r"[\s  ]+", " ", (text or "").lower())
+
+
+def _number(s: str) -> float:
+    s = s.replace(" ", "")
+    if re.fullmatch(r"\d{1,3}(?:[,.]\d{3})+", s):  # thousands separators only
+        return float(re.sub(r"[,.]", "", s))
+    m = re.fullmatch(r"(\d{1,3}(?:[,.]\d{3})+)([.,])(\d+)", s)
+    if m:  # '1,500,000.50' / '1.500.000,50'
+        return float(re.sub(r"[,.]", "", m[1]) + "." + m[3])
+    return float(s.replace(",", "."))
+
+
+def money_in(text: str) -> set[float]:
+    """Euro amounts: 'EUR 35 000 000', '€35m', '€2.8 million', '35 million euro', '€2bn'.
+    Bare numbers (article numbers, years) are not amounts."""
+    t, out = _norm(text), set()
+    for m in _MONEY_PREFIX.finditer(t):
+        out.add(round(_number(m[1]) * _SCALE.get(m[2] or "", 1), 2))
+    for m in _MONEY_SUFFIX.finditer(t):
+        if m[2] or m[3]:
+            out.add(round(_number(m[1]) * _SCALE.get(m[2] or "", 1), 2))
+    return out
+
+
+def percents_in(text: str) -> set[float]:
+    return {round(_number(m[1]), 4) for m in _PCT.finditer(_norm(text))}
+
+
+def dates_in(text: str) -> set[str]:
+    t, out = _norm(text), set()
+    for d, mon, y in _DATE_DMY.findall(t):
+        out.add(_iso(int(y), _MONTHS[mon], int(d)))
+    for mon, d, y in _DATE_MDY.findall(t):
+        out.add(_iso(int(y), _MONTHS[mon], int(d)))
+    for y, mon, d in _DATE_ISO.findall(t):
+        out.add(_iso(int(y), int(mon), int(d)))
+    out.discard("")
+    return out
+
+
+def _iso(y: int, m: int, d: int) -> str:
+    try:
+        return date(y, m, d).isoformat()
+    except ValueError:
+        return ""
+
+
+def _numbers_in_json(obj) -> set[float]:
+    """Money-like numbers in tool outputs (max_fine_eur, fixed_cap_eur, ...)."""
+    out: set[float] = set()
+    if isinstance(obj, dict):
+        for k, v in obj.items():
+            if isinstance(v, (int, float)) and not isinstance(v, bool) and k.endswith("_eur"):
+                out.add(round(float(v), 2))
+            else:
+                out |= _numbers_in_json(v)
+    elif isinstance(obj, list):
+        for v in obj:
+            out |= _numbers_in_json(v)
+    return out
+
+
+def _close(x: float, allowed: set[float], rel: float = 0.005) -> bool:
+    """Equal within 0.5%: '€2.33m' for EUR 2,333,333 is the same figure, rounded."""
+    return any(abs(x - a) <= rel * max(abs(a), 1e-9) for a in allowed)
+
+
+def _label(kind: str, x) -> str:
+    if kind == "money":
+        return f"EUR {x:,.0f}" if float(x).is_integer() else f"EUR {x:,.2f}"
+    return f"{x:g}%" if kind == "pct" else x
+
+
+def figures_in(text: str) -> set[tuple[str, object]]:
+    """Every amount, percentage and date in the text, as (kind, value)."""
+    return ({("money", x) for x in money_in(text)} | {("pct", x) for x in percents_in(text)}
+            | {("date", x) for x in dates_in(text)})
+
+
+def find_ungrounded(answer: str, sources: list[str], tool_outputs: list[dict] = (),
+                    today: str = "") -> set[tuple[str, object]]:
+    """Figures in `answer` (as (kind, value)) that none of `sources` (evidence text,
+    question) or `tool_outputs` contain."""
+    src = "\n".join(sources) + "\n" + json.dumps(list(tool_outputs), default=str)
+    money = money_in(src) | _numbers_in_json(list(tool_outputs))
+    pcts, dates = percents_in(src), dates_in(src) | ({today} if today else set())
+    ok = {"money": lambda x: _close(x, money), "pct": lambda x: _close(x, pcts, 0),
+          "date": lambda x: x in dates}
+    return {(k, x) for k, x in figures_in(answer) if not ok[k](x)}
+
+
+def ungrounded_figures(answer: str, sources: list[str], tool_outputs: list[dict] = (),
+                       today: str = "") -> list[str]:
+    """`find_ungrounded` as readable labels, e.g. ['EUR 150,000,000']."""
+    return [_label(k, x) for k, x in sorted(find_ungrounded(answer, sources, tool_outputs,
+                                                            today), key=str)]
+
+
+_SENTENCE_END = re.compile(r"(?<=[.!?])\s+(?=[A-Z*(\[])")
+
+
+def drop_ungrounded(answer: str, bad: set[tuple[str, object]],
+                    keep: set[tuple[str, object]] = frozenset()) -> tuple[str, list[str]]:
+    """Remove the sentences that state a figure in `bad`, except sentences that also state
+    a figure in `keep` (the tool results, which must stay). Returns the new answer and
+    the labels of the figures removed."""
+    removed: set[tuple[str, object]] = set()
+    lines = []
+    for line in answer.split("\n"):
+        parts = _SENTENCE_END.split(line)
+        kept = []
+        for part in parts:
+            figs = figures_in(part)
+            if figs & bad and not figs & keep:
+                removed |= figs & bad
+                continue
+            kept.append(part)
+        if len(kept) == len(parts):
+            lines.append(line)
+            continue
+        new = " ".join(kept)
+        # nothing left but a bullet marker or a bold lead-in: drop the line
+        if not re.fullmatch(r"\s*(?:[-*•]|\d+\.)?\s*(?:\*\*[^*]*\*\*:?)?\s*", new):
+            lines.append(new)
+    return "\n".join(lines), [_label(k, x) for k, x in sorted(removed, key=str)]
+
+
+# ----------------------------------------------------------------- fine tiers
+
+# (fixed cap, percent) -> the penalty tiers that use that pair
+TIER_PAIRS: dict[tuple[float, float], set[str]] = {
+    (35_000_000.0, 7.0): {"prohibited_practice"},
+    (15_000_000.0, 3.0): {"operator_obligation", "gpai_provider"},
+    (7_500_000.0, 1.0): {"incorrect_information"},
+}
+_OPERATOR_ARTICLES = {16, 22, 23, 24, 26, 31, 32, 33, 34, 50}
+_ARTICLE = re.compile(r"\bart(?:icle)?s?\.?\s*(\d+)(?:\s*\((\d+[a-z]?)\))?")
+_CAP_PAIR = re.compile(rf"((?:eur|€)\s?(?:{_NUM})(?:\s?(?:billion|bn|million|mn|m|b)\b)?)"
+                       rf"[^.\n%]{{0,90}}?({_NUM})\s?(?:%|per ?cent\b)")
+# a sentence that contrasts provisions ("unlike Article 26 ...") is not an attribution
+_CONTRAST = re.compile(r"\b(?:not|unlike|rather than|instead|whereas|while|except|exclud\w*|"
+                       r"other than|apart from|compared|versus|vs)\b|n't")
+
+
+def tier_of_article(article: int, paragraph: str | None) -> str | None:
+    if article == 99:
+        return {"3": "prohibited_practice", "4": "operator_obligation",
+                "5": "incorrect_information"}.get(paragraph or "")
+    if article == 101:
+        return "gpai_provider"
+    if article == 5:
+        return "prohibited_practice"
+    if article in _OPERATOR_ARTICLES:
+        return "operator_obligation"
+    return None
+
+
+def _sentences(text: str) -> list[str]:
+    return [s for s in re.split(r"\n+|(?<=[.!?])\s+(?=[A-Z*\-•])", text or "") if s.strip()]
+
+
+def tier_misattributions(answer: str) -> list[str]:
+    """Sentences that state exactly one known fine-cap pair and tie it only to provisions
+    of other tiers, e.g. 'EUR 35,000,000 or 7% for breaching Article 26 [AI Act Article
+    26]'. Returns a short description per sentence."""
+    out = []
+    for s in _sentences(answer):
+        t = _norm(s)
+        if _CONTRAST.search(t):
+            continue
+        pairs = set()
+        for m in _CAP_PAIR.finditer(t):
+            amounts = money_in(m[1])
+            if amounts:
+                pairs.add((max(amounts), round(_number(m[2]), 4)))
+        known = {p for p in pairs if p in TIER_PAIRS}
+        if len(pairs) != 1 or not known:
+            continue
+        pair = known.pop()
+        tiers = {tier_of_article(int(a), p or None) for a, p in _ARTICLE.findall(t)} - {None}
+        if tiers and not (tiers & TIER_PAIRS[pair]):
+            arts = ", ".join(sorted({f"Article {a}" + (f"({p})" if p else "")
+                                     for a, p in _ARTICLE.findall(t)
+                                     if tier_of_article(int(a), p or None)}))
+            out.append(f"fine cap 'EUR {pair[0]:,.0f} or {pair[1]:g}%' is not the tier "
+                       f"for {arts}")
+    return out

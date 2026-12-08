@@ -8,7 +8,7 @@
 <header class="top"><button id="menu" aria-label="Menu">☰</button>
 <a class="brand" href="index.html">⚖️ EU AI Act <span>assistant</span></a>
 <span class="tag">LangGraph · local LLM · docs</span><span class="spacer"></span>
-<span class="meta">built 2026-12-08 15:31</span></header>
+<span class="meta">built 2026-12-08 16:20</span></header>
 <div class="layout">
 <nav class="side" id="side"><div class="group">Start</div><a href="index.html">Start here</a><div class="group">Use</div><a href="overview.html">Overview & results</a><a href="user-guide.html">User guide</a><div class="group">Understand</div><a href="technical-spec.html">Technical specification</a><a href="design.html">Design</a><a href="technologies.html">Technologies & trade-offs</a><div class="group">Evidence</div><a href="eval-journal.html" class="active">Eval journal</a><a href="loadtest.html">Load test</a><a href="review.html">External review</a></nav>
 <main><article><h1>Evaluation journal: how the eval drove the design</h1>
@@ -799,7 +799,7 @@ label-level, Run 11 paragraph-level.</p>
 <p>The other findings (a request-scoped configuration revision, strict config validation,
 index rebuilds that could delete the live index, Test bench pass rules) are code fixes;
 see <a href="review.html">REVIEW.md</a> §4.</p>
-<h2 id="run-11-after-the-second-review-current-system">Run 11: after the second review (current system) <a class="header-anchor" href="#run-11-after-the-second-review-current-system">#</a></h2>
+<h2 id="run-11-after-the-second-review">Run 11: after the second review <a class="header-anchor" href="#run-11-after-the-second-review">#</a></h2>
 <p><strong>15:24–15:29</strong> (4.7 min) · <code>agent-review2-fixes</code> · model <code>d63f830f28d5</code></p>
 <div class="table-wrap"><table>
 <thead>
@@ -858,6 +858,126 @@ answers now get a repair first.</li>
 <li><strong>Invalid citations 1/16 is not a regression.</strong> It is the first run checked at
 paragraph level.</li>
 </ul>
+<h2 id="grounded-figures-15451620">Grounded figures (15:45–16:20) <a class="header-anchor" href="#grounded-figures-15451620">#</a></h2>
+<p><strong>Question asked (15:45):</strong> how do we stop the system stating false information? The
+human read of Run 11 showed two failures the checks could not see: q01 invented an
+SME threshold (&quot;turnover &gt;€150M&quot;; its citation was valid, the figure was in no source),
+and q16 called €15m/3% &quot;the maximum fine&quot;. Four options were weighed:</p>
+<ol>
+<li>a code check on every figure</li>
+<li>quote-backed claims</li>
+<li>fine tiers handled by code</li>
+<li>removing unproven claims instead of flagging them</li>
+</ol>
+<p>1 and 3 were built first, because they are cheap and aim at the failures actually seen.</p>
+<p><strong>What was built (15:50–16:05):</strong></p>
+<ul>
+<li><strong>Figure check</strong> (<code>aiact.grounding</code>): every euro amount, percentage and date in the
+answer must be found in the evidence, a tool result or the question. It allows 0.5%
+for rounding and does not treat article numbers or years as figures. A failure is a
+verifier problem, so the writer gets one repair round. If the figure is still there,
+the sentence is removed with a note, unless it also carries a calculator figure, in
+which case it stays and is listed in the caveat.</li>
+<li><strong>Tier attribution:</strong> a sentence with one statutory cap pair whose provisions all
+belong to another tier is flagged. A contrasting sentence (&quot;excluding Article 5&quot;) is
+skipped.</li>
+<li><strong>Tier overview:</strong> a fine question without the breach, the size or the turnover now
+gets every tier from the fine tool, and the writer is told to list them and ask for
+the facts.</li>
+<li><strong>Calibrated before use on saved answers:</strong>
+<ul>
+<li>Figure check on Run 11's 16 answers (the only run with evidence text saved): it
+flags exactly q01's €150M.</li>
+<li>Tier check on all 216 saved answers: a first version flagged a correct sentence
+(&quot;excluding those under Article 5&quot;). After adding exclusion words, it flags only the
+real error, <code>agent-v3</code> q16 (€35m/7% for Articles 16 and 101).</li>
+<li>It does <strong>not</strong> catch the Run 9/10 q16 error: that error cites the right paragraph
+(99(3)) and describes it wrongly. A code check cannot see that.</li>
+</ul>
+</li>
+<li><strong>Rubric v3:</strong> q16 must state the €35m tier, and the tier overview is its expected
+tool call. Re-scored, Run 11 falls from 16/16 to 15/16 (q16), matching the human read.
+Run 10's q16 still passes, because it mentions €35m while misdescribing it.</li>
+</ul>
+<p><strong>Run 12 (16:07–16:12, <code>agent-grounding-crashed</code>): crashed on 2 questions.</strong> The
+verifier's older tool-figure check read <code>max_fine_eur</code>, which the tier overview does not
+have (q04, q16). Fixed, with a regression test. The run still showed the check working:</p>
+<ul>
+<li>q01's first draft invented &quot;EUR 100,000,000&quot;; the check caught it.</li>
+<li>q05's first draft invented &quot;€30m / 6%&quot;; also caught, both fixed in the repair round.</li>
+</ul>
+<h2 id="run-13-grounded-figures-current-system">Run 13: grounded figures (current system) <a class="header-anchor" href="#run-13-grounded-figures-current-system">#</a></h2>
+<p><strong>16:12–16:17</strong> · <code>agent-grounding</code> · rubric v3</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>fully correct (rubric v3)</th>
+<th>facts</th>
+<th>answers with an unsourced figure</th>
+<th>tier misattributions</th>
+<th>evidence recall</th>
+<th>tool calls: correct / args exact</th>
+<th>verifier first pass / give-up</th>
+<th>invalid citations</th>
+<th>LLM calls/q</th>
+<th>p50</th>
+<th>max</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>14/16</td>
+<td>94%</td>
+<td><strong>0/16</strong> (Run 11: 1/16)</td>
+<td><strong>0</strong></td>
+<td>0.69</td>
+<td>10/12 / 10/10</td>
+<td>13/16 / 1/16</td>
+<td>1/16</td>
+<td>4.2</td>
+<td>14.0 s</td>
+<td>37.9 s</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Human read</strong> (<code>agent-grounding.human.json</code>): <strong>13 correct, 2 partly, 1 wrong.</strong></p>
+<ul>
+<li><strong>What improved:</strong>
+<ul>
+<li>No final answer states a figure without a source. Two invented figures (q01, q05)
+were caught and fixed before the user saw them.</li>
+<li>q16 is no longer wrong: it lists all four tiers exactly and asks for the breach,
+the size and the turnover.</li>
+</ul>
+</li>
+<li><strong>What failed:</strong>
+<ul>
+<li>q05 and q10 failed for retrieval reasons. For the same prompt, the planner chose
+different search queries than in Run 11 (q10 searched &quot;employment recruitment&quot; for
+credit scoring). This is the planner's run-to-run variance, not the new checks; it
+is the same q05 miss as in Runs 9–10.</li>
+<li>q16 still has a legal error with no figure in it: it limits the SME reduction to
+the 99(4)/(5) tiers, while Art. 99(6) covers prohibited practices too. The tool's
+wording was ambiguous and was clarified (16:18). A re-run of q16 alone then stated
+the opposite error outright (&quot;SMEs do not receive a reduction for prohibited
+practices&quot;), against the tool text, so better wording alone does not fix it.</li>
+</ul>
+</li>
+</ul>
+<p><strong>Reading.</strong></p>
+<ul>
+<li><strong>Figures are now grounded by code.</strong> That held in all 16 answers and was tested on
+the earlier failures.</li>
+<li><strong>Statements without figures are not</strong>, and the model can still contradict a tool's
+prose. The next step is option 2, quote-backed claims: each claim must carry a
+verbatim quote that code finds in the cited passage.</li>
+<li><strong>The planner's search queries vary between runs</strong> and drive the remaining retrieval
+misses. Searching with the user's question as well as the planner's query is the
+cheap fix to try next.</li>
+<li><strong>Within the noise of one run of 16 questions:</strong> 14/16 on the rubric (v3) and 13/16
+on the human read, against 15 and 14 for Run 11 on the same rubric. The failures are
+different, retrieval rather than invention.</li>
+</ul>
 <hr />
 <h2 id="summary">Summary <a class="header-anchor" href="#summary">#</a></h2>
 <div class="table-wrap"><table>
@@ -869,7 +989,7 @@ paragraph level.</li>
 <th>Run 5 (rubric v2)</th>
 <th>Run 9</th>
 <th>Run 10</th>
-<th><strong>Run 11 (current)</strong></th>
+<th>Run 11 (rubric v2)</th>
 </tr>
 </thead>
 <tbody>
@@ -965,6 +1085,53 @@ paragraph level.</li>
 </tr>
 </tbody>
 </table></div>
+<p>Rubric v3 (q16 must state the €35m tier) and the grounding metrics:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th></th>
+<th>Run 11 (re-scored, v3)</th>
+<th><strong>Run 13 (current)</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>fully correct (rubric v3)</td>
+<td>15/16</td>
+<td><strong>14/16</strong></td>
+</tr>
+<tr>
+<td>correct (human read)</td>
+<td>14/16 (+1 partly)</td>
+<td><strong>13/16</strong> (+2 partly)</td>
+</tr>
+<tr>
+<td>answers with a figure in no source</td>
+<td>1/16</td>
+<td><strong>0/16</strong></td>
+</tr>
+<tr>
+<td>fine-tier misattributions (code)</td>
+<td>0</td>
+<td><strong>0</strong></td>
+</tr>
+<tr>
+<td>evidence recall</td>
+<td>0.81</td>
+<td>0.69</td>
+</tr>
+<tr>
+<td>LLM calls / question</td>
+<td>4.7</td>
+<td>4.2</td>
+</tr>
+<tr>
+<td>p50 / max latency</td>
+<td>13.6 / 31.7 s</td>
+<td>14.0 / 37.9 s</td>
+</tr>
+</tbody>
+</table></div>
 <h2 id="lessons">Lessons <a class="header-anchor" href="#lessons">#</a></h2>
 <ol>
 <li><strong>Read the failures, not just the score.</strong> The worst failures had boring causes: a
@@ -992,13 +1159,12 @@ checks ids against the gold set, and a test checks the scenario file.</li>
 <h2 id="known-remaining-failures-and-next-steps">Known remaining failures and next steps <a class="header-anchor" href="#known-remaining-failures-and-next-steps">#</a></h2>
 <ul>
 <li>
-<p><strong>Invented supporting statements (q01 in Run 11):</strong> the verifier accepted an SME
-threshold that is not in the evidence. Numeric claims other than tool figures are not
-checked by code.</p>
+<p><strong>Legal statements without figures are not checked by code</strong> (q16, Run 13: the SME
+reduction scope). Invented figures are (Run 13). Next: quote-backed claims.</p>
 </li>
 <li>
-<p><strong>Incomplete answers to open questions (q16):</strong> &quot;what is our maximum fine?&quot; should list
-the tiers and ask for size and turnover. Next: a planner rule for missing facts.</p>
+<p><strong>Planner query variance</strong> causes the remaining retrieval misses (q05, q10). Next:
+also search with the user's question.</p>
 </li>
 <li>
 <p><strong>Small development set:</strong> 16 in-scope questions by one author, used throughout
@@ -1026,7 +1192,7 @@ incomplete. Next: neighbour-chunk expansion.</p>
 </li>
 </ul>
 <div class="pager"><a class="prev" href="technologies.html"><small>← Previous</small>Technologies & trade-offs</a><a class="next" href="loadtest.html"><small>Next →</small>Load test</a></div></article></main>
-<aside class="toc"><div class="title">On this page</div><a class="h2" href="#set-up-and-method">Set-up and method #</a><a class="h2" href="#run-0-retrieval-ablation-node-level-no-llm">Run 0: retrieval ablation (node level, no LLM) #</a><a class="h2" href="#run-1-first-end-to-end-agent-run">Run 1: first end-to-end agent run #</a><a class="h2" href="#run-2-after-the-planner-and-robustness-fixes">Run 2: after the planner and robustness fixes #</a><a class="h2" href="#run-3-after-the-verifier-fixes">Run 3: after the verifier fixes #</a><a class="h2" href="#run-4-ablation-with-llm-grading-turned-off">Run 4: ablation with LLM grading turned off #</a><a class="h2" href="#run-5-final-configuration-before-the-review">Run 5: &quot;final&quot; configuration (before the review) #</a><a class="h2" href="#runs-6-and-7-controls">Runs 6 and 7: controls #</a><a class="h2" href="#independent-review-11061110-and-fixes-11101119">Independent review (11:06–11:10) and fixes (11:10–11:19) #</a><a class="h2" href="#run-8-review-fixes-first-try-regression">Run 8: review fixes, first try (regression) #</a><a class="h2" href="#run-9-review-fixes-corrected">Run 9: review fixes, corrected #</a><a class="h2" href="#load-test-11371358">Load test (11:37–13:58) #</a><a class="h2" href="#a-bug-found-while-writing-the-docs-1500">A bug found while writing the docs (15:00) #</a><a class="h2" href="#run-10-verifier-none--fix">Run 10: verifier &quot;None. …&quot; fix #</a><a class="h2" href="#second-independent-review-15131518-and-fixes-15181524">Second independent review (15:13–15:18) and fixes (15:18–15:24) #</a><a class="h2" href="#run-11-after-the-second-review-current-system">Run 11: after the second review (current system) #</a><a class="h2" href="#summary">Summary #</a><a class="h2" href="#lessons">Lessons #</a><a class="h2" href="#known-remaining-failures-and-next-steps">Known remaining failures and next steps #</a></aside>
+<aside class="toc"><div class="title">On this page</div><a class="h2" href="#set-up-and-method">Set-up and method #</a><a class="h2" href="#run-0-retrieval-ablation-node-level-no-llm">Run 0: retrieval ablation (node level, no LLM) #</a><a class="h2" href="#run-1-first-end-to-end-agent-run">Run 1: first end-to-end agent run #</a><a class="h2" href="#run-2-after-the-planner-and-robustness-fixes">Run 2: after the planner and robustness fixes #</a><a class="h2" href="#run-3-after-the-verifier-fixes">Run 3: after the verifier fixes #</a><a class="h2" href="#run-4-ablation-with-llm-grading-turned-off">Run 4: ablation with LLM grading turned off #</a><a class="h2" href="#run-5-final-configuration-before-the-review">Run 5: &quot;final&quot; configuration (before the review) #</a><a class="h2" href="#runs-6-and-7-controls">Runs 6 and 7: controls #</a><a class="h2" href="#independent-review-11061110-and-fixes-11101119">Independent review (11:06–11:10) and fixes (11:10–11:19) #</a><a class="h2" href="#run-8-review-fixes-first-try-regression">Run 8: review fixes, first try (regression) #</a><a class="h2" href="#run-9-review-fixes-corrected">Run 9: review fixes, corrected #</a><a class="h2" href="#load-test-11371358">Load test (11:37–13:58) #</a><a class="h2" href="#a-bug-found-while-writing-the-docs-1500">A bug found while writing the docs (15:00) #</a><a class="h2" href="#run-10-verifier-none--fix">Run 10: verifier &quot;None. …&quot; fix #</a><a class="h2" href="#second-independent-review-15131518-and-fixes-15181524">Second independent review (15:13–15:18) and fixes (15:18–15:24) #</a><a class="h2" href="#run-11-after-the-second-review">Run 11: after the second review #</a><a class="h2" href="#grounded-figures-15451620">Grounded figures (15:45–16:20) #</a><a class="h2" href="#run-13-grounded-figures-current-system">Run 13: grounded figures (current system) #</a><a class="h2" href="#summary">Summary #</a><a class="h2" href="#lessons">Lessons #</a><a class="h2" href="#known-remaining-failures-and-next-steps">Known remaining failures and next steps #</a></aside>
 </div>
 <script>document.getElementById('menu').onclick=()=>document.getElementById('side').classList.toggle('open');</script>
 </body></html>

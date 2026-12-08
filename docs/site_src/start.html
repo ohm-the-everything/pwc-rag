@@ -8,7 +8,7 @@
 
 <div class="cards stats">
   <div class="stat"><b>{{FULLY_CORRECT}}</b><span>evaluation questions fully correct by the automatic rubric; {{HUMAN}} correct on a human read of every answer</span></div>
-  <div class="stat"><b>{{CONTRA}}</b><span>contradictions found by the rubric; {{INVALID}} answers with a citation not in the evidence (paragraph-level check)</span></div>
+  <div class="stat"><b>{{UNGROUNDED}}</b><span>answers stating an amount, percentage or date found in no source (code check); {{INVALID}} with a citation not in the evidence</span></div>
   <div class="stat"><b>{{P50}}</b><span>median answer time, one user, Mac mini M6</span></div>
   <div class="stat"><b>3–4 / min</b><span>questions per minute on one machine</span></div>
 </div>
@@ -121,7 +121,7 @@ graph. Four of them think with the language model (yellow); the calculators are 
   <div class="member llm"><div class="ico">📝</div><div><h4>Writer <small>· synthesizer</small></h4>
     <p>Writes the answer from the evidence only, citing every statement as <code>[AI Act Article 6]</code> or <code>[fine_calculator]</code>.</p></div></div>
   <div class="member llm"><div class="ico">🔍</div><div><h4>Fact-checker <small>· verifier</small></h4>
-    <p>Code checks citations, figures and fine caps; the LLM checks claim support. It can send the work back once.</p></div></div>
+    <p>Code checks that every citation, amount, percentage and date comes from a source, and that fine caps match their provision; the LLM checks that each claim is supported. It can send the work back once; a figure that still has no source is removed.</p></div></div>
 </div>
 
 <h2 id="principles">Three ideas that explain its behaviour</h2>

@@ -119,8 +119,10 @@ def describe(ev: dict) -> str:
     if node == "verifier":
         issues = d.get("unsupported_claims") or []
         missing = d.get("missing_evidence")
+        removed = d.get("removed_figures") or []
         return (f"**{d.get('action')}** · grounded={d.get('grounded')}"
                 + (f" · issues: {'; '.join(issues)}" if issues else "")
+                + (f" · removed unsourced figures: {', '.join(removed)}" if removed else "")
                 + (f" · missing: {missing}" if missing else ""))
     return ""
 

@@ -107,7 +107,8 @@ async def run_agent(as_of: str, qs: list[dict]) -> list[dict]:
         row = {
             "id": q["id"], "category": q["category"], "error": err,
             "in_scope": st.get("in_scope"),
-            **score_row(q, answer, st.get("citations", []), trace, labels, st.get("in_scope")),
+            **score_row(q, answer, st.get("citations", []), trace, labels, st.get("in_scope"),
+                        results, as_of),
             "evidence_recall": ref_recall(q["expected_refs"], sorted(labels)),
             "retrieved_recall": ref_recall(q["expected_refs"], retrieved),
             "verifier_action": (st.get("verdict") or {}).get("action"),
@@ -149,7 +150,7 @@ async def run_baseline(as_of: str, qs: list[dict]) -> list[dict]:
                                 ctx={"question": q["question"], "evidence": evidence, "results": res})
         cits = extract_citations(answer)
         row = {"id": q["id"], "category": q["category"], "error": None, "in_scope": True,
-               **score_row(q, answer, cits, [], labels, True),
+               **score_row(q, answer, cits, [], labels, True, res, as_of),
                "evidence_recall": ref_recall(q["expected_refs"], sorted(labels)),
                "retrieved_recall": ref_recall(q["expected_refs"], sorted(labels)),
                "latency_s": time.perf_counter() - t0, "llm_calls": len(calls),
@@ -232,6 +233,11 @@ def summarise(rows: list[dict]) -> dict:
         # "paragraph": checked against the saved evidence text; "label": against the
         # labels only (runs saved without evidence text), which cannot see a wrong paragraph
         "citation_check": sorted({r.get("citation_check", "paragraph") for r in ins}),
+        # answers stating a figure found in no source; None when no evidence text was saved
+        "ungrounded_rate": (mean(float(bool(r["ungrounded_figures"])) for r in ins
+                                 if r.get("ungrounded_figures") is not None)
+                            if any(r.get("ungrounded_figures") is not None for r in ins) else None),
+        "tier_misattribution_rate": mean(float(bool(r.get("tier_misattributions"))) for r in ins),
         # micro-averaged over calls: tp / calls made, tp / calls expected
         "tool_precision": f"{tp}/{called}" if tools else None,
         "tool_recall": f"{tp}/{expected}" if tools else None,
@@ -286,7 +292,7 @@ def rescore(paths: list[str]) -> None:
     arguments from the planner trace, first-pass verifier acceptance, and invalid
     citations against the labels the synthesizer was shown. Evidence recall is kept as
     recorded. Writes <file>.rescored.json next to each input."""
-    _, qs = load()
+    as_of, qs = load()
     by_id = {q["id"]: q for q in qs}
     for path in paths:
         if path.endswith(".rescored.json"):
@@ -314,7 +320,8 @@ def rescore(paths: list[str]) -> None:
             else:
                 labels = None
             in_scope = r.get("in_scope", q["in_scope"] if r.get("guard_ok") else not q["in_scope"])
-            r.update(score_row(q, r["answer"], r.get("citations", []), trace, labels, in_scope))
+            r.update(score_row(q, r["answer"], r.get("citations", []), trace, labels, in_scope,
+                               r.get("results"), as_of))
             if not trace:
                 r["tools"] = None  # baseline, or a run saved without traces
                 if r.get("verifier_action"):  # early runs: rounds tell whether pass 1 was accepted

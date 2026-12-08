@@ -13,9 +13,11 @@
 # Every answer is also checked for fine caps that contradict Art. 99/101 (e.g. "EUR 35m
 # or 3%"; see eval/run_eval.py). Rubric v2 (8 Dec 2026, after the external review): added
 # the contradiction checks, "re:" facts for q10 and the q08 abstention pattern.
-# Known limit (8 Dec, 15:11): the rubric passes q16 answers that apply the 35m/7% tier to
-# Article 26 duties (Runs 9, 10). A regex for this was tried and dropped: it matched by
-# accident and would flag correct answers. The human read (EVAL_JOURNAL) covers it.
+# Rubric v3 (8 Dec, 16:30): q16 must state the prohibited-practice tier (EUR 35m / 7%)
+# next to the operator tier, and the tier overview (fine_calculator without arguments)
+# is the expected tool call. Run 11's q16 left the 35m tier out and still passed v2.
+# Misattributed tiers and invented figures are measured separately by code
+# (aiact.grounding: tier_misattribution_rate, ungrounded_rate), not by facts here.
 #
 # NOTE: these 18 questions were used to develop the system (each change was checked
 # against them), so they are a development set, not a held-out test set.
@@ -157,8 +159,10 @@ questions:
     question: "What is our maximum fine under the AI Act?"
     in_scope: true
     expected_refs: ["AI Act Article 99"]
-    tools: []
-    facts: [["turnover"], ["depend", "whichever", "type of", "infringement", "violation"]]
+    tools:
+      - {tool: fine_calculator}  # the tier overview: no breach, size or turnover given
+    facts: [["turnover"], ["depend", "whichever", "type of", "infringement", "violation"],
+            ["eur:35000000"], ["eur:15000000"]]
 
   - id: q17
     category: out_of_scope
