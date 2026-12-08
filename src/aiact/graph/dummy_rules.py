@@ -9,7 +9,16 @@ import re
 
 from pydantic import BaseModel
 
-from aiact.graph.state import Grades, GuardDecision, Plan, Rewrite, Subtask, Verdict
+from aiact.graph.state import (
+    DeadlineStep,
+    FineStep,
+    Grades,
+    GuardDecision,
+    Plan,
+    Rewrite,
+    SearchStep,
+    Verdict,
+)
 
 _SCOPE = re.compile(
     r"\b(ai|artificial intelligence|ai act|omnibus|high[- ]risk|gpai|general[- ]purpose|"
@@ -44,19 +53,19 @@ def respond(schema: type[BaseModel], ctx: dict, user: str) -> BaseModel:
     q = ctx.get("question") or ctx.get("query") or user
     if schema is GuardDecision:
         ok = bool(_SCOPE.search(q))
-        return GuardDecision(in_scope=ok, reason="keyword match" if ok else "no AI-regulation terms")
+        return GuardDecision(in_scope=ok)
     if schema is Plan:
-        subtasks = [Subtask(kind="search", query=q)]
+        subtasks: list = [SearchStep(kind="search", query=q)]
         if re.search(r"fine|penalt|how much", q, re.I) and (t := parse_turnover(q)):
             size = "sme" if re.search(r"\bsme\b|start-?up|small", q, re.I) else (
                 "smc" if re.search(r"\bsmc\b|mid-?cap", q, re.I) else "large")
-            subtasks.append(Subtask(kind="fine", query="maximum fine",
-                                    violation_type=_first(_VIOLATION, q, "operator_obligation"),
-                                    annual_turnover_eur=t, company_size=size))
+            subtasks.append(FineStep(kind="fine",
+                                     violation_type=_first(_VIOLATION, q, "operator_obligation"),
+                                     annual_turnover_eur=t, company_size=size))
         when = re.search(r"when|deadline|from what date|apply from|by when|until", q, re.I)
         if when and (ob := _first(_DEADLINE, q)):
-            subtasks.append(Subtask(kind="deadline", query="application date", obligation=ob))
-        return Plan(rationale="keyword rules", subtasks=subtasks)
+            subtasks.append(DeadlineStep(kind="deadline", obligation=ob))
+        return Plan(subtasks=subtasks)
     if schema is Grades:
         passages = ctx.get("passages", [])
         return Grades(relevant=[i + 1 for i, p in enumerate(passages)

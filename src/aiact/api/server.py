@@ -59,7 +59,6 @@ def _final(state: dict, t0: float) -> dict:
     return {"type": "final", "answer": state.get("answer", ""),
             "citations": state.get("citations", []), "verdict": state.get("verdict", {}),
             "in_scope": state.get("in_scope"), "plan": state.get("plan", []),
-            "plan_rationale": state.get("plan_rationale", ""),
             "results": state.get("results", []), "trace": state.get("trace", []),
             "round": state.get("round", 0), "latency_s": time.perf_counter() - t0}
 

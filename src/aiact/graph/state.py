@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import operator
-from typing import Annotated, Literal, TypedDict
+from typing import Annotated, Literal, TypedDict, Union
 
 from pydantic import BaseModel, Field
 
@@ -14,22 +14,58 @@ from aiact.tools.fines import CompanySize, ViolationType
 
 
 class GuardDecision(BaseModel):
+    # Decision only: a free-text "reason" cost ~85 output tokens (~2.3 s) per request.
     in_scope: bool = Field(description="True if the question is about EU AI regulation")
-    reason: str = Field(description="One short sentence")
 
 
 class Subtask(BaseModel):
+    """Internal, flat representation of one unit of work (what run_subtask receives)."""
     kind: Literal["search", "fine", "deadline"]
-    query: str = Field(description="Self-contained search query or short description of the step")
+    query: str = ""
     violation_type: ViolationType | None = None
     annual_turnover_eur: float | None = None
     company_size: CompanySize | None = None
     obligation: Obligation | None = None
 
 
+# What the planner LLM emits: one typed step per kind (a discriminated union), so the
+# model never has to write out the other kinds' fields as nulls. Fewer output tokens =
+# lower latency, since decode dominates (see the load-test analysis).
+class SearchStep(BaseModel):
+    kind: Literal["search"]
+    query: str
+
+
+class FineStep(BaseModel):
+    kind: Literal["fine"]
+    violation_type: ViolationType
+    annual_turnover_eur: float
+    company_size: CompanySize
+
+
+class DeadlineStep(BaseModel):
+    kind: Literal["deadline"]
+    obligation: Obligation
+
+
+Step = Annotated[Union[SearchStep, FineStep, DeadlineStep], Field(discriminator="kind")]  # noqa: UP007
+
+
 class Plan(BaseModel):
-    rationale: str = Field(description="One sentence: how the question splits up")
-    subtasks: list[Subtask] = Field(min_length=1, max_length=4)
+    # No free-text rationale: it cost 80-250 output tokens per plan, and the typed
+    # subtasks already show the decomposition in the UI.
+    subtasks: list[Step] = Field(min_length=1, max_length=4)
+
+    def to_subtasks(self) -> list[Subtask]:
+        out = []
+        for st in self.subtasks:
+            d = st.model_dump()
+            if st.kind == "fine":
+                d["query"] = f"maximum fine ({st.violation_type}, {st.company_size})"
+            elif st.kind == "deadline":
+                d["query"] = f"application date: {st.obligation}"
+            out.append(Subtask(**d))
+        return out
 
 
 class Grades(BaseModel):
@@ -73,9 +109,7 @@ class AgentState(TypedDict, total=False):
     question: str
     today: str  # ISO date, fixed for reproducible evaluation
     in_scope: bool
-    guard_reason: str
     plan: list[dict]
-    plan_rationale: str
     round: int  # increments on every corrective loop (replan or repair)
     results: Annotated[list[SubtaskResult], operator.add]
     answer: str

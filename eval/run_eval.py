@@ -19,8 +19,15 @@ from pathlib import Path
 import yaml
 
 from aiact.graph import prompts
-from aiact.graph.main_graph import build_evidence, graph, mentions_amount, mentions_date
-from aiact.llm import CITATION_RE, get_llm, start_recording, stats_to_dicts
+from aiact.graph.main_graph import (
+    build_evidence,
+    citation_valid,
+    extract_citations,
+    graph,
+    mentions_amount,
+    mentions_date,
+)
+from aiact.llm import get_llm, start_recording, stats_to_dicts
 from aiact.retrieval.store import get_store
 
 HERE = Path(__file__).parent
@@ -126,6 +133,7 @@ async def run_agent(as_of: str, qs: list[dict]) -> list[dict]:
             "latency_s": latency, "llm_calls": len(llm_calls),
             "completion_tokens": sum(c["completion_tokens"] for c in llm_calls),
             "answer": answer, "citations": st.get("citations", []),
+            "trace": st.get("trace", []),
         }
         rows.append(row)
         print(f"{q['id']} {q['category']:13} facts={fscore:.2f} ev_recall={row['evidence_recall']} "
@@ -150,7 +158,7 @@ async def run_baseline(as_of: str, qs: list[dict]) -> list[dict]:
         answer = await llm.text(prompts.SYNTHESIZER.format(today=as_of),
                                 f"Question: {q['question']}\n\nEVIDENCE:\n{evidence}",
                                 ctx={"question": q["question"], "evidence": evidence, "results": res})
-        cits = list(dict.fromkeys(m.strip() for m in CITATION_RE.findall(answer)))
+        cits = extract_citations(answer)
         fscore, missed = facts_score(q["facts"], answer)
         rows.append({
             "id": q["id"], "category": q["category"],
@@ -158,7 +166,7 @@ async def run_baseline(as_of: str, qs: list[dict]) -> list[dict]:
             "evidence_recall": ref_recall(q["expected_refs"], sorted(labels)),
             "citation_recall": ref_recall(q["expected_refs"], cits),
             "facts": fscore if q["in_scope"] else 0.0, "missed_facts": missed,
-            "invalid_citations": [c for c in cits if c not in labels],
+            "invalid_citations": [c for c in cits if not citation_valid(c, labels)],
             "latency_s": time.perf_counter() - t0, "llm_calls": len(calls),
             "completion_tokens": sum(c.completion_tokens for c in calls),
             "llm": stats_to_dicts(calls), "answer": answer, "citations": cits,

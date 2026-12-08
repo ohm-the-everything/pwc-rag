@@ -20,7 +20,7 @@ from functools import lru_cache
 from typing import TypeVar
 
 from langchain_core.messages import HumanMessage, SystemMessage
-from pydantic import BaseModel
+from pydantic import BaseModel, ValidationError
 
 from aiact.config import Settings, get_settings
 
@@ -60,7 +60,20 @@ def _record(stats: CallStats) -> None:
 class LLM:
     name = "base"
 
-    async def structured(self, system: str, user: str, schema: type[T], ctx: dict | None = None) -> T:
+    async def structured(self, system: str, user: str, schema: type[T], ctx: dict | None = None,
+                         fallback: T | None = None) -> T:
+        """JSON-schema output; one retry on malformed JSON, then `fallback` if given."""
+        for attempt in (1, 2):
+            try:
+                return await self._structured(system, user, schema, ctx)
+            except ValidationError as e:
+                err = e
+                _record(CallStats("structured", f"{schema.__name__}:invalid#{attempt}", 0.0))
+        if fallback is not None:
+            return fallback
+        raise err
+
+    async def _structured(self, system: str, user: str, schema: type[T], ctx: dict | None) -> T:
         raise NotImplementedError
 
     async def text(self, system: str, user: str, ctx: dict | None = None) -> str:
@@ -98,7 +111,7 @@ class OllamaLLM(LLM):
         st.overhead_s = max(latency - st.prompt_eval_s - st.eval_s - st.load_s, 0.0)
         return st
 
-    async def structured(self, system, user, schema, ctx=None):
+    async def _structured(self, system, user, schema, ctx):
         model = self._schema_models.get(schema)
         if model is None:
             model = self._schema_models[schema] = self._factory(schema.model_json_schema())
@@ -123,7 +136,7 @@ class DummyLLM(LLM):
 
     name = "dummy"
 
-    async def structured(self, system, user, schema, ctx=None):
+    async def _structured(self, system, user, schema, ctx):
         from aiact.graph import dummy_rules  # local import: avoid a cycle
 
         t0 = time.perf_counter()

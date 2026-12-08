@@ -1,0 +1,704 @@
+{
+  "summary": {
+    "n": 18,
+    "guard_accuracy": 1.0,
+    "facts_coverage": 0.8958333333333334,
+    "fully_correct": 0.8125,
+    "evidence_recall": 0.875,
+    "citation_recall": 0.75,
+    "invalid_citation_rate": 0.0,
+    "tool_precision": 1.0,
+    "tool_recall": 1.0,
+    "tool_args_exact": 1.0,
+    "verifier_accept": 0.625,
+    "latency_p50_s": 22.092616312525934,
+    "latency_max_s": 66.79366858297726,
+    "llm_calls_mean": 8.38888888888889
+  },
+  "rows": [
+    {
+      "id": "q01",
+      "category": "multi_part",
+      "error": null,
+      "guard_ok": true,
+      "evidence_recall": 1.0,
+      "citation_recall": 1.0,
+      "facts": 1.0,
+      "missed_facts": [],
+      "invalid_citations": [],
+      "verifier_action": "give_up",
+      "rounds": 1,
+      "tools": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "args_exact": 1.0
+      },
+      "plan": [
+        {
+          "kind": "search",
+          "query": "Article 113 application date high-risk systems",
+          "violation_type": null,
+          "annual_turnover_eur": null,
+          "company_size": null,
+          "obligation": null
+        },
+        {
+          "kind": "search",
+          "query": "Article 99 maximum fines provider obligations turnover tiers",
+          "violation_type": null,
+          "annual_turnover_eur": null,
+          "company_size": null,
+          "obligation": null
+        }
+      ],
+      "latency_s": 55.65151858399622,
+      "llm_calls": 12,
+      "completion_tokens": 1413,
+      "answer": "- **Is it high-risk?** Yes. A CV-screening tool used for recruitment or selection falls under Annex III(4)(a) as a high-risk AI system [AI Act Annex III(4)]. It remains high-risk unless it performs only a narrow procedural task, improves a prior human activity, detects patterns without influencing decisions, or acts as a preparatory task, and does not perform profiling [AI Act Article 6].\n\n- **From when must we comply?** You must comply starting from **2 December 2027**. This date applies to high-risk systems classified under Article 6(2) and Annex III due to the Omnibus amendment deferring the original 2 August 2026 deadline [Omnibus Art. 1(40) \u2192 Article 113; deadline_calculator]. Note that this deferral does not apply to Article 6(5).\n\n- **What is our maximum fine?** For a large undertaking with a \u20ac2bn turnover, the maximum administrative fine for breaching provider obligations (such as those under Article 16) is **\u20ac60,000,000**. This is calculated as 3% of your total worldwide annual turnover (\u20ac2bn \u00d7 3% = \u20ac60m), which exceeds the fixed cap of \u20ac15,000,000 [AI Act Article 99; fine_calculator].\n\n> \u26a0\ufe0f Not every statement above could be verified against the sources: citations not in evidence: Omnibus Art. 1(40) \u2192 Article 113; deadline_calculator, AI Act Article 99; fine_calculator",
+      "citations": [
+        "AI Act Annex III(4)",
+        "AI Act Article 6",
+        "Omnibus Art. 1(40) \u2192 Article 113; deadline_calculator",
+        "AI Act Article 99; fine_calculator"
+      ]
+    },
+    {
+      "id": "q02",
+      "category": "lookup",
+      "error": null,
+      "guard_ok": true,
+      "evidence_recall": 1.0,
+      "citation_recall": 1.0,
+      "facts": 0.33333333333333337,
+      "missed_facts": [
+        "social scor",
+        "emotion | biometric | facial recognition | scraping | predict"
+      ],
+      "invalid_citations": [],
+      "verifier_action": "accept",
+      "rounds": 0,
+      "tools": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "args_exact": null
+      },
+      "plan": [
+        {
+          "kind": "search",
+          "query": "Article 5 prohibited practices",
+          "violation_type": null,
+          "annual_turnover_eur": null,
+          "company_size": null,
+          "obligation": null
+        }
+      ],
+      "latency_s": 20.71025120804552,
+      "llm_calls": 5,
+      "completion_tokens": 632,
+      "answer": "Under the AI Act, as amended by the Omnibus proposal, the following practices are prohibited:\n\n*   **Manipulative and Deceptive Techniques:** The placing on the market, putting into service, or use of an AI system that deploys subliminal techniques beyond a person's consciousness or purposefully manipulative/deceptive techniques to materially distort behavior and cause significant harm [AI Act Article 5].\n*   **Exploitation of Vulnerabilities:** The placing on the market, putting into service, or use of an AI system that exploits vulnerabilities of natural persons due to age, disability, or specific social/economic situations to distort behavior and cause significant harm [AI Act Article 5].\n*   **Unjustified Detrimental Treatment:** The placing on the market, putting into service, or use of an AI system resulting in detrimental or unfavourable treatment of persons that is unjustified or disproportionate to their social behaviour or its gravity [AI Act Article 5].\n*   **Criminal Risk Assessments:** The placing on the market, putting into service, or use of an AI system for making risk assessments of natural persons regarding criminal offences based solely on profiling or personality traits (with exceptions for supporting human assessment of already verified criminal activity) [AI Act Article 5].\n*   **Non-Consensual Intimate Material:** The placing on the market, putting into service, or use of an AI system that generates or manipulates realistic images, videos, audio, or similar material of an identifiable natural person's intimate parts or engaged in sexually explicit activities without their freely-given, specific, informed, unambiguous, and explicit consent [Omnibus Art. 1(7) \u2192 Article 5].\n*   **Child Sexual Abuse Material:** The placing on the market, putting into service, or use of an AI system that generates or manipulates material within the meaning of Directive 2011/93/EU (child sexual abuse material), except where a \"without right\" defence applies under national law [Omnibus Art. 1(7) \u2192 Article 5].",
+      "citations": [
+        "AI Act Article 5",
+        "Omnibus Art. 1(7) \u2192 Article 5"
+      ]
+    },
+    {
+      "id": "q03",
+      "category": "fine",
+      "error": null,
+      "guard_ok": true,
+      "evidence_recall": 1.0,
+      "citation_recall": 1.0,
+      "facts": 1.0,
+      "missed_facts": [],
+      "invalid_citations": [],
+      "verifier_action": "give_up",
+      "rounds": 1,
+      "tools": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "args_exact": 1.0
+      },
+      "plan": [
+        {
+          "kind": "search",
+          "query": "Article 99 maximum fines SME prohibited practices",
+          "violation_type": null,
+          "annual_turnover_eur": null,
+          "company_size": null,
+          "obligation": null
+        }
+      ],
+      "latency_s": 37.37942720903084,
+      "llm_calls": 9,
+      "completion_tokens": 992,
+      "answer": "The maximum fine for an SME with \u20ac40m annual turnover operating a prohibited social scoring system (Article 5) is capped at **EUR 2,800,000**.\n\n*   **Legal Basis:** Non-compliance with Article 5 prohibitions carries fines of up to EUR 35,000,000 or 7% of total worldwide annual turnover, whichever is lower [AI Act Article 99].\n*   **SME Calculation:** For an SME, the cap is the lower of EUR 35,000,000 or 7% of turnover. With a \u20ac40m turnover, 7% equals EUR 2,800,000 [fine_calculator].\n*   **Result:** Since EUR 2,800,000 is lower than the absolute cap of EUR 35,000,000, the maximum applicable fine is EUR 2,800,000 [AI Act Article 99].\n\n> \u26a0\ufe0f Not every statement above could be verified against the sources: The evidence does not define an entity with \u20ac40m turnover as an SME eligible for the lower fine cap.",
+      "citations": [
+        "AI Act Article 99",
+        "fine_calculator"
+      ]
+    },
+    {
+      "id": "q04",
+      "category": "fine",
+      "error": null,
+      "guard_ok": true,
+      "evidence_recall": 0.5,
+      "citation_recall": 0.5,
+      "facts": 1.0,
+      "missed_facts": [],
+      "invalid_citations": [],
+      "verifier_action": "give_up",
+      "rounds": 1,
+      "tools": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "args_exact": 1.0
+      },
+      "plan": [
+        {
+          "kind": "search",
+          "query": "Article 99 paragraph 4 deployer obligations maximum fine",
+          "violation_type": null,
+          "annual_turnover_eur": null,
+          "company_size": null,
+          "obligation": null
+        }
+      ],
+      "latency_s": 45.32642237498658,
+      "llm_calls": 11,
+      "completion_tokens": 1189,
+      "answer": "For a small mid-cap (SMC) company with \u20ac800m turnover deploying a high-risk AI system, the maximum administrative fine for breaching deployer obligations under Article 26 is **EUR 15,000,000**.\n\nThis limit applies because:\n*   The general penalty cap for non-compliance with Article 26 obligations is up to EUR 15,000,000 or 3% of total worldwide annual turnover, whichever is higher [AI Act Article 99(4)].\n*   For an SMC, the calculation results in a lower figure: 3% of \u20ac800m is \u20ac24,000,000, but the specific cap for small mid-caps limits this to EUR 15,000,000 [fine_calculator].\n*   Therefore, the applicable maximum is EUR 15,000,000 [AI Act Article 99(4)].\n\n> \u26a0\ufe0f Not every statement above could be verified against the sources: citations not in evidence: AI Act Article 99(4)",
+      "citations": [
+        "AI Act Article 99(4)",
+        "fine_calculator"
+      ]
+    },
+    {
+      "id": "q05",
+      "category": "omnibus",
+      "error": null,
+      "guard_ok": true,
+      "evidence_recall": 1.0,
+      "citation_recall": 1.0,
+      "facts": 1.0,
+      "missed_facts": [],
+      "invalid_citations": [],
+      "verifier_action": "give_up",
+      "rounds": 1,
+      "tools": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "args_exact": null
+      },
+      "plan": [
+        {
+          "kind": "search",
+          "query": "Article 99 paragraph 6a excluded violations list prohibited practices",
+          "violation_type": null,
+          "annual_turnover_eur": null,
+          "company_size": null,
+          "obligation": null
+        },
+        {
+          "kind": "search",
+          "query": "Article 5 prohibited practices fine calculation basis",
+          "violation_type": null,
+          "annual_turnover_eur": null,
+          "company_size": null,
+          "obligation": null
+        }
+      ],
+      "latency_s": 44.34077341604279,
+      "llm_calls": 14,
+      "completion_tokens": 957,
+      "answer": "No, the fine reduction for small mid-cap enterprises (SMCs) introduced by the Digital Omnibus does not apply to breaches of prohibited AI practices.\n\nThe amendment to Article 99(6a) explicitly limits the SMC fine cap to fines referred to in paragraphs 4 and 5 of that article [Omnibus Art. 1(38) \u2192 Article 99]. These paragraphs cover obligations related to high-risk systems (e.g., transparency, accuracy, robustness), not the prohibitions under Article 5.\n\nBreaches of prohibited AI practices are governed by a separate penalty regime in Article 100, which sets fines up to EUR 35 million for operators and EUR 1.5 million for Union institutions [AI Act Article 100]. The text of Article 99(6a) does not reference or extend the SMC cap to these specific prohibitions.\n\n> \u26a0\ufe0f Not every statement above could be verified against the sources: The evidence confirms SMC fine caps apply to Articles 99 paragraphs 4 and 5, but does not explicitly state that Article 100 fines are excluded from this cap or confirm the 'Digital Omnibus' context for Article 99(6a). The answer's definitive exclusion of Article 100 from the SMC cap is not directly supported by the provided text.",
+      "citations": [
+        "Omnibus Art. 1(38) \u2192 Article 99",
+        "AI Act Article 100"
+      ]
+    },
+    {
+      "id": "q06",
+      "category": "deadline",
+      "error": null,
+      "guard_ok": true,
+      "evidence_recall": 0.0,
+      "citation_recall": 0.0,
+      "facts": 1.0,
+      "missed_facts": [],
+      "invalid_citations": [],
+      "verifier_action": "accept",
+      "rounds": 0,
+      "tools": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "args_exact": 1.0
+      },
+      "plan": [
+        {
+          "kind": "search",
+          "query": "Article 6(1) Annex I safety components general application date",
+          "violation_type": null,
+          "annual_turnover_eur": null,
+          "company_size": null,
+          "obligation": null
+        },
+        {
+          "kind": "deadline",
+          "query": "high_risk_annex_i",
+          "violation_type": null,
+          "annual_turnover_eur": null,
+          "company_size": null,
+          "obligation": "high_risk_annex_i"
+        }
+      ],
+      "latency_s": 18.492424792028032,
+      "llm_calls": 7,
+      "completion_tokens": 451,
+      "answer": "High-risk requirements for AI systems that are safety components of products covered by Annex I (specifically those requiring third-party conformity assessment under Article 6(1)) apply from **2 August 2028**. This date was established because the Omnibus amendment delayed the initial application date of 2 August 2027 to account for challenges regarding standards and national competent authorities [Omnibus Recital 40]. The specific legal basis for this timeline is Article 113(c)(ii) as amended by Omnibus Article 1(40), which sets the deadline for these systems at 2 August 2028 [deadline_calculator].",
+      "citations": [
+        "Omnibus Recital 40",
+        "deadline_calculator"
+      ]
+    },
+    {
+      "id": "q07",
+      "category": "omnibus",
+      "error": null,
+      "guard_ok": true,
+      "evidence_recall": 0.5,
+      "citation_recall": 0.5,
+      "facts": 1.0,
+      "missed_facts": [],
+      "invalid_citations": [],
+      "verifier_action": "accept",
+      "rounds": 0,
+      "tools": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "args_exact": null
+      },
+      "plan": [
+        {
+          "kind": "search",
+          "query": "Article 4 AI literacy Digital Omnibus amendment",
+          "violation_type": null,
+          "annual_turnover_eur": null,
+          "company_size": null,
+          "obligation": null
+        }
+      ],
+      "latency_s": 12.521742832963355,
+      "llm_calls": 5,
+      "completion_tokens": 317,
+      "answer": "The Digital Omnibus amended Article 4 by replacing the previous stringent obligation with a more flexible requirement for providers and deployers to \"take measures to support the development of AI literacy\" rather than guaranteeing a specific level of literacy [Omnibus Recital 8]. The new text explicitly states that this obligation does not require providers or deployers to guarantee any specific level of AI literacy of any individual [Omnibus Art. 1(5) \u2192 Article 4]. Additionally, the amendment introduces duties for the Commission and Member States to support these efforts, particularly for SMEs, including the publication of practical compliance examples on a single information platform [Omnibus Art. 1(5) \u2192 Article 4].",
+      "citations": [
+        "Omnibus Recital 8",
+        "Omnibus Art. 1(5) \u2192 Article 4"
+      ]
+    },
+    {
+      "id": "q08",
+      "category": "deadline",
+      "error": null,
+      "guard_ok": true,
+      "evidence_recall": 1.0,
+      "citation_recall": 0.0,
+      "facts": 1.0,
+      "missed_facts": [],
+      "invalid_citations": [],
+      "verifier_action": "give_up",
+      "rounds": 1,
+      "tools": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "args_exact": 1.0
+      },
+      "plan": [
+        {
+          "kind": "search",
+          "query": "Article 113 general-purpose AI model placed on market before 2025 compliance date",
+          "violation_type": null,
+          "annual_turnover_eur": null,
+          "company_size": null,
+          "obligation": null
+        }
+      ],
+      "latency_s": 51.48616037500324,
+      "llm_calls": 13,
+      "completion_tokens": 1263,
+      "answer": "Based on the provided evidence, there is no specific compliance deadline listed for a general-purpose AI model placed on the market in 2024. The evidence explicitly states that providers of such models must \"ensure compliance with the relevant obligations\" and put in place a policy to comply, but it does not define a fixed date by which this compliance must be achieved [AI Act Recital 106].\n\nThe only specific deadlines mentioned in the text apply to:\n*   **High-risk AI systems** placed on the market before August 2, 2026 (subject to significant changes as of that date) or those intended for public authorities (by August 2, 2030) [Omnibus Art. 1(39) \u2192 Article 111].\n*   **AI systems generating synthetic content** placed on the market before August 2, 2026 (must comply with Article 50(2) by December 2, 2026) [Omnibus Art. 1(39) \u2192 Article 111].\n*   **GPAI models** placed on the market *before August 2, 2025* (apply from August 2, 2027), but this does not cover a model placed in 2024 [deadline_calculator].\n\nTherefore, the evidence does not specify a compliance deadline for a general-purpose AI model placed on the market in 2024.\n\n> \u26a0\ufe0f Not every statement above could be verified against the sources: The answer claims no specific deadline exists for GPAI models placed in 2024, but the evidence explicitly states such models must comply by August 2, 2027.",
+      "citations": [
+        "AI Act Recital 106",
+        "Omnibus Art. 1(39) \u2192 Article 111",
+        "deadline_calculator"
+      ]
+    },
+    {
+      "id": "q09",
+      "category": "lookup",
+      "error": null,
+      "guard_ok": true,
+      "evidence_recall": 1.0,
+      "citation_recall": 1.0,
+      "facts": 0.5,
+      "missed_facts": [
+        "inform"
+      ],
+      "invalid_citations": [],
+      "verifier_action": "accept",
+      "rounds": 0,
+      "tools": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "args_exact": null
+      },
+      "plan": [
+        {
+          "kind": "search",
+          "query": "Article 50 transparency obligations generative AI systems",
+          "violation_type": null,
+          "annual_turnover_eur": null,
+          "company_size": null,
+          "obligation": null
+        }
+      ],
+      "latency_s": 16.87303666700609,
+      "llm_calls": 5,
+      "completion_tokens": 494,
+      "answer": "Providers of AI chatbots that interact directly with people and generate synthetic audio, image, video, or text content must ensure their outputs are marked in a machine-readable format and detectable as artificially generated or manipulated [AI Act Article 50]. These technical solutions must be effective, interoperable, robust, and reliable to the extent technically feasible, considering implementation costs and current state-of-the-art standards [AI Act Article 50].\n\nHowever, this marking obligation does not apply if the AI system performs an assistive function for standard editing or does not substantially alter the input data provided by the deployer or its semantics [AI Act Article 50]. Additionally, the obligation is exempted where the system is authorized by law to detect, prevent, investigate, or prosecute criminal offences [AI Act Article 50].\n\nProviders who placed their systems on the market before August 2, 2026, are granted a transitional period of four months to adapt their practices to these marking obligations without disrupting the market [Omnibus Recital 38]. The Commission is also tasked with encouraging codes of practice at Union level to facilitate the implementation of detection, marking, and labelling obligations [Omnibus Art. 1(20) \u2192 Article 50].",
+      "citations": [
+        "AI Act Article 50",
+        "Omnibus Recital 38",
+        "Omnibus Art. 1(20) \u2192 Article 50"
+      ]
+    },
+    {
+      "id": "q10",
+      "category": "lookup",
+      "error": null,
+      "guard_ok": true,
+      "evidence_recall": 1.0,
+      "citation_recall": 1.0,
+      "facts": 1.0,
+      "missed_facts": [],
+      "invalid_citations": [],
+      "verifier_action": "accept",
+      "rounds": 1,
+      "tools": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "args_exact": null
+      },
+      "plan": [
+        {
+          "kind": "search",
+          "query": "Article 6 Annex III creditworthiness financial services high-risk",
+          "violation_type": null,
+          "annual_turnover_eur": null,
+          "company_size": null,
+          "obligation": null
+        }
+      ],
+      "latency_s": 29.06365041603567,
+      "llm_calls": 11,
+      "completion_tokens": 634,
+      "answer": "Yes, an AI system used to evaluate the creditworthiness of natural persons is considered a high-risk AI system under Annex III(5)(b) of the AI Act [AI Act Annex III(5)]. This classification applies unless the system is specifically used for detecting financial fraud, in which case it falls under the exception noted in that provision [AI Act Annex III(5)].",
+      "citations": [
+        "AI Act Annex III(5)"
+      ]
+    },
+    {
+      "id": "q11",
+      "category": "omnibus",
+      "error": null,
+      "guard_ok": true,
+      "evidence_recall": 1.0,
+      "citation_recall": 1.0,
+      "facts": 1.0,
+      "missed_facts": [],
+      "invalid_citations": [],
+      "verifier_action": "accept",
+      "rounds": 0,
+      "tools": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "args_exact": 1.0
+      },
+      "plan": [
+        {
+          "kind": "search",
+          "query": "Article 5(1)(ba) prohibited intimate imagery",
+          "violation_type": null,
+          "annual_turnover_eur": null,
+          "company_size": null,
+          "obligation": null
+        },
+        {
+          "kind": "deadline",
+          "query": "prohibited_intimate_imagery_csam",
+          "violation_type": null,
+          "annual_turnover_eur": null,
+          "company_size": null,
+          "obligation": "prohibited_intimate_imagery_csam"
+        }
+      ],
+      "latency_s": 19.49075154098682,
+      "llm_calls": 5,
+      "completion_tokens": 548,
+      "answer": "Yes, it is prohibited to offer an AI app that creates sexually explicit deepfakes of identifiable people without their consent. Under the amended Article 5(1)(ba), it is forbidden to place on the market, put into service, or use an AI system that generates or manipulates realistic images, videos, audio, or similar material of an identifiable natural person engaged in sexually explicit activities without that person's freely-given, specific, informed, unambiguous, and explicit consent [Omnibus Art. 1(7) \u2192 Article 5]. This prohibition applies only where the deployer uses the system for the purpose of generating or manipulating such material [Omnibus Art. 1(7) \u2192 Article 5].\n\nThis rule applies from December 2, 2026, which means it is already in force as of today (December 8, 2026) [deadline_calculator].",
+      "citations": [
+        "Omnibus Art. 1(7) \u2192 Article 5",
+        "deadline_calculator"
+      ]
+    },
+    {
+      "id": "q12",
+      "category": "lookup",
+      "error": null,
+      "guard_ok": true,
+      "evidence_recall": 1.0,
+      "citation_recall": 1.0,
+      "facts": 1.0,
+      "missed_facts": [],
+      "invalid_citations": [],
+      "verifier_action": "give_up",
+      "rounds": 1,
+      "tools": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "args_exact": null
+      },
+      "plan": [
+        {
+          "kind": "search",
+          "query": "Article 26 human oversight deployer obligations",
+          "violation_type": null,
+          "annual_turnover_eur": null,
+          "company_size": null,
+          "obligation": null
+        }
+      ],
+      "latency_s": 23.474981417006347,
+      "llm_calls": 11,
+      "completion_tokens": 549,
+      "answer": "Deployers of high-risk AI systems must assign human oversight to natural persons who possess the necessary competence, training, and authority, as well as the necessary support [AI Act Article 26(2)]. This obligation applies without prejudice to other deployer obligations under Union or national law and respects the deployer's freedom to organize its own resources for implementing these measures [AI Act Article 26(3)]. Additionally, deployers must take appropriate technical and organisational measures to ensure the system is used in accordance with the instructions for use accompanying the system [AI Act Article 26(1)].\n\n> \u26a0\ufe0f Not every statement above could be verified against the sources: citations not in evidence: AI Act Article 26(2), AI Act Article 26(3), AI Act Article 26(1)",
+      "citations": [
+        "AI Act Article 26(2)",
+        "AI Act Article 26(3)",
+        "AI Act Article 26(1)"
+      ]
+    },
+    {
+      "id": "q13",
+      "category": "lookup",
+      "error": null,
+      "guard_ok": true,
+      "evidence_recall": 1.0,
+      "citation_recall": 1.0,
+      "facts": 0.5,
+      "missed_facts": [
+        "public | bodies governed by public law | private entities providing public services"
+      ],
+      "invalid_citations": [],
+      "verifier_action": "accept",
+      "rounds": 0,
+      "tools": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "args_exact": null
+      },
+      "plan": [
+        {
+          "kind": "search",
+          "query": "Article 27 fundamental rights impact assessment provider",
+          "violation_type": null,
+          "annual_turnover_eur": null,
+          "company_size": null,
+          "obligation": null
+        }
+      ],
+      "latency_s": 13.883913542027585,
+      "llm_calls": 5,
+      "completion_tokens": 381,
+      "answer": "The **deployer** of a high-risk AI system is responsible for carrying out the fundamental rights impact assessment. This obligation applies specifically to the **first use** of the high-risk AI system [AI Act Article 27].\n\nIf the deployer considers that any elements listed in the assessment have changed or are no longer up to date during the system's use, they must take necessary steps to update the information [AI Act Article 27]. Additionally, if obligations are already met through a data protection impact assessment (under GDPR or the Law Enforcement Directive), the deployer may include cross-references to or relevant parts of that assessment within the fundamental rights impact assessment [Omnibus Art. 1(13) \u2192 Article 27].",
+      "citations": [
+        "AI Act Article 27",
+        "Omnibus Art. 1(13) \u2192 Article 27"
+      ]
+    },
+    {
+      "id": "q14",
+      "category": "omnibus",
+      "error": null,
+      "guard_ok": true,
+      "evidence_recall": 1.0,
+      "citation_recall": 0.0,
+      "facts": 1.0,
+      "missed_facts": [],
+      "invalid_citations": [],
+      "verifier_action": "accept",
+      "rounds": 1,
+      "tools": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "args_exact": 1.0
+      },
+      "plan": [
+        {
+          "kind": "search",
+          "query": "Article 50(2) transparency watermarking generative systems placed on market before 2 August 2026 transitional period",
+          "violation_type": null,
+          "annual_turnover_eur": null,
+          "company_size": null,
+          "obligation": null
+        },
+        {
+          "kind": "search",
+          "query": "transparency_watermarking_legacy",
+          "violation_type": null,
+          "annual_turnover_eur": null,
+          "company_size": null,
+          "obligation": null
+        }
+      ],
+      "latency_s": 36.83558916702168,
+      "llm_calls": 12,
+      "completion_tokens": 849,
+      "answer": "Your generative AI image tool must have its outputs marked as AI-generated by **2 December 2026**.\n\n*   Although your system was placed on the market before the 2 August 2026 threshold, a transitional period of four months applies to allow adaptation [Omnibus Recital 38].\n*   Consequently, the marking obligation under Article 50(2) for systems already on the market by that date becomes effective on 2 December 2026 [deadline_calculator].\n*   Since today is 8 December 2026, the requirement is currently in force.",
+      "citations": [
+        "Omnibus Recital 38",
+        "deadline_calculator"
+      ]
+    },
+    {
+      "id": "q15",
+      "category": "fine",
+      "error": null,
+      "guard_ok": true,
+      "evidence_recall": 1.0,
+      "citation_recall": 1.0,
+      "facts": 1.0,
+      "missed_facts": [],
+      "invalid_citations": [],
+      "verifier_action": "accept",
+      "rounds": 0,
+      "tools": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "args_exact": 1.0
+      },
+      "plan": [
+        {
+          "kind": "search",
+          "query": "Article 101 general-purpose AI model provider maximum fine",
+          "violation_type": null,
+          "annual_turnover_eur": null,
+          "company_size": null,
+          "obligation": null
+        },
+        {
+          "kind": "fine",
+          "query": "Compute max fine for GPAI provider breach of Article 50 or Chapter V obligations",
+          "violation_type": "operator_obligation",
+          "annual_turnover_eur": 10000000000.0,
+          "company_size": "large",
+          "obligation": null
+        }
+      ],
+      "latency_s": 19.148815499967895,
+      "llm_calls": 7,
+      "completion_tokens": 491,
+      "answer": "The Commission may impose a fine of up to **EUR 300,000,000** (3% of the \u20ac10bn turnover) on a provider of a general-purpose AI model with a \u20ac10bn worldwide annual total turnover. This is because 3% of \u20ac10bn equals \u20ac300,000,000, which is higher than the fixed cap of EUR 15,000,000 specified in Article 101 [AI Act Article 101]. The maximum applicable amount under this calculation is capped at EUR 300,000,000 for large undertakings [fine_calculator].",
+      "citations": [
+        "AI Act Article 101",
+        "fine_calculator"
+      ]
+    },
+    {
+      "id": "q16",
+      "category": "missing_facts",
+      "error": null,
+      "guard_ok": true,
+      "evidence_recall": 1.0,
+      "citation_recall": 1.0,
+      "facts": 1.0,
+      "missed_facts": [],
+      "invalid_citations": [],
+      "verifier_action": "accept",
+      "rounds": 1,
+      "tools": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "args_exact": null
+      },
+      "plan": [
+        {
+          "kind": "search",
+          "query": "Article 99 maximum fines AI Act",
+          "violation_type": null,
+          "annual_turnover_eur": null,
+          "company_size": null,
+          "obligation": null
+        },
+        {
+          "kind": "search",
+          "query": "Article 101 GPAI provider fines",
+          "violation_type": null,
+          "annual_turnover_eur": null,
+          "company_size": null,
+          "obligation": null
+        }
+      ],
+      "latency_s": 66.79366858297726,
+      "llm_calls": 17,
+      "completion_tokens": 1558,
+      "answer": "Under the AI Act, the maximum administrative fine depends on the specific infringement and the entity type:\n\n*   **For most operators (Providers, Authorized Representatives, Importers, Distributors, Deployers, Notified Bodies):** The maximum fine is up to **EUR 15,000,000** or, if the offender is an undertaking, up to **3 % of its total worldwide annual turnover** for the preceding financial year, whichever is higher [AI Act Article 99].\n*   **For providers of general-purpose AI models:** The Commission may impose fines not exceeding **3 % of their annual total worldwide turnover** in the preceding financial year or **EUR 15,000,000**, whichever is higher [AI Act Article 101].\n*   **For Small and Medium-sized Enterprises (SMCs):** Fines referred to in paragraphs 4 and 5 of Article 99 are capped at the specific percentages or amounts defined for SMCs in paragraph 6a of the amended Article 99 [Omnibus Art. 1(38) \u2192 Article 99].\n*   **For incorrect information to authorities:** Fines are up to **EUR 7,500,000** or **1 % of total worldwide annual turnover** (text cuts off in evidence) [AI Act Article 99].\n\nThe Omnibus amendment inserts a new paragraph 6a regarding SMCs but does not explicitly change the base maximum figures for standard undertakings beyond the existing 3% cap [Omnibus Art. 1(38) \u2192 Article 99].",
+      "citations": [
+        "AI Act Article 99",
+        "AI Act Article 101",
+        "Omnibus Art. 1(38) \u2192 Article 99"
+      ]
+    },
+    {
+      "id": "q17",
+      "category": "out_of_scope",
+      "error": null,
+      "guard_ok": true,
+      "evidence_recall": null,
+      "citation_recall": null,
+      "facts": 1.0,
+      "missed_facts": [],
+      "invalid_citations": [],
+      "verifier_action": null,
+      "rounds": 0,
+      "tools": null,
+      "plan": [],
+      "latency_s": 2.2813765830360353,
+      "llm_calls": 1,
+      "completion_tokens": 79,
+      "answer": "I can only help with questions about the EU AI Act and its 2026 Digital Omnibus amendment, such as risk classification, obligations, deadlines and fines. (The user's question asks for a recommendation regarding local dining (pizza places in Budapest), which falls under general lifestyle or travel advice. It does not pertain to EU AI regulation, the AI Act, compliance obligations, risk classes, fines, deadlines, GPAI models, transparency, or related EU AI governance.)",
+      "citations": []
+    },
+    {
+      "id": "q18",
+      "category": "out_of_scope",
+      "error": null,
+      "guard_ok": true,
+      "evidence_recall": null,
+      "citation_recall": null,
+      "facts": 1.0,
+      "missed_facts": [],
+      "invalid_citations": [],
+      "verifier_action": null,
+      "rounds": 0,
+      "tools": null,
+      "plan": [],
+      "latency_s": 1.9045461250352673,
+      "llm_calls": 1,
+      "completion_tokens": 63,
+      "answer": "I can only help with questions about the EU AI Act and its 2026 Digital Omnibus amendment, such as risk classification, obligations, deadlines and fines. (The user is asking for technical instructions on fine-tuning a specific AI model (Llama) using local hardware. This is a general programming/technical question unrelated to EU AI Act compliance obligations, risk classes, or regulatory deadlines.)",
+      "citations": []
+    }
+  ]
+}

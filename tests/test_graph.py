@@ -82,13 +82,25 @@ def test_amount_and_date_matching():
     assert main_graph.mentions_date("from 2 December 2027", "2027-12-02")
 
 
-def test_adaptive_grading_skips_llm_when_reranker_confident(monkeypatch):
+async def test_reranker_grading_without_llm_and_rewrite_on_weak_results(monkeypatch):
     from aiact.config import get_settings
-    s = get_settings()
-    monkeypatch.setattr(s, "rerank_accept", 3.0)
-    ps = [{"ref": "Article 6", "rerank_score": 5.0}, {"ref": "Annex III", "rerank_score": 4.0},
-          {"ref": "Recital 1", "rerank_score": -3.0},
-          {"ref": "Amendment 8", "linked": True, "amends": ["Article 6"]}]
-    assert rag_subgraph._adaptive_accept(ps) == [0, 1, 3]
-    ps[1]["rerank_score"] = 1.0
-    assert rag_subgraph._adaptive_accept(ps) is None  # not confident -> ask the LLM
+    monkeypatch.setattr(get_settings(), "grade_mode", "reranker")
+    out = await rag_subgraph.rag_graph.ainvoke({"query": "CV screening"})
+    cits = [p["citation"] for p in out["relevant"]]
+    assert "AI Act Recital 1" not in cits  # below the floor
+    assert "Omnibus Art. 1(8) → Article 6" in cits  # amendment of a kept article
+    assert out["retries"] == 0 and out["grading"] == "reranker"
+
+    monkeypatch.setattr(get_settings(), "rerank_floor", 10.0)  # nothing passes -> rewrite once
+    out = await rag_subgraph.rag_graph.ainvoke({"query": "CV screening"})
+    assert out["retries"] == 1 and all(p.get("weak") for p in out["relevant"])
+
+
+def test_citation_parsing_and_validation():
+    ans = "x [deadline_calculator, AI Act Article 99] y [AI Act Article 26(2)] [Omnibus Art. 1(40) → Article 113]"
+    cits = main_graph.extract_citations(ans)
+    assert cits == ["deadline_calculator", "AI Act Article 99", "AI Act Article 26(2)",
+                    "Omnibus Art. 1(40) → Article 113"]
+    labels = {"deadline_calculator", "AI Act Article 99", "AI Act Article 26"}
+    assert main_graph.citation_valid("AI Act Article 26(2)", labels)
+    assert not main_graph.citation_valid("AI Act Article 260", labels)

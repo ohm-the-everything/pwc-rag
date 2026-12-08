@@ -62,10 +62,11 @@ def describe(ev: dict) -> str:
     d = ev.get("detail") or {}
     node = ev["node"]
     if node == "guard":
-        return f"in scope: **{d.get('in_scope')}** — {d.get('reason', '')}"
+        return f"in scope: **{d.get('in_scope')}**"
     if node == "planner":
         tag = " (replan)" if d.get("replan") else ""
-        return f"{len(d.get('subtasks', []))} subtasks{tag} — {d.get('rationale', '')}"
+        return f"{len(d.get('subtasks', []))} subtasks{tag}: " + "; ".join(
+            st.get("query", "") for st in d.get("subtasks", []))
     if node == "run_subtask":
         return f"#{d.get('id')} {d.get('kind')} → `{d.get('tool')}`" + (
             f" ❌ {d['error']}" if d.get("error") else "")
@@ -122,7 +123,6 @@ if go and question:
 
         if final.get("plan"):
             st.subheader("Plan")
-            st.caption(final.get("plan_rationale", ""))
             st.dataframe(pd.DataFrame([{k: v for k, v in p.items() if v is not None}
                                        for p in final["plan"]]), use_container_width=True)
 

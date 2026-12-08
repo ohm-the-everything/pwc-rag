@@ -18,7 +18,7 @@ class Settings(BaseSettings):
     llm_temperature: float = 0.0
     llm_num_ctx: int = 8192
     llm_timeout_s: float = 300.0
-    max_tokens_structured: int = 400
+    max_tokens_structured: int = 1024
     max_tokens_text: int = 700
 
     # Vector store: a server URL, or a local on-disk path (embedded mode)
@@ -40,9 +40,8 @@ class Settings(BaseSettings):
     max_revisions: int = 1  # corrective loops after the verifier (replan or repair)
     max_subtasks: int = 4
     use_reranker: bool = True
-    grade_mode: str = "llm"  # llm | adaptive | off
-    rerank_accept: float = 3.0  # adaptive: reranker logit counted as "confident"
-    rerank_floor: float = 0.0  # adaptive: minimum logit to keep a passage
+    grade_mode: str = "reranker"  # reranker | llm | off  (see eval/README results)
+    rerank_floor: float = 1.0  # reranker mode: minimum cross-encoder logit to keep a passage
     today: str | None = None  # freeze "today" (ISO date) for reproducible evaluation
 
     raw_dir: Path = ROOT / "data" / "raw"

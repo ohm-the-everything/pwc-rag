@@ -22,16 +22,25 @@ from langgraph.types import Send
 from aiact.config import get_settings
 from aiact.graph import prompts
 from aiact.graph.rag_subgraph import rag_graph
-from aiact.graph.state import AgentState, GuardDecision, Plan, Subtask, SubtaskState, Verdict
+from aiact.graph.state import (
+    AgentState,
+    GuardDecision,
+    Plan,
+    SearchStep,
+    Subtask,
+    SubtaskState,
+    Verdict,
+)
 from aiact.graph.tracing import traced
 from aiact.llm import CITATION_RE, get_llm
 from aiact.tools.deadlines import SCHEDULE, deadline_calculator
 from aiact.tools.fines import fine_calculator
 
 MAX_PASSAGES_PER_SEARCH = 4
-MAX_AMENDMENTS_PER_SEARCH = 2
+MAX_LINKED_PER_SEARCH = 3  # linked amendments / base articles
 EVIDENCE_CHARS = 1100
 TOOL_LABELS = {"fine": "fine_calculator", "deadline": "deadline_calculator"}
+OBLIGATION_MENU = "\n".join(f"  {k}: {v[2]}" for k, v in SCHEDULE.items())
 
 
 # --------------------------------------------------------------------------- guard
@@ -39,11 +48,11 @@ TOOL_LABELS = {"fine": "fine_calculator", "deadline": "deadline_calculator"}
 
 @traced("guard")
 async def guard(state: AgentState) -> dict:
-    d = await get_llm().structured(prompts.GUARD, state["question"], GuardDecision,
-                                   ctx={"question": state["question"]})
+    d = await get_llm().structured(
+        prompts.GUARD, state["question"], GuardDecision, ctx={"question": state["question"]},
+        fallback=GuardDecision(in_scope=True))
     today = state.get("today") or get_settings().today or date.today().isoformat()
-    return {"in_scope": d.in_scope, "guard_reason": d.reason, "today": today, "round": 0,
-            "_detail": d.model_dump()}
+    return {"in_scope": d.in_scope, "today": today, "round": 0, "_detail": d.model_dump()}
 
 
 def after_guard(state: AgentState) -> str:
@@ -52,8 +61,7 @@ def after_guard(state: AgentState) -> str:
 
 @traced("refuse")
 async def refuse(state: AgentState) -> dict:
-    return {"answer": prompts.REFUSAL.format(reason=state.get("guard_reason", "")),
-            "citations": []}
+    return {"answer": prompts.REFUSAL, "citations": []}
 
 
 # --------------------------------------------------------------------------- planner
@@ -95,7 +103,7 @@ def validate_plan(subtasks: list[Subtask], question: str, max_n: int) -> list[Su
 @traced("planner")
 async def planner(state: AgentState) -> dict:
     s = get_settings()
-    system = prompts.PLANNER.format(obligations=", ".join(SCHEDULE), today=state["today"])
+    system = prompts.PLANNER.format(obligations=OBLIGATION_MENU, today=state["today"])
     user = f"Question: {state['question']}"
     verdict = state.get("verdict") or {}
     replanning = verdict.get("action") == "replan"
@@ -103,14 +111,15 @@ async def planner(state: AgentState) -> dict:
         done = [f"{r['kind']}: {r['query']}" for r in state.get("results", [])]
         user += "\n\n" + prompts.REPLAN.format(feedback=verdict.get("missing_evidence", ""),
                                                done="; ".join(done))
-    plan = await get_llm().structured(system, user, Plan,
-                                      ctx={"question": state["question"], "replan": replanning})
-    subtasks = validate_plan(plan.subtasks, state["question"], s.max_subtasks)
+    plan = await get_llm().structured(
+        system, user, Plan, ctx={"question": state["question"], "replan": replanning},
+        fallback=Plan(subtasks=[SearchStep(kind="search", query=state["question"])]))
+    subtasks = validate_plan(plan.to_subtasks(), state["question"], s.max_subtasks)
     if replanning:  # only new work: never re-run a subtask that already succeeded
         done_keys = {(r["kind"], r["query"].lower()) for r in state.get("results", [])}
         subtasks = [t for t in subtasks if (t.kind, t.query.lower()) not in done_keys] or subtasks
-    return {"plan": [st.model_dump() for st in subtasks], "plan_rationale": plan.rationale,
-            "_detail": {"rationale": plan.rationale, "replan": replanning,
+    return {"plan": [st.model_dump() for st in subtasks],
+            "_detail": {"replan": replanning,
                         "subtasks": [st.model_dump(exclude_none=True) for st in subtasks]}}
 
 
@@ -157,6 +166,25 @@ async def run_subtask(state: SubtaskState, config: RunnableConfig) -> dict:
                         "error": result.get("error")}}
 
 
+# --------------------------------------------------------------------------- citations
+
+
+def extract_citations(answer: str) -> list[str]:
+    """'[A; B]' and '[A, B]' are two citations. A comma can also sit inside a label
+    ('Art. 1(40) → Article 113'), so only split where the next part starts a new label."""
+    out: list[str] = []
+    for group in CITATION_RE.findall(answer):
+        parts = re.split(r"\s*[;,]\s*(?=AI Act|Omnibus|fine_calculator|deadline_calculator)",
+                         group)
+        out += [p.strip() for p in parts if p.strip()]
+    return list(dict.fromkeys(out))
+
+
+def citation_valid(cited: str, labels: set[str]) -> bool:
+    """Exact label, or a paragraph-level refinement of one ('AI Act Article 26(2)')."""
+    return cited in labels or any(cited.startswith(lab + "(") for lab in labels)
+
+
 # --------------------------------------------------------------------------- synthesize
 
 
@@ -175,7 +203,7 @@ def build_evidence(results: list[dict]) -> tuple[str, set[str]]:
             continue
         passages = out.get("passages", [])
         base = [p for p in passages if not p.get("linked")][:MAX_PASSAGES_PER_SEARCH]
-        linked = [p for p in passages if p.get("linked")][:MAX_AMENDMENTS_PER_SEARCH]
+        linked = [p for p in passages if p.get("linked")][:MAX_LINKED_PER_SEARCH]
         for p in base + linked:
             if p["id"] in seen:
                 continue
@@ -197,11 +225,12 @@ async def synthesizer(state: AgentState) -> dict:
         user += ("\n\nYour previous answer was:\n" + state.get("answer", "") +
                  "\n\nA fact checker found these claims unsupported by the evidence: " +
                  "; ".join(verdict.get("unsupported_claims", [])) +
-                 "\nWrite the answer again, removing or correcting those claims.")
+                 "\nWrite the answer again, removing or correcting those claims. Do not "
+                 "mention the fact checker.")
     answer = await get_llm().text(prompts.SYNTHESIZER.format(today=state["today"]), user,
                                   ctx={"question": state["question"], "evidence": evidence,
                                        "results": state.get("results", [])})
-    cited = list(dict.fromkeys(m.strip() for m in CITATION_RE.findall(answer)))
+    cited = extract_citations(answer)
     return {"answer": answer, "citations": cited,
             "_detail": {"evidence_chars": len(evidence), "labels": sorted(labels),
                         "repair": repairing}}
@@ -240,7 +269,7 @@ async def verifier(state: AgentState) -> dict:
     evidence, labels = build_evidence(results)
     answer, cited = state["answer"], state.get("citations", [])
 
-    invalid = [c for c in cited if c not in labels]
+    invalid = [c for c in cited if not citation_valid(c, labels)]
     problems: list[str] = []
     if invalid:
         problems.append(f"citations not in evidence: {', '.join(invalid)}")
@@ -253,9 +282,10 @@ async def verifier(state: AgentState) -> dict:
         if r["kind"] == "deadline" and out and not mentions_date(answer, out["applies_from"]):
             problems.append(f"date {out['applies_from']} not stated")
 
-    verdict = await get_llm().structured(
-        prompts.VERIFIER, f"EVIDENCE:\n{evidence}\n\nANSWER:\n{answer}", Verdict,
-        ctx={"answer": answer, "evidence": evidence})
+    verdict = await get_llm().structured(  # on invalid output, rely on the code checks
+        prompts.VERIFIER,
+        f"QUESTION:\n{state['question']}\n\nEVIDENCE:\n{evidence}\n\nANSWER:\n{answer}", Verdict,
+        ctx={"answer": answer, "evidence": evidence}, fallback=Verdict(grounded=True))
     v = verdict.model_dump()
     v["unsupported_claims"] = v["unsupported_claims"] + problems
     v["grounded"] = v["grounded"] and not problems

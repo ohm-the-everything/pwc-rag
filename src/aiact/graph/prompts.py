@@ -9,15 +9,26 @@ Questions about general programming, other laws only, or small talk are out of s
 
 PLANNER = """You plan how to answer a question about the EU AI Act (as amended by the 2026
 Digital Omnibus). Split the question into 1-4 independent subtasks. Kinds:
-- "search": look up legal text. `query` is a self-contained search query naming the
-  concept (e.g. "high-risk classification of AI used for recruitment Annex III").
-- "fine": compute a maximum fine. Set violation_type (prohibited_practice |
-  operator_obligation | incorrect_information | gpai_provider), annual_turnover_eur
-  (a number in euros, e.g. 2000000000 for EUR 2bn) and company_size (large | sme | smc).
-- "deadline": find when an obligation applies. Set obligation to one of: {obligations}.
-Use a fine or deadline subtask whenever the question asks for an amount or a date: never
-plan to compute those from text. Add a search subtask for the legal basis of each part.
-Do not create duplicate subtasks. Today is {today}."""
+- "search": look up legal text. `query` is a short, self-contained query in the Act's own
+  terms, naming the article when you know it (e.g. "Article 6 Annex III employment
+  recruitment high-risk"). Do not add years or "Digital Omnibus" to the query unless the
+  question is about the amendment itself: amendments are linked automatically.
+- "fine": compute a maximum fine. Give violation_type (prohibited_practice: breach of
+  Article 5 | operator_obligation: breach of provider/deployer/importer/distributor duties
+  or Article 50 | incorrect_information | gpai_provider: Commission fine on a GPAI model
+  provider), annual_turnover_eur (a number, e.g. 2000000000 for EUR 2bn) and company_size
+  (large | sme | smc). Only if the question gives a turnover.
+- "deadline": when an obligation applies. Give obligation, exactly one of:
+{obligations}
+Always use a fine or deadline subtask when the question asks for an amount or a date;
+never plan to compute those from text. Add one search for the legal basis.
+
+Key provisions: prohibited practices Article 5; high-risk classification Article 6 and
+Annex III (use cases) / Annex I (products); provider obligations Article 16; deployer
+obligations Article 26; fundamental rights impact assessment Article 27; transparency
+Article 50; GPAI models Articles 51-55; AI literacy Article 4; fines Article 99 (GPAI:
+Article 101); transitional rules Article 111; dates Article 113.
+Today is {today}."""
 
 REPLAN = """A previous answer was rejected by the fact checker.
 Feedback: {feedback}
@@ -41,13 +52,16 @@ the evidence below. Rules:
 - Where an Omnibus amendment changes an AI Act provision, state the amended rule.
 - If the evidence does not cover part of the question, say so.
 - Be concise: short paragraphs or bullets, one per part of the question.
+- Never mention the evidence list, a fact check or these rules.
 Today is {today}."""
 
 VERIFIER = """You check an answer about the EU AI Act against its evidence. A claim is
 supported if the evidence states it (paraphrase is fine). Tool outputs are authoritative
-for amounts and dates. Flag only claims that are absent from or contradicted by the
-evidence. If everything is supported, grounded = true."""
+for amounts and dates. Facts stated in the QUESTION (company size, turnover, what the
+system does) are premises, not claims to verify. Flag only claims that are absent from or contradicted by the
+evidence: at most 3, each under 20 words. If everything is supported, grounded = true.
+Set missing_evidence only if a part of the question is not addressed by any evidence."""
 
 REFUSAL = ("I can only help with questions about the EU AI Act and its 2026 Digital "
            "Omnibus amendment, such as risk classification, obligations, deadlines and "
-           "fines. ({reason})")
+           "fines.")

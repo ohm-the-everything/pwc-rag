@@ -10,7 +10,7 @@ x-app: &app
     LLM_BACKEND: ${LLM_BACKEND:-ollama}
     OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://host.docker.internal:11434}
     OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen3.5:9b}
-    GRADE_MODE: ${GRADE_MODE:-llm}
+    GRADE_MODE: ${GRADE_MODE:-reranker}
     FASTEMBED_CACHE: /models
   extra_hosts:
     - "host.docker.internal:host-gateway"
