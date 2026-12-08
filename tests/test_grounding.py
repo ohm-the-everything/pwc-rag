@@ -126,3 +126,128 @@ async def test_verifier_handles_the_tier_overview(monkeypatch):
              "results": [{"id": 0, "kind": "fine", "query": "tiers", "output": tiers}]}
     out = await main_graph.verifier(state)
     assert out["verdict"]["action"] == "accept", out["verdict"]
+
+
+# ----------------------------------------------------------------- quote-backed claims
+from aiact.graph.state import Claim, Draft  # noqa: E402
+from aiact.grounding import quote_found, render_claims, resolve_source  # noqa: E402
+
+ART_99_6 = ("6.   In the case of SMEs, including start-ups, each fine referred to in this "
+            "Article shall be up to the percentages or amount referred to in paragraphs 3, 4 "
+            "and 5, whichever thereof is lower.")
+
+
+def test_quote_must_be_verbatim():
+    assert quote_found("In the case of SMEs, including start-ups, each fine", ART_99_6)
+    assert quote_found("in the case of SME ... whichever thereof is lower", ART_99_6)  # plural, elision
+    assert quote_found("referred to in paragraphs 3, 4 and 5", ART_99_6)
+    # q16, Run 13: an invented rule is not in the text
+    assert not quote_found("SMEs do not receive a reduction for prohibited practices", ART_99_6)
+    assert not quote_found("whichever thereof is higher", ART_99_6)  # one word reverses the rule
+    assert not quote_found("SMEs", ART_99_6)  # too short to prove anything
+    assert not quote_found("each fine ... x", ART_99_6)  # every elided part needs 2+ words
+
+
+def test_source_resolution_and_rendering():
+    labels = {"AI Act Article 99": "", "fine_calculator": "", "Omnibus Art. 1(38) → Article 99": ""}
+    assert resolve_source("AI Act Article 99(4)", labels) == "AI Act Article 99"
+    assert resolve_source("[fine_calculator]", labels) == "fine_calculator"
+    assert resolve_source("AI Act Article 9", labels) is None  # not a prefix match on digits
+    assert resolve_source("Omnibus Art. 1(38) → Article 99(6a)", labels) == "Omnibus Art. 1(38) → Article 99"
+    out = render_claims([{"text": "Yes [AI Act Article 6].", "source": "AI Act Article 6"},
+                         {"text": "From 2 December 2027.", "source": "deadline_calculator"}],
+                        "the fine amount")
+    assert out.startswith("Yes. [AI Act Article 6]") or out.startswith("Yes [AI Act Article 6]")
+    assert "- From 2 December 2027. [deadline_calculator]" in out
+    assert out.endswith("Not covered by the sources: the fine amount")
+
+
+class _Writer:
+    """Fake LLM: returns `drafts` in turn for the writer, a clean verdict for the checker."""
+
+    def __init__(self, drafts):
+        self.drafts = list(drafts)
+
+    async def structured(self, system, user, schema, **k):
+        if schema is Draft:
+            return self.drafts.pop(0)
+        return Verdict(grounded=True)
+
+    async def text(self, *a, **k):
+        return "free-text answer [AI Act Article 99]"
+
+
+def _state():
+    passage = {"id": "a99-6", "citation": "AI Act Article 99", "title": "Penalties",
+               "doc_type": "regulation", "text": ART_99_6}
+    return {"question": "Do SMEs get lower fines for prohibited practices?", "today": "2026-12-08",
+            "round": 0, "results": [{"id": 0, "kind": "search", "query": "q",
+                                     "output": {"passages": [passage]}}]}
+
+
+GOOD = Claim(source="AI Act Article 99", quote="each fine referred to in this Article shall be up "
+             "to the percentages or amount referred to in paragraphs 3, 4 and 5",
+             text="Yes: for SMEs the lower amount applies in every tier, including prohibited practices.")
+BAD = Claim(source="AI Act Article 99", quote="SMEs do not receive a reduction for prohibited practices",
+            text="SMEs do not receive a reduction for prohibited practices.")
+
+
+async def test_claims_failed_quote_is_repaired_then_removed(monkeypatch):
+    llm = _Writer([Draft(claims=[GOOD, BAD]), Draft(claims=[GOOD, BAD])])
+    monkeypatch.setattr(main_graph, "get_llm", lambda: llm)
+    st = _state()
+    st.update(await main_graph.synthesizer(st))
+    assert [c["quote_found"] for c in st["claims"]] == [True, False]
+    v = await main_graph.verifier(st)
+    assert v["verdict"]["action"] == "repair"
+    assert "claim 2: its quote is not in [AI Act Article 99] word for word" in v["verdict"]["unsupported_claims"]
+    st.update(v)
+    st.update(await main_graph.synthesizer(st))  # the repair repeats the bad claim
+    v = await main_graph.verifier(st)
+    assert v["verdict"]["action"] == "give_up"
+    assert "do not receive" not in v["answer"] and "every tier" in v["answer"]
+    assert "Removed 1 statement" in v["answer"] and "⚠️" not in v["answer"]
+    assert v["citations"] == ["AI Act Article 99"]
+
+
+async def test_claims_fall_back_to_text_and_can_be_switched_off(monkeypatch):
+    class Broken(_Writer):
+        async def structured(self, system, user, schema, **k):
+            return None if schema is Draft else Verdict(grounded=True)
+
+    monkeypatch.setattr(main_graph, "get_llm", lambda: Broken([]))
+    out = await main_graph.synthesizer(_state())
+    detail = out["trace"][-1]["detail"]
+    assert detail["claims_fallback"] and detail["mode"] == "text"
+    assert out["answer"].startswith("free-text") and out["claims"] == []
+
+    # quote_claims off: the free-text writer, no structured call at all
+    from aiact import runtime_config
+    runtime_config.apply(settings={"quote_claims": False})
+    try:
+        monkeypatch.setattr(main_graph, "get_llm", lambda: _Writer([]))  # pop() would fail
+        out = await main_graph.synthesizer(_state())
+        assert out["trace"][-1]["detail"]["mode"] == "text" and out["claims"] == []
+    finally:
+        runtime_config.reset()
+
+
+async def test_gap_claims_and_misfiled_flags(monkeypatch):
+    # Run 14: 'not covered' statements filed as claims with source 'not_covered'
+    gap = Claim(source="not_covered", quote="-", text="The breach type is needed for a figure.")
+    llm = _Writer([Draft(claims=[GOOD, gap])])
+    monkeypatch.setattr(main_graph, "get_llm", lambda: llm)
+    st = _state()
+    st.update(await main_graph.synthesizer(st))
+    assert len(st["claims"]) == 1 and "not_covered" not in st["answer"]
+    assert st["answer"].endswith("Not covered by the sources: The breach type is needed for a figure.")
+
+    # Run 14: the checker wrote its numbered flag into missing_evidence -> repair, not replan
+    class Misfiles(_Writer):
+        async def structured(self, system, user, schema, **k):
+            return Verdict(grounded=False, missing_evidence="1: SMEs pay the lower amount.")
+
+    monkeypatch.setattr(main_graph, "get_llm", lambda: Misfiles([]))
+    v = await main_graph.verifier(st)
+    assert v["verdict"]["action"] == "repair" and v["verdict"]["missing_evidence"] == ""
+    assert "1: SMEs pay the lower amount." in v["verdict"]["unsupported_claims"]

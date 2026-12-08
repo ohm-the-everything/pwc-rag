@@ -23,7 +23,7 @@ time:
 | Team lead | **planner** | splits the question into 1–4 subtasks: searches, a fine calculation, a deadline lookup | yes |
 | Researchers | **RAG subgraph** (one per search, in parallel) | find the legal text: hybrid search → rerank → attach Omnibus amendments → keep the relevant passages → rewrite the query once if too little was found | only to rewrite |
 | Calculators | **fine / deadline tools** | exact legal arithmetic and dates, written as code and unit-tested | no |
-| Writer | **synthesizer** | writes the answer using only the evidence, with a citation for every statement | yes |
+| Writer | **synthesizer** | writes the answer using only the evidence; each statement comes with its source and a quote copied from it, and code checks the quote is really there | yes, plus code checks |
 | Fact-checker | **verifier** | checks citations, figures and claims: every amount, percentage and date must come from a source (code); can send the work back **once** (to the lead for more evidence, or to the writer for a fix); a figure that still has no source is removed | yes, plus code checks |
 
 Three ideas explain most of its behaviour:
@@ -138,6 +138,9 @@ and four pages.
      the Omnibus amendments linked in, the relevance decision, and any rewrite. Searches
      run in parallel, so their steps interleave; each line is tagged `[search n]` with
      the search it belongs to.
+   * 📝 **synthesizer:** how many of its quotes were found in their sources. Under
+     **Details**, the table "Claims and the quotes they rest on" shows each statement
+     next to the exact source text behind it; check a claim by reading its quote.
    * 📝 **synthesizer** and 🔍 **verifier:** the verdict (accept / repair / replan / give_up)
 
    Each line shows its duration, the number of LLM calls and the output tokens.
@@ -296,6 +299,7 @@ likely to change:
 | `GRADE_MODE` | `reranker` | `llm` to grade passages with the LLM (slower, scored lower in our eval) |
 | `TODAY` | system date | freeze "today" for reproducible deadline answers |
 | `ALLOW_RUNTIME_CONFIG` | `true` | `false` to make prompts and settings read-only in the UI/API |
+| `QUOTE_CLAIMS` | `true` | each claim comes with a verbatim quote checked by code; `false` for the free-text writer (about 40% fewer output tokens, faster) |
 | `FEEDBACK_PATH` | `data/feedback/feedback.jsonl` | where the Test bench saves tester verdicts |
 
 The full list is in `docs/TECHNICAL_SPEC.md` §8.

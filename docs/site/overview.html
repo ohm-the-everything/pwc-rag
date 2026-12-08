@@ -8,7 +8,7 @@
 <header class="top"><button id="menu" aria-label="Menu">☰</button>
 <a class="brand" href="index.html">⚖️ EU AI Act <span>assistant</span></a>
 <span class="tag">LangGraph · local LLM · docs</span><span class="spacer"></span>
-<span class="meta">built 2026-12-08 16:20</span></header>
+<span class="meta">built 2026-12-08 16:42</span></header>
 <div class="layout">
 <nav class="side" id="side"><div class="group">Start</div><a href="index.html">Start here</a><div class="group">Use</div><a href="overview.html" class="active">Overview & results</a><a href="user-guide.html">User guide</a><div class="group">Understand</div><a href="technical-spec.html">Technical specification</a><a href="design.html">Design</a><a href="technologies.html">Technologies & trade-offs</a><div class="group">Evidence</div><a href="eval-journal.html">Eval journal</a><a href="loadtest.html">Load test</a><a href="review.html">External review</a></nav>
 <main><article><h1>EU AI Act compliance assistant: an agentic RAG prototype</h1>
@@ -273,7 +273,7 @@ Omnibus-specific, one with missing facts) and 2 out-of-scope traps. Each has gol
 provisions, expected tool calls with arguments, required facts, and checks for known
 wrong statements, such as a fine cap paired with the wrong percentage (rubric v3).
 Metrics are computed per node and end to end (<code>eval/run_eval.py</code>). The current system
-(Run 13), compared with two controls on the same questions, model and retriever, all
+(Run 15), compared with two controls on the same questions, model and retriever, all
 scored with rubric v3:</p>
 <div class="table-wrap"><table>
 <thead>
@@ -281,7 +281,7 @@ scored with rubric v3:</p>
 <th></th>
 <th>single-shot RAG</th>
 <th>agent, LLM grading (Run 7)</th>
-<th><strong>agent, current (Run 13)</strong></th>
+<th><strong>agent, current (Run 15)</strong></th>
 </tr>
 </thead>
 <tbody>
@@ -289,19 +289,25 @@ scored with rubric v3:</p>
 <td>fully correct, rubric (of 16)</td>
 <td>9</td>
 <td>11</td>
-<td><strong>14</strong></td>
+<td><strong>15</strong></td>
 </tr>
 <tr>
 <td>correct, human read of every answer (of 16)</td>
 <td>–</td>
 <td>–</td>
-<td><strong>13</strong> (+2 partly)</td>
+<td><strong>13</strong> (+1 partly)</td>
 </tr>
 <tr>
 <td>answers stating a figure found in no source (code check)</td>
 <td>– ¹</td>
 <td>– ¹</td>
 <td><strong>0/16</strong></td>
+</tr>
+<tr>
+<td>claims whose quote is not in the cited source (first drafts, then repaired)</td>
+<td>–</td>
+<td>–</td>
+<td>3/71</td>
 </tr>
 <tr>
 <td>fine caps tied to the wrong provision (code check)</td>
@@ -319,7 +325,7 @@ scored with rubric v3:</p>
 <td>required facts covered</td>
 <td>73%</td>
 <td>86%</td>
-<td><strong>94%</strong></td>
+<td><strong>97%</strong></td>
 </tr>
 <tr>
 <td>questions needing a fine or a date, fully correct</td>
@@ -337,67 +343,79 @@ scored with rubric v3:</p>
 <td>gold provisions shown / cited</td>
 <td>0.72 / 0.66</td>
 <td>0.75 / 0.62</td>
-<td>0.69 / 0.66</td>
+<td>0.69 / 0.62</td>
 </tr>
 <tr>
 <td>tool calls correct / arguments exact</td>
 <td>–</td>
 <td>9/11 / 9/10</td>
-<td><strong>10/12 / 10/10</strong></td>
+<td><strong>10/10 / 10/10</strong></td>
 </tr>
 <tr>
 <td>answers with invalid citations</td>
 <td>1/16</td>
 <td>0/16</td>
-<td>1/16 ¹</td>
+<td><strong>0/16</strong> ¹</td>
 </tr>
 <tr>
 <td>answers returned with a &quot;not verified&quot; caveat</td>
 <td>–</td>
 <td>2/16</td>
-<td><strong>1/16</strong></td>
+<td><strong>0/16</strong></td>
 </tr>
 <tr>
 <td>LLM calls / question</td>
 <td>1.0</td>
 <td>6.2</td>
-<td>4.2</td>
+<td>4.1</td>
+</tr>
+<tr>
+<td>output tokens / question</td>
+<td>–</td>
+<td>–</td>
+<td>696 (Run 13 without quotes: 396)</td>
 </tr>
 <tr>
 <td>latency p50 / max (sequential)</td>
 <td>7.3 s / 14.2 s</td>
 <td>15.0 s / 45.4 s</td>
-<td>14.0 s / 37.9 s</td>
+<td>18.7 s / 56.8 s</td>
 </tr>
 </tbody>
 </table></div>
 <p>The single-shot baseline is <code>baseline-v2</code> (Run 9 code). The LLM-grading column is Run 7.
 ¹ Runs before Run 11 saved only evidence labels, so their figures cannot be checked and
-their citations are checked at label level. Runs 11 and 13 are checked at paragraph level.</p>
-<p><strong>Grounding.</strong> Every amount, percentage and date in an answer must appear in the
-evidence, a tool result or the question. This is code (<code>aiact.grounding</code>), not the
-model's judgement. A figure with no source sends the answer back for one repair; one
-that survives the repair is removed with a note. In Run 13 the check caught two invented
-figures in drafts (q01 &quot;EUR 100,000,000&quot;, q05 &quot;€30m / 6%&quot;), and no final answer
-contained one. Run 11, before the check, shipped &quot;turnover &gt;€150M&quot; in q01. Statements
-without figures are still checked only by the LLM verifier (see below).</p>
+their citations are checked at label level. Runs 11–15 are checked at paragraph level.</p>
+<p><strong>Grounding.</strong> Two code checks (<code>aiact.grounding</code>), not the model's judgement:</p>
+<ul>
+<li><strong>Quote-backed claims</strong> (<code>QUOTE_CLAIMS</code>, on by default): the writer returns each
+statement with its source and a quote copied from it. Code checks the quote is in
+that source word for word (ignoring case, punctuation and plurals). A claim whose
+quote is not found gets one repair, then is removed. The UI shows every claim next to
+its quote.</li>
+<li><strong>Figures:</strong> every amount, percentage and date must appear in the evidence, a tool
+result or the question, under the same repair-then-remove rule.</li>
+</ul>
+<p>In Runs 13–15 no final answer contained an unsourced figure or an unquoted claim. Run 11,
+before the checks, shipped &quot;turnover &gt;€150M&quot; (q01), and Run 13 a wrong SME rule (q16).
+Quote-backing costs +76% output tokens and +4.7 s median latency; switch it off for speed.
+<strong>What it cannot catch:</strong> a genuine quote applied outside its scope (Run 15: q02 lists an
+exception as a prohibition, q05 omits that Art. 100 covers only Union institutions).</p>
 <p><strong>Read the two quality rows together.</strong> The rubric is keyword-based, so a human read of
-every answer goes with it. Run 13's human read:</p>
+every answer goes with it. Run 15's human read:</p>
 <ul>
-<li><strong>Partly correct:</strong>
+<li><strong>Partly correct:</strong> q02 (one listed &quot;prohibition&quot; is an exception).</li>
+<li><strong>Wrong:</strong>
 <ul>
-<li>q05 reaches the right conclusion on the wrong basis (retrieval missed the Omnibus
-SMC passage).</li>
-<li>q16 lists all the fine tiers and asks for the missing facts, but limits the SME
-reduction to two tiers.</li>
+<li>q05 and q10: retrieval missed the deciding passage. q10 says the evidence does not
+cover it instead of guessing, but the rubric still passes q10.</li>
 </ul>
 </li>
-<li><strong>Wrong:</strong> q10 (the planner searched the wrong Annex III area).</li>
 </ul>
-<p>Per-answer verdicts are in <code>eval/results/agent-grounding.human.json</code>. With 16
-questions, one run's ±1 is noise: Runs 11 and 13 score 15 and 14 on rubric v3, and
-14 and 13 on the human read, with different questions failing. Run 13's failures come
-from retrieval and a legal statement without a figure, not from invented figures.</p>
+<p>Per-answer verdicts are in <code>eval/results/agent-quotes-2.human.json</code>. With 16 questions,
+one run's ±1 is noise: Runs 11, 13 and 15 score 15, 14 and 15 on rubric v3, and 14, 13
+and 13 on the human read. The failures have moved from invented statements to retrieval
+gaps and misread context.</p>
 <ul>
 <li><strong>Single-shot RAG</strong> has no scope check and no tools. In its first run it invented a
 10% fine rate. In <code>baseline-v2</code> it misses 3 of the 4 dates the Omnibus changed or
@@ -409,7 +427,7 @@ linking puts the amending text next to the original.</li>
 The human read found the rubric too generous on q16 twice; rubric v3 now requires the
 prohibited-practice tier. See the journal.</li>
 </ul>
-<p><strong>How we got there.</strong> Thirteen runs over one day, each driven by a failure the previous
+<p><strong>How we got there.</strong> Fifteen runs over one day, each driven by a failure the previous
 run exposed:</p>
 <ul>
 <li>JSON truncation and an under-described tool enum</li>
@@ -422,7 +440,8 @@ every run, fixed the defects the review exposed (truncated evidence, incomplete
 amendment linking, verifier gaps), and measured the fix. The first try made the verifier
 over-strict (Run 8), and the corrected version became Run 9. Run 10 fixed a wasted
 replan that turned up while writing the docs' worked example from a real trace. A second
-review of the final state led to Run 11, and code checks on every figure to Run 13. The full timed record is in
+review of the final state led to Run 11, code checks on every figure to Run 13, and
+quote-backed claims to Run 15. The full timed record is in
 <a href="eval-journal.html">docs/EVAL_JOURNAL.md</a>; the review and dispositions are in
 <a href="review.html">docs/REVIEW.md</a>.</p>
 <p><strong>Retrieval ablation (node level, raw questions, top 5):</strong> dense recall 0.72 / MRR 0.52;

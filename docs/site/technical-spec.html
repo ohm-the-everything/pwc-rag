@@ -8,7 +8,7 @@
 <header class="top"><button id="menu" aria-label="Menu">☰</button>
 <a class="brand" href="index.html">⚖️ EU AI Act <span>assistant</span></a>
 <span class="tag">LangGraph · local LLM · docs</span><span class="spacer"></span>
-<span class="meta">built 2026-12-08 16:20</span></header>
+<span class="meta">built 2026-12-08 16:42</span></header>
 <div class="layout">
 <nav class="side" id="side"><div class="group">Start</div><a href="index.html">Start here</a><div class="group">Use</div><a href="overview.html">Overview & results</a><a href="user-guide.html">User guide</a><div class="group">Understand</div><a href="technical-spec.html" class="active">Technical specification</a><a href="design.html">Design</a><a href="technologies.html">Technologies & trade-offs</a><div class="group">Evidence</div><a href="eval-journal.html">Eval journal</a><a href="loadtest.html">Load test</a><a href="review.html">External review</a></nav>
 <main><article><h1>Technical specification</h1>
@@ -391,6 +391,24 @@ An empty plan becomes one search on the question.</li>
 <li><strong>On a replan:</strong> subtasks that already <em>succeeded</em> are dropped (same key). If nothing
 new is left, one search for the missing part is made instead.</li>
 </ul>
+<p><strong>Quote-backed claims (<code>QUOTE_CLAIMS=true</code>, default).</strong> The synthesizer asks for
+<code>Draft{claims: [Claim{source, quote, text}] (1..8), not_covered}</code>. The field order makes
+the model choose a source and copy a quote before it writes the statement. Then code:</p>
+<ol>
+<li>A claim whose source is not an evidence label but &quot;not_covered&quot;/&quot;none&quot; is moved to
+<code>not_covered</code> (it is a gap, not a claim).</li>
+<li><code>resolve_source</code> maps the source to an evidence label (exact, or a paragraph of one).</li>
+<li><code>quote_found</code> requires the quote in that label's text word for word, after removing
+case, punctuation, markdown and plural endings. Each &quot;...&quot;-elided part needs 2+
+words, and the whole quote 3+ words. There is no fuzzy match: one changed word can
+reverse a rule.</li>
+<li>The answer is rendered as a lead sentence plus bullets, each ending with <code>[source]</code>,
+then &quot;Not covered by the sources: …&quot;.</li>
+</ol>
+<p>If the structured output fails twice or is empty, the free-text <code>SYNTHESIZER</code> runs
+instead (<code>claims_fallback</code>). The verifier gets the claims numbered, each with its quote.
+A flagged claim it writes into <code>missing_evidence</code> (&quot;3: …&quot;) is moved to the unsupported
+claims (a repair, not a replan).</p>
 <p><strong>Verifier decision.</strong></p>
 <pre><code>problems = invalid citations   (not an evidence label, nor a paragraph of one that
                                 exists in that passage's text, e.g. Article 26(2))
@@ -400,6 +418,7 @@ new is left, one search for the missing part is made instead.</li>
          + tool amount not stated   (whole-token match: 60,000,000 / 60 million / €60m,
                                      but not €160 million)
          + tool date not stated     (2 December 2027 / 2 Dec 2027 / December 2, 2027 / ISO)
+         + claim n: source is not an evidence label | quote not in the source word for word
          + ungrounded figure: a euro amount, percentage or date in the answer that is in
            no evidence passage, tool output or the question (aiact.grounding;
            0.5% tolerance for rounding; bare numbers such as article numbers and
@@ -417,7 +436,10 @@ action   = accept   if grounded
          | replan   if missing_evidence
          | repair   otherwise
 </code></pre>
-<p>On give-up, a sentence with an ungrounded figure is kept if it also states a tool figure
+<p>On give-up with claims, a claim is removed if its quote was not found or it states an
+ungrounded figure (unless it also carries a tool figure), and the answer is re-rendered
+with &quot;ℹ️ Removed N statement(s) …&quot;. Without claims:
+a sentence with an ungrounded figure is removed, but kept if it also states a tool figure
 (the calculated fine or date must stay); the issue is then listed in the caveat.
 If the verifier's output is malformed twice, the code checks decide alone and the
 answer says that the automatic claim check was unavailable (<code>llm_checked=false</code>).</p>
@@ -899,6 +921,10 @@ Test bench scenario file.</li>
 numbers ignored), the q01 invented threshold, rounding tolerance, sentence removal that
 keeps tool figures, tier misattribution with its non-flag cases (contrast, several
 pairs, no article), the fine tier overview, and the verifier's repair → removal path.</li>
+<li><code>tests/test_grounding.py</code> (claims): verbatim quotes with plurals and elisions, invented
+or reversed quotes rejected, source resolution, rendering, the repair → removal path,
+gap claims moved to &quot;not covered&quot;, misfiled verifier flags, the free-text fallback,
+and <code>quote_claims</code> off.</li>
 <li><code>tests/test_index_versions.py</code>: rebuilds never delete the live collection before the
 alias switch, and only the superseded version is removed (temporary embedded store;
 skipped without the cached ONNX models).</li>

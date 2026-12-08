@@ -187,6 +187,8 @@ Codex (codex-cli 0.174, read-only sandbox). Its findings, and what we did:
   * A fine cap tied to a provision of another penalty tier is flagged by code.
   * Fine questions without the breach, size or turnover get the exact tier overview
     from the fine tool, and the writer is told to list tiers and ask for the facts.
-  * Not adopted (yet): quote-backed claims (each claim with a verbatim supporting quote
-    checked by code). It would catch invented non-numeric statements too, but costs
-    about 30-40% more output tokens; the numeric check covers the failures seen so far.
+* Quote-backed claims (8 Dec, after Run 13 still showed a figure-free legal error):
+  the writer returns claims, each with its source and a verbatim quote that code finds
+  in that source; failures get one repair, then removal. Measured cost: +76% output
+  tokens, +4.7 s median latency (Run 15), above the 30-40% estimated beforehand. Kept on
+  by default (`QUOTE_CLAIMS`), switchable for speed.

@@ -508,7 +508,7 @@ have (q04, q16). Fixed, with a regression test. The run still showed the check w
 * q01's first draft invented "EUR 100,000,000"; the check caught it.
 * q05's first draft invented "€30m / 6%"; also caught, both fixed in the repair round.
 
-## Run 13: grounded figures (current system)
+## Run 13: grounded figures
 **16:12–16:17** · `agent-grounding` · rubric v3
 
 | fully correct (rubric v3) | facts | answers with an unsourced figure | tier misattributions | evidence recall | tool calls: correct / args exact | verifier first pass / give-up | invalid citations | LLM calls/q | p50 | max |
@@ -545,6 +545,78 @@ have (q04, q16). Fixed, with a regression test. The run still showed the check w
   on the human read, against 15 and 14 for Run 11 on the same rubric. The failures are
   different, retrieval rather than invention.
 
+## Quote-backed claims (16:20–16:50)
+**Why:** Run 13 left one kind of false statement that no code check could see: a legal
+rule without a figure (q16, the scope of the SME reduction).
+
+**What was built (16:20–16:26).** With `QUOTE_CLAIMS` on (the default), the writer
+returns structured claims. Each claim names its **source**, copies a **quote** from it,
+then states the claim. The source and quote come first, so the statement is written
+from text the model has already picked.
+* **Quote check (code):** the quote must be in the cited passage word for word, ignoring
+  case, punctuation and plural endings, with "..." for elisions. A first version
+  allowed 85% overlap; it was dropped before use, because one changed word can reverse
+  a rule ("whichever is lower/higher") and still pass.
+* **Fact-checker (LLM):** sees each claim next to its quote.
+* **Failed quote:** one repair round, then the claim is removed with a note.
+* **Fallback:** malformed output falls back to the free-text writer.
+* **UI:** answer details show each claim with its quote and check.
+
+**Run 14 (16:26–16:33, `agent-quotes`): 13/16, and 4 answers gave up.** The model
+quoted well (67 of 69 quotes found in first drafts). The give-ups came from two
+integration faults:
+1. **My verifier prompt change backfired.** "Start each flagged claim with its number"
+   made the verifier file numbered flags (and once the literal word "flagged_claims")
+   under *missing evidence*. That triggered needless replans and then give-ups (q03,
+   q04, q16).
+2. **Gaps filed as claims.** The writer filed "the evidence does not say X" as a claim
+   with the source "not_covered", which failed as an invalid citation. In q16 this
+   removed exactly the sentence asking for the missing facts.
+
+**Fixes (16:33):**
+* The prompt now says that flags go in the unsupported-claims field.
+* Code moves a numbered flag out of *missing evidence*.
+* A claim without a real source becomes a "Not covered by the sources" line.
+* Tests for both.
+
+## Run 15: quote-backed claims (current system)
+**16:34–16:40** · `agent-quotes-2` · rubric v3
+
+| fully correct (rubric v3) | facts | quotes found (first drafts) | claims removed | unsourced figures | caveats / give-ups | invalid citations | evidence recall | LLM calls/q | output tok/q | p50 | max |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| **15/16** | 97% | **68/71** | 0 | **0/16** | **0 / 0** | **0/16** | 0.69 | 4.1 | 696 (+76%) | 18.7 s (+4.7) | 56.8 s |
+
+**Human read** (`agent-quotes-2.human.json`): **13 correct, 1 partly, 2 wrong.**
+* **What improved:**
+  * q16 is correct: the SME rule is now stated rightly, backed by its quote.
+  * No answer needed a caveat, and none contains an unsourced figure or an invalid
+    citation.
+  * Each statement can be checked by the user against its quote in the UI.
+* **What failed:** two errors are new in kind. **Genuine quotes read out of context:**
+  * q02 lists a real-time biometric identification *exception* as a prohibited
+    practice.
+  * q05 gives the Art. 100 cap without saying that it covers only Union institutions.
+* **Retrieval misses** (q05, q10) continue. q10 now states the gap ("the evidence does
+  not cover creditworthiness") instead of a false "not high-risk", but it is still not
+  an answer. The rubric passes q10, so the rubric is generous there.
+
+**Reading.**
+* **Invention is now controlled for both figures and statements:** every claim rests on
+  text that exists in the source.
+* **What remains:**
+  * **Retrieval:** the right passage was not found; next, also search with the user's
+    question.
+  * **Context:** a real quote applied outside its scope; next, give the checker the
+    quote's surrounding sentence, or forbid quotes from exception lists.
+* **Human-read correctness stayed at 13/16** (Run 13: 13 + 2 partly). The failures
+  moved from wrong statements to retrieval gaps and misread context, and more of the
+  errors are visible: the quote shows what the claim rests on.
+* **The cost is real:** +76% output tokens and +4.7 s median. With one Ollama slot, that
+  lowers throughput under load by about the same share; this was not re-measured with
+  a load test.
+* **`QUOTE_CLAIMS` stays on by default** for a compliance tool. It can be switched off
+  in the Configuration page or the environment for speed.
+
 ---
 
 ## Summary
@@ -564,15 +636,18 @@ have (q04, q16). Fixed, with a regression test. The run still showed the check w
 
 Rubric v3 (q16 must state the €35m tier) and the grounding metrics:
 
-| | Run 11 (re-scored, v3) | **Run 13 (current)** |
-|---|---|---|
-| fully correct (rubric v3) | 15/16 | **14/16** |
-| correct (human read) | 14/16 (+1 partly) | **13/16** (+2 partly) |
-| answers with a figure in no source | 1/16 | **0/16** |
-| fine-tier misattributions (code) | 0 | **0** |
-| evidence recall | 0.81 | 0.69 |
-| LLM calls / question | 4.7 | 4.2 |
-| p50 / max latency | 13.6 / 31.7 s | 14.0 / 37.9 s |
+| | Run 11 (re-scored, v3) | Run 13 (figure check) | **Run 15 (quote-backed claims, current)** |
+|---|---|---|---|
+| fully correct (rubric v3) | 15/16 | 14/16 | **15/16** |
+| correct (human read) | 14/16 (+1 partly) | 13/16 (+2 partly) | **13/16** (+1 partly) |
+| answers with a figure in no source | 1/16 | 0/16 | **0/16** |
+| claims whose quote is not in the source (first drafts) | – | – | 3/71 (repaired) |
+| answers with a caveat | 1/16 | 1/16 | **0/16** |
+| fine-tier misattributions (code) | 0 | 0 | 0 |
+| evidence recall | 0.81 | 0.69 | 0.69 |
+| LLM calls / question | 4.7 | 4.2 | 4.1 |
+| output tokens / question | 395 | 396 | 696 |
+| p50 / max latency | 13.6 / 31.7 s | 14.0 / 37.9 s | 18.7 / 56.8 s |
 
 ## Lessons
 
@@ -600,8 +675,9 @@ Rubric v3 (q16 must state the €35m tier) and the grounding metrics:
 
 ## Known remaining failures and next steps
 
-* **Legal statements without figures are not checked by code** (q16, Run 13: the SME
-  reduction scope). Invented figures are (Run 13). Next: quote-backed claims.
+* **Genuine quotes read out of context** (Run 15: q02 lists an exception as a
+  prohibition; q05 omits that Art. 100 covers only Union institutions). Next: show the
+  checker the sentence around each quote.
 * **Planner query variance** causes the remaining retrieval misses (q05, q10). Next:
   also search with the user's question.
 

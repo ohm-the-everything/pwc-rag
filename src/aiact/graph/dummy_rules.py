@@ -10,7 +10,9 @@ import re
 from pydantic import BaseModel
 
 from aiact.graph.state import (
+    Claim,
     DeadlineStep,
+    Draft,
     FineStep,
     Grades,
     GuardDecision,
@@ -77,6 +79,8 @@ def respond(schema: type[BaseModel], ctx: dict, user: str) -> BaseModel:
         return Rewrite(query=f"{q} AI Act obligations")
     if schema is Verdict:
         return Verdict(grounded=True)
+    if schema is Draft:
+        return compose_claims(ctx)
     raise ValueError(f"no dummy rule for {schema.__name__}")
 
 
@@ -94,3 +98,25 @@ def compose_answer(ctx: dict) -> str:
                 snippet = p["text"][:220].replace("\n", " ")
                 lines.append(f"- {snippet}… [{p['citation']}]")
     return "(dummy LLM) Relevant provisions:\n" + "\n".join(lines or ["- no evidence found"])
+
+
+def compose_claims(ctx: dict) -> Draft:
+    """Template claims: each tool explanation and the opening of each passage, quoted
+    from its own text (so the quote check passes)."""
+    claims = []
+    for r in ctx.get("results", []):
+        out = r.get("output", {})
+        if r["kind"] in ("fine", "deadline") and out:
+            label = "fine_calculator" if r["kind"] == "fine" else "deadline_calculator"
+            claims.append(Claim(source=label, quote=" ".join(out["explanation"].split()[:12]),
+                                text=out["explanation"]))
+        elif r["kind"] == "search":
+            for p in out.get("passages", [])[:2]:
+                # a contiguous run of the passage (an elision marker would split the quote)
+                run = max(re.split(r"\.\.\.|…", p["text"]), key=lambda x: len(x.split()))
+                words = run.split()[:14]
+                if len(words) < 3:  # too short to quote
+                    continue
+                claims.append(Claim(source=p["citation"], quote=" ".join(words),
+                                    text="(dummy LLM) " + " ".join(words) + "…"))
+    return Draft(claims=claims[:8])

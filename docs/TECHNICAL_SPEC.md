@@ -164,6 +164,24 @@ process may open `data/qdrant`.
 * **On a replan:** subtasks that already *succeeded* are dropped (same key). If nothing
   new is left, one search for the missing part is made instead.
 
+**Quote-backed claims (`QUOTE_CLAIMS=true`, default).** The synthesizer asks for
+`Draft{claims: [Claim{source, quote, text}] (1..8), not_covered}`. The field order makes
+the model choose a source and copy a quote before it writes the statement. Then code:
+1. A claim whose source is not an evidence label but "not_covered"/"none" is moved to
+   `not_covered` (it is a gap, not a claim).
+2. `resolve_source` maps the source to an evidence label (exact, or a paragraph of one).
+3. `quote_found` requires the quote in that label's text word for word, after removing
+   case, punctuation, markdown and plural endings. Each "..."-elided part needs 2+
+   words, and the whole quote 3+ words. There is no fuzzy match: one changed word can
+   reverse a rule.
+4. The answer is rendered as a lead sentence plus bullets, each ending with `[source]`,
+   then "Not covered by the sources: …".
+
+If the structured output fails twice or is empty, the free-text `SYNTHESIZER` runs
+instead (`claims_fallback`). The verifier gets the claims numbered, each with its quote.
+A flagged claim it writes into `missing_evidence` ("3: …") is moved to the unsupported
+claims (a repair, not a replan).
+
 **Verifier decision.**
 ```
 problems = invalid citations   (not an evidence label, nor a paragraph of one that
@@ -174,6 +192,7 @@ problems = invalid citations   (not an evidence label, nor a paragraph of one th
          + tool amount not stated   (whole-token match: 60,000,000 / 60 million / €60m,
                                      but not €160 million)
          + tool date not stated     (2 December 2027 / 2 Dec 2027 / December 2, 2027 / ISO)
+         + claim n: source is not an evidence label | quote not in the source word for word
          + ungrounded figure: a euro amount, percentage or date in the answer that is in
            no evidence passage, tool output or the question (aiact.grounding;
            0.5% tolerance for rounding; bare numbers such as article numbers and
@@ -191,7 +210,10 @@ action   = accept   if grounded
          | replan   if missing_evidence
          | repair   otherwise
 ```
-On give-up, a sentence with an ungrounded figure is kept if it also states a tool figure
+On give-up with claims, a claim is removed if its quote was not found or it states an
+ungrounded figure (unless it also carries a tool figure), and the answer is re-rendered
+with "ℹ️ Removed N statement(s) …". Without claims:
+a sentence with an ungrounded figure is removed, but kept if it also states a tool figure
 (the calculated fine or date must stay); the issue is then listed in the caveat.
 If the verifier's output is malformed twice, the code checks decide alone and the
 answer says that the automatic claim check was unavailable (`llm_checked=false`).
@@ -396,6 +418,10 @@ The HTML documentation (`docs/site/`), static files. `GET /` redirects there.
   numbers ignored), the q01 invented threshold, rounding tolerance, sentence removal that
   keeps tool figures, tier misattribution with its non-flag cases (contrast, several
   pairs, no article), the fine tier overview, and the verifier's repair → removal path.
+* `tests/test_grounding.py` (claims): verbatim quotes with plurals and elisions, invented
+  or reversed quotes rejected, source resolution, rendering, the repair → removal path,
+  gap claims moved to "not covered", misfiled verifier flags, the free-text fallback,
+  and `quote_claims` off.
 * `tests/test_index_versions.py`: rebuilds never delete the live collection before the
   alias switch, and only the superseded version is removed (temporary embedded store;
   skipped without the cached ONNX models).

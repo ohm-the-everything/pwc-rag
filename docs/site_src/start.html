@@ -9,8 +9,8 @@
 <div class="cards stats">
   <div class="stat"><b>{{FULLY_CORRECT}}</b><span>evaluation questions fully correct by the automatic rubric; {{HUMAN}} correct on a human read of every answer</span></div>
   <div class="stat"><b>{{UNGROUNDED}}</b><span>answers stating an amount, percentage or date found in no source (code check); {{INVALID}} with a citation not in the evidence</span></div>
-  <div class="stat"><b>{{P50}}</b><span>median answer time, one user, Mac mini M6</span></div>
-  <div class="stat"><b>3–4 / min</b><span>questions per minute on one machine</span></div>
+  <div class="stat"><b>{{P50}}</b><span>median answer time in the evaluation, one question at a time, Mac mini M6</span></div>
+  <div class="stat"><b>3–4 / min</b><span>questions per minute on one machine (load test, measured before quote-backed claims, which add about 75% output)</span></div>
 </div>
 
 <blockquote><p><b>Not legal advice.</b> This is a prototype built for a take-home assignment. Its
@@ -67,7 +67,7 @@ graph. Four of them think with the language model (yellow); the calculators are 
   <text class="t" x="603" y="282">📅 deadline calculator</text><text class="s" x="603" y="302">Art. 113 + Omnibus dates</text>
   <!-- synthesizer -->
   <rect class="n llm" x="762" y="160" width="146" height="70" rx="12"/>
-  <text class="t" x="835" y="190">📝 synthesizer</text><text class="s" x="835" y="210">cited answer</text>
+  <text class="t" x="835" y="190">📝 synthesizer</text><text class="s" x="835" y="210">quoted claims</text>
   <!-- verifier -->
   <rect class="n llm" x="944" y="160" width="160" height="70" rx="12"/>
   <text class="t" x="1024" y="190">🔍 verifier</text><text class="s" x="1024" y="210">LLM + code checks</text>
@@ -119,7 +119,7 @@ graph. Four of them think with the language model (yellow); the calculators are 
   <div class="member code"><div class="ico">🧮</div><div><h4>Calculators <small>· fine & deadline tools</small></h4>
     <p>"Whichever is higher/lower", SME and SMC rules, the postponed dates. Unit-tested code, no LLM.</p></div></div>
   <div class="member llm"><div class="ico">📝</div><div><h4>Writer <small>· synthesizer</small></h4>
-    <p>Writes the answer from the evidence only, citing every statement as <code>[AI Act Article 6]</code> or <code>[fine_calculator]</code>.</p></div></div>
+    <p>Writes the answer from the evidence only. Each statement names its source and copies a quote from it; code checks the quote really is in that source.</p></div></div>
   <div class="member llm"><div class="ico">🔍</div><div><h4>Fact-checker <small>· verifier</small></h4>
     <p>Code checks that every citation, amount, percentage and date comes from a source, and that fine caps match their provision; the LLM checks that each claim is supported. It can send the work back once; a figure that still has no source is removed.</p></div></div>
 </div>
@@ -129,9 +129,9 @@ graph. Four of them think with the language model (yellow); the calculators are 
   <div class="principle"><h4>The model decides, code calculates</h4>
     <p>The LLM chooses <i>what</i> to look up and <i>which</i> tool to use. Fines and dates are computed by tested code, so the arithmetic and the dates themselves are exact. The model still has to pick the right tool and arguments, which the evaluation checks. A 9B model is good at one structured decision at a time, not at legal arithmetic.</p></div>
   <div class="principle"><h4>Nothing without a source</h4>
-    <p>The writer sees only the retrieved passages and tool outputs. A citation that was not in that evidence is rejected, and so is a fine cap like "EUR 35m or 3%" that the evidence does not state.</p></div>
+    <p>Every statement must quote its source word for word, and every amount, percentage and date must appear in a source or a calculator result. Code checks both. A statement that fails gets one rewrite, then it is removed. What remains can still be a real quote read out of context, so the quotes are shown for you to check.</p></div>
   <div class="principle"><h4>Bounded effort, honest failure</h4>
-    <p>One query rewrite per search, one revision per answer. An answer that still cannot be verified goes out with a ⚠️ note listing what was not confirmed, rather than looping or hiding it.</p></div>
+    <p>One query rewrite per search, one revision per answer. What still cannot be verified is removed (ℹ️ note) or, if it is a judgement call, listed in a ⚠️ note, rather than looping or hiding it.</p></div>
 </div>
 
 <h2 id="one-question">One question, step by step</h2>

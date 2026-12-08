@@ -112,6 +112,10 @@ async def run_agent(as_of: str, qs: list[dict]) -> list[dict]:
             "evidence_recall": ref_recall(q["expected_refs"], sorted(labels)),
             "retrieved_recall": ref_recall(q["expected_refs"], retrieved),
             "verifier_action": (st.get("verdict") or {}).get("action"),
+            # quote-backed claims as returned (after any removal), and each draft's checks
+            "claims": st.get("claims", []),
+            "draft_claims": [(e.get("detail") or {}) for e in trace if e.get("node") == "synthesizer"],
+            "removed_claims": (st.get("verdict") or {}).get("removed_claims", []),
             "rounds": st.get("round", 0), "plan": st.get("plan", []),
             "latency_s": latency, "llm_calls": len(llm_calls),
             "invalid_llm_outputs": sum(not c.get("valid", True) for c in llm_calls),
@@ -199,6 +203,16 @@ def run_retrieval(qs: list[dict], k: int = 5) -> dict:
 # --------------------------------------------------------------------------- summary
 
 
+def _quotes_found(rows: list[dict]) -> str | None:
+    """Quotes found / claims written, in the first draft of each answer."""
+    firsts = [next((d for d in r.get("draft_claims") or [] if d.get("mode") == "claims"), None)
+              for r in rows]
+    firsts = [d for d in firsts if d]
+    if not firsts:
+        return None
+    return f"{sum(d['quotes_found'] for d in firsts)}/{sum(d['claims'] for d in firsts)}"
+
+
 def summarise(rows: list[dict]) -> dict:
     ins = [r for r in rows if r["category"] != "out_of_scope"]
     oos = [r for r in rows if r["category"] == "out_of_scope"]
@@ -237,6 +251,13 @@ def summarise(rows: list[dict]) -> dict:
         "ungrounded_rate": (mean(float(bool(r["ungrounded_figures"])) for r in ins
                                  if r.get("ungrounded_figures") is not None)
                             if any(r.get("ungrounded_figures") is not None for r in ins) else None),
+        # quote-backed claims: drafts written as claims, quotes found in first drafts, and
+        # answers that lost a claim at give-up
+        "claims_mode_rate": (mean(float(any(d.get("mode") == "claims" for d in r["draft_claims"]))
+                                  for r in ins) if any("draft_claims" in r for r in ins) else None),
+        "quotes_found_first_draft": _quotes_found(ins),
+        "answers_with_removed_claims": (sum(bool(r.get("removed_claims")) for r in ins)
+                                        if any("removed_claims" in r for r in ins) else None),
         "tier_misattribution_rate": mean(float(bool(r.get("tier_misattributions"))) for r in ins),
         # micro-averaged over calls: tp / calls made, tp / calls expected
         "tool_precision": f"{tp}/{called}" if tools else None,

@@ -115,7 +115,10 @@ def describe(ev: dict) -> str:
     if node == "rewrite":
         return f"new query: `{d.get('new_query')}`"
     if node == "synthesizer":
-        return ("repair pass · " if d.get("repair") else "") + f"{d.get('evidence_chars', 0)} chars of evidence"
+        claims = (f" · {d['quotes_found']}/{d['claims']} quotes found" if d.get("mode") == "claims"
+                  else " · free text" + (" (claims output failed)" if d.get("claims_fallback") else ""))
+        return (("repair pass · " if d.get("repair") else "")
+                + f"{d.get('evidence_chars', 0)} chars of evidence" + claims)
     if node == "verifier":
         issues = d.get("unsupported_claims") or []
         missing = d.get("missing_evidence")
@@ -183,6 +186,18 @@ def render_answer(final: dict) -> None:
 
 
 def render_details(final: dict) -> None:
+    if final.get("claims"):
+        st.subheader("Claims and the quotes they rest on")
+        st.caption("Each statement names its source and copies a quote from it; code checks "
+                   "that the quote is in that source word for word.")
+        st.dataframe(pd.DataFrame([{"claim": c["text"], "source": c["source"],
+                                    "quote": c["quote"],
+                                    "quote found": "✅" if c.get("quote_found") else "❌"}
+                                   for c in final["claims"]]), width="stretch", hide_index=True)
+        removed = (final.get("verdict") or {}).get("removed_claims") or []
+        if removed:
+            st.warning("Removed because the quote was not found in the source:\n\n"
+                       + "\n".join(f"- {html.escape(t)}" for t in removed))
     if final.get("plan"):
         st.subheader("Plan")
         st.dataframe(pd.DataFrame([{k: v for k, v in p.items() if v is not None}

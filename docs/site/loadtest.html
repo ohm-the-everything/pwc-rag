@@ -8,10 +8,18 @@
 <header class="top"><button id="menu" aria-label="Menu">☰</button>
 <a class="brand" href="index.html">⚖️ EU AI Act <span>assistant</span></a>
 <span class="tag">LangGraph · local LLM · docs</span><span class="spacer"></span>
-<span class="meta">built 2026-12-08 16:20</span></header>
+<span class="meta">built 2026-12-08 16:42</span></header>
 <div class="layout">
 <nav class="side" id="side"><div class="group">Start</div><a href="index.html">Start here</a><div class="group">Use</div><a href="overview.html">Overview & results</a><a href="user-guide.html">User guide</a><div class="group">Understand</div><a href="technical-spec.html">Technical specification</a><a href="design.html">Design</a><a href="technologies.html">Technologies & trade-offs</a><div class="group">Evidence</div><a href="eval-journal.html">Eval journal</a><a href="loadtest.html" class="active">Load test</a><a href="review.html">External review</a></nav>
 <main><article><h1>Load test: method, results, bottleneck analysis</h1>
+<blockquote>
+<p><strong>Measured before quote-backed claims.</strong> These runs used the free-text writer (Run 10
+code). Quote-backed claims (on by default since Run 15) raise output tokens per
+question from about 400 to about 700 and the sequential median from 14 s to 19 s.
+Decode is the bottleneck (§3), so expect throughput under load to fall by a similar
+share; this has not been re-measured. Set <code>QUOTE_CLAIMS=false</code> to reproduce these
+numbers.</p>
+</blockquote>
 <h2 id="1-method">1. Method <a class="header-anchor" href="#1-method">#</a></h2>
 <p><strong>System under test.</strong> The FastAPI service (<code>POST /chat</code>) running natively on the Mac
 mini: Apple M6, 16 GB. Embedded Qdrant, ONNX retrieval models in-process, and Ollama

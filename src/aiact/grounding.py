@@ -228,3 +228,65 @@ def tier_misattributions(answer: str) -> list[str]:
             out.append(f"fine cap 'EUR {pair[0]:,.0f} or {pair[1]:g}%' is not the tier "
                        f"for {arts}")
     return out
+
+
+# ----------------------------------------------------------------- quote-backed claims
+
+_QUOTE_CHARS = str.maketrans({"‘": "'", "’": "'", "“": '"', "”": '"',
+                              "–": "-", "—": "-", " ": " ", " ": " "})
+
+
+def _words(text: str) -> list[str]:
+    """Lower-case words without punctuation or markdown: what a quote must match."""
+    t = (text or "").translate(_QUOTE_CHARS).lower()
+    t = re.sub(r"[*_`#>|]", " ", t)
+    return re.findall(r"[a-z0-9€%]+(?:[.,'][a-z0-9]+)*", t)
+
+
+def _stem(word: str) -> str:
+    """'percentages' = 'percentage', 'obligations' = 'obligation': a copied quote may
+    change a plural. Nothing that changes meaning ('not', 'lower') is normalised away."""
+    return re.sub(r"(?<=[a-z]{3})(?:es|s)$", "", word)
+
+
+def quote_found(quote: str, source_text: str, min_words: int = 3) -> bool:
+    """True if the quote is in the source word for word, ignoring case, punctuation,
+    whitespace, markdown and plural endings. Elided parts ('...') are checked
+    separately, each must have at least 2 words, and the quote at least `min_words`.
+    There is no fuzzy match on purpose: one changed word can reverse a rule."""
+    src = " " + " ".join(_stem(w) for w in _words(source_text)) + " "
+    parts = [[_stem(w) for w in _words(p)]
+             for p in re.split(r"\.\.\.|…|\[\.\.\.\]", quote or "")]
+    parts = [p for p in parts if p]
+    if not parts or sum(map(len, parts)) < min_words or any(len(p) < 2 for p in parts):
+        return False
+    return all(" " + " ".join(p) + " " in src for p in parts)
+
+
+def resolve_source(source: str, labels: dict[str, str]) -> str | None:
+    """The evidence label a claim's source refers to: exact, or a paragraph of it
+    ('AI Act Article 99(4)' -> 'AI Act Article 99'). None if no such label."""
+    s = re.sub(r"^\[|\]$", "", (source or "").strip())
+    if s in labels:
+        return s
+    best = [k for k in labels if s.startswith(k) and re.match(r"[\s(,]", s[len(k):] or " ")]
+    return max(best, key=len) if best else None
+
+
+_INLINE_CITATION = re.compile(r"\s*\[[^\]\n]{2,120}\]")
+
+
+def render_claims(claims: list[dict], not_covered: str = "") -> str:
+    """The answer the user reads: the first claim as a lead paragraph, the rest as
+    bullets, each ending with its source label."""
+    lines = []
+    for c in claims:
+        text = _INLINE_CITATION.sub("", c["text"]).strip()
+        lines.append(f"{text} [{c['source']}]")
+    if not lines:
+        out = "The sources retrieved do not support an answer to this question."
+    else:
+        out = lines[0] + ("\n\n" + "\n".join(f"- {x}" for x in lines[1:]) if lines[1:] else "")
+    if (not_covered or "").strip():
+        out += f"\n\nNot covered by the sources: {not_covered.strip()}"
+    return out

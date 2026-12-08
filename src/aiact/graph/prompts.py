@@ -60,12 +60,34 @@ the evidence below. Rules:
 - Never mention the evidence list, a fact check or these rules.
 Today is {today}."""
 
+SYNTHESIZER_CLAIMS = """You are an EU AI Act compliance assistant. Answer the question using
+ONLY the evidence below, as a list of claims. For each claim:
+- source: one evidence label, exactly as written in the evidence, e.g. AI Act Article 6,
+  Omnibus Art. 1(40) → Article 113, fine_calculator or deadline_calculator.
+- quote: copy 5 to 40 consecutive words from that source, verbatim. Do not paraphrase,
+  shorten or join sentences inside the quote.
+- text: the claim in plain words. It may say no more than the quote supports.
+Rules:
+- The first claim answers the question directly; then one claim per part of the question.
+- For amounts and dates use the tool results; quote the tool's own words.
+- Every amount, percentage and date must appear in the quoted source or the question.
+- Where an Omnibus amendment changes an AI Act provision, state the amended rule and quote
+  the amendment.
+- If the question does not give what a fine figure needs (the breach, the company size,
+  the turnover), list the fine tiers from the fine_calculator and say which facts are needed.
+- Put any part of the question the evidence does not cover in not_covered.
+Today is {today}."""
+
 VERIFIER = """You check an answer about the EU AI Act against its evidence. A claim is
 supported if the evidence states it (paraphrase is fine). Tool outputs are authoritative
 for amounts and dates. Facts stated in the QUESTION (company size, turnover, what the
 system does) are premises, not claims to verify. Flag only claims that are absent from or contradicted by the
 evidence: at most 3, each under 20 words. If everything is supported, grounded = true.
-Set missing_evidence only if a part of the question is not addressed by any evidence."""
+Set missing_evidence only if a part of the question is not addressed by any evidence.
+If the answer comes as numbered claims with quotes, a claim is supported only if its quote
+(or other evidence) states it. Put each unsupported claim in unsupported_claims, starting
+with its number, e.g. "3: ...". missing_evidence is only for a part of the QUESTION that
+no evidence covers, never for a claim."""
 
 REFUSAL = ("I can only help with questions about the EU AI Act and its 2026 Digital "
            "Omnibus amendment, such as risk classification, obligations, deadlines and "
@@ -79,7 +101,8 @@ REFUSAL = ("I can only help with questions about the EU AI Act and its 2026 Digi
 # constants are moved into DEFAULTS and served by __getattr__.
 from contextvars import ContextVar  # noqa: E402
 
-NAMES = ("GUARD", "PLANNER", "REPLAN", "GRADER", "REWRITER", "SYNTHESIZER", "VERIFIER", "REFUSAL")
+NAMES = ("GUARD", "PLANNER", "REPLAN", "GRADER", "REWRITER", "SYNTHESIZER", "SYNTHESIZER_CLAIMS",
+         "VERIFIER", "REFUSAL")
 DEFAULTS: dict[str, str] = {n: globals().pop(n) for n in NAMES}
 _live: dict[str, str] = dict(DEFAULTS)
 _request: ContextVar[dict[str, str] | None] = ContextVar("aiact_prompts", default=None)

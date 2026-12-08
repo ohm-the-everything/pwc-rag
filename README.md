@@ -172,51 +172,58 @@ Omnibus-specific, one with missing facts) and 2 out-of-scope traps. Each has gol
 provisions, expected tool calls with arguments, required facts, and checks for known
 wrong statements, such as a fine cap paired with the wrong percentage (rubric v3).
 Metrics are computed per node and end to end (`eval/run_eval.py`). The current system
-(Run 13), compared with two controls on the same questions, model and retriever, all
+(Run 15), compared with two controls on the same questions, model and retriever, all
 scored with rubric v3:
 
-| | single-shot RAG | agent, LLM grading (Run 7) | **agent, current (Run 13)** |
+| | single-shot RAG | agent, LLM grading (Run 7) | **agent, current (Run 15)** |
 |---|---|---|---|
-| fully correct, rubric (of 16) | 9 | 11 | **14** |
-| correct, human read of every answer (of 16) | – | – | **13** (+2 partly) |
+| fully correct, rubric (of 16) | 9 | 11 | **15** |
+| correct, human read of every answer (of 16) | – | – | **13** (+1 partly) |
 | answers stating a figure found in no source (code check) | – ¹ | – ¹ | **0/16** |
+| claims whose quote is not in the cited source (first drafts, then repaired) | – | – | 3/71 |
 | fine caps tied to the wrong provision (code check) | 0 | 0 | **0** |
 | contradictions found by the rubric (wrong fine-cap pairs, forbidden statements) | 0 | 2 | **0** |
-| required facts covered | 73% | 86% | **94%** |
+| required facts covered | 73% | 86% | **97%** |
 | questions needing a fine or a date, fully correct | 4/9 | 8/9 | **9/9** |
 | out-of-scope refused | 0/2 | 2/2 | **2/2** |
-| gold provisions shown / cited | 0.72 / 0.66 | 0.75 / 0.62 | 0.69 / 0.66 |
-| tool calls correct / arguments exact | – | 9/11 / 9/10 | **10/12 / 10/10** |
-| answers with invalid citations | 1/16 | 0/16 | 1/16 ¹ |
-| answers returned with a "not verified" caveat | – | 2/16 | **1/16** |
-| LLM calls / question | 1.0 | 6.2 | 4.2 |
-| latency p50 / max (sequential) | 7.3 s / 14.2 s | 15.0 s / 45.4 s | 14.0 s / 37.9 s |
+| gold provisions shown / cited | 0.72 / 0.66 | 0.75 / 0.62 | 0.69 / 0.62 |
+| tool calls correct / arguments exact | – | 9/11 / 9/10 | **10/10 / 10/10** |
+| answers with invalid citations | 1/16 | 0/16 | **0/16** ¹ |
+| answers returned with a "not verified" caveat | – | 2/16 | **0/16** |
+| LLM calls / question | 1.0 | 6.2 | 4.1 |
+| output tokens / question | – | – | 696 (Run 13 without quotes: 396) |
+| latency p50 / max (sequential) | 7.3 s / 14.2 s | 15.0 s / 45.4 s | 18.7 s / 56.8 s |
 
 The single-shot baseline is `baseline-v2` (Run 9 code). The LLM-grading column is Run 7.
 ¹ Runs before Run 11 saved only evidence labels, so their figures cannot be checked and
-their citations are checked at label level. Runs 11 and 13 are checked at paragraph level.
+their citations are checked at label level. Runs 11–15 are checked at paragraph level.
 
-**Grounding.** Every amount, percentage and date in an answer must appear in the
-evidence, a tool result or the question. This is code (`aiact.grounding`), not the
-model's judgement. A figure with no source sends the answer back for one repair; one
-that survives the repair is removed with a note. In Run 13 the check caught two invented
-figures in drafts (q01 "EUR 100,000,000", q05 "€30m / 6%"), and no final answer
-contained one. Run 11, before the check, shipped "turnover >€150M" in q01. Statements
-without figures are still checked only by the LLM verifier (see below).
+**Grounding.** Two code checks (`aiact.grounding`), not the model's judgement:
+* **Quote-backed claims** (`QUOTE_CLAIMS`, on by default): the writer returns each
+  statement with its source and a quote copied from it. Code checks the quote is in
+  that source word for word (ignoring case, punctuation and plurals). A claim whose
+  quote is not found gets one repair, then is removed. The UI shows every claim next to
+  its quote.
+* **Figures:** every amount, percentage and date must appear in the evidence, a tool
+  result or the question, under the same repair-then-remove rule.
+
+In Runs 13–15 no final answer contained an unsourced figure or an unquoted claim. Run 11,
+before the checks, shipped "turnover >€150M" (q01), and Run 13 a wrong SME rule (q16).
+Quote-backing costs +76% output tokens and +4.7 s median latency; switch it off for speed.
+**What it cannot catch:** a genuine quote applied outside its scope (Run 15: q02 lists an
+exception as a prohibition, q05 omits that Art. 100 covers only Union institutions).
 
 **Read the two quality rows together.** The rubric is keyword-based, so a human read of
-every answer goes with it. Run 13's human read:
-* **Partly correct:**
-  * q05 reaches the right conclusion on the wrong basis (retrieval missed the Omnibus
-    SMC passage).
-  * q16 lists all the fine tiers and asks for the missing facts, but limits the SME
-    reduction to two tiers.
-* **Wrong:** q10 (the planner searched the wrong Annex III area).
+every answer goes with it. Run 15's human read:
+* **Partly correct:** q02 (one listed "prohibition" is an exception).
+* **Wrong:**
+  * q05 and q10: retrieval missed the deciding passage. q10 says the evidence does not
+    cover it instead of guessing, but the rubric still passes q10.
 
-Per-answer verdicts are in `eval/results/agent-grounding.human.json`. With 16
-questions, one run's ±1 is noise: Runs 11 and 13 score 15 and 14 on rubric v3, and
-14 and 13 on the human read, with different questions failing. Run 13's failures come
-from retrieval and a legal statement without a figure, not from invented figures.
+Per-answer verdicts are in `eval/results/agent-quotes-2.human.json`. With 16 questions,
+one run's ±1 is noise: Runs 11, 13 and 15 score 15, 14 and 15 on rubric v3, and 14, 13
+and 13 on the human read. The failures have moved from invented statements to retrieval
+gaps and misread context.
 
 * **Single-shot RAG** has no scope check and no tools. In its first run it invented a
   10% fine rate. In `baseline-v2` it misses 3 of the 4 dates the Omnibus changed or
@@ -228,7 +235,7 @@ from retrieval and a legal statement without a figure, not from invented figures
   The human read found the rubric too generous on q16 twice; rubric v3 now requires the
   prohibited-practice tier. See the journal.
 
-**How we got there.** Thirteen runs over one day, each driven by a failure the previous
+**How we got there.** Fifteen runs over one day, each driven by a failure the previous
 run exposed:
 * JSON truncation and an under-described tool enum
 * retrieval drift and citation-format false alarms
@@ -240,7 +247,8 @@ every run, fixed the defects the review exposed (truncated evidence, incomplete
 amendment linking, verifier gaps), and measured the fix. The first try made the verifier
 over-strict (Run 8), and the corrected version became Run 9. Run 10 fixed a wasted
 replan that turned up while writing the docs' worked example from a real trace. A second
-review of the final state led to Run 11, and code checks on every figure to Run 13. The full timed record is in
+review of the final state led to Run 11, code checks on every figure to Run 13, and
+quote-backed claims to Run 15. The full timed record is in
 [docs/EVAL_JOURNAL.md](docs/EVAL_JOURNAL.md); the review and dispositions are in
 [docs/REVIEW.md](docs/REVIEW.md).
 

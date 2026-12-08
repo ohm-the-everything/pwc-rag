@@ -8,7 +8,7 @@
 <header class="top"><button id="menu" aria-label="Menu">☰</button>
 <a class="brand" href="index.html">⚖️ EU AI Act <span>assistant</span></a>
 <span class="tag">LangGraph · local LLM · docs</span><span class="spacer"></span>
-<span class="meta">built 2026-12-08 16:20</span></header>
+<span class="meta">built 2026-12-08 16:42</span></header>
 <div class="layout">
 <nav class="side" id="side"><div class="group">Start</div><a href="index.html">Start here</a><div class="group">Use</div><a href="overview.html">Overview & results</a><a href="user-guide.html" class="active">User guide</a><div class="group">Understand</div><a href="technical-spec.html">Technical specification</a><a href="design.html">Design</a><a href="technologies.html">Technologies & trade-offs</a><div class="group">Evidence</div><a href="eval-journal.html">Eval journal</a><a href="loadtest.html">Load test</a><a href="review.html">External review</a></nav>
 <main><article><h1>User guide</h1>
@@ -86,8 +86,8 @@ time:</p>
 <tr>
 <td>Writer</td>
 <td><strong>synthesizer</strong></td>
-<td>writes the answer using only the evidence, with a citation for every statement</td>
-<td>yes</td>
+<td>writes the answer using only the evidence; each statement comes with its source and a quote copied from it, and code checks the quote is really there</td>
+<td>yes, plus code checks</td>
 </tr>
 <tr>
 <td>Fact-checker</td>
@@ -212,6 +212,9 @@ and four pages.</p>
 the Omnibus amendments linked in, the relevance decision, and any rewrite. Searches
 run in parallel, so their steps interleave; each line is tagged <code>[search n]</code> with
 the search it belongs to.</li>
+<li>📝 <strong>synthesizer:</strong> how many of its quotes were found in their sources. Under
+<strong>Details</strong>, the table &quot;Claims and the quotes they rest on&quot; shows each statement
+next to the exact source text behind it; check a claim by reading its quote.</li>
 <li>📝 <strong>synthesizer</strong> and 🔍 <strong>verifier:</strong> the verdict (accept / repair / replan / give_up)</li>
 </ul>
 <p>Each line shows its duration, the number of LLM calls and the output tokens.</p>
@@ -434,6 +437,11 @@ likely to change:</p>
 <td><code>ALLOW_RUNTIME_CONFIG</code></td>
 <td><code>true</code></td>
 <td><code>false</code> to make prompts and settings read-only in the UI/API</td>
+</tr>
+<tr>
+<td><code>QUOTE_CLAIMS</code></td>
+<td><code>true</code></td>
+<td>each claim comes with a verbatim quote checked by code; <code>false</code> for the free-text writer (about 40% fewer output tokens, faster)</td>
 </tr>
 <tr>
 <td><code>FEEDBACK_PATH</code></td>

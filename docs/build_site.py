@@ -28,8 +28,8 @@ ROOT = DOCS.parent
 SRC, OUT = DOCS / "site_src", DOCS / "site"
 
 # The current evaluation run: the start page's numbers and its worked example (q01) come
-# from this file, its human read (<run>.human.json) and the load-test summary.
-EXAMPLE = ROOT / "eval" / "results" / "agent-grounding.json"
+# from this file, its human read (<run>.human.json). The throughput card is the load test (static text).
+EXAMPLE = ROOT / "eval" / "results" / "agent-quotes-2.json"
 EXAMPLE_ID = "q01"
 
 # (group, file, page, title)
@@ -189,6 +189,9 @@ def timeline(run: Path, qid: str) -> tuple[str, str]:
             title = "🔍 verifier"
         elif node == "synthesizer":
             title, text = "📝 synthesizer", WHAT["synthesizer"].format(n=len(row.get("evidence_labels") or []) or "the")
+            if d.get("mode") == "claims":
+                text += (f" It wrote {d['claims']} claims, each with a quote; code found "
+                         f"{d['quotes_found']} of the {d['claims']} quotes in their sources.")
         elif node == "guard":
             title, text = "🛡️ guard", WHAT["guard"]
             if secs > 2:  # first question of a run: the model is still being loaded
@@ -217,12 +220,10 @@ def timeline(run: Path, qid: str) -> tuple[str, str]:
 def facts() -> dict[str, str]:
     summary = json.loads(EXAMPLE.read_text())["summary"]
     human = json.loads(EXAMPLE.with_suffix(".human.json").read_text())["summary"]
-    load = {r["tag"]: r for r in json.loads(
-        (ROOT / "loadtest" / "results" / "summary.json").read_text())}
     n = summary["n_in_scope"]
     return {"FULLY_CORRECT": f"{summary['fully_correct_n']} / {n}",
             "HUMAN": f"{human['correct']} / {n}",
-            "P50": f"{load['c1']['p50']:.0f} s",
+            "P50": f"{summary['latency_p50_s']:.0f} s",
             "UNGROUNDED": f"{round(summary['ungrounded_rate'] * n)} / {n}",
             "INVALID": f"{round(summary['invalid_citation_rate'] * n)} / {n}"}
 

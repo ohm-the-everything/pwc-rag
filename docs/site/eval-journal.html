@@ -8,7 +8,7 @@
 <header class="top"><button id="menu" aria-label="Menu">☰</button>
 <a class="brand" href="index.html">⚖️ EU AI Act <span>assistant</span></a>
 <span class="tag">LangGraph · local LLM · docs</span><span class="spacer"></span>
-<span class="meta">built 2026-12-08 16:20</span></header>
+<span class="meta">built 2026-12-08 16:42</span></header>
 <div class="layout">
 <nav class="side" id="side"><div class="group">Start</div><a href="index.html">Start here</a><div class="group">Use</div><a href="overview.html">Overview & results</a><a href="user-guide.html">User guide</a><div class="group">Understand</div><a href="technical-spec.html">Technical specification</a><a href="design.html">Design</a><a href="technologies.html">Technologies & trade-offs</a><div class="group">Evidence</div><a href="eval-journal.html" class="active">Eval journal</a><a href="loadtest.html">Load test</a><a href="review.html">External review</a></nav>
 <main><article><h1>Evaluation journal: how the eval drove the design</h1>
@@ -906,7 +906,7 @@ have (q04, q16). Fixed, with a regression test. The run still showed the check w
 <li>q01's first draft invented &quot;EUR 100,000,000&quot;; the check caught it.</li>
 <li>q05's first draft invented &quot;€30m / 6%&quot;; also caught, both fixed in the repair round.</li>
 </ul>
-<h2 id="run-13-grounded-figures-current-system">Run 13: grounded figures (current system) <a class="header-anchor" href="#run-13-grounded-figures-current-system">#</a></h2>
+<h2 id="run-13-grounded-figures">Run 13: grounded figures <a class="header-anchor" href="#run-13-grounded-figures">#</a></h2>
 <p><strong>16:12–16:17</strong> · <code>agent-grounding</code> · rubric v3</p>
 <div class="table-wrap"><table>
 <thead>
@@ -977,6 +977,120 @@ cheap fix to try next.</li>
 <li><strong>Within the noise of one run of 16 questions:</strong> 14/16 on the rubric (v3) and 13/16
 on the human read, against 15 and 14 for Run 11 on the same rubric. The failures are
 different, retrieval rather than invention.</li>
+</ul>
+<h2 id="quote-backed-claims-16201650">Quote-backed claims (16:20–16:50) <a class="header-anchor" href="#quote-backed-claims-16201650">#</a></h2>
+<p><strong>Why:</strong> Run 13 left one kind of false statement that no code check could see: a legal
+rule without a figure (q16, the scope of the SME reduction).</p>
+<p><strong>What was built (16:20–16:26).</strong> With <code>QUOTE_CLAIMS</code> on (the default), the writer
+returns structured claims. Each claim names its <strong>source</strong>, copies a <strong>quote</strong> from it,
+then states the claim. The source and quote come first, so the statement is written
+from text the model has already picked.</p>
+<ul>
+<li><strong>Quote check (code):</strong> the quote must be in the cited passage word for word, ignoring
+case, punctuation and plural endings, with &quot;...&quot; for elisions. A first version
+allowed 85% overlap; it was dropped before use, because one changed word can reverse
+a rule (&quot;whichever is lower/higher&quot;) and still pass.</li>
+<li><strong>Fact-checker (LLM):</strong> sees each claim next to its quote.</li>
+<li><strong>Failed quote:</strong> one repair round, then the claim is removed with a note.</li>
+<li><strong>Fallback:</strong> malformed output falls back to the free-text writer.</li>
+<li><strong>UI:</strong> answer details show each claim with its quote and check.</li>
+</ul>
+<p><strong>Run 14 (16:26–16:33, <code>agent-quotes</code>): 13/16, and 4 answers gave up.</strong> The model
+quoted well (67 of 69 quotes found in first drafts). The give-ups came from two
+integration faults:</p>
+<ol>
+<li><strong>My verifier prompt change backfired.</strong> &quot;Start each flagged claim with its number&quot;
+made the verifier file numbered flags (and once the literal word &quot;flagged_claims&quot;)
+under <em>missing evidence</em>. That triggered needless replans and then give-ups (q03,
+q04, q16).</li>
+<li><strong>Gaps filed as claims.</strong> The writer filed &quot;the evidence does not say X&quot; as a claim
+with the source &quot;not_covered&quot;, which failed as an invalid citation. In q16 this
+removed exactly the sentence asking for the missing facts.</li>
+</ol>
+<p><strong>Fixes (16:33):</strong></p>
+<ul>
+<li>The prompt now says that flags go in the unsupported-claims field.</li>
+<li>Code moves a numbered flag out of <em>missing evidence</em>.</li>
+<li>A claim without a real source becomes a &quot;Not covered by the sources&quot; line.</li>
+<li>Tests for both.</li>
+</ul>
+<h2 id="run-15-quote-backed-claims-current-system">Run 15: quote-backed claims (current system) <a class="header-anchor" href="#run-15-quote-backed-claims-current-system">#</a></h2>
+<p><strong>16:34–16:40</strong> · <code>agent-quotes-2</code> · rubric v3</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>fully correct (rubric v3)</th>
+<th>facts</th>
+<th>quotes found (first drafts)</th>
+<th>claims removed</th>
+<th>unsourced figures</th>
+<th>caveats / give-ups</th>
+<th>invalid citations</th>
+<th>evidence recall</th>
+<th>LLM calls/q</th>
+<th>output tok/q</th>
+<th>p50</th>
+<th>max</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>15/16</strong></td>
+<td>97%</td>
+<td><strong>68/71</strong></td>
+<td>0</td>
+<td><strong>0/16</strong></td>
+<td><strong>0 / 0</strong></td>
+<td><strong>0/16</strong></td>
+<td>0.69</td>
+<td>4.1</td>
+<td>696 (+76%)</td>
+<td>18.7 s (+4.7)</td>
+<td>56.8 s</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Human read</strong> (<code>agent-quotes-2.human.json</code>): <strong>13 correct, 1 partly, 2 wrong.</strong></p>
+<ul>
+<li><strong>What improved:</strong>
+<ul>
+<li>q16 is correct: the SME rule is now stated rightly, backed by its quote.</li>
+<li>No answer needed a caveat, and none contains an unsourced figure or an invalid
+citation.</li>
+<li>Each statement can be checked by the user against its quote in the UI.</li>
+</ul>
+</li>
+<li><strong>What failed:</strong> two errors are new in kind. <strong>Genuine quotes read out of context:</strong>
+<ul>
+<li>q02 lists a real-time biometric identification <em>exception</em> as a prohibited
+practice.</li>
+<li>q05 gives the Art. 100 cap without saying that it covers only Union institutions.</li>
+</ul>
+</li>
+<li><strong>Retrieval misses</strong> (q05, q10) continue. q10 now states the gap (&quot;the evidence does
+not cover creditworthiness&quot;) instead of a false &quot;not high-risk&quot;, but it is still not
+an answer. The rubric passes q10, so the rubric is generous there.</li>
+</ul>
+<p><strong>Reading.</strong></p>
+<ul>
+<li><strong>Invention is now controlled for both figures and statements:</strong> every claim rests on
+text that exists in the source.</li>
+<li><strong>What remains:</strong>
+<ul>
+<li><strong>Retrieval:</strong> the right passage was not found; next, also search with the user's
+question.</li>
+<li><strong>Context:</strong> a real quote applied outside its scope; next, give the checker the
+quote's surrounding sentence, or forbid quotes from exception lists.</li>
+</ul>
+</li>
+<li><strong>Human-read correctness stayed at 13/16</strong> (Run 13: 13 + 2 partly). The failures
+moved from wrong statements to retrieval gaps and misread context, and more of the
+errors are visible: the quote shows what the claim rests on.</li>
+<li><strong>The cost is real:</strong> +76% output tokens and +4.7 s median. With one Ollama slot, that
+lowers throughput under load by about the same share; this was not re-measured with
+a load test.</li>
+<li><strong><code>QUOTE_CLAIMS</code> stays on by default</strong> for a compliance tool. It can be switched off
+in the Configuration page or the environment for speed.</li>
 </ul>
 <hr />
 <h2 id="summary">Summary <a class="header-anchor" href="#summary">#</a></h2>
@@ -1091,44 +1205,70 @@ different, retrieval rather than invention.</li>
 <tr>
 <th></th>
 <th>Run 11 (re-scored, v3)</th>
-<th><strong>Run 13 (current)</strong></th>
+<th>Run 13 (figure check)</th>
+<th><strong>Run 15 (quote-backed claims, current)</strong></th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>fully correct (rubric v3)</td>
 <td>15/16</td>
-<td><strong>14/16</strong></td>
+<td>14/16</td>
+<td><strong>15/16</strong></td>
 </tr>
 <tr>
 <td>correct (human read)</td>
 <td>14/16 (+1 partly)</td>
-<td><strong>13/16</strong> (+2 partly)</td>
+<td>13/16 (+2 partly)</td>
+<td><strong>13/16</strong> (+1 partly)</td>
 </tr>
 <tr>
 <td>answers with a figure in no source</td>
+<td>1/16</td>
+<td>0/16</td>
+<td><strong>0/16</strong></td>
+</tr>
+<tr>
+<td>claims whose quote is not in the source (first drafts)</td>
+<td>–</td>
+<td>–</td>
+<td>3/71 (repaired)</td>
+</tr>
+<tr>
+<td>answers with a caveat</td>
+<td>1/16</td>
 <td>1/16</td>
 <td><strong>0/16</strong></td>
 </tr>
 <tr>
 <td>fine-tier misattributions (code)</td>
 <td>0</td>
-<td><strong>0</strong></td>
+<td>0</td>
+<td>0</td>
 </tr>
 <tr>
 <td>evidence recall</td>
 <td>0.81</td>
+<td>0.69</td>
 <td>0.69</td>
 </tr>
 <tr>
 <td>LLM calls / question</td>
 <td>4.7</td>
 <td>4.2</td>
+<td>4.1</td>
+</tr>
+<tr>
+<td>output tokens / question</td>
+<td>395</td>
+<td>396</td>
+<td>696</td>
 </tr>
 <tr>
 <td>p50 / max latency</td>
 <td>13.6 / 31.7 s</td>
 <td>14.0 / 37.9 s</td>
+<td>18.7 / 56.8 s</td>
 </tr>
 </tbody>
 </table></div>
@@ -1159,8 +1299,9 @@ checks ids against the gold set, and a test checks the scenario file.</li>
 <h2 id="known-remaining-failures-and-next-steps">Known remaining failures and next steps <a class="header-anchor" href="#known-remaining-failures-and-next-steps">#</a></h2>
 <ul>
 <li>
-<p><strong>Legal statements without figures are not checked by code</strong> (q16, Run 13: the SME
-reduction scope). Invented figures are (Run 13). Next: quote-backed claims.</p>
+<p><strong>Genuine quotes read out of context</strong> (Run 15: q02 lists an exception as a
+prohibition; q05 omits that Art. 100 covers only Union institutions). Next: show the
+checker the sentence around each quote.</p>
 </li>
 <li>
 <p><strong>Planner query variance</strong> causes the remaining retrieval misses (q05, q10). Next:
@@ -1192,7 +1333,7 @@ incomplete. Next: neighbour-chunk expansion.</p>
 </li>
 </ul>
 <div class="pager"><a class="prev" href="technologies.html"><small>← Previous</small>Technologies & trade-offs</a><a class="next" href="loadtest.html"><small>Next →</small>Load test</a></div></article></main>
-<aside class="toc"><div class="title">On this page</div><a class="h2" href="#set-up-and-method">Set-up and method #</a><a class="h2" href="#run-0-retrieval-ablation-node-level-no-llm">Run 0: retrieval ablation (node level, no LLM) #</a><a class="h2" href="#run-1-first-end-to-end-agent-run">Run 1: first end-to-end agent run #</a><a class="h2" href="#run-2-after-the-planner-and-robustness-fixes">Run 2: after the planner and robustness fixes #</a><a class="h2" href="#run-3-after-the-verifier-fixes">Run 3: after the verifier fixes #</a><a class="h2" href="#run-4-ablation-with-llm-grading-turned-off">Run 4: ablation with LLM grading turned off #</a><a class="h2" href="#run-5-final-configuration-before-the-review">Run 5: &quot;final&quot; configuration (before the review) #</a><a class="h2" href="#runs-6-and-7-controls">Runs 6 and 7: controls #</a><a class="h2" href="#independent-review-11061110-and-fixes-11101119">Independent review (11:06–11:10) and fixes (11:10–11:19) #</a><a class="h2" href="#run-8-review-fixes-first-try-regression">Run 8: review fixes, first try (regression) #</a><a class="h2" href="#run-9-review-fixes-corrected">Run 9: review fixes, corrected #</a><a class="h2" href="#load-test-11371358">Load test (11:37–13:58) #</a><a class="h2" href="#a-bug-found-while-writing-the-docs-1500">A bug found while writing the docs (15:00) #</a><a class="h2" href="#run-10-verifier-none--fix">Run 10: verifier &quot;None. …&quot; fix #</a><a class="h2" href="#second-independent-review-15131518-and-fixes-15181524">Second independent review (15:13–15:18) and fixes (15:18–15:24) #</a><a class="h2" href="#run-11-after-the-second-review">Run 11: after the second review #</a><a class="h2" href="#grounded-figures-15451620">Grounded figures (15:45–16:20) #</a><a class="h2" href="#run-13-grounded-figures-current-system">Run 13: grounded figures (current system) #</a><a class="h2" href="#summary">Summary #</a><a class="h2" href="#lessons">Lessons #</a><a class="h2" href="#known-remaining-failures-and-next-steps">Known remaining failures and next steps #</a></aside>
+<aside class="toc"><div class="title">On this page</div><a class="h2" href="#set-up-and-method">Set-up and method #</a><a class="h2" href="#run-0-retrieval-ablation-node-level-no-llm">Run 0: retrieval ablation (node level, no LLM) #</a><a class="h2" href="#run-1-first-end-to-end-agent-run">Run 1: first end-to-end agent run #</a><a class="h2" href="#run-2-after-the-planner-and-robustness-fixes">Run 2: after the planner and robustness fixes #</a><a class="h2" href="#run-3-after-the-verifier-fixes">Run 3: after the verifier fixes #</a><a class="h2" href="#run-4-ablation-with-llm-grading-turned-off">Run 4: ablation with LLM grading turned off #</a><a class="h2" href="#run-5-final-configuration-before-the-review">Run 5: &quot;final&quot; configuration (before the review) #</a><a class="h2" href="#runs-6-and-7-controls">Runs 6 and 7: controls #</a><a class="h2" href="#independent-review-11061110-and-fixes-11101119">Independent review (11:06–11:10) and fixes (11:10–11:19) #</a><a class="h2" href="#run-8-review-fixes-first-try-regression">Run 8: review fixes, first try (regression) #</a><a class="h2" href="#run-9-review-fixes-corrected">Run 9: review fixes, corrected #</a><a class="h2" href="#load-test-11371358">Load test (11:37–13:58) #</a><a class="h2" href="#a-bug-found-while-writing-the-docs-1500">A bug found while writing the docs (15:00) #</a><a class="h2" href="#run-10-verifier-none--fix">Run 10: verifier &quot;None. …&quot; fix #</a><a class="h2" href="#second-independent-review-15131518-and-fixes-15181524">Second independent review (15:13–15:18) and fixes (15:18–15:24) #</a><a class="h2" href="#run-11-after-the-second-review">Run 11: after the second review #</a><a class="h2" href="#grounded-figures-15451620">Grounded figures (15:45–16:20) #</a><a class="h2" href="#run-13-grounded-figures">Run 13: grounded figures #</a><a class="h2" href="#quote-backed-claims-16201650">Quote-backed claims (16:20–16:50) #</a><a class="h2" href="#run-15-quote-backed-claims-current-system">Run 15: quote-backed claims (current system) #</a><a class="h2" href="#summary">Summary #</a><a class="h2" href="#lessons">Lessons #</a><a class="h2" href="#known-remaining-failures-and-next-steps">Known remaining failures and next steps #</a></aside>
 </div>
 <script>document.getElementById('menu').onclick=()=>document.getElementById('side').classList.toggle('open');</script>
 </body></html>

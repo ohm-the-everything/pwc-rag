@@ -1,0 +1,24 @@
+{
+  "run": "agent-quotes-2",
+  "read_at": "2026-12-08T16:50+01:00",
+  "method": "One reader (the developer, with Claude) read every in-scope answer in full against the AI Act and Omnibus texts. correct = the conclusion and its stated legal basis are right; partly = right conclusion with a wrong or invented supporting statement; wrong = the main answer is wrong or materially incomplete.",
+  "verdicts": {
+    "q01": {"verdict": "correct", "note": "Annex III(4)(a), 2 Dec 2027, EUR 60m for a large undertaking."},
+    "q02": {"verdict": "partly", "note": "Five correct prohibitions, but the sixth item is an exception: the quote (localisation of a suspect for offences punishable by 4+ years) is real Art. 5 text from the list of permitted real-time biometric identification purposes, presented as a prohibited practice. A genuine quote read out of context."},
+    "q03": {"verdict": "correct", "note": "EUR 2.8m."},
+    "q04": {"verdict": "correct", "note": "EUR 15m via Art. 99(6a)."},
+    "q05": {"verdict": "wrong", "note": "Retrieval again missed Omnibus point 38, so the answer cannot conclude. It quotes Art. 100(2) (EUR 1.5m) as the fine for Art. 5 breaches without saying Art. 100 covers only Union institutions: a real quote stripped of its scope."},
+    "q06": {"verdict": "correct", "note": ""},
+    "q07": {"verdict": "correct", "note": ""},
+    "q08": {"verdict": "correct", "note": ""},
+    "q09": {"verdict": "correct", "note": ""},
+    "q10": {"verdict": "wrong", "note": "Retrieval missed Annex III(5)(b) (planner variance, as in Run 13). Unlike Run 13 it does not assert the system is not high-risk: it says the evidence does not cover creditworthiness. Honest, but not an answer. The rubric passes it (keyword match on 'is ... high-risk'), so rubric v3 is generous here."},
+    "q11": {"verdict": "correct", "note": ""},
+    "q12": {"verdict": "correct", "note": ""},
+    "q13": {"verdict": "correct", "note": ""},
+    "q14": {"verdict": "correct", "note": "A third bullet on GPAI models is true but beside the point."},
+    "q15": {"verdict": "correct", "note": ""},
+    "q16": {"verdict": "correct", "note": "Lists the tiers, states the SME rule correctly (lower amount in paragraphs 3, 4 and 5, quote-backed) and the SMC rule, and says which facts are needed. The Run 13 SME-scope error is gone."}
+  },
+  "summary": {"correct": 13, "partly": 1, "wrong": 2, "in_scope": 16}
+}

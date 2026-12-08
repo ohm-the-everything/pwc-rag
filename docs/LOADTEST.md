@@ -1,5 +1,12 @@
 # Load test: method, results, bottleneck analysis
 
+> **Measured before quote-backed claims.** These runs used the free-text writer (Run 10
+> code). Quote-backed claims (on by default since Run 15) raise output tokens per
+> question from about 400 to about 700 and the sequential median from 14 s to 19 s.
+> Decode is the bottleneck (§3), so expect throughput under load to fall by a similar
+> share; this has not been re-measured. Set `QUOTE_CLAIMS=false` to reproduce these
+> numbers.
+
 ## 1. Method
 
 **System under test.** The FastAPI service (`POST /chat`) running natively on the Mac

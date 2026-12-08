@@ -24,6 +24,7 @@ from aiact.graph import prompts
 from aiact.graph.rag_subgraph import rag_graph
 from aiact.graph.state import (
     AgentState,
+    Draft,
     GuardDecision,
     Plan,
     SearchStep,
@@ -36,6 +37,9 @@ from aiact.grounding import (
     drop_ungrounded,
     figures_in,
     find_ungrounded,
+    quote_found,
+    render_claims,
+    resolve_source,
     tier_misattributions,
     ungrounded_figures,
 )
@@ -333,6 +337,41 @@ def build_evidence(results: list[dict]) -> tuple[str, dict[str, str]]:
     return "\n\n".join(blocks), labels
 
 
+_NO_SOURCE = re.compile(r"^\W*(?:not[ _]covered|none|n/?a|no source|missing|unknown|question)?\W*$", re.I)
+
+
+def split_uncovered(claims: list[dict], not_covered: str) -> tuple[list[dict], str]:
+    """The writer sometimes files 'the evidence does not say X' as a claim with no real
+    source ('not_covered'). That is a gap, not a claim: move it to not_covered."""
+    kept, gaps = [], [not_covered.strip()] if not_covered.strip() else []
+    for c in claims:
+        if _NO_SOURCE.match(c.get("source") or ""):
+            gaps.append(c["text"].strip())
+        else:
+            kept.append(c)
+    return kept, " ".join(gaps)
+
+
+def check_claims(claims: list[dict], labels: dict[str, str]) -> list[dict]:
+    """Code checks per claim: the source is an evidence label, and the quote is in that
+    source's text."""
+    out = []
+    for c in claims:
+        label = resolve_source(c.get("source", ""), labels)
+        out.append({**c, "source": label or c.get("source", ""), "source_valid": label is not None,
+                    "quote_found": label is not None and quote_found(c.get("quote", ""),
+                                                                      labels[label])})
+    return out
+
+
+def _repair_note(verdict: dict, previous: str) -> str:
+    return ("\n\nYour previous answer was:\n" + previous +
+            "\n\nA fact checker found these problems: " +
+            "; ".join(verdict.get("unsupported_claims", [])) +
+            "\nWrite the answer again, removing or correcting those claims. Do not "
+            "mention the fact checker.")
+
+
 @traced("synthesizer")
 async def synthesizer(state: AgentState) -> dict:
     evidence, labels = build_evidence(state.get("results", []))
@@ -340,18 +379,35 @@ async def synthesizer(state: AgentState) -> dict:
     verdict = state.get("verdict") or {}
     repairing = verdict.get("action") == "repair"
     if repairing:
-        user += ("\n\nYour previous answer was:\n" + state.get("answer", "") +
-                 "\n\nA fact checker found these claims unsupported by the evidence: " +
-                 "; ".join(verdict.get("unsupported_claims", [])) +
-                 "\nWrite the answer again, removing or correcting those claims. Do not "
-                 "mention the fact checker.")
+        previous = state.get("answer", "")
+        if state.get("claims"):
+            previous = "\n".join(f"{i}. [{c['source']}] quote: \"{c['quote']}\" claim: {c['text']}"
+                                 for i, c in enumerate(state["claims"], 1))
+        user += _repair_note(verdict, previous)
+    ctx = {"question": state["question"], "evidence": evidence,
+           "results": state.get("results", [])}
+    detail = {"evidence_chars": len(evidence), "labels": sorted(labels), "repair": repairing}
+
+    if get_settings().quote_claims:
+        draft = await get_llm().structured(
+            prompts.SYNTHESIZER_CLAIMS.format(today=state["today"]), user, Draft, ctx=ctx,
+            fallback=None)
+        if draft is not None and draft.claims:
+            raw, gaps = split_uncovered([c.model_dump() for c in draft.claims],
+                                        _blank_if_none(draft.not_covered))
+            claims = check_claims(raw, labels)
+            answer = render_claims(claims, gaps)
+            detail.update(mode="claims", claims=len(claims),
+                          quotes_found=sum(c["quote_found"] for c in claims))
+            return {"answer": answer, "citations": extract_citations(answer), "claims": claims,
+                    "_detail": detail}
+        detail["claims_fallback"] = True  # malformed twice or empty: free text instead
+
     answer = await get_llm().text(prompts.SYNTHESIZER.format(today=state["today"]), user,
-                                  ctx={"question": state["question"], "evidence": evidence,
-                                       "results": state.get("results", [])})
-    cited = extract_citations(answer)
-    return {"answer": answer, "citations": cited,
-            "_detail": {"evidence_chars": len(evidence), "labels": sorted(labels),
-                        "repair": repairing}}
+                                  ctx=ctx)
+    detail["mode"] = "text"
+    return {"answer": answer, "citations": extract_citations(answer), "claims": [],
+            "_detail": detail}
 
 
 # --------------------------------------------------------------------------- verify
@@ -458,6 +514,12 @@ async def verifier(state: AgentState) -> dict:
     for amount, pct in sorted(cap_pairs(answer) - known):
         if amount in cap_amounts:
             problems.append(f"fine cap 'EUR {amount:,.0f} or {pct:g}%' does not match the evidence")
+    claims = state.get("claims") or []
+    for n, c in enumerate(claims, 1):
+        if not c["source_valid"]:
+            problems.append(f"claim {n}: source [{c['source']}] is not an evidence label")
+        elif not c["quote_found"]:
+            problems.append(f"claim {n}: its quote is not in [{c['source']}] word for word")
     # every amount, percentage and date must be in the evidence, a tool result or the
     # question (q01, Run 11: an invented "turnover >EUR 150M" threshold)
     tool_outputs = [r.get("output") or {} for r in results if r["kind"] in TOOL_LABELS]
@@ -476,15 +538,25 @@ async def verifier(state: AgentState) -> dict:
         if r["kind"] == "deadline" and out and not mentions_date(answer, out["applies_from"]):
             problems.append(f"date {out['applies_from']} not stated")
 
+    shown = answer
+    if claims:  # each claim next to the quote it rests on
+        shown = "\n".join(f"{n}. {c['text']} [{c['source']}] (quote: \"{c['quote']}\")"
+                           for n, c in enumerate(claims, 1))
     verdict = await get_llm().structured(
         prompts.VERIFIER,
-        f"QUESTION:\n{state['question']}\n\nEVIDENCE:\n{evidence}\n\nANSWER:\n{answer}", Verdict,
+        f"QUESTION:\n{state['question']}\n\nEVIDENCE:\n{evidence}\n\nANSWER:\n{shown}", Verdict,
         ctx={"answer": answer, "evidence": evidence}, fallback=None)
     llm_checked = verdict is not None  # invalid output twice: only the code checks ran
     verdict = verdict or Verdict(grounded=True)
     v = verdict.model_dump()
     v["llm_checked"] = llm_checked
     v["missing_evidence"] = _blank_if_none(v["missing_evidence"])
+    # a flagged claim written into missing_evidence ("3: ...", "flagged_claims") is an
+    # unsupported claim (wording: repair), not missing evidence (replan)
+    if claims and re.match(r"^\s*(?:\d+\s*[:.)]|flagged)", v["missing_evidence"], re.I):
+        if not re.match(r"^\s*flagged\w*\s*$", v["missing_evidence"], re.I):
+            v["unsupported_claims"].append(v["missing_evidence"])
+        v["missing_evidence"] = ""
     v["unsupported_claims"] = [c for c in v["unsupported_claims"] if _blank_if_none(c)]
     v["invalid_citations"] = invalid
     v["ungrounded_figures"] = ungrounded_labels
@@ -511,7 +583,33 @@ async def verifier(state: AgentState) -> dict:
         # an invented figure is removed rather than shown with a warning, unless its
         # sentence also carries a tool result (which must stay)
         keep = set().union(*(figures_in(o.get("explanation", "")) for o in tool_outputs))
-        answer, removed = drop_ungrounded(answer, ungrounded, keep)
+        if claims:
+            # a claim goes if its quote is not in its source, or it states an unsourced
+            # figure (unless it also carries a tool figure, which must stay)
+            kept, dropped = [], []
+            for c in claims:
+                figs = figures_in(c["text"])
+                if not c["quote_found"] or (figs & ungrounded and not figs & keep):
+                    dropped.append(c)
+                else:
+                    kept.append(c)
+            not_covered = answer.split("\n\nNot covered by the sources: ", 1)[1:]
+            answer = render_claims(kept, not_covered[0] if not_covered else "")
+            # unsourced figures that went with the dropped claims
+            removed = sorted({f for c in dropped for f in ungrounded_figures(c["text"], [], [])}
+                             & set(ungrounded_labels))
+            v["removed_claims"] = [c["text"] for c in dropped]
+            v["unsupported_claims"] = [x for x in v["unsupported_claims"]
+                                       if not re.match(r"claim \d+: (?:its quote|source)", x)]
+            if dropped:
+                answer += (f"\n\n> ℹ️ Removed {len(dropped)} statement(s) whose quoted source "
+                           "text could not be found in the evidence"
+                           + (f", including the figure(s) {', '.join(removed)}" if removed else "")
+                           + ".")
+            update["claims"] = kept
+            removed = []  # reported above
+        else:
+            answer, removed = drop_ungrounded(answer, ungrounded, keep)
         v["removed_figures"] = removed
         if removed:
             v["unsupported_claims"] = [c for c in v["unsupported_claims"]
@@ -523,6 +621,7 @@ async def verifier(state: AgentState) -> dict:
             answer += ("\n\n> ⚠️ Not every statement above could be verified against the "
                        f"sources: {issues}")
         update["answer"] = answer
+        update["citations"] = extract_citations(answer)
     elif not llm_checked:
         update["answer"] = (answer + "\n\n> ℹ️ The automatic claim check was unavailable for "
                             "this answer; citations and tool figures were checked.")

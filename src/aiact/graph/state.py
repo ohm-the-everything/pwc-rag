@@ -78,6 +78,24 @@ class Rewrite(BaseModel):
     query: str
 
 
+class Claim(BaseModel):
+    """One statement of the answer, anchored to a verbatim quote. Field order matters: the
+    model picks the source and copies the quote before it writes the statement."""
+    source: str = Field(description="The evidence label the claim rests on, exactly as written "
+                                    "in the evidence, e.g. AI Act Article 6 or fine_calculator")
+    quote: str = Field(description="Words copied verbatim from that source that state the "
+                                   "claim, 5 to 40 words")
+    text: str = Field(description="The claim in plain words, answering part of the question; "
+                                  "it may say no more than the quote supports")
+
+
+class Draft(BaseModel):
+    claims: list[Claim] = Field(max_length=8, description="The answer as 1 to 8 claims; the "
+                                "first one answers the question directly")
+    not_covered: str = Field("", description="Any part of the question the evidence does not "
+                                             "cover; empty if none")
+
+
 class Verdict(BaseModel):
     grounded: bool = Field(description="True if every claim is supported by the evidence")
     unsupported_claims: list[str] = Field(
@@ -116,6 +134,7 @@ class AgentState(TypedDict, total=False):
     results: Annotated[list[SubtaskResult], operator.add]
     answer: str
     citations: list[str]
+    claims: list[dict]  # quote-backed claims (quote_claims mode), with their code checks
     verdict: dict
     trace: Annotated[list[TraceEvent], operator.add]
 

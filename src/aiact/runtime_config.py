@@ -35,11 +35,13 @@ PROMPTS: dict[str, tuple[str, str, set[str]]] = {
     "REWRITER": ("Rewrites a search query when retrieval found too little.", "RAG rewrite", set()),
     "SYNTHESIZER": ("Writes the cited answer from the evidence and tool outputs.",
                     "synthesizer", {"today"}),
+    "SYNTHESIZER_CLAIMS": ("Writes the answer as claims, each with its source and a verbatim "
+                           "quote (quote_claims on).", "synthesizer", {"today"}),
     "VERIFIER": ("Checks every claim of the answer against the evidence.", "verifier", set()),
     "REFUSAL": ("Fixed reply to out-of-scope questions (not sent to the model).", "refuse", set()),
 }
 # Prompts the code passes through str.format (the others are used verbatim).
-FORMATTED = {"PLANNER", "REPLAN", "SYNTHESIZER"}
+FORMATTED = {"PLANNER", "REPLAN", "SYNTHESIZER", "SYNTHESIZER_CLAIMS"}
 
 # setting -> (type, allowed values or (min, max), help)
 SETTINGS: dict[str, tuple[type, Any, str]] = {
@@ -51,6 +53,8 @@ SETTINGS: dict[str, tuple[type, Any, str]] = {
     "rerank_k": (int, (1, 10), "Passages kept after reranking."),
     "min_relevant": (int, (0, 5), "Fewer relevant passages than this triggers a query rewrite."),
     "max_rag_retries": (int, (0, 3), "Query rewrites per search."),
+    "quote_claims": (bool, None, "Writer returns each claim with a verbatim quote from its "
+                     "source; code checks the quote is there (off: free-text answer)."),
     "max_revisions": (int, (0, 3), "Corrective loops after the verifier (replan or repair)."),
     "max_subtasks": (int, (1, 4), "Upper bound on planned subtasks."),
     "llm_temperature": (float, (0.0, 1.5), "Sampling temperature (0 = reproducible)."),
