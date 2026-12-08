@@ -19,6 +19,8 @@ RUN uv sync --frozen --no-dev --extra ui --no-install-project
 COPY src ./src
 COPY ui ./ui
 COPY data/raw ./data/raw
+COPY docs/site ./docs/site
+COPY eval/questions.yaml ./eval/questions.yaml
 RUN uv sync --frozen --no-dev --extra ui
 
 # 3) bake the ONNX retrieval models into the image: no downloads at runtime

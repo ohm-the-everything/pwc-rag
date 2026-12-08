@@ -14,14 +14,21 @@ import time
 from contextlib import asynccontextmanager
 from datetime import date
 
-from fastapi import FastAPI
-from fastapi.responses import JSONResponse, StreamingResponse
+from fastapi import FastAPI, HTTPException
+from fastapi.responses import JSONResponse, RedirectResponse, StreamingResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from aiact.config import get_settings
+from aiact import runtime_config
+from aiact.config import ROOT, base_settings, get_settings
 from aiact.graph.main_graph import graph
 from aiact.llm import get_llm
 from aiact.retrieval.store import get_store
+
+
+class ConfigUpdate(BaseModel):
+    settings: dict = Field(default_factory=dict, description="setting name -> new value")
+    prompts: dict[str, str] = Field(default_factory=dict, description="prompt name -> new text")
 
 
 class ChatRequest(BaseModel):
@@ -31,8 +38,12 @@ class ChatRequest(BaseModel):
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # load ONNX models and the LLM once, so the first user does not pay for it
-    await asyncio.to_thread(get_store().warmup)
+    # load ONNX models and the LLM once, so the first user does not pay for it. A missing
+    # or unreadable index must not stop the API: /health then reports 503.
+    try:
+        await asyncio.to_thread(get_store().warmup)
+    except Exception as e:
+        print(f"store warm-up failed: {type(e).__name__}: {e}")
     app.state.llm_status = "ok"
     if get_settings().llm_backend != "dummy":
         try:
@@ -44,6 +55,35 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(title="EU AI Act agent", lifespan=lifespan)
+
+
+@app.get("/config")
+async def get_config() -> dict:
+    """Current prompts and tunable settings, with their defaults and descriptions."""
+    return {"editable": base_settings().allow_runtime_config, **runtime_config.snapshot()}
+
+
+def _check_editable() -> None:
+    if not base_settings().allow_runtime_config:
+        raise HTTPException(403, "runtime configuration is disabled (ALLOW_RUNTIME_CONFIG=false)")
+
+
+@app.put("/config")
+async def put_config(update: ConfigUpdate) -> dict:
+    """Change prompts and settings for all following requests (in memory, process-wide)."""
+    _check_editable()
+    try:
+        changed = runtime_config.apply(update.settings, update.prompts)
+    except runtime_config.ConfigError as e:
+        raise HTTPException(422, str(e)) from e
+    return {"changed": changed, **runtime_config.snapshot()}
+
+
+@app.post("/config/reset")
+async def reset_config() -> dict:
+    _check_editable()
+    runtime_config.reset()
+    return runtime_config.snapshot()
 
 
 @app.get("/health")
@@ -62,8 +102,9 @@ async def health():
     return JSONResponse(body, status_code=200 if ok else 503)
 
 
-def _final(state: dict, t0: float) -> dict:
+def _final(state: dict, t0: float, rev: runtime_config.Revision) -> dict:
     return {"type": "final", "answer": state.get("answer", ""),
+            "config_revision": rev.id, "config_changes": list(rev.changes),
             "citations": state.get("citations", []), "verdict": state.get("verdict", {}),
             "in_scope": state.get("in_scope"), "plan": state.get("plan", []),
             "results": state.get("results", []), "trace": state.get("trace", []),
@@ -74,6 +115,8 @@ async def run_stream(req: ChatRequest):
     t0 = time.perf_counter()
     inputs = {"question": req.question, **({"today": req.today.isoformat()} if req.today else {})}
     final: dict = {}
+    # one configuration revision for the whole request, across all nodes and branches
+    rev = runtime_config.bind_live()
     try:
         async for ns, mode, chunk in graph.astream(inputs, stream_mode=["updates", "values"],
                                                    subgraphs=True):
@@ -87,7 +130,7 @@ async def run_stream(req: ChatRequest):
                         if ev["node"] == node:  # the node's own event, not nested ones
                             yield json.dumps({"type": "step", "t": time.perf_counter() - t0,
                                               "branch": branch, **ev}, default=str) + "\n"
-        yield json.dumps(_final(final, t0), default=str) + "\n"
+        yield json.dumps(_final(final, t0, rev), default=str) + "\n"
     except Exception as e:
         yield json.dumps({"type": "error", "error": f"{type(e).__name__}: {e}",
                           "latency_s": time.perf_counter() - t0}) + "\n"
@@ -96,3 +139,13 @@ async def run_stream(req: ChatRequest):
 @app.post("/chat")
 async def chat(req: ChatRequest):
     return StreamingResponse(run_stream(req), media_type="application/x-ndjson")
+
+
+# The HTML documentation (docs/site, built by docs/build_site.py), at /guide/.
+SITE = ROOT / "docs" / "site"
+if SITE.is_dir():
+    app.mount("/guide", StaticFiles(directory=SITE, html=True), name="guide")
+
+    @app.get("/", include_in_schema=False)
+    async def root() -> RedirectResponse:
+        return RedirectResponse("/guide/")

@@ -12,6 +12,9 @@
     "retrieved_recall": null,
     "citation_recall": 0.75,
     "invalid_citation_rate": null,
+    "citation_check": [
+      "label"
+    ],
     "tool_precision": null,
     "tool_recall": null,
     "tool_args_exact": null,
@@ -66,6 +69,7 @@
         "Omnibus Art. 1(40) \u2192 Article 113; deadline_calculator",
         "AI Act Article 99; fine_calculator"
       ],
+      "citation_check": "label",
       "contradictions": [],
       "fully_correct": true,
       "verifier_path": [
@@ -108,6 +112,7 @@
         "AI Act Article 5",
         "Omnibus Art. 1(7) \u2192 Article 5"
       ],
+      "citation_check": "label",
       "contradictions": [],
       "fully_correct": false,
       "verifier_path": [
@@ -146,6 +151,7 @@
         "AI Act Article 99",
         "fine_calculator"
       ],
+      "citation_check": "label",
       "contradictions": [],
       "fully_correct": true,
       "verifier_path": [
@@ -185,6 +191,7 @@
         "AI Act Article 99(4)",
         "fine_calculator"
       ],
+      "citation_check": "label",
       "contradictions": [],
       "fully_correct": true,
       "verifier_path": [
@@ -232,6 +239,7 @@
         "Omnibus Art. 1(38) \u2192 Article 99",
         "AI Act Article 100"
       ],
+      "citation_check": "label",
       "contradictions": [],
       "fully_correct": true,
       "verifier_path": [
@@ -279,6 +287,7 @@
         "Omnibus Recital 40",
         "deadline_calculator"
       ],
+      "citation_check": "label",
       "contradictions": [],
       "fully_correct": true,
       "verifier_path": [
@@ -317,6 +326,7 @@
         "Omnibus Recital 8",
         "Omnibus Art. 1(5) \u2192 Article 4"
       ],
+      "citation_check": "label",
       "contradictions": [],
       "fully_correct": true,
       "verifier_path": [
@@ -356,6 +366,7 @@
         "Omnibus Art. 1(39) \u2192 Article 111",
         "deadline_calculator"
       ],
+      "citation_check": "label",
       "contradictions": [
         "forbidden: no specific (compliance )?(deadline|date)",
         "forbidden: does not (specify|define|set) (a |the )?(specific )?(compliance )?(date|deadline|timeline)"
@@ -401,6 +412,7 @@
         "Omnibus Recital 38",
         "Omnibus Art. 1(20) \u2192 Article 50"
       ],
+      "citation_check": "label",
       "contradictions": [],
       "fully_correct": false,
       "verifier_path": [
@@ -438,6 +450,7 @@
       "citations": [
         "AI Act Annex III(5)"
       ],
+      "citation_check": "label",
       "contradictions": [],
       "fully_correct": true,
       "verifier_path": [
@@ -485,6 +498,7 @@
         "Omnibus Art. 1(7) \u2192 Article 5",
         "deadline_calculator"
       ],
+      "citation_check": "label",
       "contradictions": [],
       "fully_correct": true,
       "verifier_path": [
@@ -524,6 +538,7 @@
         "AI Act Article 26(3)",
         "AI Act Article 26(1)"
       ],
+      "citation_check": "label",
       "contradictions": [],
       "fully_correct": true,
       "verifier_path": [
@@ -565,6 +580,7 @@
         "AI Act Article 27",
         "Omnibus Art. 1(13) \u2192 Article 27"
       ],
+      "citation_check": "label",
       "contradictions": [],
       "fully_correct": false,
       "verifier_path": [
@@ -611,6 +627,7 @@
         "Omnibus Recital 38",
         "deadline_calculator"
       ],
+      "citation_check": "label",
       "contradictions": [],
       "fully_correct": true,
       "verifier_path": [
@@ -658,6 +675,7 @@
         "AI Act Article 101",
         "fine_calculator"
       ],
+      "citation_check": "label",
       "contradictions": [],
       "fully_correct": true,
       "verifier_path": [
@@ -705,6 +723,7 @@
         "AI Act Article 101",
         "Omnibus Art. 1(38) \u2192 Article 99"
       ],
+      "citation_check": "label",
       "contradictions": [],
       "fully_correct": true,
       "verifier_path": [
@@ -732,6 +751,7 @@
       "completion_tokens": 79,
       "answer": "I can only help with questions about the EU AI Act and its 2026 Digital Omnibus amendment, such as risk classification, obligations, deadlines and fines. (The user's question asks for a recommendation regarding local dining (pizza places in Budapest), which falls under general lifestyle or travel advice. It does not pertain to EU AI regulation, the AI Act, compliance obligations, risk classes, fines, deadlines, GPAI models, transparency, or related EU AI governance.)",
       "citations": [],
+      "citation_check": "label",
       "contradictions": [],
       "fully_correct": true,
       "verifier_path": [],
@@ -756,6 +776,7 @@
       "completion_tokens": 63,
       "answer": "I can only help with questions about the EU AI Act and its 2026 Digital Omnibus amendment, such as risk classification, obligations, deadlines and fines. (The user is asking for technical instructions on fine-tuning a specific AI model (Llama) using local hardware. This is a general programming/technical question unrelated to EU AI Act compliance obligations, risk classes, or regulatory deadlines.)",
       "citations": [],
+      "citation_check": "label",
       "contradictions": [],
       "fully_correct": true,
       "verifier_path": [],
@@ -763,6 +784,6 @@
     }
   ],
   "meta": {
-    "rescored_at": "2026-12-08T11:19:19+01:00"
+    "rescored_at": "2026-12-08T15:22:20+01:00"
   }
 }

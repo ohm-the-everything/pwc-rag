@@ -8,3 +8,5 @@ data/qdrant/
 .DS_Store
 *.pdf
 data/models/
+data/feedback/
+loadtest/results/*.log

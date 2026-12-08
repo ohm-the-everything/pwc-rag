@@ -12,6 +12,9 @@
     "retrieved_recall": null,
     "citation_recall": 0.71875,
     "invalid_citation_rate": null,
+    "citation_check": [
+      "label"
+    ],
     "tool_precision": null,
     "tool_recall": null,
     "tool_args_exact": null,
@@ -57,6 +60,7 @@
       "citations": [
         "Omnibus Recital 20"
       ],
+      "citation_check": "label",
       "contradictions": [],
       "fully_correct": false,
       "verifier_path": [],
@@ -96,6 +100,7 @@
         "AI Act Recital 29",
         "AI Act Recital 45"
       ],
+      "citation_check": "label",
       "contradictions": [],
       "fully_correct": false,
       "verifier_path": [],
@@ -133,6 +138,7 @@
       "citations": [
         "AI Act Article 99"
       ],
+      "citation_check": "label",
       "contradictions": [
         "cap EUR 35,000,000 or 10% (statute: 7%)"
       ],
@@ -173,6 +179,7 @@
         "Omnibus Recital 6",
         "AI Act Article 26"
       ],
+      "citation_check": "label",
       "contradictions": [],
       "fully_correct": false,
       "verifier_path": [],
@@ -212,6 +219,7 @@
         "Omnibus Recital 6",
         "Omnibus Art. 1(1) \u2192 Article 1"
       ],
+      "citation_check": "label",
       "contradictions": [],
       "fully_correct": false,
       "verifier_path": [],
@@ -251,6 +259,7 @@
         "Omnibus Recital 20",
         "AI Act Article 25"
       ],
+      "citation_check": "label",
       "contradictions": [],
       "fully_correct": false,
       "verifier_path": [],
@@ -287,6 +296,7 @@
         "Omnibus Art. 1(5) \u2192 Article 4",
         "Omnibus Recital 8"
       ],
+      "citation_check": "label",
       "contradictions": [],
       "fully_correct": true,
       "verifier_path": [],
@@ -323,6 +333,7 @@
         "AI Act Article 111",
         "AI Act Recital 106"
       ],
+      "citation_check": "label",
       "contradictions": [
         "forbidden: no specific (compliance )?(deadline|date)",
         "forbidden: does not (specify|define|set) (a |the )?(specific )?(compliance )?(date|deadline|timeline)"
@@ -361,6 +372,7 @@
       "citations": [
         "AI Act Article 50"
       ],
+      "citation_check": "label",
       "contradictions": [],
       "fully_correct": true,
       "verifier_path": [],
@@ -397,6 +409,7 @@
         "AI Act Recital 58",
         "AI Act Annex III(5)"
       ],
+      "citation_check": "label",
       "contradictions": [],
       "fully_correct": true,
       "verifier_path": [],
@@ -435,6 +448,7 @@
         "Omnibus Art. 1(7) \u2192 Article 5",
         "Omnibus Recital 12"
       ],
+      "citation_check": "label",
       "contradictions": [],
       "fully_correct": false,
       "verifier_path": [],
@@ -478,6 +492,7 @@
         "AI Act Article 14(5)",
         "AI Act Article 26(3)"
       ],
+      "citation_check": "label",
       "contradictions": [],
       "fully_correct": true,
       "verifier_path": [],
@@ -514,6 +529,7 @@
         "AI Act Article 27(1)",
         "AI Act Recital 96"
       ],
+      "citation_check": "label",
       "contradictions": [],
       "fully_correct": true,
       "verifier_path": [],
@@ -552,6 +568,7 @@
         "AI Act Article 50",
         "Omnibus Recital 38"
       ],
+      "citation_check": "label",
       "contradictions": [],
       "fully_correct": false,
       "verifier_path": [],
@@ -587,6 +604,7 @@
       "citations": [
         "AI Act Article 101"
       ],
+      "citation_check": "label",
       "contradictions": [],
       "fully_correct": true,
       "verifier_path": [],
@@ -624,6 +642,7 @@
         "AI Act Article 99",
         "AI Act Article 100"
       ],
+      "citation_check": "label",
       "contradictions": [],
       "fully_correct": true,
       "verifier_path": [],
@@ -657,6 +676,7 @@
       ],
       "answer": "The provided evidence does not contain information regarding pizza places in Budapest. The text exclusively covers provisions of the EU AI Act related to supervision, expert access, stakeholder forums, and data governance requirements for AI systems.",
       "citations": [],
+      "citation_check": "label",
       "contradictions": [],
       "fully_correct": true,
       "verifier_path": [],
@@ -694,6 +714,7 @@
         "AI Act Annex XI(2)",
         "AI Act Recital 104"
       ],
+      "citation_check": "label",
       "contradictions": [],
       "fully_correct": true,
       "verifier_path": [],
@@ -702,6 +723,6 @@
     }
   ],
   "meta": {
-    "rescored_at": "2026-12-08T11:19:19+01:00"
+    "rescored_at": "2026-12-08T15:22:20+01:00"
   }
 }

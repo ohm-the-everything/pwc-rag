@@ -14,6 +14,7 @@ from __future__ import annotations
 import argparse
 import asyncio
 import json
+import os
 import random
 import time
 from datetime import datetime
@@ -154,6 +155,29 @@ async def run(url: str, queries: list[dict], concurrency: int, today: str, out_p
     print(json.dumps(meta))
 
 
+def provenance() -> dict:
+    """Commit, model digest and the API's configuration revision, recorded at run time."""
+    import subprocess
+
+    out: dict = {}
+    try:
+        commit = subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True,
+                                text=True, check=True).stdout.strip()
+        dirty = subprocess.run(["git", "status", "--porcelain", "--", "src"],
+                               capture_output=True, text=True).stdout.strip()
+        out["git_commit"] = commit + ("+dirty" if dirty else "")
+    except Exception:
+        out["git_commit"] = None
+    base = os.environ.get("OLLAMA_BASE_URL", "http://localhost:11434")
+    model = os.environ.get("OLLAMA_MODEL", "qwen3.5:9b")
+    try:
+        tags = httpx.get(f"{base}/api/tags", timeout=5).json()["models"]
+        out["model_digest"] = next((m["digest"][:12] for m in tags if m["name"] == model), None)
+    except Exception:
+        out["model_digest"] = None
+    return out
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--url", default="http://localhost:8000")
@@ -162,12 +186,15 @@ def main() -> None:
     ap.add_argument("--seed", type=int, default=7)
     ap.add_argument("--today", default="2026-12-08")
     ap.add_argument("--tag", required=True)
-    ap.add_argument("--note", default="", help="free text stored in the meta, e.g. Ollama slots")
+    ap.add_argument("--note", default="", help="free text stored in the meta")
+    ap.add_argument("--ollama-slots", type=int, default=None,
+                    help="OLLAMA_NUM_PARALLEL of the model server, recorded in the meta")
     a = ap.parse_args()
     OUT.mkdir(exist_ok=True)
     queries = make_queries(a.n, a.seed)
     asyncio.run(run(a.url, queries, a.concurrency, a.today, OUT / f"{a.tag}.jsonl",
-                    {"seed": a.seed, "today": a.today, "mix": MIX, "note": a.note}))
+                    {"seed": a.seed, "today": a.today, "mix": MIX, "note": a.note,
+                     "ollama_slots": a.ollama_slots, **provenance()}))
 
 
 if __name__ == "__main__":

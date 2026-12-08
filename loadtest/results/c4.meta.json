@@ -1,0 +1,27 @@
+{
+  "concurrency": 4,
+  "n": 100,
+  "ok": 100,
+  "wall_s": 1829.8867777500418,
+  "attempted_qpm": 3.2788913898691416,
+  "throughput_qpm": 3.2788913898691416,
+  "distinct_prompts": 51,
+  "started_at": "2026-12-08T11:53:02+01:00",
+  "server": {
+    "status": "ok",
+    "llm": "ollama:qwen3.5:9b",
+    "llm_status": "ok",
+    "store": "ok (798 chunks)",
+    "grade_mode": "reranker"
+  },
+  "seed": 7,
+  "today": "2026-12-08",
+  "mix": {
+    "multi_part": 0.3,
+    "lookup": 0.3,
+    "tool": 0.15,
+    "omnibus": 0.15,
+    "out_of_scope": 0.1
+  },
+  "note": "ollama slots=1"
+}

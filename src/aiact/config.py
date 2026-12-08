@@ -1,5 +1,6 @@
 """Runtime settings, read from environment variables (or a .env file)."""
 
+from contextvars import ContextVar
 from functools import lru_cache
 from pathlib import Path
 
@@ -43,10 +44,24 @@ class Settings(BaseSettings):
     grade_mode: str = "reranker"  # reranker | llm | off  (see eval/README results)
     rerank_floor: float = 1.0  # reranker mode: minimum cross-encoder logit to keep a passage
     today: str | None = None  # freeze "today" (ISO date) for reproducible evaluation
+    # allow GET/PUT /config to change prompts and settings at runtime (user testing)
+    allow_runtime_config: bool = True
 
     raw_dir: Path = ROOT / "data" / "raw"
 
 
 @lru_cache
-def get_settings() -> Settings:
+def base_settings() -> Settings:
+    """The settings from the environment, as started."""
     return Settings()
+
+
+# Runtime configuration (aiact.runtime_config): the live revision replaces the base
+# settings for new requests, and a request binds the revision it started with, so all
+# of its nodes and parallel branches see one configuration.
+_live: Settings | None = None
+_request: ContextVar[Settings | None] = ContextVar("aiact_settings", default=None)
+
+
+def get_settings() -> Settings:
+    return _request.get() or _live or base_settings()

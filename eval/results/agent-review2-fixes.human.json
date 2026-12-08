@@ -1,0 +1,24 @@
+{
+  "run": "agent-review2-fixes",
+  "read_at": "2026-12-08T15:50+01:00",
+  "method": "One reader (the developer, with Claude) read every in-scope answer in full against the AI Act and Omnibus texts. correct = the conclusion and its stated legal basis are right; partly = right conclusion with a wrong or invented supporting statement; wrong = the main answer is wrong or materially incomplete.",
+  "verdicts": {
+    "q01": {"verdict": "partly", "note": "High-risk, 2 Dec 2027 and EUR 60m (large) / EUR 15m (SME) are right, and the size assumption is stated. But it invents an SME threshold ('large undertaking (turnover >EUR 150M)') that is not in the evidence, and the verifier accepted it."},
+    "q02": {"verdict": "correct", "note": "Calls the Omnibus a 'proposal' (it is adopted Regulation 2026/1744): wording nit."},
+    "q03": {"verdict": "correct", "note": "EUR 2.8m, lower of the two caps for an SME. Cites 'Article 5(c)' for 5(1)(c): nit."},
+    "q04": {"verdict": "correct", "note": "EUR 15m, Art. 99(6a) lower-of rule for SMCs."},
+    "q05": {"verdict": "correct", "note": "Now retrieves Omnibus point 38 and explains that 99(6a) covers paragraphs 4 and 5 only. Wrong in Runs 9 and 10."},
+    "q06": {"verdict": "correct", "note": "2 Aug 2028, postponed from 2 Aug 2027."},
+    "q07": {"verdict": "correct", "note": ""},
+    "q08": {"verdict": "correct", "note": "2 Aug 2027 under Art. 111(3)."},
+    "q09": {"verdict": "correct", "note": "Stray paragraph numbers after some citations: formatting nit."},
+    "q10": {"verdict": "correct", "note": "Right conclusion and basis (Annex III(5)(b)); overstates that the Art. 6(3) derogations cannot apply."},
+    "q11": {"verdict": "correct", "note": ""},
+    "q12": {"verdict": "correct", "note": ""},
+    "q13": {"verdict": "correct", "note": ""},
+    "q14": {"verdict": "correct", "note": "2 Dec 2026 for legacy systems (Art. 50(2) marking)."},
+    "q15": {"verdict": "correct", "note": "EUR 300m under Art. 101(1)."},
+    "q16": {"verdict": "wrong", "note": "Presents EUR 15m / 3% as 'the maximum fine' and omits the EUR 35m / 7% tier for prohibited practices; does not ask for the facts it needs. Four citations in an invented format ('Article 99 paragraph 4'); the verifier gave up and the caveat lists them. No longer misattributes the 35m tier (Runs 9, 10)."}
+  },
+  "summary": {"correct": 14, "partly": 1, "wrong": 1, "in_scope": 16}
+}

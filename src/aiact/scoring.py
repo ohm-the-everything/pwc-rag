@@ -1,0 +1,124 @@
+"""Answer scoring shared by the evaluation (eval/run_eval.py) and the UI test bench.
+
+A question/scenario dict has: in_scope, expected_refs, tools (expected calls with the
+arguments that matter), facts (any-of groups; "date:", "eur:", "re:" prefixes), and an
+optional `forbidden` list of regexes. See eval/questions.yaml.
+"""
+
+from __future__ import annotations
+
+import re
+
+from aiact.graph.main_graph import cap_pairs, citation_valid, mentions_amount, mentions_date
+
+# Statutory caps: amount -> percentage (Art. 99(3)-(5), Art. 101(1)).
+STATUTORY_CAPS = {35_000_000.0: 7.0, 15_000_000.0: 3.0, 7_500_000.0: 1.0}
+CAVEAT = re.compile(r"\n\s*>\s*(?:⚠️|ℹ️).*", re.S)
+
+
+def ref_match(expected: str, citation: str) -> bool:
+    """'AI Act Article 6' matches 'AI Act Article 6' but not 'AI Act Article 60';
+    'Omnibus Art. 1(38)' matches 'Omnibus Art. 1(38) → Article 99'."""
+    return citation == expected or citation.startswith((expected + "(", expected + " "))
+
+
+def answer_body(answer: str) -> str:
+    """The answer without the verifier's appended caveat."""
+    return CAVEAT.sub("", answer)
+
+
+def fact_ok(fact: str, answer: str) -> bool:
+    if fact.startswith("date:"):
+        return mentions_date(answer, fact[5:])
+    if fact.startswith("eur:"):
+        return mentions_amount(answer, float(fact[4:]))
+    if fact.startswith("re:"):
+        return re.search(fact[3:], answer, re.I) is not None
+    return fact.lower() in answer.lower()
+
+
+def facts_score(groups: list[list[str]], answer: str) -> tuple[float, list[str]]:
+    if not groups:
+        return 1.0, []
+    missed = [" | ".join(g) for g in groups if not any(fact_ok(f, answer) for f in g)]
+    return 1 - len(missed) / len(groups), missed
+
+
+def contradictions(q: dict, answer: str) -> list[str]:
+    out = [f"cap EUR {a:,.0f} or {p:g}% (statute: {STATUTORY_CAPS[a]:g}%)"
+           for a, p in sorted(cap_pairs(answer))
+           if a in STATUTORY_CAPS and p != STATUTORY_CAPS[a]]
+    out += [f"forbidden: {pat}" for pat in q.get("forbidden", [])
+            if re.search(pat, answer, re.I)]
+    return out
+
+
+def ref_recall(expected: list[str], citations: list[str]) -> float | None:
+    if not expected:
+        return None
+    return sum(any(ref_match(e, c) for c in citations) for e in expected) / len(expected)
+
+
+def planned_tool_calls(trace: list[dict]) -> list[dict]:
+    """Tool steps the planner produced (all rounds), with the arguments it chose."""
+    calls = []
+    for ev in trace:
+        if ev.get("node") == "planner":
+            for st in (ev.get("detail") or {}).get("subtasks", []):
+                if st.get("kind") in ("fine", "deadline"):
+                    calls.append(st)
+    return calls
+
+
+def _arg_equal(key: str, got, want) -> bool:
+    # turnover is a float from JSON: equal to the euro (gold values are whole euros)
+    if key == "annual_turnover_eur":
+        return got is not None and abs(float(got) - float(want)) < 1
+    return got == want
+
+
+def tool_scores(expected: list[dict], trace: list[dict]) -> dict:
+    """Tool selection (by tool) and argument exactness (every expected argument equal to
+    what the planner passed), from the planner's own trace."""
+    name = {"fine": "fine_calculator", "deadline": "deadline_calculator"}
+    called = planned_tool_calls(trace)
+    got = [name[c["kind"]] for c in called]
+    exp = [t["tool"] for t in expected]
+    tp = sum(min(exp.count(n), got.count(n)) for n in set(exp))
+    # one-to-one: each planned call can satisfy at most one expected call
+    unused = list(called)
+    args_ok = []
+    for t in expected:
+        want = {k: v for k, v in t.items() if k != "tool"}
+        hit = next((c for c in unused if name[c["kind"]] == t["tool"]
+                    and all(_arg_equal(k, c.get(k), v) for k, v in want.items())), None)
+        if hit is not None:
+            unused.remove(hit)
+        args_ok.append(hit is not None)
+    return {"tp": tp, "n_called": len(got), "n_expected": len(exp),
+            "args_ok": sum(args_ok), "args_n": len(args_ok)}
+
+
+def verifier_path(trace: list[dict]) -> list[str]:
+    return [(ev.get("detail") or {}).get("action") for ev in trace if ev.get("node") == "verifier"]
+
+
+def score_row(q: dict, answer: str, citations: list[str], trace: list[dict],
+              labels, in_scope: bool | None) -> dict:
+    """Metrics that can be recomputed from a saved row (used by run and rescore)."""
+    body = answer_body(answer)
+    fscore, missed = facts_score(q["facts"], body)
+    contra = contradictions(q, body) if q["in_scope"] else []
+    path = verifier_path(trace)
+    invalid = ([c for c in citations if not citation_valid(c, labels)]
+               if labels is not None else None)
+    return {
+        "guard_ok": in_scope == q["in_scope"],
+        "facts": fscore, "missed_facts": missed, "contradictions": contra,
+        "fully_correct": fscore == 1.0 and not contra,
+        "citation_recall": ref_recall(q["expected_refs"], citations),
+        "invalid_citations": invalid,
+        "verifier_path": path,
+        "first_pass_accept": (path[0] == "accept") if path else None,
+        "tools": tool_scores(q["tools"], trace) if q["in_scope"] and trace else None,
+    }

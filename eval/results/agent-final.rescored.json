@@ -12,6 +12,9 @@
     "retrieved_recall": null,
     "citation_recall": 0.84375,
     "invalid_citation_rate": 0.0625,
+    "citation_check": [
+      "label"
+    ],
     "tool_precision": "9/10",
     "tool_recall": "9/9",
     "tool_args_exact": "9/9",
@@ -311,6 +314,7 @@
           }
         }
       ],
+      "citation_check": "label",
       "contradictions": [],
       "fully_correct": true,
       "verifier_path": [
@@ -545,6 +549,7 @@
           }
         }
       ],
+      "citation_check": "label",
       "contradictions": [],
       "fully_correct": false,
       "verifier_path": [
@@ -804,6 +809,7 @@
           }
         }
       ],
+      "citation_check": "label",
       "contradictions": [],
       "fully_correct": true,
       "verifier_path": [
@@ -1219,6 +1225,7 @@
           }
         }
       ],
+      "citation_check": "label",
       "contradictions": [],
       "fully_correct": true,
       "verifier_path": [
@@ -1546,6 +1553,7 @@
           }
         }
       ],
+      "citation_check": "label",
       "contradictions": [
         "cap EUR 35,000,000 or 3% (statute: 7%)"
       ],
@@ -1882,6 +1890,7 @@
           }
         }
       ],
+      "citation_check": "label",
       "contradictions": [],
       "fully_correct": true,
       "verifier_path": [
@@ -2115,6 +2124,7 @@
           }
         }
       ],
+      "citation_check": "label",
       "contradictions": [],
       "fully_correct": true,
       "verifier_path": [
@@ -2471,6 +2481,7 @@
           }
         }
       ],
+      "citation_check": "label",
       "contradictions": [],
       "fully_correct": true,
       "verifier_path": [
@@ -2703,6 +2714,7 @@
           }
         }
       ],
+      "citation_check": "label",
       "contradictions": [],
       "fully_correct": true,
       "verifier_path": [
@@ -3212,6 +3224,7 @@
           }
         }
       ],
+      "citation_check": "label",
       "contradictions": [],
       "fully_correct": true,
       "verifier_path": [
@@ -3468,6 +3481,7 @@
           }
         }
       ],
+      "citation_check": "label",
       "contradictions": [],
       "fully_correct": true,
       "verifier_path": [
@@ -4000,6 +4014,7 @@
           }
         }
       ],
+      "citation_check": "label",
       "contradictions": [],
       "fully_correct": true,
       "verifier_path": [
@@ -4230,6 +4245,7 @@
           }
         }
       ],
+      "citation_check": "label",
       "contradictions": [],
       "fully_correct": true,
       "verifier_path": [
@@ -4589,6 +4605,7 @@
           }
         }
       ],
+      "citation_check": "label",
       "contradictions": [],
       "fully_correct": true,
       "verifier_path": [
@@ -4853,6 +4870,7 @@
           }
         }
       ],
+      "citation_check": "label",
       "contradictions": [],
       "fully_correct": true,
       "verifier_path": [
@@ -5627,6 +5645,7 @@
           }
         }
       ],
+      "citation_check": "label",
       "contradictions": [
         "cap EUR 35,000,000 or 3% (statute: 7%)"
       ],
@@ -5685,6 +5704,7 @@
           "llm": []
         }
       ],
+      "citation_check": "label",
       "contradictions": [],
       "fully_correct": true,
       "verifier_path": [],
@@ -5738,6 +5758,7 @@
           "llm": []
         }
       ],
+      "citation_check": "label",
       "contradictions": [],
       "fully_correct": true,
       "verifier_path": [],
@@ -5745,6 +5766,6 @@
     }
   ],
   "meta": {
-    "rescored_at": "2026-12-08T11:19:19+01:00"
+    "rescored_at": "2026-12-08T15:22:20+01:00"
   }
 }

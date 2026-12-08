@@ -12,6 +12,9 @@
     "retrieved_recall": 0.71875,
     "citation_recall": 0.65625,
     "invalid_citation_rate": 0.0625,
+    "citation_check": [
+      "label"
+    ],
     "tool_precision": null,
     "tool_recall": null,
     "tool_args_exact": null,
@@ -77,7 +80,8 @@
         "AI Act Recital 61",
         "Omnibus Art. 1(12) \u2192 Article 25",
         "Omnibus Recital 20"
-      ]
+      ],
+      "citation_check": "label"
     },
     {
       "id": "q02",
@@ -127,7 +131,8 @@
         "AI Act Article 5",
         "AI Act Recital 29",
         "AI Act Recital 45"
-      ]
+      ],
+      "citation_check": "label"
     },
     {
       "id": "q03",
@@ -173,7 +178,8 @@
         "AI Act Article 101",
         "AI Act Article 99",
         "AI Act Recital 31"
-      ]
+      ],
+      "citation_check": "label"
     },
     {
       "id": "q04",
@@ -221,7 +227,8 @@
       "evidence_labels": [
         "AI Act Article 26",
         "Omnibus Recital 6"
-      ]
+      ],
+      "citation_check": "label"
     },
     {
       "id": "q05",
@@ -271,7 +278,8 @@
         "Omnibus Art. 1(1) \u2192 Article 1",
         "Omnibus Recital 38",
         "Omnibus Recital 6"
-      ]
+      ],
+      "citation_check": "label"
     },
     {
       "id": "q06",
@@ -320,7 +328,8 @@
         "AI Act Recital 50",
         "Omnibus Recital 20",
         "Omnibus Recital 42"
-      ]
+      ],
+      "citation_check": "label"
     },
     {
       "id": "q07",
@@ -368,7 +377,8 @@
         "Omnibus Art. 1(5) \u2192 Article 4",
         "Omnibus Recital 39",
         "Omnibus Recital 8"
-      ]
+      ],
+      "citation_check": "label"
     },
     {
       "id": "q08",
@@ -415,7 +425,8 @@
         "AI Act Article 54",
         "AI Act Recital 106",
         "AI Act Recital 97"
-      ]
+      ],
+      "citation_check": "label"
     },
     {
       "id": "q09",
@@ -459,7 +470,8 @@
       ],
       "evidence_labels": [
         "AI Act Article 50"
-      ]
+      ],
+      "citation_check": "label"
     },
     {
       "id": "q10",
@@ -506,7 +518,8 @@
         "AI Act Annex III(5)",
         "AI Act Recital 58",
         "AI Act Recital 59"
-      ]
+      ],
+      "citation_check": "label"
     },
     {
       "id": "q11",
@@ -555,7 +568,8 @@
         "Omnibus Art. 1(7) \u2192 Article 5",
         "Omnibus Recital 12",
         "Omnibus Recital 14"
-      ]
+      ],
+      "citation_check": "label"
     },
     {
       "id": "q12",
@@ -607,7 +621,8 @@
         "AI Act Article 14",
         "AI Act Article 26",
         "AI Act Recital 66"
-      ]
+      ],
+      "citation_check": "label"
     },
     {
       "id": "q13",
@@ -653,7 +668,8 @@
       "evidence_labels": [
         "AI Act Article 27",
         "AI Act Recital 96"
-      ]
+      ],
+      "citation_check": "label"
     },
     {
       "id": "q14",
@@ -703,7 +719,8 @@
         "AI Act Article 50",
         "AI Act Recital 136",
         "Omnibus Recital 38"
-      ]
+      ],
+      "citation_check": "label"
     },
     {
       "id": "q15",
@@ -749,7 +766,8 @@
         "AI Act Article 101",
         "AI Act Article 99",
         "AI Act Recital 169"
-      ]
+      ],
+      "citation_check": "label"
     },
     {
       "id": "q16",
@@ -798,7 +816,8 @@
         "AI Act Article 101",
         "AI Act Article 5",
         "AI Act Article 99"
-      ]
+      ],
+      "citation_check": "label"
     },
     {
       "id": "q17",
@@ -843,7 +862,8 @@
         "AI Act Article 69",
         "AI Act Recital 150",
         "AI Act Recital 162"
-      ]
+      ],
+      "citation_check": "label"
     },
     {
       "id": "q18",
@@ -892,7 +912,8 @@
         "AI Act Recital 104",
         "AI Act Recital 109",
         "AI Act Recital 97"
-      ]
+      ],
+      "citation_check": "label"
     }
   ],
   "meta": {
@@ -927,6 +948,6 @@
     "git_commit": "0940606+dirty",
     "model_digest": "d63f830f28d5",
     "ollama_version": "0.40.21",
-    "rescored_at": "2026-12-08T11:30:15+01:00"
+    "rescored_at": "2026-12-08T15:22:20+01:00"
   }
 }

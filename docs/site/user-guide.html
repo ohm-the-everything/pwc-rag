@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>User guide · EU AI Act assistant</title>
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚖️</text></svg>">
+</head><body>
+<header class="top"><button id="menu" aria-label="Menu">☰</button>
+<a class="brand" href="index.html">⚖️ EU AI Act <span>assistant</span></a>
+<span class="tag">LangGraph · local LLM · docs</span><span class="spacer"></span>
+<span class="meta">built 2026-12-08 15:31</span></header>
+<div class="layout">
+<nav class="side" id="side"><div class="group">Start</div><a href="index.html">Start here</a><div class="group">Use</div><a href="overview.html">Overview & results</a><a href="user-guide.html" class="active">User guide</a><div class="group">Understand</div><a href="technical-spec.html">Technical specification</a><a href="design.html">Design</a><a href="technologies.html">Technologies & trade-offs</a><div class="group">Evidence</div><a href="eval-journal.html">Eval journal</a><a href="loadtest.html">Load test</a><a href="review.html">External review</a></nav>
+<main><article><h1>User guide</h1>
+<p>This guide covers installing, running and using the EU AI Act assistant, and
+reproducing the evaluation and the load test. Four ways to run it:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Mode</th>
+<th>You need</th>
+<th>Best for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>A. Native + Ollama</strong></td>
+<td>macOS/Linux, Ollama, uv</td>
+<td>development, best speed on Apple Silicon</td>
+</tr>
+<tr>
+<td><strong>B. Docker Compose + host Ollama</strong></td>
+<td>Docker (Colima or Docker Desktop), Ollama on the host</td>
+<td>reviewers on macOS</td>
+</tr>
+<tr>
+<td><strong>C. Docker Compose, dummy LLM</strong></td>
+<td>Docker only</td>
+<td>trying the UI and graph with no model</td>
+</tr>
+<tr>
+<td><strong>D. Docker Compose, Ollama in a container</strong></td>
+<td>Docker, about 8 GB free RAM</td>
+<td>Linux hosts (CPU, or GPU with extra config)</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2 id="0-the-system-in-two-minutes">0. The system in two minutes <a class="header-anchor" href="#0-the-system-in-two-minutes">#</a></h2>
+<p>Think of the assistant as a <strong>small legal research team</strong> that answers one question at a
+time:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Team member</th>
+<th>Node</th>
+<th>What it does</th>
+<th>Uses the LLM?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Receptionist</td>
+<td><strong>guard</strong></td>
+<td>turns away questions that are not about EU AI regulation</td>
+<td>yes, one short call</td>
+</tr>
+<tr>
+<td>Team lead</td>
+<td><strong>planner</strong></td>
+<td>splits the question into 1–4 subtasks: searches, a fine calculation, a deadline lookup</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Researchers</td>
+<td><strong>RAG subgraph</strong> (one per search, in parallel)</td>
+<td>find the legal text: hybrid search → rerank → attach Omnibus amendments → keep the relevant passages → rewrite the query once if too little was found</td>
+<td>only to rewrite</td>
+</tr>
+<tr>
+<td>Calculators</td>
+<td><strong>fine / deadline tools</strong></td>
+<td>exact legal arithmetic and dates, written as code and unit-tested</td>
+<td>no</td>
+</tr>
+<tr>
+<td>Writer</td>
+<td><strong>synthesizer</strong></td>
+<td>writes the answer using only the evidence, with a citation for every statement</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Fact-checker</td>
+<td><strong>verifier</strong></td>
+<td>checks citations, figures and claims; can send the work back <strong>once</strong> (to the lead for more evidence, or to the writer for a fix)</td>
+<td>yes, plus code checks</td>
+</tr>
+</tbody>
+</table></div>
+<p>Three ideas explain most of its behaviour:</p>
+<ol>
+<li><strong>The model decides, code calculates.</strong> The LLM chooses <em>what</em> to look up and <em>which</em>
+tool to call; fines and dates come from code, so they are exact.</li>
+<li><strong>Nothing without a source.</strong> The answer may only use the retrieved passages and tool
+outputs, and the verifier rejects citations that were not in that evidence.</li>
+<li><strong>Bounded effort.</strong> One query rewrite per search and one revision per answer. An
+answer that still is not verified goes out with a ⚠️ note, instead of the system
+looping.</li>
+</ol>
+<p>The amended law is handled by <strong>linking</strong>: when a search finds an AI Act provision, the
+Digital Omnibus points that amend it come with it (and vice versa), so the writer always
+sees the change next to the original text.</p>
+<h2 id="1-prerequisites">1. Prerequisites <a class="header-anchor" href="#1-prerequisites">#</a></h2>
+<ul>
+<li>About 13 GB of free disk: 7.6 GB for the model, 2.5 GB for the Docker image, plus caches.</li>
+<li>16 GB of RAM recommended for the 9B model. Use <code>OLLAMA_MODEL=qwen3.5:4b</code> on 8 GB
+machines.</li>
+<li>macOS (Apple Silicon) or Linux. On macOS, Homebrew:</li>
+</ul>
+<pre><code class="language-bash">brew install uv ollama            # A and B
+brew install colima docker docker-compose docker-buildx   # B, C, D (or use Docker Desktop)
+</code></pre>
+<p>Docker CLI plugins from Homebrew must be registered once. If <code>~/.docker/config.json</code>
+does not exist yet:</p>
+<pre><code class="language-bash">mkdir -p ~/.docker &amp;&amp; [ -f ~/.docker/config.json ] || \
+  echo '{&quot;cliPluginsExtraDirs&quot;:[&quot;/opt/homebrew/lib/docker/cli-plugins&quot;]}' &gt; ~/.docker/config.json
+colima start --cpu 4 --memory 4 --disk 30
+</code></pre>
+<p>If the file already exists, add the <code>&quot;cliPluginsExtraDirs&quot;</code> key to it by hand instead
+of overwriting it. <code>docker compose version</code> should then work.</p>
+<h2 id="2-get-the-model-modes-a-and-b">2. Get the model (modes A and B) <a class="header-anchor" href="#2-get-the-model-modes-a-and-b">#</a></h2>
+<pre><code class="language-bash">brew services start ollama        # or: ollama serve
+ollama pull qwen3.5:9b            # 7.6 GB, one-off
+curl -s localhost:11434/api/version
+</code></pre>
+<h2 id="3-mode-a-run-natively">3. Mode A: run natively <a class="header-anchor" href="#3-mode-a-run-natively">#</a></h2>
+<pre><code class="language-bash">cd pwc-rag                                    # the unpacked / cloned repository
+uv sync --all-extras                          # Python 3.12 env from uv.lock
+uv run python -m aiact.ingest.build_index     # ~35 s; downloads ~200 MB of ONNX models once into data/models
+uv run uvicorn aiact.api.server:app --port 8000      # terminal 1
+uv run streamlit run ui/app.py                       # terminal 2 → http://localhost:8501
+</code></pre>
+<ul>
+<li>The API warms up the retrieval models and the LLM at startup (a few seconds, plus the
+model load on the first start).</li>
+<li><code>/health</code> reports the model and whether its warm-up succeeded, the number of indexed
+chunks and the grading mode. It returns <strong>503</strong> while the index is missing or
+unreadable.</li>
+<li>Natively, the vector store is <strong>embedded Qdrant</strong> in <code>data/qdrant</code>. Only one process
+can open it at a time: stop the API before running the eval (§7), or set <code>QDRANT_URL</code>
+to a Qdrant server.</li>
+</ul>
+<h2 id="4-modes-b-c-d-docker-compose">4. Modes B, C, D: Docker Compose <a class="header-anchor" href="#4-modes-b-c-d-docker-compose">#</a></h2>
+<pre><code class="language-bash"># B: host Ollama (default). Ollama must be running on the host with the model pulled (§2).
+docker compose up --build
+
+# C: no model at all
+LLM_BACKEND=dummy docker compose up --build
+
+# D: Ollama in a container (CPU only, slow; ~8 GB RAM for the 9B model)
+docker compose --profile ollama up -d ollama                 # 1. start only Ollama
+docker compose exec ollama ollama pull qwen3.5:9b            # 2. pull the model (7.6 GB, once)
+OLLAMA_BASE_URL=http://ollama:11434 docker compose --profile ollama up --build   # 3. the rest
+</code></pre>
+<p>Do not put <code>OLLAMA_BASE_URL=http://localhost:11434</code> in a <code>.env</code> file used by Compose:
+inside a container, &quot;localhost&quot; is the container itself.</p>
+<p>Start-up order is enforced by health checks: <code>qdrant</code> → <code>indexer</code> (builds the index;
+skipped when the live index was built from the same texts and models) → <code>api</code> (healthy
+when <code>/health</code> returns 200) → <code>ui</code>. All ports are published on 127.0.0.1 only.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>URL</th>
+<th>What</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>http://localhost:8501</td>
+<td>Streamlit UI</td>
+</tr>
+<tr>
+<td>http://localhost:8000/health</td>
+<td>API health</td>
+</tr>
+<tr>
+<td>http://localhost:8000/docs</td>
+<td>OpenAPI docs</td>
+</tr>
+<tr>
+<td>http://localhost:6333/dashboard</td>
+<td>Qdrant dashboard</td>
+</tr>
+</tbody>
+</table></div>
+<p>Stop with <code>docker compose down</code>. Add <code>-v</code> to also delete the index volume.</p>
+<h2 id="5-using-the-ui">5. Using the UI <a class="header-anchor" href="#5-using-the-ui">#</a></h2>
+<p>Open http://localhost:8501. The sidebar shows the API status (model, index, grading mode)
+and four pages.</p>
+<h3 id="51-ask-">5.1 Ask 💬 <a class="header-anchor" href="#51-ask-">#</a></h3>
+<ol>
+<li>
+<p><strong>Ask:</strong> type a question, or click one of the examples in the sidebar, then press <strong>Ask</strong>.</p>
+</li>
+<li>
+<p><strong>Watch the agent:</strong> the status panel streams each step as it finishes:</p>
+<ul>
+<li>🛡️ <strong>guard:</strong> in scope or not</li>
+<li>🧭 <strong>planner:</strong> the subtasks it chose, e.g. one search, one deadline, one fine</li>
+<li>⚙️ <strong>run_subtask:</strong> which tool each subtask used</li>
+<li>↳ 🔎📊🔗✅✏️ <strong>RAG steps:</strong> the search query, the reranked provisions with scores,
+the Omnibus amendments linked in, the relevance decision, and any rewrite. Searches
+run in parallel, so their steps interleave; each line is tagged <code>[search n]</code> with
+the search it belongs to.</li>
+<li>📝 <strong>synthesizer</strong> and 🔍 <strong>verifier:</strong> the verdict (accept / repair / replan / give_up)</li>
+</ul>
+<p>Each line shows its duration, the number of LLM calls and the output tokens.</p>
+</li>
+<li>
+<p><strong>Answer:</strong> every legal statement carries a citation such as <code>[AI Act Annex III(4)]</code> or
+<code>[Omnibus Art. 1(40) → Article 113]</code>. Amounts and dates are cited as
+<code>[fine_calculator]</code> / <code>[deadline_calculator]</code>. If the verifier could not confirm
+something, the answer ends with a ⚠️ note listing what.</p>
+</li>
+<li>
+<p><strong>Plan:</strong> a table of the subtasks and their arguments.</p>
+</li>
+<li>
+<p><strong>Subtask results:</strong> expand a subtask to see the passages the answer was built from
+(with rerank scores; 🔗 marks linked amendments, ⚠️ weak evidence) or the tool's
+full output, including its legal basis.</p>
+</li>
+<li>
+<p><strong>Where the time went:</strong> time, LLM calls and tokens per node.</p>
+</li>
+</ol>
+<h3 id="52-test-bench-">5.2 Test bench 🧪 <a class="header-anchor" href="#52-test-bench-">#</a></h3>
+<p>For structured user testing.</p>
+<ol>
+<li>
+<p><strong>Choose a scenario set:</strong></p>
+<ul>
+<li><em>Exploratory scenarios</em> (<code>ui/scenarios.yaml</code>, 12): typical user questions, each with
+a note on <strong>what to look for</strong>.</li>
+<li><em>Development set</em> (<code>eval/questions.yaml</code>, 18): the gold-labelled evaluation
+questions.</li>
+</ul>
+</li>
+<li>
+<p><strong>Filter by category</strong> (lookup, fine, deadline, multi-part, missing facts, out of
+scope). The table shows each scenario's last result and your verdict.</p>
+</li>
+<li>
+<p><strong>Run one scenario.</strong> The answer is checked automatically. A scenario <strong>passes</strong> only
+if every check in this table passes:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>check</th>
+<th>passes when</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>scope decision</td>
+<td>the guard accepted or refused as expected</td>
+</tr>
+<tr>
+<td>substantive answer</td>
+<td>an in-scope answer has at least 15 words</td>
+</tr>
+<tr>
+<td>required facts</td>
+<td>every expected fact appears (dates and amounts in any common format)</td>
+</tr>
+<tr>
+<td>contradictions (rubric)</td>
+<td>no wrong fine-cap pair (e.g. &quot;EUR 35m or 3%&quot;) and no forbidden statement</td>
+</tr>
+<tr>
+<td>tools</td>
+<td>each expected tool call was planned, with exactly the expected arguments (one call per expectation)</td>
+</tr>
+<tr>
+<td>expected provisions cited</td>
+<td>at least one of the expected provisions is cited</td>
+</tr>
+<tr>
+<td>invalid citations</td>
+<td>every citation is in the evidence the writer was shown</td>
+</tr>
+</tbody>
+</table></div>
+<p>Extra tool calls, the verifier's path, latency and LLM calls are shown for
+information only. The checks are keyword-based: they cannot judge reasoning, which is
+what your verdict is for. You can <strong>edit the question</strong> to try a variation; the result
+is then marked &quot;edited&quot;, because the expected values belong to the original question.</p>
+</li>
+<li>
+<p><strong>Give your verdict</strong> (correct / partly correct / wrong, plus a comment) and <strong>Save
+feedback</strong>. Each record is appended to <code>data/feedback/feedback.jsonl</code> (set
+<code>FEEDBACK_PATH</code> to change it). It holds the question, answer, citations, the automatic
+checks, and the configuration revision the answer was produced with (and which
+settings and prompts it changed).</p>
+</li>
+<li>
+<p><strong>Run a batch:</strong> runs every scenario shown as a fresh set (earlier results are not
+counted), then reports how many passed, failed runs included, and offers the results
+as a JSON download.</p>
+</li>
+</ol>
+<p>Scenario dates are evaluated as of the set's <code>as_of</code> date, so results are reproducible.
+To add scenarios, append to <code>ui/scenarios.yaml</code> (the format is described in its header).</p>
+<h3 id="53-configuration-">5.3 Configuration 🛠️ <a class="header-anchor" href="#53-configuration-">#</a></h3>
+<ul>
+<li><strong>System map:</strong> the graph as a diagram; each LLM node shows the prompt it uses.</li>
+<li><strong>Settings:</strong> change agent behaviour while the API runs: grading mode, rerank floor,
+number of candidates and passages, rewrite and revision budgets, maximum subtasks,
+temperature, and output caps. Each has a description and its default; ✱ marks a
+changed value.</li>
+<li><strong>Prompts:</strong> view and edit all eight prompts (guard, planner, replan, grader, rewriter,
+synthesizer, verifier, refusal). For each you see the node that uses it and the
+placeholders it must keep (e.g. <code>{today}</code>), its size in tokens, and a diff against the
+default. Invalid edits (a missing placeholder, an empty prompt) are rejected.
+<strong>Restore this prompt's default</strong> and <strong>Reset everything to defaults</strong> undo changes.</li>
+</ul>
+<p>Changes apply to <strong>every new request on that API</strong> (all users) until reset or restart,
+and are kept in memory only. Each change creates a numbered configuration revision. A
+request uses the revision that was live when it started, from the first node to the
+last, even if someone changes the configuration meanwhile. The answer reports its
+revision, the Test bench shows it, and saved feedback records it. <strong>A typical loop:</strong> change a prompt → re-run
+the same scenarios on the Test bench → compare → keep or reset.</p>
+<p>To make the configuration read-only (e.g. for a shared demo), start the API with
+<code>ALLOW_RUNTIME_CONFIG=false</code>.</p>
+<h3 id="54-docs-">5.4 Docs 📘 <a class="header-anchor" href="#54-docs-">#</a></h3>
+<p>Links to this documentation as a website, served by the API at
+http://localhost:8000/guide/.</p>
+<p><strong>Good questions:</strong> name the system and what you need to know. For example: &quot;We deploy
+an AI system to score creditworthiness. Is it high-risk, from when must we comply, and
+what is our maximum fine at €300m turnover as an SME?&quot;</p>
+<p><strong>What it won't do:</strong> answer questions outside EU AI regulation, give legal advice, or
+compute a fine without a turnover. In that last case it explains the rule instead.</p>
+<h2 id="6-using-the-api-directly">6. Using the API directly <a class="header-anchor" href="#6-using-the-api-directly">#</a></h2>
+<pre><code class="language-bash">curl -sN localhost:8000/chat -H 'content-type: application/json' \
+  -d '{&quot;question&quot;:&quot;When do the Annex III high-risk obligations apply?&quot;,&quot;today&quot;:&quot;2026-12-08&quot;}'
+</code></pre>
+<p>The response is NDJSON: one <code>step</code> event per node, then a <code>final</code> event (see
+<code>docs/TECHNICAL_SPEC.md</code> §7). In Python:</p>
+<pre><code class="language-python">import httpx, json
+with httpx.stream(&quot;POST&quot;, &quot;http://localhost:8000/chat&quot;, json={&quot;question&quot;: &quot;...&quot;}, timeout=600) as r:
+    for line in r.iter_lines():
+        ev = json.loads(line)
+        if ev[&quot;type&quot;] == &quot;final&quot;:
+            print(ev[&quot;answer&quot;])
+</code></pre>
+<p>Configuration endpoints (see §5.3):</p>
+<pre><code class="language-bash">curl -s localhost:8000/config | jq '.settings.grade_mode, .prompts.GUARD.text'
+curl -s -X PUT localhost:8000/config -H 'content-type: application/json' \
+  -d '{&quot;settings&quot;: {&quot;max_revisions&quot;: 0}, &quot;prompts&quot;: {}}'
+curl -s -X POST localhost:8000/config/reset &gt; /dev/null
+</code></pre>
+<p><code>PUT</code> returns 422 with the reason when a change is invalid, and 403 when
+<code>ALLOW_RUNTIME_CONFIG=false</code>. Interactive API docs: http://localhost:8000/docs.</p>
+<h2 id="7-tests-evaluation-load-test">7. Tests, evaluation, load test <a class="header-anchor" href="#7-tests-evaluation-load-test">#</a></h2>
+<pre><code class="language-bash">uv run pytest                                   # 59 tests, about 1 s, no model needed
+uv run ruff check src eval tests ui loadtest
+
+# evaluation (stop the native API first: embedded Qdrant is single-process)
+uv run python eval/run_eval.py retrieval        # retrieval ablation, no LLM, ~1 min
+uv run python eval/run_eval.py agent --tag mine # full agent, 18 questions, ~6 min
+uv run python eval/run_eval.py baseline --tag mine   # single-shot RAG control, ~2 min
+uv run python eval/compare.py agent-mine baseline-mine agent-review-fixes-2
+uv run python eval/run_eval.py rescore eval/results/agent-*.json   # re-score saved answers
+uv run python eval/calibrate_grading.py eval/results/agent-final-llmgrade.json  # needs an LLM-graded run
+
+# load test (API must be running; see docs/LOADTEST.md)
+uv run python loadtest/run_load.py --n 100 --concurrency 4 --tag mytest
+uv run python loadtest/analyze.py mytest
+./loadtest/run_all.sh                           # the full 4-run suite (~2 h, macOS + Homebrew Ollama)
+</code></pre>
+<p>Evaluation answers depend on the as-of date. The question set freezes it at
+<code>2026-12-08</code> (<code>as_of</code> in <code>eval/questions.yaml</code>).</p>
+<h2 id="8-configuration">8. Configuration <a class="header-anchor" href="#8-configuration">#</a></h2>
+<p>Set environment variables, or copy <code>.env.example</code> to <code>.env</code>. The ones you are most
+likely to change:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Default</th>
+<th>When to change</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>LLM_BACKEND</code></td>
+<td><code>ollama</code></td>
+<td><code>dummy</code> to run without a model</td>
+</tr>
+<tr>
+<td><code>OLLAMA_MODEL</code></td>
+<td><code>qwen3.5:9b</code></td>
+<td>smaller machine: <code>qwen3.5:4b</code></td>
+</tr>
+<tr>
+<td><code>OLLAMA_BASE_URL</code></td>
+<td><code>http://localhost:11434</code></td>
+<td>remote or containerised Ollama</td>
+</tr>
+<tr>
+<td><code>QDRANT_URL</code></td>
+<td>unset (embedded)</td>
+<td>use a Qdrant server, e.g. <code>http://localhost:6333</code></td>
+</tr>
+<tr>
+<td><code>GRADE_MODE</code></td>
+<td><code>reranker</code></td>
+<td><code>llm</code> to grade passages with the LLM (slower, scored lower in our eval)</td>
+</tr>
+<tr>
+<td><code>TODAY</code></td>
+<td>system date</td>
+<td>freeze &quot;today&quot; for reproducible deadline answers</td>
+</tr>
+<tr>
+<td><code>ALLOW_RUNTIME_CONFIG</code></td>
+<td><code>true</code></td>
+<td><code>false</code> to make prompts and settings read-only in the UI/API</td>
+</tr>
+<tr>
+<td><code>FEEDBACK_PATH</code></td>
+<td><code>data/feedback/feedback.jsonl</code></td>
+<td>where the Test bench saves tester verdicts</td>
+</tr>
+</tbody>
+</table></div>
+<p>The full list is in <code>docs/TECHNICAL_SPEC.md</code> §8.</p>
+<p>For better throughput under concurrent load, let Ollama serve requests in parallel
+(see <code>docs/LOADTEST.md</code>):</p>
+<pre><code class="language-bash">brew services stop ollama
+OLLAMA_NUM_PARALLEL=2 OLLAMA_FLASH_ATTENTION=1 OLLAMA_KV_CACHE_TYPE=q8_0 ollama serve
+</code></pre>
+<h2 id="9-updating-the-legal-texts">9. Updating the legal texts <a class="header-anchor" href="#9-updating-the-legal-texts">#</a></h2>
+<p><code>data/raw/*.md</code> are Markdown conversions of the EUR-Lex HTML pages (CELEX
+32024R1689, 32026R1744). EUR-Lex blocks plain <code>curl</code> with a bot challenge, so fetch
+the pages in a browser or a scraping service, save them as Markdown under the same
+names, and rebuild:</p>
+<pre><code class="language-bash">uv run python -m aiact.ingest.build_index       # builds aiact_&lt;fingerprint&gt;_&lt;id&gt;, then switches the alias
+uv run pytest tests/test_parse.py               # checks articles, annexes, amendment points, unique ids
+</code></pre>
+<p>The index is versioned by a fingerprint of the texts, chunk payloads and embedding
+models. A rebuild goes into a new collection and switches the <code>aiact</code> alias only when it
+is complete, so a running API never sees a half-built index; afterwards only the
+superseded collection is deleted. <code>--if-missing</code> skips the build when the live index
+already has this fingerprint.</p>
+<p>In Docker, the texts are copied into the image, so rebuild the image after changing
+them: <code>docker compose up --build</code>. The <code>indexer</code> service then sees a new fingerprint
+and rebuilds the index.</p>
+<p>If the law changes, also review <code>src/aiact/tools/fines.py</code> and <code>tools/deadlines.py</code>:
+they encode Art. 99/101/111/113 by hand.</p>
+<h2 id="10-troubleshooting">10. Troubleshooting <a class="header-anchor" href="#10-troubleshooting">#</a></h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>Cause / fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>RuntimeError: Storage folder data/qdrant is already accessed by another instance</code></td>
+<td>embedded Qdrant is single-process. Stop the API (or the other script), or use <code>QDRANT_URL</code>.</td>
+</tr>
+<tr>
+<td><code>/health</code> returns 503, <code>store: error … not found</code></td>
+<td>the index was not built. Run <code>python -m aiact.ingest.build_index</code>.</td>
+</tr>
+<tr>
+<td><code>/health</code> shows <code>llm_status: warm-up failed</code></td>
+<td>the API started but could not reach the model; requests will fail until Ollama is up.</td>
+</tr>
+<tr>
+<td>API logs <code>LLM warm-up failed</code> / chat returns <code>ConnectError</code></td>
+<td>Ollama is not running, or the wrong <code>OLLAMA_BASE_URL</code> is set. In Docker on macOS use <code>http://host.docker.internal:11434</code> (default in Compose).</td>
+</tr>
+<tr>
+<td><code>model &quot;qwen3.5:9b&quot; not found</code></td>
+<td><code>ollama pull qwen3.5:9b</code></td>
+</tr>
+<tr>
+<td>First answer is slow (~10 s extra)</td>
+<td>model load. The API warms it up at start; <code>keep_alive</code> is 30 min.</td>
+</tr>
+<tr>
+<td>Answers take 30–60 s</td>
+<td>a corrective loop ran (repair/replan/rewrite). Check the verifier line in the UI. Long multi-part questions cost more decode tokens.</td>
+</tr>
+<tr>
+<td>Very slow / swapping on 16 GB</td>
+<td>Docker VM (4 GB) + 9B model + browser. Stop Colima when running natively, or use <code>qwen3.5:4b</code>.</td>
+</tr>
+<tr>
+<td><code>docker compose</code> says <code>unknown command</code></td>
+<td>Homebrew plugins are not registered; see §1.</td>
+</tr>
+<tr>
+<td>UI says &quot;API not reachable&quot;</td>
+<td>the API is still starting (indexer first), or <code>API_URL</code> is wrong.</td>
+</tr>
+</tbody>
+</table></div>
+<div class="pager"><a class="prev" href="overview.html"><small>← Previous</small>Overview & results</a><a class="next" href="technical-spec.html"><small>Next →</small>Technical specification</a></div></article></main>
+<aside class="toc"><div class="title">On this page</div><a class="h2" href="#0-the-system-in-two-minutes">0. The system in two minutes #</a><a class="h2" href="#1-prerequisites">1. Prerequisites #</a><a class="h2" href="#2-get-the-model-modes-a-and-b">2. Get the model (modes A and B) #</a><a class="h2" href="#3-mode-a-run-natively">3. Mode A: run natively #</a><a class="h2" href="#4-modes-b-c-d-docker-compose">4. Modes B, C, D: Docker Compose #</a><a class="h2" href="#5-using-the-ui">5. Using the UI #</a><a class="h3" href="#51-ask-">5.1 Ask 💬 #</a><a class="h3" href="#52-test-bench-">5.2 Test bench 🧪 #</a><a class="h3" href="#53-configuration-">5.3 Configuration 🛠️ #</a><a class="h3" href="#54-docs-">5.4 Docs 📘 #</a><a class="h2" href="#6-using-the-api-directly">6. Using the API directly #</a><a class="h2" href="#7-tests-evaluation-load-test">7. Tests, evaluation, load test #</a><a class="h2" href="#8-configuration">8. Configuration #</a><a class="h2" href="#9-updating-the-legal-texts">9. Updating the legal texts #</a><a class="h2" href="#10-troubleshooting">10. Troubleshooting #</a></aside>
+</div>
+<script>document.getElementById('menu').onclick=()=>document.getElementById('side').classList.toggle('open');</script>
+</body></html>

@@ -106,7 +106,7 @@ Every chunk carries `source`, `doc_type`, `article`, `title`, `chapter`, `citati
 
 ## 4. Model choice
 
-`qwen3.5:9b` (Q4, 6.6 GB) on Ollama, on an Apple M6 / 16 GB Mac mini, run outside
+`qwen3.5:9b` (4-bit, 7.6 GB) on Ollama, on an Apple M6 / 16 GB Mac mini, run outside
 Docker, since Docker on macOS has no GPU access. Reasons: reliable JSON-schema
 output at 9B; thinking disabled for latency. Trade-off vs 4B: about 2× slower, but
 better planning and grading. Every LLM call uses JSON-schema structured output,
@@ -171,4 +171,12 @@ Codex (codex-cli 0.174, read-only sandbox). Its findings, and what we did:
   repair), not one.
 * The RAG subgraph order is `retrieve → rerank → link_amendments → grade`, and grading
   defaults to the cross-encoder threshold (`GRADE_MODE=reranker`), not an LLM call.
-* The eval set has 18 questions (16 in scope + 2 out of scope), not 16.
+* The eval set has 18 questions (16 in scope + 2 out of scope), not 16, scored with
+  rubric v2 (contradiction checks) after the final review.
+* After the final review ([REVIEW.md](REVIEW.md)):
+  * The verifier gained deterministic checks (fine-cap pairs, paragraph-level
+    citations, whole-token amount/date matching).
+  * Evidence chunks are passed whole, and all chunks of a linked amendment point are
+    retrieved (the synthesizer gets up to 4 linked passages per search).
+  * Annex chunks carry their section.
+  * The index is versioned by a fingerprint behind an alias.

@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Design · EU AI Act assistant</title>
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚖️</text></svg>">
+</head><body>
+<header class="top"><button id="menu" aria-label="Menu">☰</button>
+<a class="brand" href="index.html">⚖️ EU AI Act <span>assistant</span></a>
+<span class="tag">LangGraph · local LLM · docs</span><span class="spacer"></span>
+<span class="meta">built 2026-12-08 15:31</span></header>
+<div class="layout">
+<nav class="side" id="side"><div class="group">Start</div><a href="index.html">Start here</a><div class="group">Use</div><a href="overview.html">Overview & results</a><a href="user-guide.html">User guide</a><div class="group">Understand</div><a href="technical-spec.html">Technical specification</a><a href="design.html" class="active">Design</a><a href="technologies.html">Technologies & trade-offs</a><div class="group">Evidence</div><a href="eval-journal.html">Eval journal</a><a href="loadtest.html">Load test</a><a href="review.html">External review</a></nav>
+<main><article><h1>Design: EU AI Act agentic RAG assistant</h1>
+<p>Status: approved 2026-12-08 09:45 (architecture &quot;plan, then execute&quot;). This is the
+<strong>original design note</strong>, written before implementation. Where the implementation
+diverged, §8 says so. The current behaviour is specified in
+<a href="technical-spec.html">TECHNICAL_SPEC.md</a>.</p>
+<h2 id="1-problem">1. Problem <a class="header-anchor" href="#1-problem">#</a></h2>
+<p>Companies that build or deploy AI in the EU must work out, per system, which AI Act
+obligations apply, from when, and what non-compliance costs. Since 27 July 2026 the
+answer also depends on the <strong>Digital Omnibus on AI (Reg. 2026/1744)</strong>, which rewrote
+parts of the AI Act (Reg. 2024/1689) — most visibly it moved the high-risk deadlines
+(Annex III → 2 Dec 2027, Annex I → 2 Aug 2028) and added SMC fine caps.</p>
+<p>A typical question mixes three kinds of work:</p>
+<blockquote>
+<p>&quot;We sell a CV-screening tool. Is it high-risk, from when must we comply,
+and what is our maximum fine at €2bn turnover?&quot;</p>
+</blockquote>
+<ul>
+<li>legal lookup (Art. 6, Annex III point 4),</li>
+<li>a date computation that must reconcile the original Act with the Omnibus,</li>
+<li>an arithmetic rule (&quot;€15M or 3 %, whichever is higher; lower for SMEs/SMCs&quot;).</li>
+</ul>
+<p>Single-shot RAG fails here: one retrieval cannot cover three sub-questions, a 9B model
+is bad at arithmetic, and the amended text lives in a <em>different</em> document from the
+article it amends. That is why the solution is agentic: decompose, route each part to
+the right tool, then verify that the answer is grounded.</p>
+<h2 id="2-architecture">2. Architecture <a class="header-anchor" href="#2-architecture">#</a></h2>
+<pre><code>                 ┌──────────┐ out of scope ┌────────┐
+ question ──▶    │  guard   │─────────────▶│ refuse │──▶ END
+                 └────┬─────┘              └────────┘
+                      ▼ in scope
+                 ┌──────────┐◀──────────────── replan (max 1)
+                 │ planner  │                      │
+                 └────┬─────┘                      │
+          Send() fan-out, one per subtask          │
+     ┌────────────────┼────────────────┐           │
+     ▼                ▼                ▼           │
+ run_subtask      run_subtask      run_subtask     │
+ (search → RAG    (fine_calculator) (deadline_calculator)
+  subgraph)                                        │
+     └────────────────┼────────────────┘           │
+                      ▼                            │
+                 ┌────────────┐                    │
+                 │ synthesizer│                    │
+                 └────┬───────┘                    │
+                      ▼                            │
+                 ┌────────────┐  unsupported claims│
+                 │  verifier  │────────────────────┘
+                 └────┬───────┘
+                      ▼ grounded (or retry budget spent → answer with caveat)
+                     END
+</code></pre>
+<p>Main graph nodes (6): <code>guard</code>, <code>refuse</code>, <code>planner</code>, <code>run_subtask</code>, <code>synthesizer</code>,
+<code>verifier</code>.</p>
+<ul>
+<li><strong>Autonomous decisions:</strong> guard routing, planner choosing tools and arguments, the
+verifier's replan loop, the RAG subgraph's retry loop.</li>
+<li><strong>Decomposition:</strong> the planner emits 1–4 typed subtasks; LangGraph <code>Send</code> runs them
+in parallel, each as an independent unit of work.</li>
+<li><strong>State:</strong> a typed <code>AgentState</code>; subtask results and per-node trace events are merged
+with <code>operator.add</code> reducers, so the UI and the load test can read every
+intermediate result and timing.</li>
+</ul>
+<h3 id="rag-subgraph-separate-compiled-stategraph-called-from-run_subtask">RAG subgraph (separate compiled <code>StateGraph</code>, called from <code>run_subtask</code>) <a class="header-anchor" href="#rag-subgraph-separate-compiled-stategraph-called-from-run_subtask">#</a></h3>
+<p><code>retrieve → rerank → grade ─(weak &amp; retries left)→ rewrite → retrieve</code>
+<code>                         └(good)→ link_amendments → END</code></p>
+<ul>
+<li><strong>retrieve:</strong> hybrid search in Qdrant — dense <code>BAAI/bge-small-en-v1.5</code> + sparse BM25,
+fused with RRF (Qdrant Query API).</li>
+<li><strong>rerank:</strong> cross-encoder <code>ms-marco-MiniLM-L-6-v2</code>, keep top 5.</li>
+<li><strong>grade:</strong> one LLM call grades all 5 passages (relevant / not); if fewer than 2 are
+relevant and no retry has happened, <strong>rewrite</strong> the query and loop once.</li>
+<li><strong>link_amendments:</strong> deterministic: for every AI Act article retrieved, attach the
+Omnibus amendment that changes it (metadata join on <code>amends</code>). This is what makes
+answers reflect the law <em>as amended</em> rather than the 2024 text.</li>
+</ul>
+<h3 id="tools">Tools <a class="header-anchor" href="#tools">#</a></h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>Kind</th>
+<th>Why not let the LLM do it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>search_ai_act</code></td>
+<td>retrieval (RAG subgraph)</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>fine_calculator</code></td>
+<td>deterministic, Art. 99 / 101 + Omnibus Art. 99(6a)</td>
+<td>&quot;whichever is higher/lower&quot; and SME vs SMC rules are easy for a 9B model to get wrong</td>
+</tr>
+<tr>
+<td><code>deadline_calculator</code></td>
+<td>deterministic, Art. 113 / 111 as amended</td>
+<td>dates changed in 2026; the model's training data predates that</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="3-data-and-ingestion">3. Data and ingestion <a class="header-anchor" href="#3-data-and-ingestion">#</a></h2>
+<p>Sources: official EUR-Lex HTML of Reg. 2024/1689 and Reg. 2026/1744 (fetched once,
+stored as Markdown in <code>data/raw/</code>, so builds are offline and reproducible).</p>
+<p>Structure-aware chunking, not fixed windows:</p>
+<ul>
+<li>AI Act <strong>articles</strong> → one chunk per article, long articles split on numbered
+paragraphs (≈1,500 chars max), each chunk prefixed with <code>Article N — Title</code>.</li>
+<li><strong>Annexes</strong> → split on top-level points.</li>
+<li><strong>Recitals</strong> → one chunk each (interpretive context, <code>doc_type=recital</code>).</li>
+<li>Omnibus <strong>amendment points</strong> → one chunk each, with <code>amends=&quot;Article N&quot;</code> metadata.</li>
+</ul>
+<p>Every chunk carries <code>source</code>, <code>doc_type</code>, <code>article</code>, <code>title</code>, <code>chapter</code>, <code>citation</code>.</p>
+<h2 id="4-model-choice">4. Model choice <a class="header-anchor" href="#4-model-choice">#</a></h2>
+<p><code>qwen3.5:9b</code> (4-bit, 7.6 GB) on Ollama, on an Apple M6 / 16 GB Mac mini, run outside
+Docker, since Docker on macOS has no GPU access. Reasons: reliable JSON-schema
+output at 9B; thinking disabled for latency. Trade-off vs 4B: about 2× slower, but
+better planning and grading. Every LLM call uses JSON-schema structured output,
+except the synthesizer's.</p>
+<p><code>LLM_BACKEND=dummy</code> swaps in a deterministic rule-based LLM so the whole stack, the
+tests and CI run without a model.</p>
+<h2 id="5-runtime">5. Runtime <a class="header-anchor" href="#5-runtime">#</a></h2>
+<ul>
+<li><code>api</code> — FastAPI, <code>POST /chat</code> streams NDJSON node events (<code>graph.astream</code>), <code>/health</code>.</li>
+<li><code>ui</code> — Streamlit; shows the plan, each subtask, retrieved passages with scores,
+tool outputs, verifier verdict and per-node timings.</li>
+<li><code>qdrant</code> — vector DB.</li>
+<li><code>ollama</code> — on the host by default (<code>OLLAMA_BASE_URL</code>); an optional compose profile
+runs Ollama in a container (CPU) for machines without a host install.</li>
+</ul>
+<h2 id="6-evaluation">6. Evaluation <a class="header-anchor" href="#6-evaluation">#</a></h2>
+<p><code>eval/questions.yaml</code>: 16 questions — single-article lookups, multi-part questions,
+Omnibus-sensitive dates, fine computations (SME/SMC), and out-of-scope traps. Each
+has gold labels: expected articles, expected tools, required facts, must-refuse.</p>
+<p>Metrics:</p>
+<ul>
+<li><strong>Node level:</strong> guard accuracy; planner tool-selection precision/recall; retrieval
+article recall@5 and MRR, comparing dense, hybrid and hybrid+rerank (ablation).</li>
+<li><strong>End-to-end:</strong> required-fact coverage (string/number match), citation validity
+(cited articles ⊆ retrieved evidence), tool-answer exactness for fines/dates,
+and verifier pass rate.</li>
+</ul>
+<h2 id="7-load-test">7. Load test <a class="header-anchor" href="#7-load-test">#</a></h2>
+<p><code>loadtest/run_load.py</code>: 100 queries sampled from a template pool, issued against the
+API at concurrency 1, 2 and 4. Collected: end-to-end p50/p95/p99, throughput, and
+per-node / per-LLM-call timings (Ollama <code>prompt_eval_duration</code>, <code>eval_duration</code>,
+queueing), so the bottleneck is measured, not guessed. Expected: LLM decode
+dominates, and the queue at Ollama dominates under concurrency. Optimisations will
+be measured, e.g. <code>OLLAMA_NUM_PARALLEL</code>, merging grade into rerank, caching.</p>
+<h2 id="8-design-review-codex-2026-12-08-0955-and-dispositions">8. Design review (Codex, 2026-12-08 ~09:55) and dispositions <a class="header-anchor" href="#8-design-review-codex-2026-12-08-0955-and-dispositions">#</a></h2>
+<p>After the first modules were written, the design and code were reviewed by OpenAI
+Codex (codex-cli 0.174, read-only sandbox). Its findings, and what we did:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>Finding (summary)</th>
+<th>Disposition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>M1</td>
+<td>The flagship question lacks facts (company size, violation tier); don't guess</td>
+<td><strong>Partly adopted.</strong> The planner fills tool arguments only from stated facts; a fine without a turnover becomes a search (eval q16). Tool outputs name the assumed size (&quot;for a large undertaking&quot;). We do not ask clarifying questions: one-shot API.</td>
+</tr>
+<tr>
+<td>M2</td>
+<td>Calculator errors: GPAI explanation cited Art. 99(7); missing Art. 25(2)/(4); non-finite input; application dates vs legacy deadlines; <code>reference_date</code> semantics</td>
+<td><strong>Adopted.</strong> Art. 101 wording, <code>allow_inf_nan=False</code>, the 25(2)/(4) tier note, a <code>note</code> field for legacy rules (Art. 111(1)–(4)), <code>reference_date</code> documented as countdown-only.</td>
+</tr>
+<tr>
+<td>M3</td>
+<td>Fan-out/retry semantics: narrow typed worker input, stable ids, don't let completion order leak, retry only what failed, RAG subgraph with its own I/O schema</td>
+<td><strong>Adopted.</strong> <code>SubtaskState</code> payload for <code>Send</code>; ids are stable and results re-sorted before synthesis; replan drops already-executed subtasks; <code>RagInput</code>/<code>RagOutput</code> schemas; namespaced subgraph streaming to the UI.</td>
+</tr>
+<tr>
+<td>M4</td>
+<td>The verifier must check claims, not only citation presence; distinguish missing evidence from wording</td>
+<td><strong>Adopted.</strong> Code checks (valid labels, tool amounts/dates stated) plus an LLM claim check. <code>replan</code> (missing evidence) vs <code>repair</code> (unsupported wording); on budget exhaustion the unverified claims are listed explicitly.</td>
+</tr>
+<tr>
+<td>M5</td>
+<td>Resolve amendments <em>before</em> grading; exact lookup for named articles; dedupe; the 50-hit scroll limit</td>
+<td><strong>Adopted.</strong> <code>link_amendments</code> runs before <code>grade</code> (later bidirectional); <code>by_refs</code> exact lookup; one chunk per amendment point; limit 200.</td>
+</tr>
+<tr>
+<td>M6</td>
+<td>Prove a clean Docker run, including the container → host Ollama URL</td>
+<td><strong>Adopted.</strong> <code>host.docker.internal</code> verified under Colima; Compose with health-checked ordering; dummy mode tested end to end.</td>
+</tr>
+<tr>
+<td>S1</td>
+<td>Provision-level chunks (Annex III point 4 merged with point 3); include titles in reranker input</td>
+<td><strong>Adopted.</strong> Annex chunks per top-level point (<code>Annex III(4)</code>); reranker input = citation + title + text; parser unit tests.</td>
+</tr>
+<tr>
+<td>S2</td>
+<td>Concurrency: embedded Qdrant lock, build into a fresh collection, wait for upload</td>
+<td><strong>Mostly adopted.</strong> Server Qdrant in Compose; embedded mode documented as single-process; <code>wait=True</code>. Building into a fresh collection and then swapping is not done (the indexer is a one-shot step before the API starts).</td>
+</tr>
+<tr>
+<td>S3</td>
+<td>Eval: freeze the as-of date, provision-level gold, per-question failures, single-shot baseline, identical budgets in ablations</td>
+<td><strong>Adopted.</strong> All of it (see EVAL_JOURNAL.md).</td>
+</tr>
+<tr>
+<td>S4</td>
+<td>Load test: concurrency 1/2/4, cold vs warm, first-progress latency, error rates, by route and retry count</td>
+<td><strong>Mostly adopted.</strong> c=1 and c=4, warm (the API warms up at start), first-step latency, per-category and per-subtask breakdowns, retry/revision rates. c=2 dropped for time.</td>
+</tr>
+<tr>
+<td>S5</td>
+<td>Cut 9B calls before tuning parallelism; cap output tokens; measure 4B rather than claim</td>
+<td><strong>Adopted.</strong> Token diet and reranker grading (−37% output tokens, 6.2 → 4.7 calls); the 4B claim is labelled unmeasured.</td>
+</tr>
+<tr>
+<td>N1/N2</td>
+<td>Compose after the Dockerfile works; open-loop arrival-rate test</td>
+<td>Compose done; open-loop test not done (closed-loop only, stated as such).</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="where-the-implementation-diverged-from-27-above">Where the implementation diverged from §2–§7 above <a class="header-anchor" href="#where-the-implementation-diverged-from-27-above">#</a></h3>
+<ul>
+<li>The main graph's routing after the verifier has <strong>two</strong> corrective paths (replan,
+repair), not one.</li>
+<li>The RAG subgraph order is <code>retrieve → rerank → link_amendments → grade</code>, and grading
+defaults to the cross-encoder threshold (<code>GRADE_MODE=reranker</code>), not an LLM call.</li>
+<li>The eval set has 18 questions (16 in scope + 2 out of scope), not 16, scored with
+rubric v2 (contradiction checks) after the final review.</li>
+<li>After the final review (<a href="review.html">REVIEW.md</a>):
+<ul>
+<li>The verifier gained deterministic checks (fine-cap pairs, paragraph-level
+citations, whole-token amount/date matching).</li>
+<li>Evidence chunks are passed whole, and all chunks of a linked amendment point are
+retrieved (the synthesizer gets up to 4 linked passages per search).</li>
+<li>Annex chunks carry their section.</li>
+<li>The index is versioned by a fingerprint behind an alias.</li>
+</ul>
+</li>
+</ul>
+<div class="pager"><a class="prev" href="technical-spec.html"><small>← Previous</small>Technical specification</a><a class="next" href="technologies.html"><small>Next →</small>Technologies & trade-offs</a></div></article></main>
+<aside class="toc"><div class="title">On this page</div><a class="h2" href="#1-problem">1. Problem #</a><a class="h2" href="#2-architecture">2. Architecture #</a><a class="h3" href="#rag-subgraph-separate-compiled-stategraph-called-from-run_subtask">RAG subgraph (separate compiled StateGraph, called from run_subtask) #</a><a class="h3" href="#tools">Tools #</a><a class="h2" href="#3-data-and-ingestion">3. Data and ingestion #</a><a class="h2" href="#4-model-choice">4. Model choice #</a><a class="h2" href="#5-runtime">5. Runtime #</a><a class="h2" href="#6-evaluation">6. Evaluation #</a><a class="h2" href="#7-load-test">7. Load test #</a><a class="h2" href="#8-design-review-codex-2026-12-08-0955-and-dispositions">8. Design review (Codex, 2026-12-08 ~09:55) and dispositions #</a><a class="h3" href="#where-the-implementation-diverged-from-27-above">Where the implementation diverged from §2–§7 above #</a></aside>
+</div>
+<script>document.getElementById('menu').onclick=()=>document.getElementById('side').classList.toggle('open');</script>
+</body></html>

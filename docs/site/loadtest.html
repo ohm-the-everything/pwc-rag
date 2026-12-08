@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Load test · EU AI Act assistant</title>
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚖️</text></svg>">
+</head><body>
+<header class="top"><button id="menu" aria-label="Menu">☰</button>
+<a class="brand" href="index.html">⚖️ EU AI Act <span>assistant</span></a>
+<span class="tag">LangGraph · local LLM · docs</span><span class="spacer"></span>
+<span class="meta">built 2026-12-08 15:31</span></header>
+<div class="layout">
+<nav class="side" id="side"><div class="group">Start</div><a href="index.html">Start here</a><div class="group">Use</div><a href="overview.html">Overview & results</a><a href="user-guide.html">User guide</a><div class="group">Understand</div><a href="technical-spec.html">Technical specification</a><a href="design.html">Design</a><a href="technologies.html">Technologies & trade-offs</a><div class="group">Evidence</div><a href="eval-journal.html">Eval journal</a><a href="loadtest.html" class="active">Load test</a><a href="review.html">External review</a></nav>
+<main><article><h1>Load test: method, results, bottleneck analysis</h1>
+<h2 id="1-method">1. Method <a class="header-anchor" href="#1-method">#</a></h2>
+<p><strong>System under test.</strong> The FastAPI service (<code>POST /chat</code>) running natively on the Mac
+mini: Apple M6, 16 GB. Embedded Qdrant, ONNX retrieval models in-process, and Ollama
+0.40.21 serving <code>qwen3.5:9b</code> on the GPU (MLX runner, flash attention, q8_0 KV cache).
+The Colima VM was stopped so its 4 GB reservation would not push the machine into swap.
+The API warms up the model and the ONNX sessions before accepting traffic, so all runs
+are <strong>warm</strong>; a cold model load adds about 9 s to the first request.</p>
+<p><strong>Workload (<code>loadtest/run_load.py</code>).</strong> A seeded (<code>--seed 7</code>) mix of templated
+questions. Query <em>i</em> depends only on (seed, <em>i</em>), so the 50-query run is exactly the
+first half of the 100-query runs, and all runs are comparable. Each template is filled
+with one of 8 AI systems (CV screening, credit scoring, exam proctoring, medical-device
+triage, chatbot, emotion recognition, insurance pricing, biometric ID), 6 turnovers and
+3 company sizes. Prompts repeat by design, as in an FAQ-like assistant: 30 distinct
+prompts in 50 requests, 51 in 100. The system has no answer cache, so a repeat costs the
+same as a new question. Shares are sampling probabilities; the 100-query draw has 26
+multi-part, 24 lookup, 18 tool, 18 Omnibus and 14 out-of-scope questions.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>category</th>
+<th>probability</th>
+<th>example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>multi_part</td>
+<td>30%</td>
+<td>&quot;We provide a credit-scoring model… Is it high-risk, from when must we comply, and what is our maximum fine at €800m turnover? We are an SME.&quot;</td>
+</tr>
+<tr>
+<td>lookup</td>
+<td>30%</td>
+<td>&quot;What transparency obligations apply to a customer-service chatbot?&quot;</td>
+</tr>
+<tr>
+<td>tool</td>
+<td>15%</td>
+<td>&quot;When do the obligations for high-risk AI systems listed in Annex III apply?&quot;</td>
+</tr>
+<tr>
+<td>omnibus</td>
+<td>15%</td>
+<td>&quot;How did the Digital Omnibus change the deadlines for high-risk AI systems?&quot;</td>
+</tr>
+<tr>
+<td>out_of_scope</td>
+<td>10%</td>
+<td>&quot;Write a haiku about autumn.&quot;</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Closed-loop load.</strong> <code>N</code> virtual users (the concurrency) each send a request, read the
+NDJSON stream to its final event, and send the next. Per request we record:</p>
+<ul>
+<li>time to the first streamed step (perceived responsiveness)</li>
+<li>end-to-end latency, route (in scope or refused), number of subtasks, RAG retries and
+verifier revisions</li>
+<li>the agent's own trace: wall time per node, and per LLM call its start time, the prompt
+and completion tokens, prefill, decode, model load and the residual (queueing at
+Ollama + HTTP).</li>
+</ul>
+<p>Each run's meta file records the seed, the mix, the number of distinct prompts, start
+time, the API's <code>/health</code> (model, grading mode) and the Ollama slot count.</p>
+<p><strong>Accounting for parallel branches.</strong> Subtasks run in parallel, so their LLM calls can
+overlap. &quot;LLM wall share&quot; is the share of request time with at least one LLM call in
+flight (the union of call intervals). Summed call-seconds are reported separately, as
+the work done.</p>
+<p><strong>Runs (<code>loadtest/run_all.sh</code>).</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>run</th>
+<th>queries</th>
+<th>concurrency</th>
+<th>grading</th>
+<th>Ollama slots</th>
+<th>question it answers</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>c1</code></td>
+<td>50</td>
+<td>1</td>
+<td>reranker</td>
+<td>1</td>
+<td>service time and where it goes, with no queueing</td>
+</tr>
+<tr>
+<td><code>c4</code></td>
+<td>100</td>
+<td>4</td>
+<td>reranker</td>
+<td>1</td>
+<td>what happens under concurrent load: where does work queue?</td>
+</tr>
+<tr>
+<td><code>c4-llmgrade</code></td>
+<td>100</td>
+<td>4</td>
+<td>LLM</td>
+<td>1</td>
+<td>the effect of optimisation 1 (fewer LLM calls), under load</td>
+</tr>
+<tr>
+<td><code>c4-par2</code></td>
+<td>100</td>
+<td>4</td>
+<td>reranker</td>
+<td><strong>2</strong></td>
+<td>the effect of optimisation 2 (parallel decoding at the model server)</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>loadtest/run_all.sh</code> starts and checks its own Ollama and API processes for each run
+(it refuses to start if something else holds port 8000 or 11434) and restores the
+Homebrew Ollama service afterwards.</p>
+<p>Analysis: <code>loadtest/analyze.py</code> writes <code>loadtest/results/report.md</code>, <code>summary.json</code>
+and the charts used below.</p>
+<p><strong>Limits of the method.</strong> Closed-loop load measures how a fixed user population
+behaves as the service slows down. It does not find the arrival rate at which queues
+grow without bound; that needs an open-loop test. 50–100 samples make p50/p90
+reliable and p99 indicative only. Throughput is reported for successful requests;
+attempted throughput is in the meta files. Everything runs on one machine, so the load
+generator, API and model share CPU and memory. That reflects a single-node deployment,
+but not a scaled-out one.</p>
+<h2 id="2-results-2026-12-08-mac-mini-m6-16-gb-qwen359b-nvfp4-via-ollama-04021-commit-2b00098">2. Results (2026-12-08, Mac mini M6 16 GB, qwen3.5:9b nvfp4 via Ollama 0.40.21, commit 2b00098) <a class="header-anchor" href="#2-results-2026-12-08-mac-mini-m6-16-gb-qwen359b-nvfp4-via-ollama-04021-commit-2b00098">#</a></h2>
+<p>All 350 requests succeeded (0 errors).</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>run</th>
+<th>users</th>
+<th>n</th>
+<th>p50</th>
+<th>p90</th>
+<th>p99</th>
+<th>max</th>
+<th>first step p50</th>
+<th>throughput (q/min)</th>
+<th>LLM calls/req</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>c1</code></td>
+<td>1</td>
+<td>50</td>
+<td>15.2 s</td>
+<td>38.6 s</td>
+<td>45.3 s</td>
+<td>47.5 s</td>
+<td>0.5 s</td>
+<td>3.09</td>
+<td>4.6</td>
+</tr>
+<tr>
+<td><code>c4</code></td>
+<td>4</td>
+<td>100</td>
+<td>66.2 s</td>
+<td>135.3 s</td>
+<td>153.8 s</td>
+<td>159.6 s</td>
+<td>8.7 s</td>
+<td>3.28</td>
+<td>4.4</td>
+</tr>
+<tr>
+<td><code>c4-llmgrade</code></td>
+<td>4</td>
+<td>100</td>
+<td>76.3 s</td>
+<td>151.1 s</td>
+<td>197.2 s</td>
+<td>237.4 s</td>
+<td>7.9 s</td>
+<td>2.83</td>
+<td>6.4</td>
+</tr>
+<tr>
+<td><code>c4-par2</code></td>
+<td>4</td>
+<td>100</td>
+<td><strong>52.5 s</strong></td>
+<td>119.7 s</td>
+<td>169.8 s</td>
+<td>222.1 s</td>
+<td>5.8 s</td>
+<td><strong>3.97</strong></td>
+<td>4.3</td>
+</tr>
+</tbody>
+</table></div>
+<p><img src="img/latency_cdf.png" alt="latency CDF" /></p>
+<h3 id="21-where-the-time-goes-no-queueing-c1">2.1 Where the time goes (no queueing, <code>c1</code>) <a class="header-anchor" href="#21-where-the-time-goes-no-queueing-c1">#</a></h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th></th>
+<th>per request</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>time with an LLM call in flight</td>
+<td><strong>97.5%</strong> of request time</td>
+</tr>
+<tr>
+<td>LLM work (summed call-seconds)</td>
+<td>18.9 s = decode 13.5 s + prefill 5.4 s</td>
+</tr>
+<tr>
+<td>everything else (retrieval, rerank, tools, graph, HTTP), p50</td>
+<td>0.37 s</td>
+</tr>
+<tr>
+<td>decode / prefill speed</td>
+<td>38 tok/s / 1,026 tok/s</td>
+</tr>
+</tbody>
+</table></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>LLM step</th>
+<th>calls</th>
+<th>mean latency</th>
+<th>prompt tok</th>
+<th>output tok</th>
+<th>decode share</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>synthesizer (answer text)</td>
+<td>60</td>
+<td>9.6 s</td>
+<td>1,693</td>
+<td>312</td>
+<td>82%</td>
+</tr>
+<tr>
+<td>verifier (Verdict)</td>
+<td>60</td>
+<td>3.5 s</td>
+<td>1,939</td>
+<td>43</td>
+<td>42%</td>
+</tr>
+<tr>
+<td>planner (Plan)</td>
+<td>59</td>
+<td>2.2 s</td>
+<td>871</td>
+<td>58</td>
+<td>67%</td>
+</tr>
+<tr>
+<td>guard</td>
+<td>50</td>
+<td>0.6 s</td>
+<td>143</td>
+<td>10</td>
+<td>76%</td>
+</tr>
+</tbody>
+</table></div>
+<p><img src="img/llm_breakdown.png" alt="LLM time breakdown" />
+<img src="img/node_time.png" alt="time per node" /></p>
+<p>Latency grows with the number of subtasks: p50 14.0 s with 1 subtask, 29.9 s with 3, and
+45.1 s with 5 (a replan adds subtasks). Multi-part questions have p50 37.0 s, and
+out-of-scope ones 0.5 s (the guard refuses before any planning).</p>
+<h3 id="22-the-bottleneck">2.2 The bottleneck <a class="header-anchor" href="#22-the-bottleneck">#</a></h3>
+<p><strong>The model server is the only bottleneck. It is a single-slot queue in front of a
+decode-bound model.</strong></p>
+<ol>
+<li><strong>Service time is LLM time.</strong> In <code>c1</code>, 97.5% of request time has an LLM call in flight.
+The median time outside LLM calls (retrieval, rerank, tools, graph, HTTP) is 0.37 s per
+request. Optimising retrieval (Qdrant, embeddings, rerank) can therefore buy only a few
+per cent.</li>
+<li><strong>Within LLM time, decode dominates.</strong> Decode is 13.5 s of 18.9 s. The synthesizer's
+~312 output tokens alone cost about 8 s, because one output token costs as much as
+about 27 prompt tokens. The verifier is the exception: its call is prefill-heavy (1,939
+prompt tokens for 43 output tokens), because evidence is passed as whole chunks
+(a correctness decision, see TECHNOLOGIES.md).</li>
+<li><strong>Under concurrency it becomes queueing.</strong> With 4 users and one Ollama slot,
+throughput hardly moves (3.09 → 3.28 q/min, +6%): the service is already saturated by
+one user. The residual time of LLM calls (call latency minus Ollama's own load,
+prefill and decode times, so queueing plus HTTP) rises from 0.0 to <strong>53.3
+call-seconds per request</strong>, and p50 rises 4.4× (15 s → 66 s). The guard, a 0.6 s call, takes 11.4 s on
+average in <code>c4</code>: almost all of that is waiting. The queue is visible as the jump in
+&quot;first step&quot; time from 0.5 s to 8.7 s.</li>
+<li><strong>Consistency check (Little's law).</strong> With 4 requests always in the system and 3.28
+q/min, the mean time in the system should be about 4 × 18.3 s ≈ 73 s. The measured
+mean is 72.6 s, so the timings and the throughput are consistent. Little's law does
+not identify the bottleneck by itself; the evidence for that is points 1–3 (97.5% of
+time in LLM calls, decode-dominated calls, a growing queue residual and almost no
+throughput gain).</li>
+</ol>
+<h3 id="23-optimisations-measured">2.3 Optimisations measured <a class="header-anchor" href="#23-optimisations-measured">#</a></h3>
+<p><strong>Optimisation 1: relevance grading by cross-encoder instead of LLM (<code>c4</code> vs <code>c4-llmgrade</code>).</strong>
+LLM grading adds 157 grading calls, and rewrites rise from 6 to 34 (28 more), so about 2
+extra LLM calls per request; the RAG retry rate is 36% instead of 7%. Throughput falls 14% (3.28 → 2.83 q/min), p50 rises
+by 10 s, and p99 by 43 s. In the eval it also gave fewer fully correct answers (11 vs 13 of
+16), so the cross-encoder is the default. Every LLM call removed from the critical path is
+worth one queue slot under load.</p>
+<p><strong>Optimisation 2: two parallel decode slots (<code>OLLAMA_NUM_PARALLEL=2</code>, <code>c4-par2</code> vs <code>c4</code>).</strong>
+<strong>Measured:</strong></p>
+<ul>
+<li>Throughput rises <strong>21%</strong> (3.28 → 3.97 q/min) and p50 falls 21% (66 → 52.5 s).</li>
+<li>Delivered output (all completion tokens divided by the run's wall time) rises 26%,
+from 26.4 to 33.2 tok/s.</li>
+<li>The residual (queue + HTTP) per request falls from 53.3 to 29.1 call-seconds.</li>
+<li>Per call, decode speed falls from 37 to 20 tok/s.</li>
+<li>The tail gets worse: p99 rises from 154 s to 170 s and the maximum from 160 s to 222 s.</li>
+</ul>
+<p><strong>Interpretation (hypotheses, not measured separately):</strong></p>
+<ul>
+<li>Two streams share the machine's decode capacity (likely memory bandwidth), so each is
+slower.</li>
+<li>The net gain comes from overlap: short calls (guard, planner) and prefills run while a
+long synthesizer decode is in progress, instead of waiting behind it.</li>
+<li>The worse tail is consistent with long answers decoding at about half speed.</li>
+<li>Each slot also reserves its own KV cache, which costs memory (not measured here).</li>
+</ul>
+<p><strong>Recommendation:</strong> 2 slots on this hardware when several users share it. For a single
+user, 1 slot is the expected better choice (no sharing of decode speed); this was not
+measured (no 1-user, 2-slot run).</p>
+<h3 id="24-capacity-and-what-would-change-it">2.4 Capacity and what would change it <a class="header-anchor" href="#24-capacity-and-what-would-change-it">#</a></h3>
+<p>One Mac mini serves about <strong>3–4 questions per minute</strong> (about 200 per hour). At 1 user the
+p50 is 15 s; at 4 concurrent users it is 52–66 s. In order of expected effect:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>lever</th>
+<th>expected effect</th>
+<th>cost / risk</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>more model throughput: a GPU server with continuous batching (vLLM, TGI) or several Ollama replicas behind a queue</td>
+<td>throughput scales with hardware; the only real fix for concurrency</td>
+<td>hardware</td>
+</tr>
+<tr>
+<td>shorter answers (output cap, terser prompt)</td>
+<td>synthesizer time is ~85% decode: 30% fewer tokens ≈ 2.5 s less per request</td>
+<td>less detail</td>
+</tr>
+<tr>
+<td>skip the LLM verifier when the code checks are clean and the answer is a single lookup</td>
+<td>−1 call (~3.5 s) for about half the requests</td>
+<td>less grounding control</td>
+</tr>
+<tr>
+<td>a rule-based or small-model guard</td>
+<td>−1 queued call per request (the guard waited 11 s under load)</td>
+<td>some misrouting</td>
+</tr>
+<tr>
+<td>answer cache for repeated prompts</td>
+<td>the workload repeats prompts (30 distinct of 50), as FAQ-like traffic does</td>
+<td>stale answers after a corpus or prompt change; key on index fingerprint + config</td>
+</tr>
+<tr>
+<td>streaming the answer tokens to the UI</td>
+<td>perceived latency, not throughput</td>
+<td>none</td>
+</tr>
+<tr>
+<td>admission control / back-pressure (queue limit, 429)</td>
+<td>bounded latency instead of growing queues</td>
+<td>rejected requests</td>
+</tr>
+</tbody>
+</table></div>
+<p>Retrieval is not on this list: it is under 2% of request time.</p>
+<h3 id="25-reproduce">2.5 Reproduce <a class="header-anchor" href="#25-reproduce">#</a></h3>
+<pre><code class="language-bash">bash loadtest/run_all.sh          # about 2 hours on the M6 mini; writes loadtest/results/
+uv run python loadtest/analyze.py c1 c4 c4-llmgrade c4-par2
+</code></pre>
+<div class="pager"><a class="prev" href="eval-journal.html"><small>← Previous</small>Eval journal</a><a class="next" href="review.html"><small>Next →</small>External review</a></div></article></main>
+<aside class="toc"><div class="title">On this page</div><a class="h2" href="#1-method">1. Method #</a><a class="h2" href="#2-results-2026-12-08-mac-mini-m6-16-gb-qwen359b-nvfp4-via-ollama-04021-commit-2b00098">2. Results (2026-12-08, Mac mini M6 16 GB, qwen3.5:9b nvfp4 via Ollama 0.40.21, commit 2b00098) #</a><a class="h3" href="#21-where-the-time-goes-no-queueing-c1">2.1 Where the time goes (no queueing, c1) #</a><a class="h3" href="#22-the-bottleneck">2.2 The bottleneck #</a><a class="h3" href="#23-optimisations-measured">2.3 Optimisations measured #</a><a class="h3" href="#24-capacity-and-what-would-change-it">2.4 Capacity and what would change it #</a><a class="h3" href="#25-reproduce">2.5 Reproduce #</a></aside>
+</div>
+<script>document.getElementById('menu').onclick=()=>document.getElementById('side').classList.toggle('open');</script>
+</body></html>

@@ -1,79 +1,107 @@
 # Evaluation journal: how the eval drove the design
 
-Every change after the first working version was made because an evaluation run showed
-a specific failure. This journal records each run in order: when it ran, what code it
-ran against, what it measured, what we read from it, and what we changed next.
-
-* **Set-up for all runs:** Apple M6 Mac mini (16 GB), Ollama 0.40 (MLX runner, 1 slot),
-  `qwen3.5:9b` with thinking off and temperature 0, embedded Qdrant, as-of date frozen
-  to 2026-12-08. Questions run one after another (no concurrency).
-* **Questions:** `eval/questions.yaml`, 18 questions: 16 in scope (lookups,
-  multi-part, fines, deadlines, Omnibus-specific, one with missing facts) and 2 out of scope.
-* **Metrics:** see `eval/run_eval.py`. "Fully correct" means every required fact group
-  appears in the answer. Fact matching is tolerant of formats: `€60 million` = `EUR
-  60,000,000`, `2 Dec 2027` = `2 December 2027`.
-* **Raw results:** each run's per-question rows, answers and full node traces are in
-  `eval/results/<run>.json`. Reproduce any table with
-  `uv run python eval/compare.py <run> <run> ...`.
+Every change after the first working version was made because an evaluation run, or a
+review of one, showed a specific failure. This journal records each run in order: when
+it ran, what it measured, what we read from it, and what we changed next. It also
+records where **the evaluation itself was wrong**. An independent review at 11:06
+showed that the first rubric had rewarded two wrong answers, and the scores below were
+corrected.
 
 All times are CET on 8 December 2026.
+
+## Set-up and method
+
+* **Hardware and model:** Apple M6 Mac mini (16 GB), Ollama 0.40.21 (MLX runner, 1
+  slot), `qwen3.5:9b` (digest `d63f830f28d5`), thinking off, temperature 0. Embedded
+  Qdrant. The as-of date is frozen to 2026-12-08. Questions run one at a time.
+* **Questions:** `eval/questions.yaml`, 18 questions: 16 in scope (lookups,
+  multi-part, fines, deadlines, Omnibus-specific, one with missing facts) and 2 out of
+  scope. **They are a development set:** every change below was checked against them,
+  so the scores measure progress on known questions, not generalisation.
+* **Scoring (rubric v2, `eval/run_eval.py`):**
+  * **facts:** the share of required fact groups found in the answer *body*. The
+    verifier's appended caveat is stripped, so a warning can't supply the required
+    words. Amounts and dates are matched tolerantly but as whole tokens: `€60 million` =
+    `EUR 60,000,000`, but `€160 million` ≠ `€60 million`.
+  * **contradictions:** a fine cap that contradicts Art. 99/101 (e.g. "EUR 35m or 3%"),
+    or a question-specific `forbidden` pattern (e.g. "no specific deadline" for q08).
+  * **fully correct:** all facts present and no contradiction.
+  * **tool selection and arguments:** read from the planner's own trace, counted per
+    call (e.g. 9/10), not averaged per question.
+  * **verifier:** acceptance of the *first* answer, kept apart from eventual acceptance
+    after a revision.
+* **Human check:** for the final run, every answer was also read and judged by hand,
+  because a keyword rubric can't judge reasoning (see Run 9).
+* **Raw results:** `eval/results/<run>.json` holds per-question answers and full node
+  traces. `<run>.rescored.json` re-scores the same answers under rubric v2
+  (`run_eval.py rescore`). Runs from Run 8 on also store a `meta` block: start/end
+  time, git commit, model digest and settings.
+* **Provenance of earlier times:** Runs 0–7 predate the `meta` block. Their times come
+  from the session log (start) and the result files' modification times (end).
 
 ---
 
 ## Run 0: retrieval ablation (node level, no LLM)
-**09:57** · `eval/results/retrieval.json` · `run_eval.py retrieval`
+**09:57** (original) and **11:20** (re-run like-for-like after the review) ·
+`eval/results/retrieval.json` · `run_eval.py retrieval`
 
-The raw question goes to each retriever; we check whether the gold provisions appear
-in the top 5. The candidate budget (20) and the cut-off (5) are the same for every variant.
+The raw question goes to each retriever, and we check whether the gold provisions
+appear in the top 5. Every arm draws 20 candidates and is scored on its top 5. The
+11:20 re-run fixed two flaws in the original comparison: the reranked arm had amendment
+links added to its recall but not to its MRR, and only that arm got the links. Now
+links are a separate row.
 
 | retriever | recall@5 | MRR |
 |---|---|---|
 | dense (bge-small) | 0.72 | 0.52 |
 | sparse (BM25) | 0.75 | 0.53 |
-| hybrid (RRF) | 0.72 | **0.62** |
-| hybrid + cross-encoder rerank (+ amendment links) | **0.78** | 0.58 |
+| hybrid (RRF; prefetches 2×20 per modality) | 0.72 | **0.61** |
+| hybrid + cross-encoder rerank | **0.78** | 0.58 |
+| hybrid + rerank + amendment links | 0.78 | 0.58 |
 
-**Reading.** Neither single retriever wins. RRF puts the right provision first more
-often (MRR), and reranking plus amendment linking finds more of the gold provisions
-(recall). The two are complementary, so the pipeline keeps both. Recall@5 below 0.8
-on *raw* questions is also why the planner rewrites each sub-question into a focused
-query rather than searching with the user's text.
+**Reading.**
+* No single retriever wins. RRF most often puts a gold provision first (MRR), and the
+  cross-encoder finds more of them in the top 5 (recall).
+* On *raw* questions, amendment links add no recall at the provision level. Their value
+  is in the answers: the evidence shows the amended rule next to the original one
+  (Runs 1, 9).
+* Recall@5 below 0.8 on raw questions is why the planner writes a focused query for each
+  sub-question rather than searching with the user's text.
 
-**Decision.** Keep hybrid → rerank → link. Grade the agent on its own planned queries
-in the next runs.
+**Decision.** Keep hybrid → rerank → link.
 
 ---
 
 ## Run 1: first end-to-end agent run
 **09:57–10:06** (8.2 min) · `agent-llm` · commit `7c8d242` (first working version)
 
-| fully correct | facts | guard | evidence recall | tool sel. P/R | tool args | verifier accept | LLM calls/q | p50 | max |
-|---|---|---|---|---|---|---|---|---|---|
-| 62% | 68% | 89% | 0.62 | 0.78 / 0.81 | 0.50 | 71% | 5.8 | 19.9 s | 60.0 s |
+| fully correct | facts | contradictions | evidence recall | verifier: first pass / eventual | crashes | LLM calls/q | p50 | max |
+|---|---|---|---|---|---|---|---|---|
+| 10/16 | 68% | 0 | 0.62 | 57% / 71% (of 14) | 2 | 5.8 | 19.9 s | 60.0 s |
+
+(This run stored no node traces, so tool selection is not scored from the planner.)
 
 **Failures, by cause:**
-1. **2 crashes (q11, q16):** the verifier's and planner's JSON was cut off at the
-   400-token output cap (`EOF while parsing`). One crash also made the guard metric
-   look wrong.
+1. **2 crashes (q11, q16):** JSON was cut off at the 400-token output cap
+   (`EOF while parsing`). Both crashes happened after the guard, but a crash lost the
+   whole state, so the guard metric counted them as guard failures too.
 2. **Wrong or missing deadline tool (q06, q08, q14):** the planner saw only bare enum
-   names (`gpai_models_legacy`) and chose `high_risk_legacy_public_authorities` for an
+   names (`gpai_models_legacy`). It chose `high_risk_legacy_public_authorities` for an
    Annex I question, or no tool at all.
 3. **Retrieval drift (q02, q05):** the planner appended "EU AI Act 2026 Digital Omnibus"
    to queries, so retrieval returned the Omnibus amendment to Art. 5 instead of Art. 5
-   itself. On q05 it invented "Annex II" and the answer cited **Art. 100** (fines on EU
-   institutions) as the rule for companies.
+   itself. On q05 it cited **Art. 100** (fines on EU institutions) as the rule for
+   companies.
 4. **Repair leaking (q06):** the repaired answer said "(Note: the claim … is unsupported)".
 
 **Changes (10:06–10:07):**
-* Structured output cap raised from 400 to 1024 tokens. One retry on malformed JSON,
-  then a safe fallback per node: the guard lets the question through, the planner does
-  one search, the grader keeps all passages, the verifier falls back to its code checks.
-* The planner prompt lists each deadline category with a one-line description, plus
-  a short map of key provisions (fines → Art. 99, GPAI fines → Art. 101, dates →
-  Art. 113, transitional rules → Art. 111…). It is told not to add years or "Omnibus"
-  to queries.
-* **Bidirectional amendment linking:** a retrieved Omnibus point now also pulls in the
-  start of the provision it amends.
+* The structured output cap went from 400 to 1024 tokens. A malformed JSON reply gets
+  one retry, then a safe fallback per node.
+* The planner prompt describes each deadline category in one line, plus a map of key
+  provisions (fines → Art. 99, GPAI fines → Art. 101, dates → Art. 113, transitional
+  rules → Art. 111). It is told not to add years or "Omnibus" to queries.
+* **Bidirectional amendment linking:** a retrieved Omnibus point also pulls in the
+  provision it amends.
 * The repair prompt forbids mentioning the fact check.
 
 ---
@@ -81,14 +109,13 @@ in the next runs.
 ## Run 2: after the planner and robustness fixes
 **10:07–10:15** (8.6 min) · `agent-v2`
 
-| fully correct | facts | guard | evidence recall | tool sel. P/R | tool args | verifier accept | LLM calls/q | p50 | max |
-|---|---|---|---|---|---|---|---|---|---|
-| 81% | 90% | 100% | 0.88 | 1.00 / 1.00 | 1.00 | **62%** | 8.4 | 22.1 s | 66.8 s |
+| fully correct | facts | contradictions | evidence recall | verifier: first pass / eventual | crashes | LLM calls/q | p50 | max |
+|---|---|---|---|---|---|---|---|---|
+| 12/16 | 90% | 1 (q08) | 0.88 | **7/16** / 10/16 | 0 | 8.4 | 22.1 s | 66.8 s |
 
-**Reading.** Tool selection and arguments are now perfect, there are no crashes, and
-evidence recall rose from 0.62 to 0.88. But the verifier rejected the first answer in
-6 of 16 cases, and every corrective loop costs about 20 s and 3–5 LLM calls. Reading the
-rejections:
+**Reading.** There were no crashes, and evidence recall rose from 0.62 to 0.88. But the
+verifier rejected the first answer **9 times out of 16**, and each corrective loop cost
+about 20 s and 3–5 LLM calls. Reading the six rejections examined at the time:
 * 3 were **false alarms from citation format.** The model writes
   `[deadline_calculator, AI Act Article 99]` (two labels in one bracket) or `[AI Act
   Article 26(2)]` (a paragraph of a valid label). The exact-match check called these
@@ -96,24 +123,29 @@ rejections:
 * 1 flagged a **premise from the question** ("an SME with €40m turnover") as unsupported.
 * 2 were real (the model contradicted the tool's date, or over-generalised).
 
+The other three rejections were not analysed at the time (this run saved no traces). The
+same rubric-v2 re-score also shows q08 *denying* that a deadline exists ("no specific
+compliance deadline"). Rubric v1 had counted it correct because the date appeared
+elsewhere in the text.
+
 **Changes (10:15–10:16):**
 * Citation parsing splits multi-label brackets and accepts paragraph-level refinements
   of a valid label (`citation_valid`), with a unit test.
 * The verifier now sees the question and treats facts stated there as premises.
-* Each eval row stores the full node trace, for calibration.
+* Each eval row stores the full node trace.
 
 ---
 
 ## Run 3: after the verifier fixes
 **10:16–10:23** (6.4 min) · `agent-v3`
 
-| fully correct | facts | guard | evidence recall | tool sel. P/R | tool args | verifier accept | LLM calls/q | p50 | max |
-|---|---|---|---|---|---|---|---|---|---|
-| 81% | 90% | 100% | 0.78 | 1.00 / 1.00 | 1.00 | **94%** | 6.2 | 17.2 s | 65.9 s |
+| fully correct | facts | contradictions | evidence recall | tool calls: correct / args exact | verifier: first pass / eventual | LLM calls/q | p50 | max |
+|---|---|---|---|---|---|---|---|---|
+| 13/16 | 90% | 0 | 0.78 | 9/9 / 8/9 | **13/16** / 15/16 | 6.2 | 17.2 s | 65.9 s |
 
-**Reading.** First-pass acceptance went from 62% to 94% with no loss in quality. LLM
-calls fell from 8.4 to 6.2 per question and p50 from 22 to 17 s. The per-node trace
-of the slowest question (q01, 66 s) showed where the time goes:
+**Reading.** First-pass acceptance went from 7/16 to 13/16. LLM calls fell from 8.4 to
+6.2 per question, and p50 from 22 to 17 s. The per-node trace of the slowest question
+(q01, 66 s) showed where the time goes:
 
 | step | output tokens | time |
 |---|---|---|
@@ -123,116 +155,376 @@ of the slowest question (q01, 66 s) showed where the time goes:
 | synthesizer | 298–386 | 9.7–10.4 s |
 | grade × 4, rewrite × 1 | 11–26 each | 1.6–3.2 s each |
 
-Prefill is under 1 s even at 2,500 prompt tokens. **Decode, at about 35 tok/s, is almost
-the entire latency.** Output tokens are the lever, not prompt size.
+Prefill runs at about 1,000 tok/s (the largest prompt, 2,491 tokens, took 2.6 s), and
+decode at about 35 tok/s. One output token therefore costs as much time as about 28
+prompt tokens. **In this run, decode dominated:** the re-planner's 738 output tokens
+alone took 22 s. Output tokens were the first lever. (Prompt size became the second
+one after Run 9 put whole chunks into the evidence; see LOADTEST.md.)
 
 **Calibration (10:23, `eval/calibrate_grading.py`).** Could the cross-encoder's score
-replace the LLM grader, saving one call per search? We paired 145 reranked passages
-with the LLM's grade. Even at score ≥ 5, only 76% of passages are ones the LLM kept,
-and agreement on the runs that would skip the LLM is about 0.55. The planned "adaptive"
-shortcut would silently change the evidence, so it was dropped. The real question is
-which judge gives better *answers*, so the next run tests that end to end.
+replace the LLM grader? We paired 145 reranked passages with the LLM's grade. Even at
+score ≥ 5, only 76% of passages are ones the LLM kept. The scores agree only loosely, so
+the deciding test has to be end to end: which judge gives better *answers*?
 
 ---
 
 ## Run 4: ablation with LLM grading turned off
 **10:31–10:39** (7.5 min) · `agent-grade-off` · same code as Run 3, `GRADE_MODE=off`
 
-| fully correct | facts | guard | evidence recall | tool sel. P/R | tool args | verifier accept | LLM calls/q | p50 | max |
-|---|---|---|---|---|---|---|---|---|---|
-| **94%** | **98%** | 100% | 0.81 | 1.00 / 1.00 | 1.00 | 94% | **4.3** | 18.4 s | 63.1 s |
+| fully correct | facts | contradictions | evidence recall | tool calls: correct / args exact | verifier: first pass / eventual | LLM calls/q | p50 | max |
+|---|---|---|---|---|---|---|---|---|
+| **14/16** | **98%** | 1 (q16) | 0.81 | 9/9 / 9/9 | 12/16 / 15/16 | **4.3** | 18.4 s | 63.1 s |
 
-**Reading.** Answers got *better* without the LLM grader (13/16 → 15/16 fully correct)
-and took 30% fewer LLM calls. On 16 questions that's two questions, too small to claim
-the grader is harmful. But there is no evidence that it earns its cost. The traces show
-how it hurts: it drops passages that turn out to matter (q09 lost the "inform" sentence
-of Art. 50), and when it is strict it triggers rewrite loops.
+**Reading.** Answers got *better* without the LLM grader (13 → 14 fully correct; facts
+90% → 98%), with 30% fewer LLM calls. On 16 questions that's not significant, but there
+is no evidence that the grader earns its cost. The traces show how it hurts: it drops
+passages that matter (q09 lost the "inform" sentence of Art. 50), and when it is strict
+it triggers rewrite loops.
 
 **Changes (10:39):**
 * **`GRADE_MODE=reranker` (new default).** The grade node keeps passages with
-  cross-encoder logit ≥ 1.0, plus the amendments of kept provisions. Below 2 relevant,
-  the LLM rewrites the query once. The threshold comes from the calibration data: it
-  keeps 86% of passages and would trigger a rewrite in about 7% of searches. The
-  corrective loop stays live but rarely costs an LLM call. `GRADE_MODE=llm` remains
-  available.
+  cross-encoder logit ≥ 1.0, plus the amendments of kept provisions. Below 2 relevant
+  passages, the LLM rewrites the query once. The threshold comes from the calibration
+  data: it keeps 86% of passages.
 * **Token diet:** the planner emits a discriminated union (`SearchStep | FineStep |
   DeadlineStep`) instead of one flat object with null fields. The free-text guard
   "reason" and plan "rationale" were removed, since nothing downstream used them.
-  (Setting a `maxLength` in the JSON schema was tried first. Ollama's MLX runner does
-  not enforce it; it truncates the JSON instead, and the call fails.)
+  (Setting `maxLength` in the JSON schema was tried first. Ollama's MLX runner does not
+  enforce it; it truncates the JSON instead, and the call fails.)
 
 ---
 
-## Run 5: final configuration
+## Run 5: "final" configuration (before the review)
 **10:39–10:45** (5.2 min) · `agent-final` · reranker grading + token diet
 
-| fully correct | facts | guard | evidence recall | citation recall | tool sel. P/R | tool args | verifier accept | LLM calls/q | output tok/q | p50 | max |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| **94%** | **98%** | 100% | **0.94** | **0.84** | 0.94 / 1.00 | 1.00 | 81% | 4.7 | **406** (was 641) | **14.3 s** | **40.9 s** |
+| fully correct | facts | contradictions | evidence recall | tool calls: correct / args exact | verifier: first pass / eventual | invalid citations | LLM calls/q | output tok/q | p50 | max |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 13/16 (v1 rubric said 15/16) | 98% | **2 (q05, q16)** | 0.94 | 9/10 / 9/9 | 11/16 / 13/16 | **1/16 (q06)** | 4.7 | **406** (Run 1: 641) | **14.3 s** | **40.9 s** |
+
+At 10:45 we reported this as "94% fully correct, 0% invalid citations". The review
+showed both were wrong (see below).
 
 ## Runs 6 and 7: controls
 **10:45–10:47** `baseline` · **10:47–10:52** `agent-final-llmgrade`
 
-To show what the agentic parts and the grading choice contribute, the same 18 questions
-were run against two controls:
+The same 18 questions against two controls:
 * **Single-shot RAG** (`baseline`): the same retriever, reranker, synthesis prompt and
   model, but no guard, planner, tools or verifier.
-* **The final agent with `GRADE_MODE=llm`** (`agent-final-llmgrade`).
+* **The Run 5 agent with `GRADE_MODE=llm`** (`agent-final-llmgrade`).
 
-| | single-shot RAG | agent, LLM grading | **agent, final** |
+| | single-shot RAG | agent, LLM grading | agent, Run 5 |
 |---|---|---|---|
-| questions fully correct | 50% | 75% | **94%** |
-| required facts covered | 62% | 86% | **98%** |
-| out-of-scope questions refused | 0 / 2 | 2 / 2 | **2 / 2** |
-| gold provisions in evidence | 0.72 | 0.75 | **0.94** |
-| gold provisions cited | 0.72 | 0.62 | **0.84** |
-| answers with invalid citations | 0% | 0% | 0% |
+| fully correct (rubric v2) | 7/16 | 11/16 | 13/16 |
+| facts covered | 62% | 86% | 98% |
+| contradictions | 2 (q03: "10%" rate; q08) | 2 | 2 |
+| out-of-scope refused | 0/2 | 2/2 | 2/2 |
 | LLM calls / question | 1.0 | 6.2 | 4.7 |
-| latency p50 / max | 7.0 s / 13.4 s | 15.0 s / 45.4 s | 14.3 s / 40.9 s |
+| latency p50 / max | 7.0 / 13.4 s | 15.0 / 45.4 s | 14.3 / 40.9 s |
 
 **Reading.**
-* **Single-shot RAG** fails on exactly the questions the agent was designed for. On the
-  fine questions it scored 0. On q03 it *invented* a 10% rate and applied "whichever is
-  higher" to an SME, giving €35M instead of €2.8M. On q04 it found no amount at all.
-  It missed the Omnibus dates: q06 gives no Annex I date, and q14 gives the general
-  2 Aug 2026 date instead of 2 Dec 2026. It has no scope check, so it searched the AI Act
-  for the pizza question. It is about 2× faster.
-* **LLM grading** confirms Run 4 on the final code. It costs 1.5 more LLM calls per
-  question and loses 3 questions.
+* Single-shot RAG fails mostly where the agent has tools:
+  * On q03 it *invented* a 10% rate and gave €35M instead of €2.8M.
+  * On q04 it found no amount at all.
+  * It missed the Omnibus dates: q06 has no Annex I date, and q14 gives the general
+    2 Aug 2026 date instead of 2 Dec 2026.
+  * Its one fine success is q15, the GPAI cap, where Art. 101 was in its top 5.
+* LLM grading confirms Run 4 on the newer code: 1.5 more LLM calls per question, and
+  2 fewer fully correct answers.
 
-## What the journal shows
+---
 
-| | Run 1 | Run 5 (final) | change |
+## Independent review (11:06–11:10) and fixes (11:10–11:19)
+
+Codex (`gpt-6.2-astra`, read-only) reviewed the code, the docs and the raw result files
+against the brief. Its findings and what we did about each are in
+[REVIEW.md](REVIEW.md). Those that changed this journal:
+
+1. **The rubric rewarded a wrong legal statement.** The Run 5 q16 answer says the
+   prohibited-practice cap is "€35m or **3%**" (the law says 7%). It got full credit
+   because it contained "turnover" and "infringement". q05 had the same error.
+   → Rubric v2: contradiction checks on statutory fine pairs, and per-question
+   `forbidden` patterns.
+2. **"0% invalid citations" was a measurement bug.** The verifier computed invalid
+   citations but never stored them, so the evaluator always read an empty list. Run 5
+   actually had 1/16 (q06).
+3. **"Verifier accept 62% → 94%" mixed two metrics.** It was eventual acceptance,
+   excluding rows without a verdict. The first-pass figures are 7/16 → 13/16 (Runs 2 →
+   3) and 11/16 (Run 5).
+4. **"Tool arguments exact" compared outputs, not arguments.** A wrong turnover that
+   produced the same cap would pass. Now arguments are compared with the planner's own
+   output, per call.
+5. **Real defects behind the q04 caveat:**
+   * Evidence was cut at 1,100 characters, removing the Omnibus Art. 99(6a) text.
+   * Amendment linking took only the first chunk of each amendment point.
+   * Reverse-linked base provisions were dropped by the reranker grader.
+
+   So the verifier judged a *correct* SMC answer against the unamended Art. 99(4) and
+   told the user it was wrong.
+6. **Duplicate chunk IDs:** Annex VIII restarts its numbering in each section, so
+   distinct passages shared one ID and one citation.
+
+**Changes (11:10–11:19):**
+* **Evidence:** whole chunks, and all chunks of a linked amendment point retrieved
+  (the synthesizer still gets at most 4 linked passages per search).
+* **Linking:** base provisions that a kept amendment changes are now kept.
+* **Chunk IDs:** annex IDs include the section (`Annex VIII Sec. B(1)`).
+* **Verifier:**
+  * code checks for fine-cap pairs
+  * paragraph-level citations checked against the passage text
+  * amounts and dates matched as whole tokens
+  * a missing-evidence or unsupported-claim flag blocks acceptance even when the model
+    also says "grounded"
+* **Tools:** the deadline tool separates application dates from compliance deadlines
+  and states the Art. 6(5) and Art. 101 exceptions.
+* **Planner:** a turnover the question doesn't state is no longer used.
+
+---
+
+## Run 8: review fixes, first try (regression)
+**11:20–11:27** (7.4 min) · `agent-review-fixes` · commit `0940606+dirty`
+
+| fully correct | facts | contradictions | verifier: first pass / eventual / give-up | LLM calls/q | output tok/q | p50 | max |
+|---|---|---|---|---|---|---|---|
+| 15/16 | 97% | 0 | **1/16** / 1/16 / **15/16** | 6.6 | 621 | **27.0 s** | 50.7 s |
+
+**Reading.** Content improved: no contradictions, and q02 now names social scoring. But
+**the stricter verifier rejected almost everything**: 15 of 16 answers went
+replan → give-up and were returned with a "not verified" caveat. p50 latency nearly
+doubled. The trace showed two causes:
+* The model fills the optional `missing_evidence` field with "None", "none", "0" or
+  "[]" instead of leaving it empty. The new rule treated any non-empty value as missing
+  evidence and forced a replan.
+* The new cap-pair check read "€40m turnover … 7%" (q03) and "€10bn … 3%" (q15) as
+  fine caps.
+
+**Changes (11:29):**
+* None-like strings are normalised to empty.
+* Only amounts the evidence states as caps are compared.
+* Two regression tests.
+
+## Run 9: review fixes, corrected
+**11:30–11:35** (5.3 min) · `agent-review-fixes-2` · model `d63f830f28d5`
+
+| fully correct | facts | contradictions | evidence recall | tool calls: correct / args exact | verifier: first pass / eventual / give-up | invalid citations | LLM calls/q | output tok/q | p50 | max |
+|---|---|---|---|---|---|---|---|---|---|---|
+| **15/16** | **97%** | **0** | 0.75 | 9/9 / 9/9 | 10/16 / 14/16 / 2/16 | **0** | 4.8 | 456 | **13.7 s** | 59.6 s |
+
+**Human check of all 16 answers:** 14/16 correct.
+
+| question | rubric | human | note |
 |---|---|---|---|
-| fully correct | 62% | 94% | +32 pts |
-| tool arguments exact | 50% | 100% | +50 pts |
-| gold provisions in evidence | 0.62 | 0.94 | +0.32 |
-| crashes | 2 | 0 | |
-| output tokens / question | 641 | 406 | −37% |
-| p50 / max latency | 19.9 s / 60.0 s | 14.3 s / 40.9 s | −28% / −32% |
+| q01–q03, q06–q15 | ✓ | ✓ | |
+| q04 (SMC fine) | ✓ | ✓, with a **false caveat** | The answer (€15M, "whichever is lower" via Art. 99(6a)) is right. The verifier's give-up note wrongly questions whether an SMC is an SME. |
+| q05 (SMC relief and Art. 5) | ✗ | ✗ | The conclusion ("No") is right, but the reasoning claims the evidence holds no SMC rule. Retrieval missed Omnibus point 38 for the planner's query. |
+| q16 (no facts given) | ✓ | **✗** | It attributes the €35m / 7% tier to Art. 26(11) obligations. The verifier noticed ("the evidence does not state a maximum fine of EUR 35,000,000 or 7% for Article 26(11)"), but in its missing-evidence field rather than as an unsupported claim. So it replanned instead of repairing, then gave up, and the answer went out with a caveat but wrong content. The rubric can't see a misattributed tier. |
 
-Three methodological lessons:
-1. **Read the failures, not just the score.** The worst failures had boring causes:
-   a token cap, a citation regex, an enum without descriptions. Each one showed up
-   only in the per-question answers and traces.
-2. **Calibrate a component against end-to-end quality, not against another component.**
-   The reranker disagreed with the LLM grader, which looked like a reason to keep the
-   grader. The ablation showed the grader was the weaker judge.
-3. **Measure latency per node and per token before optimising.** The trace showed that
-   decode tokens, not prompts, retrieval or the number of nodes, set the latency. That
-   pointed straight at the token diet.
+**Reading.**
+* Against Run 5:
+  * contradictions fell from 2 to 0, and invalid citations from 1 to 0
+  * p50 latency held (13.7 s vs 14.3 s)
+  * output tokens rose 12%, because whole chunks give the synthesizer more to say
+* **Evidence recall fell from 0.94 to 0.75**, which the traces explain:
+  * In q06 the planner chose only the deadline tool and no search. The answer is
+    correct, but no Art. 6 passage was shown.
+  * In q05 and q14 the planned queries missed the gold provision.
+  * In q14, after the planner re-proposed the same work, the fallback searched with the
+    verifier's complaint text, which is not a good query.
 
-## Known remaining failures (final run)
-* **q02 (list prohibited practices):** the answer lists 4 of the 10 practices in
-  Art. 5 as amended (manipulation, exploiting vulnerabilities, and the two new Omnibus
-  bans) but misses "social scoring". Art. 5 is split into 4 chunks and the top 5 holds only 2 of
-  them. A possible fix is sibling expansion (when one chunk of an article is relevant,
-  pull in its neighbours), at the cost of more prompt tokens.
-* **q03 (SME fine):** the answer and amount are correct, but the planner's search
-  targeted Art. 5 (social scoring) rather than Art. 99. The fine's legal basis comes
-  only from the tool output, so the gold provision Art. 99 is not in the evidence.
-* **Verifier give-ups (q04, q06, q12):** the 9B verifier still flags some paraphrases.
-  The answer is returned with an explicit "not verified" note rather than silently.
-* **Sample size:** 16 in-scope questions with one gold annotator (the author). The
-  differences between variants are directional evidence, not statistical significance.
-  A larger, independently written question set is the first thing to add.
+  This is planner variance on single questions, and it shows up in the score because
+  the set is small.
+* The baseline was re-run on the same code (`baseline-v2`, 11:27–11:30). It reached
+  10/16: whole-chunk evidence helps it too. It still refuses 0/2 out-of-scope
+  questions. On the 8 questions that need a fine or a date (q01, q03, q04, q06, q08,
+  q11, q14, q15) it gets 4/8 fully correct, against the agent's 8/8.
+
+## Load test (11:37–13:58)
+Not an eval run, but it used the Run 9 code: 350 requests in 4 runs, 0 errors. The
+results, and how they confirm the latency lessons below, are in
+[LOADTEST.md](LOADTEST.md).
+
+## A bug found while writing the docs (15:00)
+The user-facing docs got a worked example generated from a real trace (Run 9, q01). That
+trace showed a wasted round:
+* The verifier answered `missing_evidence: "None. All claims regarding … are supported
+  by the provided evidence."`.
+* The normaliser from Run 8 only caught a bare "None", so this counted as missing
+  evidence. The verifier replanned, and the replan searched for that sentence.
+* The answer was right both times; the detour cost about 23 s and 4 LLM calls.
+
+**Fix (15:02):** a "None" followed by an explanation (`None.`, `N/A -`, `No missing
+evidence.`) now counts as empty, but "None of the evidence states X" still counts as a
+finding. Regression tests cover both kinds.
+
+## Run 10: verifier "None. …" fix
+**15:05–15:10** (4.7 min) · `agent-none-fix` · model `d63f830f28d5`
+
+| fully correct | facts | contradictions | evidence recall | tool calls: correct / args exact | verifier: first pass / eventual / give-up | invalid citations | LLM calls/q | output tok/q | p50 | max |
+|---|---|---|---|---|---|---|---|---|---|---|
+| **15/16** | 97% | **0** | 0.75 | 9/10 / 9/9 | **12/16** / 15/16 / 1/16 | **0** | **4.3** | 408 | 13.4 s | 58.4 s |
+
+**Reading.**
+* The verifier accepted the first answer in 12 of 16 cases (Run 9: 10). The two
+  wasted replans (q01, q14) are gone, so LLM calls fell from 4.8 to 4.3 per question
+  and output tokens fell 10%. Quality is unchanged: 15/16, 0 contradictions, and 8/8 on
+  the questions that need a fine or a date.
+* The q04 false caveat is gone: the answer (€15M for an SMC, the lower of the two caps)
+  is now accepted after one repair.
+* The one extra tool call (q09) is a harmless deadline lookup for the transparency
+  rules next to the search.
+* The evidence recall misses are the same planner-variance cases as in Run 9:
+  * q03 and q06: tool only, no search
+  * q05 and q14: the query missed the gold provision
+
+**Human read of the answers that changed or were flagged:**
+* **q04: correct.**
+* **q05: still wrong.** The conclusion is right, but the reasoning says the evidence has
+  no SMC rule; same retrieval miss.
+* **q16: still wrong.** It applies the €35m / 7% tier to Art. 26(11) duties, which
+  passes the rubric.
+
+So the human count stays at **14/16**.
+
+**A rubric fix that was tried and dropped (15:10–15:12):** a `forbidden` regex for q16
+(35m near "Article 26"/"operator obligations"). Tested on every saved run, it missed
+the Run 9 answer, it matched Run 10 only by accident, and it would flag a correct
+answer that lists both tiers in one sentence. A keyword rubric cannot check which tier
+belongs to which provision. That stays with the human read, and it is listed below as a
+deterministic check to build.
+
+## Second independent review (15:13–15:18) and fixes (15:18–15:24)
+The same reviewer (Codex `gpt-6.2-astra`, read-only) checked the final state: code,
+docs, raw eval and load-test files, and the new UI and docs site. It confirmed the
+headline numbers (15/16 in Runs 9 and 10; the four load-test tables, recomputed from the
+request logs) and found 7 must-fix and 9 should-fix items. The ones that touch the
+evaluation:
+
+1. **Two evaluation questions had been deleted, by us.** A regex edit meant to remove
+   the dropped q16 rule (15:11) also removed q17 and q18 (the out-of-scope traps). Run 10
+   was not affected (it ran before the edit), but a new run would have had no refusal
+   trials, and re-scoring failed. The file was restored from git. Re-scoring now checks
+   that every saved question id exists in the gold set.
+2. **Scenario gold answers missing a premise.** Three Test bench scenarios expected an
+   answer that depends on a fact the question did not give:
+   * "incorrect information **in reply to a request**" (Art. 99(5))
+   * a **third-party conformity assessment** for the Annex I date
+   * the **company size** for "whichever is higher"
+
+   The questions now state these premises.
+3. **The fine tool could take the wrong number.** "A €15m fine at €2bn turnover" was
+   read as €15m turnover, and `turnover_stated` matched the "2" in "Article 2". The
+   turnover is now the amount tied to turnover wording; an ambiguous question gives none,
+   and only whole amounts match. When the question gives no company size, the tool still
+   assumes a large undertaking but says so, and gives the SME cap too (the size can
+   reverse the rule).
+4. **The "None. …" fix was too broad.** "None. However X is not supported." would have
+   been cleared. Now any hedge or negation after the "None" keeps the text.
+5. **Truncated answers.** Run 10's q16 answer stopped mid-sentence at the 700-token cap.
+   The stop reason is now recorded per call; a cut-off answer is trimmed to its last
+   complete sentence and says so.
+6. **Citation checks in re-scores were label-level.** Saved runs kept only labels, not the
+   evidence text, so a wrong paragraph number passed. Runs now save the evidence text,
+   and re-scores record which level they checked (`citation_check`). Runs 1–10 are
+   label-level, Run 11 paragraph-level.
+7. **Claims narrowed:**
+   * "answers contradicting the law" is now "contradictions found by the rubric"
+   * Little's law is a consistency check, not proof of the bottleneck
+   * the two-slot mechanism is a hypothesis
+   * the amendment-linking guarantee has a budget
+
+The other findings (a request-scoped configuration revision, strict config validation,
+index rebuilds that could delete the live index, Test bench pass rules) are code fixes;
+see [REVIEW.md](REVIEW.md) §4.
+
+## Run 11: after the second review (current system)
+**15:24–15:29** (4.7 min) · `agent-review2-fixes` · model `d63f830f28d5`
+
+| fully correct | facts | contradictions | evidence recall | tool calls: correct / args exact | verifier: first pass / eventual / give-up | invalid citations | LLM calls/q | output tok/q | p50 | max |
+|---|---|---|---|---|---|---|---|---|---|---|
+| **16/16** | **100%** | **0** | **0.81** | 9/10 / 9/9 | 10/16 / 15/16 / 1/16 | 1/16 (paragraph-level) | 4.7 | 395 | 13.6 s | **31.7 s** |
+
+**Human read of all 16 answers** (saved per answer in
+`eval/results/agent-review2-fixes.human.json`): **14 correct, 1 partly, 1 wrong.**
+* **q05 is now correct.** Retrieval found Omnibus point 38, and the answer explains
+  that Art. 99(6a) covers paragraphs 4 and 5 only. It was wrong in Runs 9 and 10.
+* **q01 is partly correct.** The figures are right, and the new size assumption works
+  (€60m large, €15m SME). But the writer invented an SME threshold ("turnover >€150M"),
+  and the verifier accepted it.
+* **q16 is wrong in a new way.** It no longer misattributes the 35m tier, but it
+  presents €15m / 3% as "the maximum fine" and leaves out the prohibited-practice tier.
+  The rubric passes it (it mentions turnover and "whichever"). The paragraph-level check
+  caught four invented citation formats ("Article 99 paragraph 4"), and the verifier
+  gave up with a caveat.
+
+**Reading.**
+* **Run-to-run variance is the honest frame.** Rubric 15 → 16 and human 14 → 14 (with
+  different questions failing) are within the noise of one run of 16 questions at
+  temperature 0 on a changing code path.
+* **What clearly changed:** the max latency fell from 58 s to 32 s (q16 no longer
+  replans twice). The verifier's first-pass acceptance dropped to 10/16, because two
+  answers now get a repair first.
+* **Invalid citations 1/16 is not a regression.** It is the first run checked at
+  paragraph level.
+
+---
+
+## Summary
+
+| | Run 1 | Run 5 (as reported at 10:45) | Run 5 (rubric v2) | Run 9 | Run 10 | **Run 11 (current)** |
+|---|---|---|---|---|---|---|
+| fully correct (rubric) | 10/16 | 15/16 | 13/16 | 15/16 | 15/16 | **16/16** |
+| correct (human read) | – | – | – | 14/16 | 14/16 (3 answers re-read) | **14/16** (+1 partly) |
+| contradictions (rubric) | 0 | – | 2 | 0 | 0 | **0** |
+| invalid citations | n/a | "0%" | 1/16 | 0/16 | 0/16 | 1/16 |
+| citation check level | – | label | label | label | label | paragraph |
+| verifier first-pass accept | 57% | – | 11/16 | 10/16 | 12/16 | 10/16 |
+| crashes | 2 | 0 | 0 | 0 | 0 | 0 |
+| LLM calls / question | – | 4.7 | 4.7 | 4.8 | 4.3 | 4.7 |
+| output tokens / question | 641 | 406 | 406 | 456 | 408 | 395 |
+| p50 / max latency | 19.9 / 60.0 s | 14.3 / 40.9 s | 14.3 / 40.9 s | 13.7 / 59.6 s | 13.4 / 58.4 s | 13.6 / 31.7 s |
+
+## Lessons
+
+1. **Read the failures, not just the score.** The worst failures had boring causes: a
+   token cap, a citation regex, an enum without descriptions, a truncation constant.
+   Each one showed up only in the per-question answers and traces.
+2. **Calibrate a component against end-to-end quality.** The reranker disagreed with
+   the LLM grader, which looked like a reason to keep the grader. The ablation showed
+   the grader was the weaker judge.
+3. **Measure latency per node and per token before optimising.** Decode tokens, not
+   prompts, retrieval or the number of nodes, set the latency.
+4. **The evaluation needs review too.** A keyword rubric rewarded "€35m or 3%", and a
+   metric that silently read an empty field reported 0% invalid citations. An
+   independent reviewer reading the raw answers caught both. The fix is part of the
+   method now: contradiction checks, provenance per run, and a human read of the final
+   answers.
+5. **A stricter check needs its false-positive rate measured.** Run 8 made the verifier
+   "safer" and it rejected 15 of 16 good answers. Every new rule got a regression test
+   from the trace that exposed it.
+6. **Use real traces as documentation, and read them.** Generating the worked example
+   from a real trace exposed a wasted replan that the aggregate scores hid (Run 10).
+7. **Edits to the evaluation set need the same care as code.** A regex edit silently
+   deleted two questions (q17, q18); the reviewer, not a test, noticed. Now re-scoring
+   checks ids against the gold set, and a test checks the scenario file.
+
+## Known remaining failures and next steps
+
+* **Invented supporting statements (q01 in Run 11):** the verifier accepted an SME
+  threshold that is not in the evidence. Numeric claims other than tool figures are not
+  checked by code.
+* **Incomplete answers to open questions (q16):** "what is our maximum fine?" should list
+  the tiers and ask for size and turnover. Next: a planner rule for missing facts.
+
+* **Small development set:** 16 in-scope questions by one author, used throughout
+  development. Next: an independently written held-out set of 50+ questions, scored
+  for claim support by a human or an LLM judge.
+* **Misattributed tiers (q16):** the verifier notices them only as "missing evidence",
+  which triggers a replan, not a repair. Next: a deterministic check that maps each fine
+  tier in the answer to the Art. 99 paragraph that sets it.
+* **Retrieval variance on planned queries (q05, q14):** add the original question as a
+  second query per search, and make the replan fallback search with the question rather
+  than the verifier's text.
+* **Verifier false alarms:** the 9B verifier sometimes questions correct legal
+  reasoning (q04 in Run 9; accepted after a repair in Run 10). The answer is returned
+  with an explicit note rather than silently, but the note can mislead.
+* **Long enumerations:** Art. 5 spans several chunks, so lists can come back
+  incomplete. Next: neighbour-chunk expansion.

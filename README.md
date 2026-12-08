@@ -9,12 +9,14 @@ Everything runs locally on an open-weight model (`qwen3.5:9b` via Ollama), with 
 
 > Prototype for a take-home assignment. Not legal advice.
 
-**Documentation**
+**Documentation.** The same documents are available as a website, with a one-page
+mental model to start from: run the API and open http://localhost:8000/guide/, or open
+`docs/site/index.html` directly (rebuild with `uv run python docs/build_site.py`).
 
 | Document | Contents |
 |---|---|
 | this README | problem, architecture, design rationale, results summary, quick start |
-| [docs/USER_GUIDE.md](docs/USER_GUIDE.md) | install and run (native / Docker / dummy), UI walkthrough, API, configuration, troubleshooting |
+| [docs/USER_GUIDE.md](docs/USER_GUIDE.md) | the system in two minutes, install and run (native / Docker / dummy), UI walkthrough (Ask, Test bench, Configuration), API, configuration, troubleshooting |
 | [docs/TECHNICAL_SPEC.md](docs/TECHNICAL_SPEC.md) | components, data pipeline, state and node contracts, tools, API contract, config reference, failure handling |
 | [docs/TECHNOLOGIES.md](docs/TECHNOLOGIES.md) | every technology used, alternatives considered, trade-offs taken |
 | [docs/EVAL_JOURNAL.md](docs/EVAL_JOURNAL.md) | timed journal of all evaluation runs and the changes each one triggered |
@@ -99,7 +101,7 @@ prohibited practices"). People need a fast first answer that is **cited and chec
 | ≥2 tools, one non-retrieval | `search_ai_act` (RAG subgraph), `fine_calculator`, `deadline_calculator` (`src/aiact/tools/`) |
 | Dedicated modular RAG subgraph | `src/aiact/graph/rag_subgraph.py`, compiled separately, called from `run_subtask` |
 | Local open-source LLM, dummy allowed | `OllamaLLM` (qwen3.5:9b) / `DummyLLM` (`src/aiact/llm.py`), switched by `LLM_BACKEND` |
-| Streamlit UI showing agent steps + RAG result | `ui/app.py` |
+| Streamlit UI showing agent steps + RAG result | `ui/views/ask.py` (plus a Test bench and a Configuration page) |
 | Dockerfile + docker-compose | `Dockerfile`, `docker-compose.yml` (qdrant, indexer, api, ui, optional ollama) |
 
 ### Design decisions
@@ -117,12 +119,15 @@ prohibited practices"). People need a fast first answer that is **cited and chec
 * **Amendment-aware retrieval.** Chunks follow the legal structure: one per article or
   paragraph group, one per annex point (so `Annex III(4)` is citable), one per recital,
   and one per Omnibus amendment point, tagged with `amends=["Article 99"]`. The
-  `link_amendments` node is a metadata join, so the grader and the synthesizer always see
-  the amended rule next to the 2024 text.
+  `link_amendments` node is a metadata join: when retrieval finds a provision, the
+  chunks of the Omnibus points that amend it are attached (and vice versa). The
+  synthesizer then sees the amending text next to the 2024 text, within a budget: at most
+  4 linked passages per search, so a long amendment point can still lose a part.
+  Retrieval also still has to find one of the two (see the remaining failures).
 * **Relevance gate = cross-encoder, not LLM.** The RAG `grade` node keeps passages
   above a reranker threshold and only calls the LLM to *rewrite* the query when
   retrieval is weak. The evaluation showed that LLM grading cost 1.5 extra calls per
-  question and gave *worse* answers (75% vs 94% fully correct). See the eval journal.
+  question and gave *worse* answers (11 vs 13 of 16 fully correct). See the eval journal.
 * **Hybrid retrieval + rerank.** Legal text mixes exact terms (article numbers, "Annex
   III", "deployer") with paraphrase. Dense `bge-small-en-v1.5` + BM25 sparse vectors
   are fused with RRF in Qdrant, and an `ms-marco-MiniLM-L-6-v2` cross-encoder reranks
@@ -131,8 +136,12 @@ prohibited practices"). People need a fast first answer that is **cited and chec
 * **Corrective loops with budgets.** RAG: 1 query rewrite. Main: 1 revision (replan
   when evidence is *missing*, repair when the wording is *unsupported*). Worst-case cost
   is bounded, which matters for the load test.
-* **Verifier = code + LLM.** Code checks that every cited label exists in the evidence,
-  that there is at least one citation, and that tool amounts and dates appear unchanged.
+* **Verifier = code + LLM.** Code checks:
+  * every cited label (and paragraph) exists in the evidence, and there is at least one
+    citation
+  * tool amounts and dates appear unchanged
+  * any fine cap written as "EUR X or n%" is a pair the evidence states
+
   The LLM checks claim support. When the budget is spent, the answer goes out with an
   explicit list of unverified claims.
 * **Observability built in.** A `@traced` wrapper records each node's wall time and every
@@ -141,17 +150,17 @@ prohibited practices"). People need a fast first answer that is **cited and chec
 
 ### Model choice
 
-`qwen3.5:9b` (Q4, about 6.6 GB) on Ollama's MLX runner on the host GPU (Apple M6, 16 GB).
+`qwen3.5:9b` (9.7B parameters, 4-bit `nvfp4`, 7.6 GB, Apache-2.0) on Ollama's MLX runner on the host GPU (Apple M6, 16 GB).
 
 | Option | Why not / trade-off |
 |---|---|
 | qwen3.5:4b / 2b | Faster (smaller decode cost per token), but expected to plan and grade multi-part legal questions less reliably; not measured here (a next step) |
 | qwen3.5:27b, gemma4 27b | Better reasoning, but needs 17–20 GB, which doesn't fit next to Docker in 16 GB |
 | Paid API models | Not allowed by the brief |
-| LLM inside Docker | Docker on macOS has no GPU access; CPU inference of a 9B model is about 10× slower |
+| LLM inside Docker | Docker on macOS has no GPU access, so the model would run on the VM's CPU (not benchmarked here; CPU decode of a 9B model is typically several times slower than Metal) |
 
 Thinking mode is disabled (`reasoning=False`): it multiplies decode tokens, and every
-call here is a narrow structured decision. Output is capped per call type (400 tokens
+call here is a narrow structured decision. Output is capped per call type (1,024 tokens
 for structured calls, 700 for the answer).
 
 ## 3. Results
@@ -160,40 +169,90 @@ for structured calls, 700 for the answer).
 
 `eval/questions.yaml` has 16 in-scope questions (lookups, multi-part, fines, deadlines,
 Omnibus-specific, one with missing facts) and 2 out-of-scope traps. Each has gold
-provisions, expected tool calls with arguments, and required facts. Metrics are computed
-per node and end to end (`eval/run_eval.py`). The final configuration compared with
-two controls on the same questions, model and retriever:
+provisions, expected tool calls with arguments, required facts, and (rubric v2) checks
+for known wrong statements, such as a fine cap paired with the wrong percentage. Metrics
+are computed per node and end to end (`eval/run_eval.py`). The current system (Run 11),
+compared with two controls on the same questions, model and retriever:
 
-| | single-shot RAG | agent, LLM grading | **agent (final)** |
+| | single-shot RAG | agent, LLM grading (Run 7) | **agent, current (Run 11)** |
 |---|---|---|---|
-| questions fully correct | 50% | 75% | **94%** |
-| required facts covered | 62% | 86% | **98%** |
+| fully correct, rubric (of 16) | 10 | 11 | **16** |
+| correct, human read of every answer (of 16) | – | – | **14** (+1 partly) |
+| contradictions found by the rubric (wrong fine-cap pairs, forbidden statements) | 0 | 2 | **0** |
+| required facts covered | 75% | 86% | **100%** |
+| questions needing a fine or a date, fully correct | 4/8 | 8/8 | **8/8** |
 | out-of-scope refused | 0/2 | 2/2 | **2/2** |
-| gold provisions in evidence / cited | 0.72 / 0.72 | 0.75 / 0.62 | **0.94 / 0.84** |
-| tool selection P / R, arguments exact | – | 0.92 / 1.00, 1.00 | 0.94 / 1.00, 1.00 |
-| answers with invalid citations | 0% | 0% | 0% |
+| gold provisions shown / cited | 0.72 / 0.66 | 0.75 / 0.62 | **0.81 / 0.78** |
+| tool calls correct / arguments exact | – | 9/11 / 9/9 | **9/10 / 9/9** |
+| answers with invalid citations | 1/16 | 0/16 | 1/16 ¹ |
+| answers returned with a "not verified" caveat | – | 2/16 | **1/16** |
 | LLM calls / question | 1.0 | 6.2 | 4.7 |
-| latency p50 / max (sequential) | 7.0 s / 13.4 s | 15.0 s / 45.4 s | 14.3 s / 40.9 s |
+| latency p50 / max (sequential) | 7.3 s / 14.2 s | 15.0 s / 45.4 s | 13.6 s / 31.7 s |
 
-* **Single-shot RAG**, with the same retriever and model, invented a 10% fine rate,
-  missed every Omnibus date change and has no scope check.
-* **The agent's value** comes from decomposition plus deterministic tools (fines and
-  dates are exact in every run) and amendment linking.
+The single-shot baseline is `baseline-v2` (Run 9 code). The LLM-grading column is Run 7,
+re-scored with rubric v2. ¹ Run 11 is the first run whose citations are checked at
+paragraph level (the evidence text is saved). The controls are checked at label level,
+which cannot see a wrong paragraph number.
 
-**How we got there.** Seven runs over one morning took the agent from 62% to 94% fully
-correct and cut p50 latency by 28%. Each change was driven by a failure the eval
-exposed: JSON truncation, an under-described tool enum, retrieval drift, citation-format
-false alarms, and an LLM grader that hurt more than it helped. The full timed record,
-with the reasoning behind each change, is in [docs/EVAL_JOURNAL.md](docs/EVAL_JOURNAL.md).
+**Read the two quality rows together.** The rubric is keyword-based and passes q16,
+which a human reads as wrong (it calls €15m/3% "the maximum fine" and leaves out the
+prohibited-practice tier). The human read also marks q01 as partly correct: its figures
+are right, but it invents an SME threshold. Per-answer verdicts are in
+`eval/results/agent-review2-fixes.human.json`. With 16 questions, one run's ±1 is
+noise: Runs 9–11 score 15, 15 and 16 on the rubric, and 14 on the human read each time,
+with different questions failing.
 
-**Retrieval ablation (node level, raw questions):** dense recall@5 0.72 / MRR 0.52;
-BM25 0.75 / 0.53; hybrid RRF 0.72 / **0.62**; hybrid + rerank + links **0.78** / 0.58.
+* **Single-shot RAG** has no scope check and no tools. In its first run it invented a
+  10% fine rate. In `baseline-v2` it misses 3 of the 4 dates the Omnibus changed or
+  added, and 2 of the 4 fine amounts it is asked for.
+* **The agent's value** comes from decomposition plus deterministic tools: every
+  question needing a fine or a date is fully correct in both agent runs. Amendment
+  linking puts the amending text next to the original.
+* **The 18 questions are a development set** (every change was checked against them).
+  The human read found the rubric too generous on q16, whose answer misattributes a fine
+  tier. See the journal for both failures.
+
+**How we got there.** Eleven runs over one day, each driven by a failure the previous
+run exposed:
+* JSON truncation and an under-described tool enum
+* retrieval drift and citation-format false alarms
+* an LLM grader that hurt more than it helped
+
+An independent review (Codex `gpt-6.2-astra`) then showed that the first rubric had
+rewarded two wrong fine rates and that one metric was broken. We fixed both, re-scored
+every run, fixed the defects the review exposed (truncated evidence, incomplete
+amendment linking, verifier gaps), and measured the fix. The first try made the verifier
+over-strict (Run 8), and the corrected version became Run 9. Run 10 fixed a wasted
+replan that turned up while writing the docs' worked example from a real trace. A second
+review of the final state led to Run 11. The full timed record is in
+[docs/EVAL_JOURNAL.md](docs/EVAL_JOURNAL.md); the review and dispositions are in
+[docs/REVIEW.md](docs/REVIEW.md).
+
+**Retrieval ablation (node level, raw questions, top 5):** dense recall 0.72 / MRR 0.52;
+BM25 0.75 / 0.53; hybrid RRF 0.72 / **0.61**; hybrid + cross-encoder **0.78** / 0.58.
 
 ### Load test and bottleneck
 
 See [docs/LOADTEST.md](docs/LOADTEST.md) for the full method, tables and charts.
 
-LOADTEST_SUMMARY
+350 requests in 4 runs (1 and 4 concurrent users, closed loop), 0 errors:
+
+| run | p50 | p99 | throughput |
+|---|---|---|---|
+| 1 user | 15.2 s | 45.3 s | 3.09 q/min |
+| 4 users | 66.2 s | 153.8 s | 3.28 q/min |
+| 4 users, LLM grading | 76.3 s | 197.2 s | 2.83 q/min |
+| 4 users, 2 Ollama slots | **52.5 s** | 169.8 s | **3.97 q/min** |
+
+* **Bottleneck: the model server.** 97.5% of request time has an LLM call in flight;
+  the median time outside LLM calls is 0.37 s. Decode (about 37 tok/s) is
+  70% of the LLM time, and the synthesizer's ~310 output tokens are the largest item.
+* **Under load it is queueing:** one Ollama slot is saturated by one user, so 4 users add
+  only 6% throughput, and the time each request's LLM calls spend outside the model
+  (queue + HTTP) rises from 0 to 53 call-seconds.
+* **Optimisations measured:** cross-encoder grading instead of LLM grading keeps 2 LLM
+  calls per request out of the queue (+16% throughput vs LLM grading, and better answers).
+  Two Ollama slots give +21% throughput and −21% p50, at the cost of a longer tail.
 
 ## 4. Quick start
 
@@ -233,12 +292,16 @@ src/aiact/
   graph/rag_subgraph.py   corrective-RAG subgraph
   graph/prompts.py, tracing.py, dummy_rules.py
   api/server.py           FastAPI, NDJSON streaming of node events
-ui/app.py                 Streamlit UI
+  scoring.py              answer checks shared by the eval and the UI Test bench
+  runtime_config.py       prompts + settings at runtime (GET/PUT /config)
+ui/app.py, views/         Streamlit UI: Ask, Test bench, Configuration, Docs
+ui/scenarios.yaml         exploratory test scenarios with expected answers
 eval/                     questions.yaml, run_eval.py, compare.py, calibrate_grading.py, results/
 loadtest/                 run_load.py, analyze.py, run_all.sh, results/
 tests/                    parser, tools, graph paths (dummy LLM, fake store)
 data/raw/                 the two regulations as fetched from EUR-Lex (Markdown)
 docs/                     user guide, technical spec, technologies, eval journal, load test, design, review
+docs/build_site.py        → docs/site/: the same docs as an HTML site (served at /guide/)
 ```
 
 ## 6. Limitations and next steps

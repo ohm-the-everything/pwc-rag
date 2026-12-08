@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>External review · EU AI Act assistant</title>
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚖️</text></svg>">
+</head><body>
+<header class="top"><button id="menu" aria-label="Menu">☰</button>
+<a class="brand" href="index.html">⚖️ EU AI Act <span>assistant</span></a>
+<span class="tag">LangGraph · local LLM · docs</span><span class="spacer"></span>
+<span class="meta">built 2026-12-08 15:31</span></header>
+<div class="layout">
+<nav class="side" id="side"><div class="group">Start</div><a href="index.html">Start here</a><div class="group">Use</div><a href="overview.html">Overview & results</a><a href="user-guide.html">User guide</a><div class="group">Understand</div><a href="technical-spec.html">Technical specification</a><a href="design.html">Design</a><a href="technologies.html">Technologies & trade-offs</a><div class="group">Evidence</div><a href="eval-journal.html">Eval journal</a><a href="loadtest.html">Load test</a><a href="review.html" class="active">External review</a></nav>
+<main><article><h1>Independent review: findings and dispositions</h1>
+<p>The full repository was reviewed twice by OpenAI Codex (codex-cli 0.174, read-only
+sandbox):</p>
+<ul>
+<li><strong>Design review</strong> (09:55, default model): its findings and dispositions are in
+<a href="design.html#8-design-review-codex-2026-12-08-0955-and-dispositions">DESIGN.md §8</a>.</li>
+<li><strong>Final review</strong> (11:06–11:10, model <code>gpt-6.2-astra</code>): code, docs and raw eval files,
+checked against the brief. Its findings and dispositions are below. The eval changes
+they triggered are in <a href="eval-journal.html">EVAL_JOURNAL.md</a> (Runs 8–9).</li>
+<li><strong>Second pass</strong> (after the fixes): see §4 at the end.</li>
+</ul>
+<p>Status: <strong>Fixed</strong> = code or doc changed and verified (test, re-run or re-score).
+<strong>Documented</strong> = not changed, but stated as a limitation where a reader will see it.</p>
+<h2 id="1-must-fix">1. Must-fix <a class="header-anchor" href="#1-must-fix">#</a></h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>Finding</th>
+<th>Status</th>
+<th>What changed</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>M1</td>
+<td>Run 5 q16 states the prohibited-practice cap as &quot;€35m or 3%&quot; (law: 7%), and the rubric gave it full credit</td>
+<td><strong>Fixed</strong></td>
+<td>Rubric v2: contradiction check against the statutory cap pairs, plus per-question <code>forbidden</code> patterns. All runs re-scored; Run 5 drops from 15/16 to 13/16 (q05 had the same error). The verifier also checks cap pairs in code now (<code>cap_pairs</code>). Run 9: 0 contradictions.</td>
+</tr>
+<tr>
+<td>M2</td>
+<td>&quot;0% invalid citations&quot; was a bug: the verifier never stored <code>invalid_citations</code></td>
+<td><strong>Fixed</strong></td>
+<td>Stored in the verdict; the evaluator recomputes from the labels the synthesizer saw. Run 5 actually had 1/16; Run 9 has 0/16.</td>
+</tr>
+<tr>
+<td>M3</td>
+<td>The verifier accepted when <code>grounded=true</code> even with missing evidence or flagged claims; a malformed verdict defaulted to grounded; empty evidence skipped the citation check</td>
+<td><strong>Fixed</strong></td>
+<td>Acceptance needs grounded, no flagged claims and no missing evidence. A malformed verdict is accepted only on code checks and says so in the answer (&quot;claim check unavailable&quot;). &quot;No evidence was retrieved&quot; is a problem. The first version over-rejected (Run 8); the corrected version normalises &quot;None&quot;-like fields (Run 9).</td>
+</tr>
+<tr>
+<td>M4</td>
+<td>The deadline tool overstated the high-risk deferral (it covers Chapter III §§1–3, except Art. 6(5)) and omitted the Art. 101 exception in Chapter XII</td>
+<td><strong>Fixed</strong></td>
+<td>Descriptions and notes name the scope and exceptions; unit test.</td>
+</tr>
+<tr>
+<td>M5</td>
+<td>Amendment-aware retrieval could discard the operative law: reverse-linked base provisions were dropped by the grader, only one chunk per amendment point was linked, and evidence was cut at 1,100 characters</td>
+<td><strong>Fixed</strong></td>
+<td>All chunks of a linked amendment point; base provisions of kept amendments are kept; whole chunks in the evidence (cap 1,600 &gt; chunk max 1,500). This was the cause of the false caveat on the correct q04 answer.</td>
+</tr>
+<tr>
+<td>M6</td>
+<td>Duplicate chunk IDs and citations: Annex VIII and Annex XI restart their numbering per section</td>
+<td><strong>Fixed</strong></td>
+<td>Section-aware IDs and citations (<code>AI Act Annex VIII Sec. B(1)</code>); uniqueness test. Index rebuilt.</td>
+</tr>
+<tr>
+<td>M7</td>
+<td>The load analyser summed overlapping LLM calls from parallel branches and subtracted them from wall time</td>
+<td><strong>Fixed</strong></td>
+<td>LLM calls record their start time; the analyser uses the union of call intervals per request (&quot;LLM wall share&quot;) and reports summed call-seconds separately as work.</td>
+</tr>
+<tr>
+<td>M8</td>
+<td>The docs weren't committed; README linked a missing <code>docs/REVIEW.md</code></td>
+<td><strong>Fixed</strong></td>
+<td>All committed; this file.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="2-should-fix">2. Should-fix <a class="header-anchor" href="#2-should-fix">#</a></h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>Finding</th>
+<th>Status</th>
+<th>What changed</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S1</td>
+<td>Journal verifier figures mixed first-pass and eventual acceptance</td>
+<td><strong>Fixed</strong></td>
+<td>Both are reported separately for every run (e.g. Runs 2→3: 7/16 → 13/16 first pass).</td>
+</tr>
+<tr>
+<td>S2</td>
+<td>&quot;Arguments exact&quot; compared tool outputs, not arguments; precision was a per-question macro average</td>
+<td><strong>Fixed</strong></td>
+<td>Arguments are compared with the planner's trace; counts are per call (Run 5: 9/10 calls correct, 9/9 arguments).</td>
+</tr>
+<tr>
+<td>S3</td>
+<td>Retrieval ablation not like-for-like; hybrid MRR misrounded (0.6146 → 0.61)</td>
+<td><strong>Fixed</strong></td>
+<td>Re-run at 11:20; links as a separate row; MRR 0.61. The prefetch depth of hybrid (2×20) is stated.</td>
+</tr>
+<tr>
+<td>S4</td>
+<td>Agent and baseline evidence recall measured different things</td>
+<td><strong>Fixed</strong></td>
+<td>Both now use the labels rendered to the synthesizer; &quot;retrieved recall&quot; is reported separately.</td>
+</tr>
+<tr>
+<td>S5</td>
+<td>Journal misdescribed individual answers (baseline q15, final q02) and claimed &quot;dates and fines exact in every run&quot;</td>
+<td><strong>Fixed</strong></td>
+<td>Rewritten from the raw files; claims qualified.</td>
+</tr>
+<tr>
+<td>S6</td>
+<td>The rubric rewarded abstention (baseline q08) and negation (q10); caveats could supply required words</td>
+<td><strong>Fixed</strong></td>
+<td><code>forbidden</code> patterns (q08), regex fact for an affirmative high-risk statement (q10), caveat stripped before scoring; questions labelled a development set. Plus a human check of the final answers (14/16, see journal).</td>
+</tr>
+<tr>
+<td>S7</td>
+<td>The deadline tool said &quot;applies from&quot; for compliance deadlines; legacy wording incomplete</td>
+<td><strong>Fixed</strong></td>
+<td><code>kind</code> = application date or compliance deadline; &quot;must comply by …&quot;; &quot;placed on the market or put into service&quot;; &quot;intended to be used by public authorities&quot;; AI-literacy note. Art. 113(d) (Arts. 102–110 from 27 July 2026) is not added: it amends other Union acts, which isn't an operator obligation the tool answers.</td>
+</tr>
+<tr>
+<td>S8</td>
+<td>Zero turnover was dropped, the planner could invent a turnover, and amounts with cents were rounded</td>
+<td><strong>Fixed</strong></td>
+<td><code>is None</code> checks; a turnover must be stated in the question (<code>turnover_stated</code>); cents shown when present; the GPAI explanation states the intent/negligence condition of Art. 101(1). Tests.</td>
+</tr>
+<tr>
+<td>S9</td>
+<td>Substring matching: &quot;€160 million&quot; matched €60 million, &quot;12 December&quot; matched &quot;2 December&quot;; any &quot;(…)&quot; suffix passed as a citation</td>
+<td><strong>Fixed</strong></td>
+<td>Whole-token amount/date matching; paragraph refinements must exist in the cited passage's text. Tests.</td>
+</tr>
+<tr>
+<td>S10</td>
+<td>Replan identity used display queries; failed subtasks counted as done; the whole old plan came back if nothing was new</td>
+<td><strong>Fixed</strong></td>
+<td>Identity = kind + arguments (<code>subtask_key</code>); errors aren't &quot;done&quot;; if nothing new is planned, one search is made for the missing part. The load test counts executed subtasks, not the last plan.</td>
+</tr>
+<tr>
+<td>S11</td>
+<td><code>/health</code> blocked the event loop, returned 200 on store failure and ignored LLM warm-up; <code>today</code> unvalidated; the UI crashed on a 422</td>
+<td><strong>Fixed</strong></td>
+<td>Thread-offloaded, locked count; 503 when the index is unreadable; <code>llm_status</code> reported; <code>today: date</code>; the UI handles non-200 responses.</td>
+</tr>
+<tr>
+<td>S12</td>
+<td>The load generator could raise <code>KeyError</code> on an interrupted stream; throughput counted failures</td>
+<td><strong>Fixed</strong></td>
+<td><code>latency_s</code> always set; analyser survives all-error runs; attempted and successful throughput reported separately.</td>
+</tr>
+<tr>
+<td>S13</td>
+<td><code>run_all.sh</code> waited forever, could measure a foreign API, killed any Ollama, and always restarted the brew service</td>
+<td><strong>Fixed</strong></td>
+<td>Timeouts, liveness checks, port-free check, <code>grade_mode</code> check of the answering API; only its own processes are killed; the brew service is restored only if it was running.</td>
+</tr>
+<tr>
+<td>S14</td>
+<td>Eval files lacked provenance (time, commit, model digest, settings)</td>
+<td><strong>Fixed (from Run 8)</strong></td>
+<td><code>meta</code> block in every result file. Earlier runs: times reconstructed from the session log and file times, stated as such in the journal.</td>
+</tr>
+<tr>
+<td>S15</td>
+<td>User guide: <code>~/.docker/config.json</code> overwritten, <code>git clone &lt;repo&gt;</code> placeholder, <code>.env.example</code> broke Compose, container-Ollama steps incomplete</td>
+<td><strong>Fixed</strong></td>
+<td>Merge-safe config step; real steps; <code>.env.example</code> leaves <code>OLLAMA_BASE_URL</code> unset; step-by-step container-Ollama mode.</td>
+</tr>
+<tr>
+<td>S16</td>
+<td><code>--if-missing</code> couldn't detect a stale index; a rebuild deleted the live index first</td>
+<td><strong>Fixed</strong></td>
+<td>Index fingerprint (corpus + payloads + models) in the collection name (<code>aiact_&lt;fp&gt;</code>); build into the new collection, verify the count, then switch the alias atomically; old versions removed. Verified by hand.</td>
+</tr>
+<tr>
+<td>S17</td>
+<td>Ablation switches broken: no reranker scores forced rewrites; a score of 0 became −∞; the calibration command used a run without LLM grades; calibration matched grades by citation, so chunks of one article shared a label</td>
+<td><strong>Fixed / documented</strong></td>
+<td>No score = keep; explicit <code>None</code> check; the guide uses an LLM-graded run. The citation-level matching is kept (the grade trace records citations, not chunk ids) and is stated in the script and in the journal as a limitation of that calibration.</td>
+</tr>
+<tr>
+<td>S18</td>
+<td>Failed model calls were double-counted (a fake zero-duration call); a crash lost the whole trace</td>
+<td><strong>Fixed</strong></td>
+<td>An invalid output marks the real call <code>valid=false</code>; the eval streams the graph so the completed nodes' trace survives a crash.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="3-nice-to-have">3. Nice-to-have <a class="header-anchor" href="#3-nice-to-have">#</a></h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>Finding</th>
+<th>Status</th>
+<th>What changed</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>N1</td>
+<td>README said a 400-token structured cap (code: 1,024); prompt sizes understated; estimates not labelled</td>
+<td><strong>Fixed</strong></td>
+<td>Numbers corrected from traces (largest prompt 2,889 tokens in Run 5, 4,119 with grading off); estimates labelled as such in TECHNOLOGIES.md.</td>
+</tr>
+<tr>
+<td>N2</td>
+<td>&quot;Not cache-friendly&quot; workload claim unsupported; the 50-query run wasn't a prefix of the 100-query run</td>
+<td><strong>Fixed</strong></td>
+<td>Query <em>i</em> depends only on (seed, <em>i</em>); distinct-prompt counts reported (30/50, 51/100); claim removed.</td>
+</tr>
+<tr>
+<td>N3</td>
+<td>Streamed RAG steps lacked their branch; blank planner text for tool steps; few loop tests</td>
+<td><strong>Fixed / partly</strong></td>
+<td><code>branch</code> field in step events, <code>[search n]</code> labels in the UI, tool steps rendered. Added tests for missing-evidence replan, none-like fields and cap pairs; no end-to-end replan test with a scripted LLM.</td>
+</tr>
+<tr>
+<td>N4</td>
+<td>A missing <code>FineStep</code> field invalidated the whole plan; dummy mode matched &quot;small mid-cap&quot; as SME and gave a 2024 GPAI model the new-model date</td>
+<td><strong>Fixed</strong></td>
+<td><code>FineStep</code> fields optional (<code>validate_plan</code> repairs); dummy rules fixed.</td>
+</tr>
+<tr>
+<td>N5</td>
+<td>Images not pinned; Compose published unauthenticated services on all interfaces; model licence not recorded</td>
+<td><strong>Fixed</strong></td>
+<td><code>python:3.12.16-slim</code>, <code>ollama/ollama:0.40.21</code>, <code>qdrant:v1.16.3</code>; ports bound to 127.0.0.1; model digest <code>d63f830f28d5</code> and Apache-2.0 licence in TECHNOLOGIES.md.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="4-second-pass">4. Second pass <a class="header-anchor" href="#4-second-pass">#</a></h2>
+<p><strong>When:</strong> 15:13–15:18, 8 Dec 2026; fixes 15:18–15:24; re-measured in Run 11
+(15:24–15:29). <strong>Reviewer:</strong> Codex <code>gpt-6.2-astra</code>, read-only, on the uncommitted working
+tree. It was asked to check the first-pass fixes against the code and raw results, the
+new work (runtime configuration, multipage UI, Test bench scenarios, HTML docs), and
+every number in the docs.</p>
+<p><strong>Verified as fixed by the reviewer:</strong></p>
+<ul>
+<li>the contradiction, invalid-citation and verifier metrics; Run 5 re-scored 13/16</li>
+<li>the Run 10 &quot;None.&quot; fix (q01 and q14 went from 8 to 4 calls)</li>
+<li>deadline scope and the SMC fine rule</li>
+<li>section-aware chunk ids (798 chunks reproduced)</li>
+<li>whole-chunk evidence; hybrid MRR 0.61 and rerank recall 0.78</li>
+<li>the load-test interval union; all four load tables recomputed from the request logs</li>
+<li>UI and service wiring</li>
+</ul>
+<p><strong>Overall assessment (summary):</strong> the submission demonstrates the assignment, and the
+tools add measurable value. Hold it until the evaluation set is restored and everything
+is committed. The legal-correctness, reproducibility and two-slot claims needed
+narrower wording.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>Finding</th>
+<th>Status</th>
+<th>What was done</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>M1</td>
+<td><code>eval/questions.yaml</code> had lost q17–q18 (out-of-scope traps); rescore failed</td>
+<td><strong>Fixed</strong></td>
+<td>Our own regex edit (15:11) had deleted them. Restored from git. <code>rescore</code> now checks saved ids against the gold set, skips <code>.rescored.json</code> inputs; a test validates <code>ui/scenarios.yaml</code>; the Test bench counts scenarios from the file.</td>
+</tr>
+<tr>
+<td>M2</td>
+<td>Reviewed state not committed; placeholder in REVIEW.md</td>
+<td><strong>Fixed</strong></td>
+<td>This section; everything committed after the fixes.</td>
+</tr>
+<tr>
+<td>M3</td>
+<td>Runtime config mutated shared state: one answer could mix configurations; feedback recorded the config <em>after</em> the answer</td>
+<td><strong>Fixed</strong></td>
+<td>Immutable revisions (<code>aiact.runtime_config.Revision</code>); <code>/chat</code> binds the live revision with context variables, which all nodes and parallel branches inherit; <code>final</code> carries <code>config_revision</code> and <code>config_changes</code>, and the Test bench records those. LLM clients cached per setting combination. Test: a change made mid-request does not reach that request.</td>
+</tr>
+<tr>
+<td>M4</td>
+<td><code>ALLOW_RUNTIME_CONFIG</code> not forwarded by Compose; malformed braces raised a 500; loose bool/int coercion</td>
+<td><strong>Fixed</strong></td>
+<td>Forwarded in <code>docker-compose.yml</code>. Strict validation: plain <code>{name}</code> fields only, a test render of each formatted prompt, true/false booleans, whole integers; prompts that are not formatted may contain braces. Tests through HTTP: 422, 403, and a successful <code>/chat</code> after a change.</td>
+</tr>
+<tr>
+<td>M5</td>
+<td>A same-content index rebuild deleted the live collection first; cleanup deleted other builders' collections</td>
+<td><strong>Fixed</strong></td>
+<td>Builds go to <code>&lt;name&gt;_&lt;fingerprint&gt;_&lt;id&gt;</code>; a failed build removes only its own collection; after the alias switch only the superseded collection is deleted; <code>--if-missing</code> checks the live fingerprint and count. Test with a temporary store.</td>
+</tr>
+<tr>
+<td>M6</td>
+<td>Turnover parsing took the first amount (&quot;€15m fine at €2bn turnover&quot; → €15m); <code>turnover_stated</code> matched the &quot;2&quot; in &quot;Article 2&quot;; size silently defaulted to large</td>
+<td><strong>Fixed</strong></td>
+<td>The turnover is the amount tied to turnover wording (none when ambiguous); whole-amount matching; without a stated size the tool states its assumption and gives the SME cap. Tests.</td>
+</tr>
+<tr>
+<td>M7</td>
+<td>Three Test bench scenarios lacked a legal premise (Art. 99(5) &quot;in reply to a request&quot;; third-party conformity assessment for Annex I; company size for s08)</td>
+<td><strong>Fixed</strong></td>
+<td>Premises added to the questions and the &quot;what to look for&quot; notes.</td>
+</tr>
+<tr>
+<td>S1</td>
+<td>Test bench pass ignored expected citations, extra calls, empty answers; one call could satisfy two expectations</td>
+<td><strong>Fixed</strong></td>
+<td>Pass now needs a substantive answer, at least one expected provision cited, and one-to-one matching of expected tool calls (also in the eval scorer; saved scores unchanged); extra calls shown as information.</td>
+</tr>
+<tr>
+<td>S2</td>
+<td>Failed batch reruns kept stale passes; edited questions graded as if unchanged</td>
+<td><strong>Fixed</strong></td>
+<td>Each batch is a fresh set and counts failures; edited questions are marked.</td>
+</tr>
+<tr>
+<td>S3</td>
+<td>&quot;None.&quot; normaliser too broad; truncated answers returned silently</td>
+<td><strong>Fixed</strong></td>
+<td>Hedges and negations after &quot;None&quot; keep the text; stop reason recorded; a cut-off answer is trimmed to its last sentence with a note. Tests.</td>
+</tr>
+<tr>
+<td>S4</td>
+<td>Citation validation: nested letters unchecked; re-scores label-level only; long citation groups ignored</td>
+<td><strong>Partly</strong></td>
+<td>Runs now save the evidence text and re-scores check paragraphs (<code>citation_check</code> records the level; Runs 1–10 label-level). Nested letters and groups over 80 characters: not changed, documented.</td>
+</tr>
+<tr>
+<td>S5</td>
+<td>Amendment groups can be cut by the 4-linked-passages budget</td>
+<td><strong>Documented</strong></td>
+<td>Claims in README, TECHNOLOGIES, DESIGN and the journal now state the budget; retrieving by target is a next step.</td>
+</tr>
+<tr>
+<td>S6</td>
+<td>&quot;0 contradicting the law&quot; overstated; the q16 verifier description; no per-answer human read of the final run</td>
+<td><strong>Fixed</strong></td>
+<td>Wording is now &quot;contradictions found by the rubric&quot;; the q16 verifier behaviour is described exactly; per-answer human read saved for Run 11 (<code>agent-review2-fixes.human.json</code>); &quot;exact in every run&quot; removed from the start page.</td>
+</tr>
+<tr>
+<td>S7</td>
+<td>Little's law presented as bottleneck proof; residual and non-LLM figures mislabelled</td>
+<td><strong>Fixed</strong></td>
+<td>Reworded as a consistency check; &quot;53.3 call-seconds of queue + HTTP residual&quot;; &quot;0.37 s median outside LLM calls&quot;.</td>
+</tr>
+<tr>
+<td>S8</td>
+<td>Two-slot mechanism stated as fact; 8% token gain mis-derived; rewrite count; unmeasured single-user advice</td>
+<td><strong>Fixed</strong></td>
+<td>Measured: +26% delivered tokens (26.4 → 33.2 tok/s), +21% throughput, worse tail; mechanism marked as hypothesis; rewrites 6 → 34; single-user advice marked unmeasured.</td>
+</tr>
+<tr>
+<td>S9</td>
+<td>Guide promised 503 with a missing index (startup crashed); Docker texts need a rebuild; rescore suffixes</td>
+<td><strong>Fixed</strong></td>
+<td>Store warm-up failures no longer stop startup; guide says <code>docker compose up --build</code>; code fence fixed; rescore skips re-scored files.</td>
+</tr>
+<tr>
+<td>N1</td>
+<td>Start page numbers hard-coded; trace text inserted unescaped</td>
+<td><strong>Fixed</strong></td>
+<td>Numbers and the worked answer come from the run file, its human read and the load summary; trace text escaped in the site and the UI.</td>
+</tr>
+<tr>
+<td>N2</td>
+<td>Test counts, recall range, max chunk length, Annex XIV example</td>
+<td><strong>Fixed</strong></td>
+<td>Updated.</td>
+</tr>
+<tr>
+<td>N3</td>
+<td>Load-test provenance not recorded at run time</td>
+<td><strong>Fixed for future runs</strong></td>
+<td><code>run_load.py</code> records commit, model digest and <code>--ollama-slots</code>; the existing results keep their historical labels.</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Re-measured (Run 11):</strong></p>
+<ul>
+<li>rubric 16/16; human read 14 correct, 1 partly, 1 wrong</li>
+<li>0 rubric contradictions; invalid citations 1/16 at the new paragraph level</li>
+<li>p50 13.6 s, max 31.7 s</li>
+</ul>
+<p>See the <a href="eval-journal.html">eval journal</a>.</p>
+<div class="pager"><a class="prev" href="loadtest.html"><small>← Previous</small>Load test</a><span></span></div></article></main>
+<aside class="toc"><div class="title">On this page</div><a class="h2" href="#1-must-fix">1. Must-fix #</a><a class="h2" href="#2-should-fix">2. Should-fix #</a><a class="h2" href="#3-nice-to-have">3. Nice-to-have #</a><a class="h2" href="#4-second-pass">4. Second pass #</a></aside>
+</div>
+<script>document.getElementById('menu').onclick=()=>document.getElementById('side').classList.toggle('open');</script>
+</body></html>

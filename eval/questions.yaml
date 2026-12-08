@@ -13,6 +13,9 @@
 # Every answer is also checked for fine caps that contradict Art. 99/101 (e.g. "EUR 35m
 # or 3%"; see eval/run_eval.py). Rubric v2 (8 Dec 2026, after the external review): added
 # the contradiction checks, "re:" facts for q10 and the q08 abstention pattern.
+# Known limit (8 Dec, 15:11): the rubric passes q16 answers that apply the 35m/7% tier to
+# Article 26 duties (Runs 9, 10). A regex for this was tried and dropped: it matched by
+# accident and would flag correct answers. The human read (EVAL_JOURNAL) covers it.
 #
 # NOTE: these 18 questions were used to develop the system (each change was checked
 # against them), so they are a development set, not a held-out test set.

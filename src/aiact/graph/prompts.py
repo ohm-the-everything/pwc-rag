@@ -65,3 +65,23 @@ Set missing_evidence only if a part of the question is not addressed by any evid
 REFUSAL = ("I can only help with questions about the EU AI Act and its 2026 Digital "
            "Omnibus amendment, such as risk classification, obligations, deadlines and "
            "fines.")
+
+
+# ---------------------------------------------------------------- runtime revisions
+# The constants above are the defaults. Reading `prompts.NAME` returns the prompt of the
+# configuration revision bound to the current request (aiact.runtime_config), or the
+# live revision outside a request. Module attributes are looked up first, so the
+# constants are moved into DEFAULTS and served by __getattr__.
+from contextvars import ContextVar  # noqa: E402
+
+NAMES = ("GUARD", "PLANNER", "REPLAN", "GRADER", "REWRITER", "SYNTHESIZER", "VERIFIER", "REFUSAL")
+DEFAULTS: dict[str, str] = {n: globals().pop(n) for n in NAMES}
+_live: dict[str, str] = dict(DEFAULTS)
+_request: ContextVar[dict[str, str] | None] = ContextVar("aiact_prompts", default=None)
+
+
+def __getattr__(name: str) -> str:
+    if name in DEFAULTS:
+        return (_request.get() or _live)[name]
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+

@@ -5,7 +5,11 @@ grader's relevance decision?
 
 Pairs every reranked passage (citation, score) with the LLM grade that followed it in
 the same RAG run, then reports, per threshold, the agreement and how many grading calls
-adaptive mode would skip.
+adaptive mode would skip. Needs a run graded by the LLM (GRADE_MODE=llm), e.g.
+eval/results/agent-v3.json or agent-final-llmgrade.json.
+
+Limitation: grades are matched by citation, so two chunks of the same article in one
+top-5 share the LLM's label for that citation.
 """
 
 from __future__ import annotations

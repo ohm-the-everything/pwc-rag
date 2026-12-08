@@ -19,11 +19,11 @@ def main() -> None:
     print("chunks:", dict(Counter(f"{c.source}/{c.doc_type}" for c in chunks)))
     store = Store(s)
     if args.if_missing:
-        want = f"{s.collection}_{store.fingerprint(chunks)}"
-        if store.live_collection() == want:
-            print(f"index '{s.collection}' -> {want} is current, skipping")
+        fp = store.fingerprint(chunks)
+        if store.is_current(fp):
+            print(f"index '{s.collection}' -> {store.live_collection()} is current, skipping")
             return
-        print(f"index '{s.collection}' is missing or stale (want {want}), rebuilding")
+        print(f"index '{s.collection}' is missing or stale (want fingerprint {fp}), rebuilding")
     store.build(chunks)
 
 

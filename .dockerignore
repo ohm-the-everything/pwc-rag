@@ -6,3 +6,4 @@ data/qdrant
 eval/results
 loadtest/results
 data/models
+data/feedback

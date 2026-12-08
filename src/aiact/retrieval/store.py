@@ -7,6 +7,7 @@ import hashlib
 import json
 import threading
 import time
+import uuid
 from dataclasses import dataclass
 from functools import cached_property, lru_cache
 
@@ -89,6 +90,14 @@ class Store:
             h.update(c.embed_text().encode())
         return h.hexdigest()[:12]
 
+    def is_current(self, fp: str) -> bool:
+        """The alias serves a complete build of this fingerprint."""
+        live = self.live_collection()
+        if not live or not (live == f"{self.s.collection}_{fp}"
+                            or live.startswith(f"{self.s.collection}_{fp}_")):
+            return False
+        return self.client.count(live).count > 0
+
     def live_collection(self) -> str | None:
         """The physical collection the alias points to (None if there is no alias)."""
         for a in self.client.get_aliases().aliases:
@@ -97,18 +106,26 @@ class Store:
         return None
 
     def build(self, chunks: list[Chunk], batch: int = 64) -> str:
-        """Index into a new collection '<name>_<fingerprint>', then switch the alias
-        '<name>' to it in one step: readers never see a half-built index, and a failed
-        build leaves the previous one serving. Old versions are removed afterwards."""
+        """Index into a new collection '<name>_<fingerprint>_<build id>', then switch the
+        alias '<name>' to it in one step: readers never see a half-built index, and a
+        failed build leaves the previous one serving (its own partial collection is
+        removed). The build never touches the collection the alias serves until the
+        switch; afterwards only that superseded collection is deleted."""
         fp = self.fingerprint(chunks)
-        target = f"{self.s.collection}_{fp}"
+        target = f"{self.s.collection}_{fp}_{uuid.uuid4().hex[:6]}"
+        try:
+            return self._build_into(target, chunks, batch)
+        except BaseException:
+            if target != self.live_collection() and self.client.collection_exists(target):
+                self.client.delete_collection(target)
+            raise
+
+    def _build_into(self, target: str, chunks: list[Chunk], batch: int) -> str:
         texts = [c.embed_text() for c in chunks]
         t0 = time.perf_counter()
         dense = list(self.dense.embed(texts, batch_size=batch))
         sparse = list(self.sparse.embed(texts, batch_size=batch))
         dim = len(dense[0])
-        if self.client.collection_exists(target):
-            self.client.delete_collection(target)
         self.client.create_collection(
             target,
             vectors_config={DENSE: models.VectorParams(size=dim, distance=models.Distance.COSINE)},
@@ -140,9 +157,8 @@ class Store:
         ops.append(models.CreateAliasOperation(create_alias=models.CreateAlias(
             collection_name=target, alias_name=self.s.collection)))
         self.client.update_collection_aliases(change_aliases_operations=ops)
-        for c in self.client.get_collections().collections:  # drop superseded versions
-            if c.name.startswith(self.s.collection + "_") and c.name != target:
-                self.client.delete_collection(c.name)
+        if old and old != target:  # only the version this build superseded
+            self.client.delete_collection(old)
         print(f"indexed {len(points)} chunks (dim={dim}) into {target} "
               f"in {time.perf_counter() - t0:.1f}s")
         return target

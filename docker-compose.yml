@@ -13,6 +13,7 @@ x-app: &app
     OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://host.docker.internal:11434}
     OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen3.5:9b}
     GRADE_MODE: ${GRADE_MODE:-reranker}
+    ALLOW_RUNTIME_CONFIG: ${ALLOW_RUNTIME_CONFIG:-true}
     FASTEMBED_CACHE: /models
   extra_hosts:
     - "host.docker.internal:host-gateway"
@@ -49,6 +50,8 @@ services:
     command: ["streamlit", "run", "ui/app.py", "--server.address=0.0.0.0", "--server.port=8501"]
     environment:
       API_URL: http://api:8000
+      PUBLIC_API_URL: http://localhost:8000  # what the browser uses for the docs link
+    volumes: ["./data/feedback:/app/data/feedback"]  # Test bench feedback lands on the host
     ports: ["127.0.0.1:8501:8501"]
     depends_on:
       api: {condition: service_healthy}

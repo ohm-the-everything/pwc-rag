@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Start here · EU AI Act assistant</title>
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚖️</text></svg>">
+</head><body>
+<header class="top"><button id="menu" aria-label="Menu">☰</button>
+<a class="brand" href="index.html">⚖️ EU AI Act <span>assistant</span></a>
+<span class="tag">LangGraph · local LLM · docs</span><span class="spacer"></span>
+<span class="meta">built 2026-12-08 15:31</span></header>
+<div class="layout">
+<nav class="side" id="side"><div class="group">Start</div><a href="index.html" class="active">Start here</a><div class="group">Use</div><a href="overview.html">Overview & results</a><a href="user-guide.html">User guide</a><div class="group">Understand</div><a href="technical-spec.html">Technical specification</a><a href="design.html">Design</a><a href="technologies.html">Technologies & trade-offs</a><div class="group">Evidence</div><a href="eval-journal.html">Eval journal</a><a href="loadtest.html">Load test</a><a href="review.html">External review</a></nav>
+<main><article><section class="hero">
+  <div class="kicker">Start here</div>
+  <h1>EU AI Act compliance assistant</h1>
+  <p class="lead">Ask a question about the EU AI Act, as amended by the 2026 Digital Omnibus.
+  You get a short answer in which every legal statement cites its article, and fines and
+  deadlines are computed exactly. It runs entirely on a local open-source model.</p>
+</section>
+
+<div class="cards stats">
+  <div class="stat"><b>16 / 16</b><span>evaluation questions fully correct by the automatic rubric; 14 / 16 correct on a human read of every answer</span></div>
+  <div class="stat"><b>0</b><span>contradictions found by the rubric; 1 / 16 answers with a citation not in the evidence (paragraph-level check)</span></div>
+  <div class="stat"><b>15 s</b><span>median answer time, one user, Mac mini M6</span></div>
+  <div class="stat"><b>3–4 / min</b><span>questions per minute on one machine</span></div>
+</div>
+
+<blockquote><p><b>Not legal advice.</b> This is a prototype built for a take-home assignment. Its
+answers are only as good as the retrieved text, and the evaluation set is small (18
+questions).</p></blockquote>
+
+<h2 id="mental-model">The mental model: a small legal research team</h2>
+<p>The easiest way to understand the system is to picture a team of six that handles one
+question at a time. Each member is a node in a <a href="technical-spec.html">LangGraph</a>
+graph. Four of them think with the language model (yellow); the calculators are plain code
+(green), so their numbers are always exact.</p>
+
+<div class="diagram" role="img" aria-label="Flow of a question: guard, planner, parallel subtasks (search via the RAG subgraph, fine calculator, deadline calculator), synthesizer, verifier, answer; the verifier can loop back once.">
+<svg viewBox="0 0 1120 470" xmlns="http://www.w3.org/2000/svg" font-family="system-ui, -apple-system, sans-serif">
+  <defs>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="var(--fg-soft)"/></marker>
+    <marker id="arA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="var(--accent)"/></marker>
+    <style>
+      .n { fill: var(--bg); stroke: var(--line); stroke-width: 1.5; }
+      .llm { fill: var(--llm-soft); stroke: var(--llm); }
+      .tool { fill: var(--tool-soft); stroke: var(--code); }
+      .io { fill: var(--accent-soft); stroke: var(--accent); }
+      .t { fill: var(--fg); font-size: 15px; font-weight: 650; text-anchor: middle; }
+      .s { fill: var(--fg-soft); font-size: 12px; text-anchor: middle; }
+      .e { stroke: var(--fg-soft); stroke-width: 1.6; fill: none; marker-end: url(#ar); }
+      .loop { stroke: var(--accent); stroke-width: 1.6; fill: none; stroke-dasharray: 6 4; marker-end: url(#arA); }
+      .lab { fill: var(--fg-soft); font-size: 12px; }
+      .labA { fill: var(--accent); font-size: 12px; font-weight: 600; }
+      .box { fill: none; stroke: var(--fg-soft); stroke-dasharray: 5 5; stroke-width: 1.2; }
+    </style>
+  </defs>
+  <!-- question -->
+  <rect class="n io" x="10" y="168" width="104" height="54" rx="27"/>
+  <text class="t" x="62" y="200">Question</text>
+  <!-- guard -->
+  <rect class="n llm" x="148" y="160" width="128" height="70" rx="12"/>
+  <text class="t" x="212" y="190">🛡️ guard</text><text class="s" x="212" y="210">in scope?</text>
+  <!-- refuse -->
+  <rect class="n" x="148" y="300" width="128" height="54" rx="12"/>
+  <text class="t" x="212" y="324">🚫 refuse</text><text class="s" x="212" y="342">polite, no LLM</text>
+  <!-- planner -->
+  <rect class="n llm" x="312" y="160" width="134" height="70" rx="12"/>
+  <text class="t" x="379" y="190">🧭 planner</text><text class="s" x="379" y="210">1–4 subtasks</text>
+  <!-- parallel box -->
+  <rect class="box" x="478" y="62" width="250" height="294" rx="14"/>
+  <text class="lab" x="492" y="344">run in parallel (one per subtask)</text>
+  <rect class="n" x="498" y="76" width="210" height="70" rx="12"/>
+  <text class="t" x="603" y="106">🔎 search</text><text class="s" x="603" y="126">→ RAG subgraph (below)</text>
+  <rect class="n tool" x="498" y="164" width="210" height="70" rx="12"/>
+  <text class="t" x="603" y="194">🧮 fine calculator</text><text class="s" x="603" y="214">Art. 99 / 101, exact</text>
+  <rect class="n tool" x="498" y="252" width="210" height="70" rx="12"/>
+  <text class="t" x="603" y="282">📅 deadline calculator</text><text class="s" x="603" y="302">Art. 113 + Omnibus dates</text>
+  <!-- synthesizer -->
+  <rect class="n llm" x="762" y="160" width="146" height="70" rx="12"/>
+  <text class="t" x="835" y="190">📝 synthesizer</text><text class="s" x="835" y="210">cited answer</text>
+  <!-- verifier -->
+  <rect class="n llm" x="944" y="160" width="160" height="70" rx="12"/>
+  <text class="t" x="1024" y="190">🔍 verifier</text><text class="s" x="1024" y="210">LLM + code checks</text>
+  <!-- answer -->
+  <rect class="n io" x="958" y="300" width="132" height="54" rx="27"/>
+  <text class="t" x="1024" y="332">Answer</text>
+  <!-- edges -->
+  <path class="e" d="M114,195 H146"/>
+  <path class="e" d="M276,195 H310"/><text class="lab" x="280" y="186">yes</text>
+  <path class="e" d="M212,230 V298"/><text class="lab" x="220" y="270">no</text>
+  <path class="e" d="M446,195 C470,195 470,111 496,111"/>
+  <path class="e" d="M446,195 C470,195 470,199 496,199"/>
+  <path class="e" d="M446,195 C470,195 470,287 496,287"/>
+  <path class="e" d="M708,111 C736,111 736,195 760,195"/>
+  <path class="e" d="M708,199 C736,199 736,195 760,195"/>
+  <path class="e" d="M708,287 C736,287 736,195 760,195"/>
+  <path class="e" d="M908,195 H942"/>
+  <path class="e" d="M1024,230 V298"/><text class="lab" x="1016" y="270" text-anchor="end">accept / give up ⚠️</text>
+  <!-- loops -->
+  <path class="loop" d="M1024,160 C1024,8 379,8 379,158"/>
+  <text class="labA" x="660" y="24">replan: evidence missing (max. once)</text>
+  <path class="loop" d="M980,232 C960,262 860,262 845,234"/>
+  <text class="labA" x="842" y="276">repair: wording</text>
+  <!-- RAG strip -->
+  <text class="lab" x="14" y="392">RAG subgraph (each search):</text>
+  <g transform="translate(0,402)">
+    <rect class="n" x="200" y="0" width="150" height="50" rx="10"/><text class="t" x="275" y="22" style="font-size:13.5px">retrieve</text><text class="s" x="275" y="40">dense + BM25 + exact</text>
+    <rect class="n" x="380" y="0" width="150" height="50" rx="10"/><text class="t" x="455" y="22" style="font-size:13.5px">rerank</text><text class="s" x="455" y="40">cross-encoder, top 5</text>
+    <rect class="n" x="560" y="0" width="150" height="50" rx="10"/><text class="t" x="635" y="22" style="font-size:13.5px">link amendments</text><text class="s" x="635" y="40">Omnibus ⇄ AI Act</text>
+    <rect class="n" x="740" y="0" width="150" height="50" rx="10"/><text class="t" x="815" y="22" style="font-size:13.5px">grade</text><text class="s" x="815" y="40">keep relevant</text>
+    <rect class="n llm" x="920" y="0" width="150" height="50" rx="10"/><text class="t" x="995" y="22" style="font-size:13.5px">rewrite</text><text class="s" x="995" y="40">if too few (once)</text>
+    <path class="e" d="M350,25 H378"/><path class="e" d="M530,25 H558"/><path class="e" d="M710,25 H738"/><path class="e" d="M890,25 H918"/>
+  </g>
+</svg>
+</div>
+<div class="legend"><span><i style="background:var(--llm-soft);border-color:var(--llm)"></i>uses the LLM</span>
+<span><i style="background:var(--tool-soft);border-color:var(--code)"></i>plain code, exact</span>
+<span><i style="background:var(--accent-soft);border-color:var(--accent)"></i>input / output</span>
+<span>- - - corrective loop, bounded</span></div>
+
+<h3 id="the-team">Who does what</h3>
+<div class="team">
+  <div class="member llm"><div class="ico">🛡️</div><div><h4>Receptionist <small>· guard</small></h4>
+    <p>Turns away anything that is not about EU AI regulation, before any work is done (0.5 s).</p></div></div>
+  <div class="member llm"><div class="ico">🧭</div><div><h4>Team lead <small>· planner</small></h4>
+    <p>Splits the question into 1–4 subtasks. Code validates the plan: a turnover the user never gave is dropped, a tool call without arguments becomes a search.</p></div></div>
+  <div class="member"><div class="ico">🔎</div><div><h4>Researchers <small>· RAG subgraph</small></h4>
+    <p>One per search, in parallel. They find the legal text and bring the Omnibus amendment with every provision it changes.</p></div></div>
+  <div class="member code"><div class="ico">🧮</div><div><h4>Calculators <small>· fine & deadline tools</small></h4>
+    <p>"Whichever is higher/lower", SME and SMC rules, the postponed dates. Unit-tested code, no LLM.</p></div></div>
+  <div class="member llm"><div class="ico">📝</div><div><h4>Writer <small>· synthesizer</small></h4>
+    <p>Writes the answer from the evidence only, citing every statement as <code>[AI Act Article 6]</code> or <code>[fine_calculator]</code>.</p></div></div>
+  <div class="member llm"><div class="ico">🔍</div><div><h4>Fact-checker <small>· verifier</small></h4>
+    <p>Code checks citations, figures and fine caps; the LLM checks claim support. It can send the work back once.</p></div></div>
+</div>
+
+<h2 id="principles">Three ideas that explain its behaviour</h2>
+<div class="principles">
+  <div class="principle"><h4>The model decides, code calculates</h4>
+    <p>The LLM chooses <i>what</i> to look up and <i>which</i> tool to use. Fines and dates are computed by tested code, so the arithmetic and the dates themselves are exact. The model still has to pick the right tool and arguments, which the evaluation checks. A 9B model is good at one structured decision at a time, not at legal arithmetic.</p></div>
+  <div class="principle"><h4>Nothing without a source</h4>
+    <p>The writer sees only the retrieved passages and tool outputs. A citation that was not in that evidence is rejected, and so is a fine cap like "EUR 35m or 3%" that the evidence does not state.</p></div>
+  <div class="principle"><h4>Bounded effort, honest failure</h4>
+    <p>One query rewrite per search, one revision per answer. An answer that still cannot be verified goes out with a ⚠️ note listing what was not confirmed, rather than looping or hiding it.</p></div>
+</div>
+
+<h2 id="one-question">One question, step by step</h2>
+<p><i>"We sell a CV-screening tool to employers. Is it high-risk, from when must we comply,
+and what is our maximum fine at €2bn turnover if we breach our provider obligations?"</i>
+Timings are from the evaluation run of 2026-12-08 15:24.</p>
+<div class="timeline">
+<div class="step llm"><div class="t">t =  0.0 s · 0.6 s</div><h4>🛡️ guard</h4><p>In scope: about the AI Act. Work can start.</p></div>
+<div class="step llm"><div class="t">t =  0.6 s · 2.8 s</div><h4>🧭 planner</h4><p>Plans 3 subtasks: search “Article 6 Annex III employment recruitment high-risk”; deadline (high_risk_annex_iii); fine (operator_obligation, large, €2,000,000,000).</p></div>
+<div class="step "><div class="t">t =  3.4 s · 0.5 s</div><h4>⚙️ Research and calculations (in parallel, 3 subtasks)</h4><p>search: best passages AI Act Annex III(4) (score 7.6), AI Act Article 6 (score 5.6); amendments attached: Omnibus Art. 1(8) → Article 6; 2 calculator call(s), exact, a few milliseconds.</p></div>
+<div class="step llm"><div class="t">t =  4.0 s · 9.2 s</div><h4>📝 synthesizer</h4><p>Writes the answer from 6 labelled evidence blocks, citing each statement.</p></div>
+<div class="step llm"><div class="t">t = 13.2 s · 3.0 s</div><h4>🔍 verifier</h4><p>Decision: <b>accept</b>. Citations valid, tool figures present, all claims supported.</p></div>
+<div class="step"><div class="t">t = 16.2 s</div><h4>✅ Answer</h4><p>4 LLM calls and 415 output tokens in total. The answer, as returned:</p><blockquote><ul>
+<li>
+<p><strong>Is it high-risk?</strong> Yes. Your CV-screening tool falls under Annex III(4)(a) as an AI system intended to analyse and filter job applications or evaluate candidates [AI Act Annex III(4)]. It is considered high-risk unless you can document that it does not pose a significant risk of harm (e.g., by performing only a narrow procedural task or improving a prior human assessment without influencing the outcome) [AI Act Article 6].</p>
+</li>
+<li>
+<p><strong>From when must we comply?</strong> You must comply with High-risk rules (Chapter III Sections 1–3) starting from <strong>2 December 2027</strong> [deadline_calculator]. The Omnibus amendment postponed this date from the original 2 August 2026 [deadline_calculator]. Note that systems placed on the market before this date are generally exempt unless significantly changed in design afterwards, though public authority deployers have a later deadline of 2 August 2030 [deadline_calculator].</p>
+</li>
+<li>
+<p><strong>What is our maximum fine?</strong> If you are a large undertaking (turnover &gt;€150M), the maximum fine for breaching provider obligations is <strong>€60,000,000</strong> (or 3% of total worldwide annual turnover, whichever is higher) [fine_calculator]. If you are an SME, the maximum fine is <strong>€15,000,000</strong> [fine_calculator].</p>
+</li>
+</ul>
+</blockquote><p class="meta">Human read: <b>partly</b>. High-risk, 2 Dec 2027 and EUR 60m (large) / EUR 15m (SME) are right, and the size assumption is stated. But it invents an SME threshold (&#x27;large undertaking (turnover &gt;EUR 150M)&#x27;) that is not in the evidence, and the verifier accepted it.</p></div>
+</div>
+<p>The UI shows exactly this as it happens: every step, its time, its LLM calls, the plan,
+the passages with their scores, and where the time went.</p>
+
+<h2 id="where-time-goes">Where the time goes</h2>
+<p>About <b>97% of the time is the language model</b>, and most of that is generating the
+answer text (about 37 tokens per second). Search, reranking and tools together take
+under half a second. With several users at once, questions wait in line for the single
+model: four users get about 3.3 answers per minute in total, not four times one.
+Details and the measured fixes are in the <a href="loadtest.html">load test</a>.</p>
+
+<h2 id="where-next">Where to go next</h2>
+<div class="cards">
+  <a class="card" href="user-guide.html"><h4>📗 I want to use or test it</h4><p>Install, run, ask, use the Test bench and the Configuration page, troubleshoot.</p></a>
+  <a class="card" href="technical-spec.html"><h4>📐 I want to know how it works</h4><p>Graph, state, every node, the RAG subgraph, tools, API, index.</p></a>
+  <a class="card" href="technologies.html"><h4>🧰 Why these technologies?</h4><p>Each choice, the alternatives, and the trade-off we accepted.</p></a>
+  <a class="card" href="eval-journal.html"><h4>📈 How was it improved?</h4><p>A timed journal of every evaluation run and the change it led to.</p></a>
+  <a class="card" href="loadtest.html"><h4>⏱️ How fast is it?</h4><p>350 requests, the bottleneck, and two measured optimisations.</p></a>
+  <a class="card" href="review.html"><h4>🔎 What did the review find?</h4><p>The external Codex review, and what was done about each finding.</p></a>
+</div>
+
+<h2 id="glossary">Glossary</h2>
+<dl class="gloss">
+  <dt>AI Act</dt><dd>Regulation (EU) 2024/1689, the EU's horizontal law on AI systems and general-purpose AI models.</dd>
+  <dt>Digital Omnibus</dt><dd>Regulation (EU) 2026/1744, which amends the AI Act. Among other things it postpones the high-risk deadlines and adds rules for small mid-caps.</dd>
+  <dt>Provider / deployer</dt><dd>Who develops and places an AI system on the market / who uses it in a professional capacity. Their obligations differ.</dd>
+  <dt>High-risk</dt><dd>AI systems listed in Annex III (e.g. recruitment, credit scoring) or safety components of products under Annex I. Most obligations attach to them.</dd>
+  <dt>GPAI model</dt><dd>General-purpose AI model (Articles 51–55); fines for their providers are set by the Commission (Article 101).</dd>
+  <dt>SME / SMC</dt><dd>Small and medium-sized enterprise / small mid-cap. For them the <i>lower</i> of the fixed and turnover-based fine caps applies (SMCs not for prohibited practices).</dd>
+  <dt>RAG</dt><dd>Retrieval-augmented generation: the model answers from retrieved text rather than from memory.</dd>
+  <dt>Hybrid search, BM25</dt><dd>Search that combines meaning (dense embeddings) with exact words (BM25), so both "recruitment" and "Annex III" are found.</dd>
+  <dt>Reranker (cross-encoder)</dt><dd>A small model that scores each (query, passage) pair together; more precise than the first search, too slow to run on everything.</dd>
+  <dt>Amendment linking</dt><dd>Fetching the Omnibus point that changes a provision (and the provision an Omnibus point changes), so both are shown together.</dd>
+  <dt>Prefill / decode</dt><dd>The model reading the prompt (fast, about 1,000 tokens/s here) / writing the output (slow, about 37 tokens/s).</dd>
+</dl>
+<div class="pager"><span></span><a class="next" href="overview.html"><small>Next →</small>Overview & results</a></div></article></main>
+<aside class="toc"><div class="title">On this page</div><a class="h2" href="#mental-model">The mental model: a small legal research team</a><a class="h3" href="#the-team">Who does what</a><a class="h2" href="#principles">Three ideas that explain its behaviour</a><a class="h2" href="#one-question">One question, step by step</a><a class="h2" href="#where-time-goes">Where the time goes</a><a class="h2" href="#where-next">Where to go next</a><a class="h2" href="#glossary">Glossary</a></aside>
+</div>
+<script>document.getElementById('menu').onclick=()=>document.getElementById('side').classList.toggle('open');</script>
+</body></html>

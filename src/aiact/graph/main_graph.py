@@ -40,7 +40,8 @@ MAX_PASSAGES_PER_SEARCH = 4
 MAX_LINKED_PER_SEARCH = 4  # linked amendments / base articles
 # Whole chunks (<= 1500 chars by construction). Truncating at 1100 once cut the inserted
 # Art. 99(6a) out of the evidence and made the verifier reject a correct SMC answer (q04).
-# Prefill is cheap here (~1000 tok/s vs ~35 tok/s decode), so full text costs little.
+# Prefill is ~28x cheaper per token than decode here (~1000 vs ~35 tok/s), so full text
+# costs about a second per call: accepted for correctness.
 EVIDENCE_CHARS = 1600
 TOOL_LABELS = {"fine": "fine_calculator", "deadline": "deadline_calculator"}
 OBLIGATION_MENU = "\n".join(f"  {k}: {v[2]}" for k, v in SCHEDULE.items())
@@ -69,24 +70,51 @@ async def refuse(state: AgentState) -> dict:
 
 # --------------------------------------------------------------------------- planner
 
-_MONEY = re.compile(r"(?:€|eur\s*|euro\s*)?\s*(\d+(?:[.,]\d+)?)\s*(bn|billion|b|m|mn|million|k)?\b"
-                    r"\s*(?:€|eur|euros?)?", re.I)
-_SCALE = {"bn": 1e9, "billion": 1e9, "b": 1e9, "m": 1e6, "mn": 1e6, "million": 1e6, "k": 1e3}
+_SCALE = {"bn": 1e9, "billion": 1e9, "b": 1e9, "m": 1e6, "mn": 1e6, "million": 1e6,
+          "k": 1e3, "thousand": 1e3}
+_AMOUNT = re.compile(
+    r"(?<![\w.,])(?:€\s*|eur\s*|euros?\s*)?(\d+(?:[.,]\d+)?)\s*"
+    r"(bn|billion|b|mn|million|m|k|thousand)?(?![\w])(?:\s*(?:€|eur|euros?)\b)?", re.I)
+_TURNOVER = re.compile(r"turnover|revenue|sales", re.I)
 
 
 def parse_turnover(text: str) -> float | None:
-    """Fallback when the planner leaves annual_turnover_eur empty: '€2bn' -> 2e9."""
-    for m in _MONEY.finditer(text):
-        if m[2] and ("€" in m[0] or "eur" in m[0].lower() or "turnover" in text.lower()):
-            return float(m[1].replace(",", ".")) * _SCALE[m[2].lower()]
-    return None
+    """Fallback when the planner leaves annual_turnover_eur empty: the money amount the
+    question ties to turnover ('€2bn turnover', 'turnover of EUR 300 million'). An
+    amount that is not next to turnover wording (e.g. 'a €15m fine') is not used, and
+    neither is any amount when several are tied to turnover (ambiguous)."""
+    found = set()
+    for m in _AMOUNT.finditer(text):
+        if not m[2] and not re.search(r"€|eur", m[0], re.I):
+            continue  # a bare number ('Article 26', '2 December') is not money
+        # only the words between this amount and the neighbouring amounts count
+        before = re.split(r"[€\d]", text[max(0, m.start() - 30):m.start()])[-1]
+        after = re.split(r"[€\d]", text[m.end():m.end() + 25])[0]
+        if _TURNOVER.search(after) or re.search(
+                r"(?:turnover|revenue|sales)(?:\s+(?:of|is|was|at|around|about|approx\.?|"
+                r"approximately|amounting to))?\s*[:=]?\s*$", before, re.I):
+            found.add(float(m[1].replace(",", ".")) * _SCALE.get((m[2] or "").lower(), 1))
+    return found.pop() if len(found) == 1 else None
 
 
 def turnover_stated(question: str, value: float) -> bool:
-    """Did the question state this turnover? Guards against a planner-invented figure."""
-    digits = re.sub(r"(?<=\d)[ ,.\u00a0\u202f](?=\d{3})", "", question)
-    return f"{value:.0f}" in digits or any(
-        f"{value / scale:g}" in question.replace(",", ".") for scale in (1e6, 1e9, 1e3))
+    """Did the question state this turnover? Guards against a planner-invented figure.
+    Whole amounts only: 2,000,000 must not match the '2' of 'Article 2'."""
+    digits = re.sub(r"(?<=\d)[ ,.\u00a0\u202f](?=\d{3}\b)", "", question)
+    if re.search(rf"(?<![\d.,]){value:.0f}(?![\d])", digits):
+        return True
+    for m in _AMOUNT.finditer(question):
+        if m[2] and abs(float(m[1].replace(",", ".")) * _SCALE[m[2].lower()] - value) < 1:
+            return True
+    return False
+
+
+_SIZE_WORDS = re.compile(r"\b(?:smes?|small|medium|micro|start-?ups?|smcs?|mid-?caps?|large|"
+                         r"big|multinational|enterprise|undertaking)\b", re.I)
+
+
+def size_stated(question: str) -> bool:
+    return _SIZE_WORDS.search(question) is not None
 
 
 def subtask_key(st: Subtask | dict) -> str:
@@ -174,10 +202,18 @@ async def run_subtask(state: SubtaskState, config: RunnableConfig) -> dict:
     try:
         if st.kind == "fine":
             result["tool"] = "fine_calculator"
-            result["output"] = await fine_calculator.ainvoke({
-                "violation_type": st.violation_type,
-                "annual_turnover_eur": st.annual_turnover_eur,
-                "company_size": st.company_size or "large"})
+            args = {"violation_type": st.violation_type,
+                    "annual_turnover_eur": st.annual_turnover_eur}
+            result["output"] = await fine_calculator.ainvoke(
+                {**args, "company_size": st.company_size or "large"})
+            if not size_stated(state["question"]):
+                # the size can reverse the rule (higher vs lower cap): say so, with the SME cap
+                sme = await fine_calculator.ainvoke({**args, "company_size": "sme"})
+                result["output"]["assumption"] = (
+                    "The question does not state the company size; this assumes a large "
+                    f"undertaking. For an SME the lower amount applies: maximum "
+                    f"EUR {sme['max_fine_eur']:,.0f} (Art. 99(6)).")
+                result["output"]["explanation"] += " " + result["output"]["assumption"]
         elif st.kind == "deadline":
             result["tool"] = "deadline_calculator"
             result["output"] = await deadline_calculator.ainvoke({
@@ -333,9 +369,29 @@ def cap_pairs(text: str) -> set[tuple[float, float]]:
 _NONE_LIKE = re.compile(r"^\W*(none|null|n/?a|nil|nothing|no|0|\[\]|-|empty)?\W*$", re.I)
 
 
+# "None. All claims are supported ..." - an empty answer followed by an explanation.
+# Not "None of the evidence states X", which is a real finding.
+_NONE_THEN_TEXT = re.compile(
+    r"^\W*(?:none|n/?a|nothing(?: is)? missing|no (?:evidence is )?missing(?: evidence)?)"
+    r"\s*(?:[.;:!\u2013\u2014-]|$)", re.I)
+
+
+_HEDGE = re.compile(r"\b(?:however|but|although|except|not|no|missing|unsupported|lacks?|"
+                    r"absent|incorrect|wrong|contradict\w*|unclear)\b|n't", re.I)
+
+
 def _blank_if_none(text: str) -> str:
-    """The model writes 'None', '0' or '[]' into a field it was told to leave empty."""
-    return "" if _NONE_LIKE.match(text or "") else text
+    """The model writes 'None', '0' or '[]' into a field it was told to leave empty, or
+    'None.' followed by an explanation that nothing is missing."""
+    text = text or ""
+    if _NONE_LIKE.match(text):
+        return ""
+    m = _NONE_THEN_TEXT.match(text)
+    # "None. All claims are supported." is empty; "None. However X is not supported."
+    # is a finding, so any hedge or negation after the "None" keeps the text
+    if m and not _HEDGE.search(text[m.end():]):
+        return ""
+    return text
 
 
 @traced("verifier")

@@ -69,17 +69,17 @@ mkdir -p loadtest/results
 
 ollama_parallel 1
 start_api reranker
-uv run python -u loadtest/run_load.py --n 50 --concurrency 1 --tag c1 --note "ollama slots=1"
-uv run python -u loadtest/run_load.py --n 100 --concurrency 4 --tag c4 --note "ollama slots=1"
+uv run python -u loadtest/run_load.py --n 50 --concurrency 1 --tag c1 --ollama-slots 1
+uv run python -u loadtest/run_load.py --n 100 --concurrency 4 --tag c4 --ollama-slots 1
 stop_api
 
 start_api llm
-uv run python -u loadtest/run_load.py --n 100 --concurrency 4 --tag c4-llmgrade --note "ollama slots=1"
+uv run python -u loadtest/run_load.py --n 100 --concurrency 4 --tag c4-llmgrade --ollama-slots 1
 stop_api
 
 ollama_parallel 2
 start_api reranker
-uv run python -u loadtest/run_load.py --n 100 --concurrency 4 --tag c4-par2 --note "ollama slots=2"
+uv run python -u loadtest/run_load.py --n 100 --concurrency 4 --tag c4-par2 --ollama-slots 2
 stop_api
 
 uv run python loadtest/analyze.py c1 c4 c4-llmgrade c4-par2

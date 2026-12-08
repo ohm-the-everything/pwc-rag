@@ -16,7 +16,6 @@ import contextvars
 import re
 import time
 from dataclasses import asdict, dataclass
-from functools import lru_cache
 from typing import TypeVar
 
 from langchain_core.messages import HumanMessage, SystemMessage
@@ -41,6 +40,7 @@ class CallStats:
     overhead_s: float = 0.0
     started_at: float = 0.0  # wall clock (time.time()) at request start, for interval unions
     valid: bool = True  # False: the structured output failed schema validation
+    stop_reason: str = ""  # Ollama's done_reason: "stop", or "length" when the cap cut it
 
 
 _calls: contextvars.ContextVar[list[CallStats] | None] = contextvars.ContextVar(
@@ -116,6 +116,7 @@ class OllamaLLM(LLM):
             eval_s=(md.get("eval_duration", 0) or 0) * ns,
             load_s=(md.get("load_duration", 0) or 0) * ns,
             started_at=started_at,
+            stop_reason=md.get("done_reason", "") or "",
         )
         st.overhead_s = max(latency - st.prompt_eval_s - st.eval_s - st.load_s, 0.0)
         return st
@@ -132,8 +133,23 @@ class OllamaLLM(LLM):
     async def text(self, system, user, ctx=None):
         wall, t0 = time.time(), time.perf_counter()
         msg = await self._chat.ainvoke([SystemMessage(system), HumanMessage(user)])
-        _record(self._stats("text", "text", msg, time.perf_counter() - t0, wall))
-        return msg.content.strip()
+        st = self._stats("text", "text", msg, time.perf_counter() - t0, wall)
+        _record(st)
+        text = msg.content.strip()
+        if st.stop_reason == "length":
+            text = cut_to_last_sentence(text) + TRUNCATED_NOTE
+        return text
+
+
+TRUNCATED_NOTE = ("\n\n> ℹ️ The answer reached its length limit and was shortened to the "
+                  "last complete sentence. Ask about one part at a time for more detail.")
+
+
+def cut_to_last_sentence(text: str) -> str:
+    """Drop the unfinished tail of a cut-off answer: keep up to the last line break or
+    sentence end, whichever is later."""
+    cut = max(text.rfind("\n"), *(text.rfind(p) for p in (". ", ".\n", "! ", "? ")))
+    return text[: cut + 1].rstrip() if cut > len(text) // 2 else text
 
 
 # --------------------------------------------------------------------------- Dummy
@@ -162,10 +178,21 @@ class DummyLLM(LLM):
         return out
 
 
-@lru_cache
+_LLMS: dict[tuple, LLM] = {}
+
+
 def get_llm() -> LLM:
+    """The LLM client for the current settings. Clients bind temperature and output caps,
+    so there is one per distinct combination (runtime configuration can change them)."""
     s = get_settings()
-    return DummyLLM() if s.llm_backend == "dummy" else OllamaLLM(s)
+    key = (s.llm_backend, s.ollama_base_url, s.ollama_model, s.llm_temperature,
+           s.llm_num_ctx, s.llm_timeout_s, s.max_tokens_text, s.max_tokens_structured)
+    if key not in _LLMS:
+        _LLMS[key] = DummyLLM() if s.llm_backend == "dummy" else OllamaLLM(s)
+    return _LLMS[key]
+
+
+get_llm.cache_clear = _LLMS.clear  # type: ignore[attr-defined]
 
 
 def stats_to_dicts(calls: list[CallStats]) -> list[dict]:

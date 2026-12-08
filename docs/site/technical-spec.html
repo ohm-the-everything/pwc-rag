@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Technical specification · EU AI Act assistant</title>
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚖️</text></svg>">
+</head><body>
+<header class="top"><button id="menu" aria-label="Menu">☰</button>
+<a class="brand" href="index.html">⚖️ EU AI Act <span>assistant</span></a>
+<span class="tag">LangGraph · local LLM · docs</span><span class="spacer"></span>
+<span class="meta">built 2026-12-08 15:31</span></header>
+<div class="layout">
+<nav class="side" id="side"><div class="group">Start</div><a href="index.html">Start here</a><div class="group">Use</div><a href="overview.html">Overview & results</a><a href="user-guide.html">User guide</a><div class="group">Understand</div><a href="technical-spec.html" class="active">Technical specification</a><a href="design.html">Design</a><a href="technologies.html">Technologies & trade-offs</a><div class="group">Evidence</div><a href="eval-journal.html">Eval journal</a><a href="loadtest.html">Load test</a><a href="review.html">External review</a></nav>
+<main><article><h1>Technical specification</h1>
+<h2 id="1-scope">1. Scope <a class="header-anchor" href="#1-scope">#</a></h2>
+<p><strong>System:</strong> an agentic RAG assistant that answers English-language questions about
+Regulation (EU) 2024/1689 (AI Act) as amended by Regulation (EU) 2026/1744 (Digital
+Omnibus on AI).</p>
+<p><strong>Input:</strong> one question, plus an optional as-of date.</p>
+<p><strong>Output:</strong> an answer that cites provisions; the plan; each subtask's evidence or tool
+output; a verification verdict; and a per-node timing trace.</p>
+<p><strong>Out of scope:</strong> multi-turn memory, authentication, languages other than English,
+legal texts other than the two regulations, legal advice.</p>
+<h2 id="2-components">2. Components <a class="header-anchor" href="#2-components">#</a></h2>
+<pre><code>┌────────────┐  HTTP NDJSON   ┌──────────────────────────────┐   HTTP   ┌──────────────┐
+│ Streamlit  │ ─────────────▶ │ FastAPI  (aiact.api.server)  │ ───────▶ │ Ollama       │
+│ ui/app.py  │ ◀───────────── │   LangGraph main graph       │          │ qwen3.5:9b   │
+└────────────┘                │   └─ RAG subgraph            │          └──────────────┘
+                              │   fastembed (ONNX, in-proc)  │   gRPC/HTTP ┌──────────┐
+                              │   tools (pure Python)        │ ──────────▶ │ Qdrant   │
+                              └──────────────────────────────┘             └──────────┘
+        indexer (one-shot): data/raw/*.md → parse → embed → Qdrant collection &quot;aiact&quot;
+</code></pre>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Module</th>
+<th>Process</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Parser</td>
+<td><code>aiact.ingest.parse</code></td>
+<td>indexer</td>
+</tr>
+<tr>
+<td>Indexer CLI</td>
+<td><code>aiact.ingest.build_index</code></td>
+<td>indexer (Compose <code>indexer</code>, or by hand)</td>
+</tr>
+<tr>
+<td>Store</td>
+<td><code>aiact.retrieval.store.Store</code></td>
+<td>API, eval</td>
+</tr>
+<tr>
+<td>LLM adapter</td>
+<td><code>aiact.llm</code> (<code>OllamaLLM</code>, <code>DummyLLM</code>)</td>
+<td>API, eval</td>
+</tr>
+<tr>
+<td>Tools</td>
+<td><code>aiact.tools.fines</code>, <code>aiact.tools.deadlines</code></td>
+<td>API</td>
+</tr>
+<tr>
+<td>Graphs</td>
+<td><code>aiact.graph.main_graph</code>, <code>aiact.graph.rag_subgraph</code></td>
+<td>API, eval</td>
+</tr>
+<tr>
+<td>API</td>
+<td><code>aiact.api.server</code></td>
+<td><code>api</code></td>
+</tr>
+<tr>
+<td>Runtime configuration</td>
+<td><code>aiact.runtime_config</code> (prompts and settings, <code>/config</code>)</td>
+<td>API</td>
+</tr>
+<tr>
+<td>Scoring</td>
+<td><code>aiact.scoring</code> (shared by the eval and the UI Test bench)</td>
+<td>eval, UI</td>
+</tr>
+<tr>
+<td>UI</td>
+<td><code>ui/app.py</code> (navigation), <code>ui/views/</code> (Ask, Test bench, Configuration, Docs), <code>ui/common.py</code></td>
+<td><code>ui</code></td>
+</tr>
+<tr>
+<td>Docs site</td>
+<td><code>docs/build_site.py</code> → <code>docs/site/</code>, served at <code>/guide/</code></td>
+<td>API (static files)</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="3-data-pipeline">3. Data pipeline <a class="header-anchor" href="#3-data-pipeline">#</a></h2>
+<h3 id="31-sources">3.1 Sources <a class="header-anchor" href="#31-sources">#</a></h3>
+<ul>
+<li><code>data/raw/ai_act_2024_1689.md</code>: EUR-Lex HTML of CELEX 32024R1689, converted to
+Markdown (634 KB).</li>
+<li><code>data/raw/omnibus_2026_1744.md</code>: CELEX 32026R1744 (163 KB).</li>
+</ul>
+<p>Both were fetched once on 2026-12-08 and committed, so builds don't depend on
+EUR-Lex, which serves automated clients a bot challenge.</p>
+<h3 id="32-normalisation-normalise_lines">3.2 Normalisation (<code>normalise_lines</code>) <a class="header-anchor" href="#32-normalisation-normalise_lines">#</a></h3>
+<ul>
+<li>Non-breaking spaces become spaces.</li>
+<li>Table-encoded list items (<code>| (a) | text |</code>) become <code>(a) text</code>.</li>
+<li><code>&lt;br&gt;</code> splits lines.</li>
+<li>Footnote anchors <code>[(n)](…)</code> are removed; Markdown links become plain text.</li>
+<li>Separator rows and <code>* * *</code> are dropped.</li>
+</ul>
+<h3 id="33-segmentation">3.3 Segmentation <a class="header-anchor" href="#33-segmentation">#</a></h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Document part</th>
+<th>Detection</th>
+<th>Chunk unit</th>
+<th><code>ref</code> / citation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AI Act recitals</td>
+<td>after <code>Whereas:</code>; <code>(n)</code> lines, matched strictly in sequence</td>
+<td>one recital</td>
+<td><code>Recital 53</code> → <code>AI Act Recital 53</code></td>
+</tr>
+<tr>
+<td>AI Act articles</td>
+<td>between <code>HAVE ADOPTED</code> and <code>Done at Brussels</code>; <code>CHAPTER</code>/<code>SECTION</code>/<code>Article N</code> headings</td>
+<td>article, split at numbered paragraphs</td>
+<td><code>Article 6</code> → <code>AI Act Article 6</code></td>
+</tr>
+<tr>
+<td>AI Act annexes</td>
+<td><code>ANNEX [IVX]+</code> after the enacting terms, until <code>ELI:</code></td>
+<td>one top-level point; the section is part of the identity where numbering restarts per section</td>
+<td><code>Annex III</code>, point 4 → <code>AI Act Annex III(4)</code>; <code>Annex VIII</code> Section B point 1 → <code>AI Act Annex VIII Sec. B(1)</code></td>
+</tr>
+<tr>
+<td>Omnibus recitals</td>
+<td>as above</td>
+<td>one recital</td>
+<td><code>Omnibus Recital 40</code></td>
+</tr>
+<tr>
+<td>Omnibus Art. 1 amendments</td>
+<td><code>(1)</code>…<code>(43)</code> matched in sequence (nested <code>(1)</code> inside inserted text is ignored)</td>
+<td>one amendment point</td>
+<td><code>Amendment 40</code> → <code>Omnibus Art. 1(40) → Article 113</code></td>
+</tr>
+<tr>
+<td>Omnibus Arts. 2–4</td>
+<td><code>Article N</code> headings</td>
+<td>article</td>
+<td><code>Omnibus Article 4</code></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Split rule (<code>_split</code>):</strong> pack numbered-paragraph units up to <code>MAX_CHARS = 1500</code>. A
+paragraph that is longer is split at line boundaries, and a line that is longer at
+sentence boundaries.</p>
+<p><strong>Amendment targets (<code>_amended_refs</code>):</strong> the AI Act provisions named in the point's first
+line. For &quot;is inserted/added&quot; points, the heading of the inserted provision in the body
+(<code>Article 4a</code>, <code>Annex XIV</code>). These are canonicalised (<code>article 4A</code> → <code>Article 4a</code>,
+<code>annex xiv</code> → <code>Annex XIV</code>).</p>
+<p><strong>Corpus (as built):</strong> 798 chunks: 289 article, 106 annex, 246 recital (AI Act); 81
+amendment, 68 recital, 8 article (Omnibus). Chunk ids are unique (tested).</p>
+<h3 id="34-chunk-payload-qdrant">3.4 Chunk payload (Qdrant) <a class="header-anchor" href="#34-chunk-payload-qdrant">#</a></h3>
+<pre><code class="language-json">{&quot;id&quot;: &quot;ai_act:annex-iii-4:0&quot;, &quot;source&quot;: &quot;ai_act&quot;, &quot;doc_type&quot;: &quot;annex&quot;, &quot;ref&quot;: &quot;Annex III&quot;,
+ &quot;point&quot;: &quot;4&quot;, &quot;section&quot;: &quot;&quot;, &quot;title&quot;: &quot;High-risk AI systems referred to in Article 6(2)&quot;, &quot;chapter&quot;: &quot;&quot;,
+ &quot;text&quot;: &quot;4. Employment, workers’ management …&quot;, &quot;amends&quot;: [], &quot;part&quot;: 0,
+ &quot;citation&quot;: &quot;AI Act Annex III(4)&quot;, &quot;source_label&quot;: &quot;AI Act (Reg. 2024/1689)&quot;}
+</code></pre>
+<p>Payload indexes (keyword): <code>source</code>, <code>doc_type</code>, <code>ref</code>, <code>amends</code>.</p>
+<h3 id="35-vectors">3.5 Vectors <a class="header-anchor" href="#35-vectors">#</a></h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Model</th>
+<th>Type</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>dense</code></td>
+<td><code>BAAI/bge-small-en-v1.5</code></td>
+<td>384-d, cosine</td>
+</tr>
+<tr>
+<td><code>bm25</code></td>
+<td><code>Qdrant/bm25</code></td>
+<td>sparse, <code>Modifier.IDF</code> (IDF computed by Qdrant)</td>
+</tr>
+</tbody>
+</table></div>
+<p>The embedded text is <code>&quot;&lt;source label&gt; — &lt;ref&gt;[ section S][ point N]: &lt;title&gt; (amends …)\n&lt;text&gt;&quot;</code>.
+Building the index took 35–45 s natively on the M6 (measured), and 48.5 s in the
+Colima VM (measured once, during the Compose run).</p>
+<h3 id="36-index-versions">3.6 Index versions <a class="header-anchor" href="#36-index-versions">#</a></h3>
+<p>The indexer writes to a physical collection <code>aiact_&lt;fingerprint&gt;</code>. The fingerprint is
+a SHA-256 over the embedding model names and every chunk's payload and embedded text.
+Once the upload is complete and the count is verified, the alias <code>aiact</code> is switched to
+it in one <code>update_collection_aliases</code> call, and older <code>aiact_*</code> collections are
+deleted. <code>--if-missing</code> skips the build only if the alias already points to the
+current fingerprint. A changed text or parser therefore triggers a rebuild, and readers
+never see a half-built index.</p>
+<h2 id="4-retrieval-contract-store">4. Retrieval contract (<code>Store</code>) <a class="header-anchor" href="#4-retrieval-contract-store">#</a></h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Behaviour</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>search(q, k=20, mode)</code></td>
+<td><code>hybrid</code>: prefetch dense top-2k and BM25 top-2k → RRF → top k. <code>dense</code> / <code>sparse</code> for ablation.</td>
+</tr>
+<tr>
+<td><code>rerank(q, passages, k=5)</code></td>
+<td>cross-encoder on <code>&quot;&lt;citation&gt; &lt;title&gt;\n&lt;text&gt;&quot;</code>; sets <code>rerank_score</code> (logit) and returns the top k</td>
+</tr>
+<tr>
+<td><code>amendments_for(refs)</code></td>
+<td>all amendment chunks whose <code>amends</code> contains any of <code>refs</code> (≤ 200)</td>
+</tr>
+<tr>
+<td><code>by_refs(refs, limit)</code></td>
+<td>AI Act chunks whose <code>ref</code> is in <code>refs</code>, in corpus order (exact lookup)</td>
+</tr>
+<tr>
+<td><code>count()</code></td>
+<td>points in the live collection (used by <code>/health</code>)</td>
+</tr>
+<tr>
+<td><code>build(chunks)</code> / <code>fingerprint(chunks)</code> / <code>live_collection()</code></td>
+<td>versioned build and alias switch (§3.6)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Thread safety: a process-wide lock around every Qdrant call. In embedded mode only one
+process may open <code>data/qdrant</code>.</p>
+<h2 id="5-agent-graphs">5. Agent graphs <a class="header-anchor" href="#5-agent-graphs">#</a></h2>
+<h3 id="51-state-aiactgraphstateagentstate">5.1 State (<code>aiact.graph.state.AgentState</code>) <a class="header-anchor" href="#51-state-aiactgraphstateagentstate">#</a></h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Type</th>
+<th>Written by</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>question</code></td>
+<td>str</td>
+<td>input</td>
+<td></td>
+</tr>
+<tr>
+<td><code>today</code></td>
+<td>ISO date</td>
+<td>input / guard</td>
+<td><code>TODAY</code> env or the request; else the system date</td>
+</tr>
+<tr>
+<td><code>in_scope</code></td>
+<td>bool</td>
+<td>guard</td>
+<td></td>
+</tr>
+<tr>
+<td><code>plan</code></td>
+<td>list[Subtask]</td>
+<td>planner</td>
+<td>the latest round's subtasks (all executed subtasks are in <code>results</code>)</td>
+</tr>
+<tr>
+<td><code>round</code></td>
+<td>int</td>
+<td>guard (0), verifier (+1 per revision)</td>
+<td>revision budget <code>MAX_REVISIONS=1</code></td>
+</tr>
+<tr>
+<td><code>results</code></td>
+<td>list[SubtaskResult], <strong>reducer <code>add</code></strong></td>
+<td>run_subtask</td>
+<td>merged from parallel branches, sorted by <code>id</code> before use</td>
+</tr>
+<tr>
+<td><code>answer</code>, <code>citations</code></td>
+<td>str, list[str]</td>
+<td>synthesizer / verifier (caveat)</td>
+<td></td>
+</tr>
+<tr>
+<td><code>verdict</code></td>
+<td>dict</td>
+<td>verifier</td>
+<td><code>grounded, unsupported_claims, missing_evidence, invalid_citations, code_problems, llm_checked, action</code></td>
+</tr>
+<tr>
+<td><code>trace</code></td>
+<td>list[TraceEvent], <strong>reducer <code>add</code></strong></td>
+<td>every node (<code>@traced</code>)</td>
+<td><code>{node, graph, ms, llm:[CallStats], detail}</code></td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="52-main-graph-nodes">5.2 Main graph nodes <a class="header-anchor" href="#52-main-graph-nodes">#</a></h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Node</th>
+<th>LLM call (schema)</th>
+<th>Reads</th>
+<th>Writes</th>
+<th>Routing</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>guard</code></td>
+<td><code>GuardDecision{in_scope}</code></td>
+<td>question</td>
+<td>in_scope, today, round=0</td>
+<td><code>after_guard</code>: planner | refuse</td>
+</tr>
+<tr>
+<td><code>refuse</code></td>
+<td>–</td>
+<td>–</td>
+<td>answer (fixed text)</td>
+<td>→ END</td>
+</tr>
+<tr>
+<td><code>planner</code></td>
+<td><code>Plan{subtasks: (SearchStep|FineStep|DeadlineStep)[1..4]}</code></td>
+<td>question, verdict (on replan), results</td>
+<td>plan</td>
+<td><code>fan_out</code>: <code>Send(&quot;run_subtask&quot;, …)</code> × N</td>
+</tr>
+<tr>
+<td><code>run_subtask</code></td>
+<td>– (the RAG subgraph may call the LLM)</td>
+<td>SubtaskState</td>
+<td>results += [1], trace += RAG events</td>
+<td>→ synthesizer (join)</td>
+</tr>
+<tr>
+<td><code>synthesizer</code></td>
+<td>free text</td>
+<td>results, verdict (on repair)</td>
+<td>answer, citations</td>
+<td>→ verifier</td>
+</tr>
+<tr>
+<td><code>verifier</code></td>
+<td><code>Verdict{grounded, unsupported_claims, missing_evidence}</code></td>
+<td>question, results, answer</td>
+<td>verdict, round, answer (caveat on give-up)</td>
+<td><code>after_verify</code>: planner (replan) | synthesizer (repair) | END</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Planner post-processing (<code>validate_plan</code>).</strong></p>
+<ul>
+<li><strong>Fine steps:</strong> a fine step needs a turnover. A figure in the question (<code>€2bn</code>,
+<code>EUR 40 million</code>) wins over the model's reading. A turnover the question does not
+state is discarded (<code>turnover_stated</code>), so the tool never computes with an invented
+figure. With no turnover, the step becomes a search. A turnover of 0 is valid.</li>
+<li><strong>Deadline steps:</strong> a deadline step with an unknown obligation becomes a search.</li>
+<li><strong>Duplicates and limits:</strong> duplicates (by <code>subtask_key</code>: a search by its query, a
+tool call by its arguments) are dropped, and the list is capped at <code>MAX_SUBTASKS=4</code>.
+An empty plan becomes one search on the question.</li>
+<li><strong>On a replan:</strong> subtasks that already <em>succeeded</em> are dropped (same key). If nothing
+new is left, one search for the missing part is made instead.</li>
+</ul>
+<p><strong>Verifier decision.</strong></p>
+<pre><code>problems = invalid citations   (not an evidence label, nor a paragraph of one that
+                                exists in that passage's text, e.g. Article 26(2))
+         + &quot;no evidence was retrieved&quot;  |  &quot;answer has no citations&quot;
+         + fine cap stated as &quot;EUR X or n%&quot; where X is a cap in the evidence but the
+           pair is not (catches &quot;EUR 35m or 3%&quot;; a turnover figure is not compared)
+         + tool amount not stated   (whole-token match: 60,000,000 / 60 million / €60m,
+                                     but not €160 million)
+         + tool date not stated     (2 December 2027 / 2 Dec 2027 / December 2, 2027 / ISO)
+LLM verdict: unsupported_claims, missing_evidence (&quot;None&quot;, &quot;0&quot;, &quot;[]&quot; normalised to empty)
+grounded = LLM.grounded and no unsupported claims and no missing evidence and no problems
+action   = accept   if grounded
+         | give_up  if round &gt;= MAX_REVISIONS   (answer + &quot;⚠️ not verified: …&quot;)
+         | replan   if missing_evidence
+         | repair   otherwise
+</code></pre>
+<p>If the verifier's output is malformed twice, the code checks decide alone and the
+answer says that the automatic claim check was unavailable (<code>llm_checked=false</code>).</p>
+<h3 id="53-rag-subgraph-rag_graph-input-query-output-query-relevant-retries-grading-trace">5.3 RAG subgraph (<code>rag_graph</code>, input <code>{query}</code>, output <code>{query, relevant, retries, grading, trace}</code>) <a class="header-anchor" href="#53-rag-subgraph-rag_graph-input-query-output-query-relevant-retries-grading-trace">#</a></h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Node</th>
+<th>Work</th>
+<th>LLM</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>retrieve</code></td>
+<td>hybrid top-20, plus exact <code>by_refs</code> for any <code>Article N</code> / <code>Annex X</code> named in the query</td>
+<td>–</td>
+</tr>
+<tr>
+<td><code>rerank</code></td>
+<td>cross-encoder → top 5</td>
+<td>–</td>
+</tr>
+<tr>
+<td><code>link_amendments</code></td>
+<td>AI Act provision → <em>every chunk</em> of each Omnibus point that amends it; Omnibus point → first chunk of the provision it amends; marked <code>linked</code></td>
+<td>–</td>
+</tr>
+<tr>
+<td><code>grade</code></td>
+<td><code>reranker</code> (default): keep non-linked passages with logit ≥ <code>RERANK_FLOOR=1.0</code> (no score, as with <code>USE_RERANKER=false</code>: keep); <code>llm</code>: one <code>Grades</code> call over all passages; <code>off</code>: keep all. Linked passages follow what they are linked to: amendments of a kept provision, and the provision a kept amendment changes, are always kept.</td>
+<td>only in <code>llm</code> mode</td>
+</tr>
+<tr>
+<td><code>rewrite</code></td>
+<td>runs if fewer than <code>MIN_RELEVANT=2</code> are relevant and <code>retries &lt; MAX_RAG_RETRIES=1</code>; <code>Rewrite{query}</code></td>
+<td>yes</td>
+</tr>
+</tbody>
+</table></div>
+<p>When retries are spent with too little evidence, the top 2 passages are returned
+flagged <code>weak</code>, and the synthesizer marks them &quot;(low relevance)&quot;.</p>
+<h3 id="54-evidence-for-synthesis-build_evidence">5.4 Evidence for synthesis (<code>build_evidence</code>) <a class="header-anchor" href="#54-evidence-for-synthesis-build_evidence">#</a></h3>
+<p>Per search subtask: up to 4 base passages and 4 linked ones, deduplicated by chunk id,
+each passed whole (the cap of 1,600 characters is above the 1,500 maximum chunk size),
+labelled <code>[citation] (title)</code>. Tool results are labelled <code>[fine_calculator]</code> and
+<code>[deadline_calculator]</code> with their explanation text. The labels and their texts feed
+the citation check. (An earlier 1,100-character cut removed the inserted Art. 99(6a)
+from the evidence; see EVAL_JOURNAL.md.)</p>
+<h3 id="55-worst-case-llm-budget-per-request">5.5 Worst-case LLM budget per request <a class="header-anchor" href="#55-worst-case-llm-budget-per-request">#</a></h3>
+<p>guard 1 + planner 1 + per search (grade 0–2 + rewrite 0–1) + synthesizer 1 + verifier 1,
+plus one revision (replan: planner 1 + its searches + synth 1 + verifier 1; or repair:
+synth 1 + verifier 1). Each malformed structured output can cost one retry.</p>
+<ul>
+<li>Default mode, typical: 4–5 calls (measured mean 4.8, Run 9).</li>
+<li><code>GRADE_MODE=llm</code>: measured mean 6.2 (Run 7).</li>
+<li>Largest prompts measured: 3,504 tokens (Run 9, verifier), 4,119 (Run 4, grading off).</li>
+</ul>
+<h2 id="6-tools">6. Tools <a class="header-anchor" href="#6-tools">#</a></h2>
+<h3 id="61-fine_calculatorviolation_type-annual_turnover_eur-company_sizelarge">6.1 <code>fine_calculator(violation_type, annual_turnover_eur, company_size=&quot;large&quot;)</code> <a class="header-anchor" href="#61-fine_calculatorviolation_type-annual_turnover_eur-company_sizelarge">#</a></h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>violation_type</th>
+<th>fixed cap</th>
+<th>% of worldwide turnover (preceding FY)</th>
+<th>basis</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>prohibited_practice</td>
+<td>€35,000,000</td>
+<td>7%</td>
+<td>Art. 99(3)</td>
+</tr>
+<tr>
+<td>operator_obligation</td>
+<td>€15,000,000</td>
+<td>3%</td>
+<td>Art. 99(4) (incl. Art. 25(2),(4) added by the Omnibus)</td>
+</tr>
+<tr>
+<td>incorrect_information</td>
+<td>€7,500,000</td>
+<td>1%</td>
+<td>Art. 99(5)</td>
+</tr>
+<tr>
+<td>gpai_provider</td>
+<td>€15,000,000</td>
+<td>3%</td>
+<td>Art. 101(1)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Rule: large → higher of the two. SME → lower (Art. 99(6)). SMC → lower, but only for
+the 99(4)/(5) tiers (Art. 99(6a), Omnibus). GPAI → always higher (Art. 101 has no
+SME/SMC clause; its cap applies where the Commission finds intentional or negligent
+infringement, which the explanation states). The turnover must be finite and ≥ 0. The
+output contains <code>max_fine_eur, rule, fixed_cap_eur, turnover_cap_eur, legal_basis[], explanation</code>; amounts show cents only when there are any.</p>
+<h3 id="62-deadline_calculatorobligation-reference_datenone">6.2 <code>deadline_calculator(obligation, reference_date=None)</code> <a class="header-anchor" href="#62-deadline_calculatorobligation-reference_datenone">#</a></h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>obligation</th>
+<th>date</th>
+<th>kind</th>
+<th>changed by Omnibus (original)</th>
+<th>basis</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ai_literacy</td>
+<td>2025-02-02</td>
+<td>applies from</td>
+<td>wording replaced from 27 Jul 2026 (note)</td>
+<td>Art. 113(a)</td>
+</tr>
+<tr>
+<td>prohibited_practices</td>
+<td>2025-02-02</td>
+<td>applies from</td>
+<td>–</td>
+<td>Art. 113(a)</td>
+</tr>
+<tr>
+<td>prohibited_intimate_imagery_csam</td>
+<td>2026-12-02</td>
+<td>applies from</td>
+<td>– (new)</td>
+<td>Art. 113(a) as amended</td>
+</tr>
+<tr>
+<td>gpai_models</td>
+<td>2025-08-02</td>
+<td>applies from</td>
+<td>–</td>
+<td>Art. 113(b)</td>
+</tr>
+<tr>
+<td>gpai_models_legacy</td>
+<td>2027-08-02</td>
+<td>must comply by</td>
+<td>–</td>
+<td>Art. 111(3)</td>
+</tr>
+<tr>
+<td>gpai_fines</td>
+<td>2026-08-02</td>
+<td>applies from</td>
+<td>–</td>
+<td>Art. 113 (Art. 101 excepted from (b))</td>
+</tr>
+<tr>
+<td>governance_and_penalties</td>
+<td>2025-08-02</td>
+<td>applies from</td>
+<td>–</td>
+<td>Art. 113(b), except Art. 101 (note)</td>
+</tr>
+<tr>
+<td>notified_bodies</td>
+<td>2025-08-02</td>
+<td>applies from</td>
+<td>–</td>
+<td>Art. 113(b)</td>
+</tr>
+<tr>
+<td>transparency</td>
+<td>2026-08-02</td>
+<td>applies from</td>
+<td>–</td>
+<td>Art. 113</td>
+</tr>
+<tr>
+<td>transparency_watermarking_legacy</td>
+<td>2026-12-02</td>
+<td>must comply by</td>
+<td>– (new)</td>
+<td>Art. 111(4) (Omnibus)</td>
+</tr>
+<tr>
+<td>high_risk_annex_iii</td>
+<td>2027-12-02</td>
+<td>applies from</td>
+<td>yes (2026-08-02)</td>
+<td>Art. 113(c)(i) as amended; Chapter III §§1–3 except Art. 6(5)</td>
+</tr>
+<tr>
+<td>high_risk_annex_i</td>
+<td>2028-08-02</td>
+<td>applies from</td>
+<td>yes (2027-08-02)</td>
+<td>Art. 113(c)(ii) as amended; same scope</td>
+</tr>
+<tr>
+<td>high_risk_legacy_public_authorities</td>
+<td>2030-08-02</td>
+<td>must comply by</td>
+<td>–</td>
+<td>Art. 111(2)</td>
+</tr>
+<tr>
+<td>large_scale_it_systems</td>
+<td>2030-12-31</td>
+<td>must comply by</td>
+<td>–</td>
+<td>Art. 111(1)</td>
+</tr>
+<tr>
+<td>general_application</td>
+<td>2026-08-02</td>
+<td>applies from</td>
+<td>–</td>
+<td>Art. 113</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>reference_date</code> only drives the countdown (<code>days_remaining</code>, <code>status</code>); the dates
+always reflect the law as amended. The output's <code>kind</code> is <code>application_date</code> or
+<code>compliance_deadline</code>, and the explanation says &quot;applies from&quot; or &quot;must comply by&quot;
+accordingly. Scope limits and legacy rules come in a <code>note</code> field.</p>
+<h2 id="7-api-contract">7. API contract <a class="header-anchor" href="#7-api-contract">#</a></h2>
+<h3 id="get-health"><code>GET /health</code> <a class="header-anchor" href="#get-health">#</a></h3>
+<p><code>200 {&quot;status&quot;:&quot;ok&quot;,&quot;llm&quot;:&quot;ollama:qwen3.5:9b&quot;,&quot;llm_status&quot;:&quot;ok&quot;,&quot;store&quot;:&quot;ok (798 chunks)&quot;,&quot;grade_mode&quot;:&quot;reranker&quot;}</code></p>
+<p><code>503</code> with <code>&quot;status&quot;:&quot;unavailable&quot;</code> when the index can't be read; Compose's health
+check waits on this. A failed LLM warm-up shows in <code>llm_status</code> but does not fail the
+check, because the model may come up later.</p>
+<h3 id="post-chat"><code>POST /chat</code> <a class="header-anchor" href="#post-chat">#</a></h3>
+<p>Request: <code>{&quot;question&quot;: str (3–2000 chars), &quot;today&quot;: &quot;YYYY-MM-DD&quot; | null}</code>. Invalid
+input gets FastAPI's <code>422</code> JSON (the UI shows it).</p>
+<p>Response <code>200</code>, <code>application/x-ndjson</code>, one event per line (values illustrative):</p>
+<pre><code class="language-json">{&quot;type&quot;:&quot;step&quot;,&quot;t&quot;:0.41,&quot;branch&quot;:&quot;5c1e09ab&quot;,&quot;node&quot;:&quot;retrieve&quot;,&quot;graph&quot;:&quot;rag&quot;,&quot;ms&quot;:180.2,&quot;llm&quot;:[],&quot;detail&quot;:{&quot;query&quot;:&quot;…&quot;,&quot;hits&quot;:20,&quot;explicit_refs&quot;:[&quot;Article 6&quot;]}}
+{&quot;type&quot;:&quot;step&quot;,&quot;t&quot;:2.95,&quot;node&quot;:&quot;planner&quot;,&quot;graph&quot;:&quot;main&quot;,&quot;ms&quot;:2510.0,&quot;llm&quot;:[{&quot;kind&quot;:&quot;structured&quot;,&quot;schema&quot;:&quot;Plan&quot;,&quot;latency_s&quot;:2.5,&quot;prompt_tokens&quot;:824,&quot;completion_tokens&quot;:71,&quot;prompt_eval_s&quot;:0.7,&quot;eval_s&quot;:1.8,&quot;load_s&quot;:0.0,&quot;overhead_s&quot;:0.0,&quot;started_at&quot;:1796717212.4,&quot;valid&quot;:true}],&quot;detail&quot;:{&quot;replan&quot;:false,&quot;subtasks&quot;:[…]}}
+{&quot;type&quot;:&quot;final&quot;,&quot;answer&quot;:&quot;…&quot;,&quot;config_revision&quot;:0,&quot;config_changes&quot;:[],&quot;citations&quot;:[&quot;AI Act Annex III(4)&quot;,&quot;deadline_calculator&quot;],&quot;verdict&quot;:{…},&quot;in_scope&quot;:true,&quot;plan&quot;:[…],&quot;results&quot;:[…],&quot;trace&quot;:[…],&quot;round&quot;:0,&quot;latency_s&quot;:14.2}
+</code></pre>
+<p><code>branch</code> identifies the parallel subtask a RAG step belongs to (from the LangGraph
+namespace; <code>null</code> for main-graph steps). On an exception:
+<code>{&quot;type&quot;:&quot;error&quot;,&quot;error&quot;:&quot;…&quot;,&quot;latency_s&quot;:…}</code>. The HTTP status stays 200, because
+streaming has already started.</p>
+<h3 id="get-config-put-config-post-configreset"><code>GET /config</code>, <code>PUT /config</code>, <code>POST /config/reset</code> <a class="header-anchor" href="#get-config-put-config-post-configreset">#</a></h3>
+<p>Runtime configuration for user testing (<code>aiact.runtime_config</code>).</p>
+<ul>
+<li><code>GET</code> returns <code>{&quot;editable&quot;, &quot;settings&quot;, &quot;prompts&quot;, &quot;fixed&quot;}</code>:
+<ul>
+<li><code>settings</code>: per tunable setting, its value, default, type, allowed values or range,
+and help text</li>
+<li><code>prompts</code>: per prompt (GUARD, PLANNER, REPLAN, GRADER, REWRITER, SYNTHESIZER,
+VERIFIER, REFUSAL), its text, default, purpose, node, and required placeholders</li>
+<li><code>fixed</code>: start-up values that need a restart (model, collection, embedding models)</li>
+</ul>
+</li>
+<li><code>PUT</code> body: <code>{&quot;settings&quot;: {name: value}, &quot;prompts&quot;: {name: text}}</code>. Every change is
+validated before any is applied: known names, types, ranges, non-empty prompts, and
+exactly the required <code>{placeholders}</code>. It returns <code>{&quot;changed&quot;: [...], ...snapshot}</code>;
+<code>422</code> with the reason, or <code>403</code> when <code>ALLOW_RUNTIME_CONFIG=false</code>.</li>
+<li><code>POST /config/reset</code> restores all defaults.</li>
+</ul>
+<p>Changes are process-wide and in memory, until reset or restart. Each accepted change
+publishes a new immutable <strong>revision</strong> (a settings object and a prompt table). <code>/chat</code>
+binds the live revision to the request through context variables, which LangGraph's
+tasks inherit. Every node and parallel branch of that request therefore sees the same
+configuration, even if it is changed meanwhile. The <code>final</code> event carries
+<code>config_revision</code> and <code>config_changes</code> (the names that differ from the defaults). LLM
+clients are cached per (temperature, output caps, ...) combination.</p>
+<p>Validation: settings are type-checked strictly (booleans must be true/false, integers
+whole, values in range). Prompts that the code formats (PLANNER, REPLAN, SYNTHESIZER)
+must contain exactly their placeholders as plain <code>{name}</code> fields, and must render;
+malformed braces, positional fields, conversions and format specs are rejected. The
+other prompts are sent verbatim, so braces are allowed there.</p>
+<h3 id="get-guide"><code>GET /guide/</code> <a class="header-anchor" href="#get-guide">#</a></h3>
+<p>The HTML documentation (<code>docs/site/</code>), static files. <code>GET /</code> redirects there.</p>
+<h2 id="8-configuration-environment-variables-aiactconfigsettings">8. Configuration (environment variables, <code>aiact.config.Settings</code>) <a class="header-anchor" href="#8-configuration-environment-variables-aiactconfigsettings">#</a></h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Default</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>LLM_BACKEND</code></td>
+<td><code>ollama</code></td>
+<td><code>ollama</code> | <code>dummy</code></td>
+</tr>
+<tr>
+<td><code>OLLAMA_BASE_URL</code></td>
+<td><code>http://localhost:11434</code></td>
+<td>Compose: <code>http://host.docker.internal:11434</code></td>
+</tr>
+<tr>
+<td><code>OLLAMA_MODEL</code></td>
+<td><code>qwen3.5:9b</code></td>
+<td>any Ollama model with JSON-schema output</td>
+</tr>
+<tr>
+<td><code>LLM_TEMPERATURE</code></td>
+<td><code>0.0</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>LLM_NUM_CTX</code></td>
+<td><code>8192</code></td>
+<td>context window per request</td>
+</tr>
+<tr>
+<td><code>MAX_TOKENS_STRUCTURED</code> / <code>MAX_TOKENS_TEXT</code></td>
+<td><code>1024</code> / <code>700</code></td>
+<td>output caps</td>
+</tr>
+<tr>
+<td><code>LLM_TIMEOUT_S</code></td>
+<td><code>300</code></td>
+<td>per-call HTTP timeout</td>
+</tr>
+<tr>
+<td><code>QDRANT_URL</code></td>
+<td>unset</td>
+<td>set to use a server (Compose: <code>http://qdrant:6333</code>); unset = embedded</td>
+</tr>
+<tr>
+<td><code>QDRANT_PATH</code></td>
+<td><code>data/qdrant</code></td>
+<td>embedded store folder</td>
+</tr>
+<tr>
+<td><code>COLLECTION</code></td>
+<td><code>aiact</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>FASTEMBED_CACHE</code></td>
+<td><code>data/models</code></td>
+<td>ONNX model cache (Docker: <code>/models</code>, baked in)</td>
+</tr>
+<tr>
+<td><code>RETRIEVE_K</code> / <code>RERANK_K</code></td>
+<td><code>20</code> / <code>5</code></td>
+<td>candidates / kept after rerank</td>
+</tr>
+<tr>
+<td><code>GRADE_MODE</code></td>
+<td><code>reranker</code></td>
+<td><code>reranker</code> | <code>llm</code> | <code>off</code></td>
+</tr>
+<tr>
+<td><code>RERANK_FLOOR</code></td>
+<td><code>1.0</code></td>
+<td>min cross-encoder logit in <code>reranker</code> mode</td>
+</tr>
+<tr>
+<td><code>MIN_RELEVANT</code></td>
+<td><code>2</code></td>
+<td>fewer relevant → rewrite</td>
+</tr>
+<tr>
+<td><code>MAX_RAG_RETRIES</code></td>
+<td><code>1</code></td>
+<td>query rewrites per search</td>
+</tr>
+<tr>
+<td><code>MAX_REVISIONS</code></td>
+<td><code>1</code></td>
+<td>verifier-driven replan/repair loops</td>
+</tr>
+<tr>
+<td><code>MAX_SUBTASKS</code></td>
+<td><code>4</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>USE_RERANKER</code></td>
+<td><code>true</code></td>
+<td>ablation switch</td>
+</tr>
+<tr>
+<td><code>TODAY</code></td>
+<td>unset</td>
+<td>freeze the as-of date</td>
+</tr>
+<tr>
+<td><code>ALLOW_RUNTIME_CONFIG</code></td>
+<td><code>true</code></td>
+<td>allow <code>PUT /config</code> and <code>POST /config/reset</code></td>
+</tr>
+<tr>
+<td><code>FEEDBACK_PATH</code> (UI)</td>
+<td><code>data/feedback/feedback.jsonl</code></td>
+<td>Test bench feedback file</td>
+</tr>
+<tr>
+<td><code>API_URL</code> / <code>PUBLIC_API_URL</code> (UI)</td>
+<td><code>http://localhost:8000</code></td>
+<td>API address for the UI server / for links in the browser</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="9-failure-handling">9. Failure handling <a class="header-anchor" href="#9-failure-handling">#</a></h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Failure</th>
+<th>Behaviour</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Malformed structured output</td>
+<td>one retry, then a per-node fallback (guard: in scope; planner: one search; grader: keep all; rewriter: original query + &quot;AI Act&quot;; verifier: code checks only, and the answer says so). The failed call stays in the trace with <code>valid=false</code>.</td>
+</tr>
+<tr>
+<td>Tool exception or invalid arguments</td>
+<td>caught in <code>run_subtask</code>; the subtask result carries <code>error</code>; the synthesizer sees &quot;(subtask … failed)&quot;</td>
+</tr>
+<tr>
+<td>No relevant evidence after a rewrite</td>
+<td>top 2 passages returned flagged <code>weak</code></td>
+</tr>
+<tr>
+<td>Unverifiable answer after the revision budget</td>
+<td>returned with an explicit &quot;⚠️ not verified: …&quot; note</td>
+</tr>
+<tr>
+<td>Ollama unreachable at API start</td>
+<td>the API still starts; <code>/health</code> shows <code>llm_status: warm-up failed …</code>; requests fail with an <code>error</code> event</td>
+</tr>
+<tr>
+<td>Index missing or unreadable</td>
+<td><code>/health</code> returns 503; Compose does not start the UI</td>
+</tr>
+<tr>
+<td>Graph exception</td>
+<td><code>{&quot;type&quot;:&quot;error&quot;}</code> NDJSON event</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="10-performance-characteristics-measured-see-docsloadtestmd">10. Performance characteristics (measured; see <code>docs/LOADTEST.md</code>) <a class="header-anchor" href="#10-performance-characteristics-measured-see-docsloadtestmd">#</a></h2>
+<ul>
+<li><strong>Single request, warm:</strong> p50 13.7 s, max 59.6 s (sequential eval, Run 9).</li>
+<li><strong>Time split:</strong> LLM decode is the large majority of server time. Prefill runs at
+about 1,000 tok/s, while decode runs at about 35 tok/s. Retrieval + rerank take about
+0.3–0.5 s per search. Tools take under 10 ms.</li>
+<li><strong>Load test (350 requests, 0 errors):</strong> 1 user p50 15.2 s, 3.09 q/min; 4 users p50
+66.2 s, 3.28 q/min (53 call-seconds of queue + HTTP residual per request); 4 users with 2 Ollama
+slots p50 52.5 s, 3.97 q/min. 97.5% of request time has an LLM call in flight.</li>
+<li><strong>Throughput:</strong> bounded by Ollama slots. With 1 slot, concurrent requests queue; the
+measured mean latency is consistent with Little's law (73 s predicted, 72.6 s
+measured at 4 users).</li>
+</ul>
+<h2 id="11-testing">11. Testing <a class="header-anchor" href="#11-testing">#</a></h2>
+<ul>
+<li><code>tests/test_parse.py</code>: corpus completeness (113 articles, 13 annexes, 43 amendment
+points in sequence), amendment targets, Annex III(4) chunk, size bounds, footnote
+stripping, unique chunk ids with annex sections.</li>
+<li><code>tests/test_tools.py</code>: 8 fine cases covering every tier and size rule, invalid
+input, Omnibus dates, countdown.</li>
+<li><code>tests/test_graph.py</code>:
+<ul>
+<li>graph paths: the full path (all main and RAG nodes visited, amendment joined,
+verifier accepts), refusal path, reranker grading + rewrite loop</li>
+<li>planning: plan repair, turnover parsing, invented turnover rejected, zero turnover
+kept, subtask identity by arguments</li>
+<li>matching: whole-token amount/date matching, fine-cap pairs (the &quot;35m or 3%&quot; case),
+citation parsing and paragraph-level validation</li>
+<li>verifier: replan on missing evidence; &quot;None&quot;-like fields ignored</li>
+</ul>
+</li>
+<li><code>tests/test_graph.py</code> also checks the deadline tool's kinds (&quot;must comply by&quot;) and scope notes.</li>
+<li><code>tests/test_runtime_config.py</code>: runtime prompt and setting changes, strict validation
+(placeholders, malformed braces, conversions, ranges, booleans, whole numbers, unknown
+keys, atomic rejection), reset, a request keeping its revision while the configuration
+changes, <code>/chat</code> reporting its revision, 403/422 over HTTP, the docs mount, and the
+Test bench scenario file.</li>
+<li><code>tests/test_index_versions.py</code>: rebuilds never delete the live collection before the
+alias switch, and only the superseded version is removed (temporary embedded store;
+skipped without the cached ONNX models).</li>
+<li><code>tests/test_graph.py</code> also covers turnover parsing (the amount tied to turnover
+wording), the stated size assumption, and trimming of cut-off answers.</li>
+</ul>
+<p>All 59 tests run with <code>LLM_BACKEND=dummy</code>: no model or network, and only the
+index-version test uses a (temporary) real store, with the cached embedding models
+(<code>uv run pytest</code>, about 1 s).</p>
+<h2 id="12-security-and-privacy-notes">12. Security and privacy notes <a class="header-anchor" href="#12-security-and-privacy-notes">#</a></h2>
+<ul>
+<li>No credentials are used. The API and Qdrant have no authentication. Compose
+publishes every port on 127.0.0.1 only; the native commands bind to localhost by
+default.</li>
+<li><code>/config</code> lets anyone who can reach the API change prompts for all users. That fits a
+local test setup; for any shared deployment, set <code>ALLOW_RUNTIME_CONFIG=false</code> (or put
+the endpoint behind authentication).</li>
+<li>Test bench feedback (<code>data/feedback/feedback.jsonl</code>) stores questions and answers in
+plain text on the machine.</li>
+<li>Questions and answers stay on the machine. Ollama listens on <code>127.0.0.1</code> by default,
+and containers reach it via <code>host.docker.internal</code>.</li>
+<li>Prompt-injection surface: the only retrieved content is the two official regulation
+texts, which are fixed at build time. User input reaches the LLM only as the
+question.</li>
+</ul>
+<div class="pager"><a class="prev" href="user-guide.html"><small>← Previous</small>User guide</a><a class="next" href="design.html"><small>Next →</small>Design</a></div></article></main>
+<aside class="toc"><div class="title">On this page</div><a class="h2" href="#1-scope">1. Scope #</a><a class="h2" href="#2-components">2. Components #</a><a class="h2" href="#3-data-pipeline">3. Data pipeline #</a><a class="h3" href="#31-sources">3.1 Sources #</a><a class="h3" href="#32-normalisation-normalise_lines">3.2 Normalisation (normalise_lines) #</a><a class="h3" href="#33-segmentation">3.3 Segmentation #</a><a class="h3" href="#34-chunk-payload-qdrant">3.4 Chunk payload (Qdrant) #</a><a class="h3" href="#35-vectors">3.5 Vectors #</a><a class="h3" href="#36-index-versions">3.6 Index versions #</a><a class="h2" href="#4-retrieval-contract-store">4. Retrieval contract (Store) #</a><a class="h2" href="#5-agent-graphs">5. Agent graphs #</a><a class="h3" href="#51-state-aiactgraphstateagentstate">5.1 State (aiact.graph.state.AgentState) #</a><a class="h3" href="#52-main-graph-nodes">5.2 Main graph nodes #</a><a class="h3" href="#53-rag-subgraph-rag_graph-input-query-output-query-relevant-retries-grading-trace">5.3 RAG subgraph (rag_graph, input {query}, output {query, relevant, retries, grading, trace}) #</a><a class="h3" href="#54-evidence-for-synthesis-build_evidence">5.4 Evidence for synthesis (build_evidence) #</a><a class="h3" href="#55-worst-case-llm-budget-per-request">5.5 Worst-case LLM budget per request #</a><a class="h2" href="#6-tools">6. Tools #</a><a class="h3" href="#61-fine_calculatorviolation_type-annual_turnover_eur-company_sizelarge">6.1 fine_calculator(violation_type, annual_turnover_eur, company_size=&quot;large&quot;) #</a><a class="h3" href="#62-deadline_calculatorobligation-reference_datenone">6.2 deadline_calculator(obligation, reference_date=None) #</a><a class="h2" href="#7-api-contract">7. API contract #</a><a class="h3" href="#get-health">GET /health #</a><a class="h3" href="#post-chat">POST /chat #</a><a class="h3" href="#get-config-put-config-post-configreset">GET /config, PUT /config, POST /config/reset #</a><a class="h3" href="#get-guide">GET /guide/ #</a><a class="h2" href="#8-configuration-environment-variables-aiactconfigsettings">8. Configuration (environment variables, aiact.config.Settings) #</a><a class="h2" href="#9-failure-handling">9. Failure handling #</a><a class="h2" href="#10-performance-characteristics-measured-see-docsloadtestmd">10. Performance characteristics (measured; see docs/LOADTEST.md) #</a><a class="h2" href="#11-testing">11. Testing #</a><a class="h2" href="#12-security-and-privacy-notes">12. Security and privacy notes #</a></aside>
+</div>
+<script>document.getElementById('menu').onclick=()=>document.getElementById('side').classList.toggle('open');</script>
+</body></html>

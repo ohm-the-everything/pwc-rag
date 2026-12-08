@@ -11,7 +11,7 @@ the ones locked in `uv.lock` and tested on 8 December 2026.
 | Agent orchestration | LangGraph 1.2.25, langchain-core 1.9.2 | main graph, RAG subgraph, `Send` fan-out, state reducers, streaming |
 | LLM runtime | Ollama 0.40.21, MLX runner, on the host | serves `qwen3.5:9b` on the Apple GPU |
 | LLM client | langchain-ollama 1.2.0 | async chat calls, JSON-schema constrained output, token/timing metadata |
-| LLM | Qwen 3.5 9B (Q4, about 6.6 GB) | guard, planner, rewriter, synthesizer, verifier |
+| LLM | Qwen 3.5 9B (`qwen3.5:9b`, 9.7B params, 4-bit `nvfp4`, 7.6 GB, digest `d63f830f28d5`, Apache-2.0) | guard, planner, rewriter, synthesizer, verifier |
 | Vector database | Qdrant 1.16 (server in Docker) / qdrant-client 1.20 embedded mode | dense + sparse vectors, RRF fusion, payload filters |
 | Embeddings / rerank | fastembed 0.9.1 on onnxruntime 1.32 | `BAAI/bge-small-en-v1.5` (dense, 384-d), `Qdrant/bm25` (sparse), `Xenova/ms-marco-MiniLM-L-6-v2` (cross-encoder) |
 | Schemas, config | Pydantic 2.14, pydantic-settings 2.16 | LLM output schemas, tool arguments, env-based settings |
@@ -20,7 +20,7 @@ the ones locked in `uv.lock` and tested on 8 December 2026.
 | Packaging | uv 0.13, Python 3.12 | locked, reproducible environment, fast Docker builds |
 | Containers | Docker Engine 29 via Colima 0.10 (macOS), Docker Compose 5.8 | qdrant, indexer, api, ui, optional ollama |
 | Eval / load test | PyYAML, httpx, numpy, matplotlib | gold set, closed-loop load generator, report + charts |
-| Quality | pytest, ruff | 24 unit/graph tests with dummy LLM and fake store; lint |
+| Quality | pytest, ruff | 59 tests with a dummy LLM (fake or temporary store); lint |
 | Data | EUR-Lex HTML of Reg. 2024/1689 and Reg. 2026/1744 (stored as Markdown) | the only knowledge source |
 
 ---
@@ -44,8 +44,9 @@ the ones locked in `uv.lock` and tested on 8 December 2026.
 * *LangChain AgentExecutor / `create_react_agent`.* A tool-calling loop: less code,
   but a 9B model loops or picks wrong tools, and the decomposition isn't visible as a
   step.
-* *CrewAI / AutoGen multi-agent.* Each "agent" adds LLM calls, which is 2–3× slower on
-  local hardware and too much machinery for three tools.
+* *CrewAI / AutoGen multi-agent.* Each "agent" adds conversational LLM calls. Decode
+  time sets our latency, so every extra call is seconds, and it is too much machinery
+  for three tools. (Not benchmarked; an argument from the measured cost per call.)
 
 **Trade-offs we accepted.**
 * `Send` fan-out runs branches concurrently, but with one Ollama slot the LLM work
@@ -58,31 +59,33 @@ the ones locked in `uv.lock` and tested on 8 December 2026.
 ## 2. LLM: Qwen 3.5 9B on Ollama (MLX)
 
 **Why a 9B local model.** The brief excludes paid APIs. On a 16 GB Apple M6 the
-practical ceiling is about 9–14B at 4-bit, next to Docker and the app. Qwen 3.5 has
+practical ceiling is about 9–14B at 4-bit, next to Docker and the app (our estimate from
+model sizes, not a benchmark). Qwen 3.5 has
 reliable tool and JSON behaviour at this size, and Ollama exposes JSON-schema
 constrained decoding (`format=<schema>`).
 
 **Why Ollama on the host, not in Docker.** Docker on macOS runs in a Linux VM without
-Metal GPU access, so a containerised model would run on the CPU at roughly a tenth of
-the speed. Compose therefore points the API at `host.docker.internal:11434` (verified
+Metal GPU access, so a containerised model would run on the VM's CPU. We did not
+benchmark that; CPU decode of a 9B model is generally several times slower than Metal. Compose therefore points the API at `host.docker.internal:11434` (verified
 under Colima). A `--profile ollama` service exists for Linux/NVIDIA hosts or machines
 without a host install.
 
 | Option | Pros | Cons | Verdict |
 |---|---|---|---|
-| **qwen3.5:9b (chosen)** | good structured output, 256K context, about 35 tok/s decode here | 6.6 GB on disk + KV cache; decode-bound latency | best quality that fits |
-| qwen3.5:4b | about 2× faster decode (expected), half the memory | weaker planning/grading expected; not measured on our set | candidate for the guard only |
-| qwen3.5:27b / gemma4:27b | stronger reasoning | 17–20 GB, doesn't fit next to Docker | no |
+| **qwen3.5:9b (chosen)** | good structured output, 256K context, about 35 tok/s decode here (measured) | 7.6 GB on disk + KV cache; decode-bound latency | best quality that fits |
+| qwen3.5:4b | faster decode and about half the memory (expected, not measured) | weaker planning/grading expected; not measured on our set | candidate for the guard only (next step) |
+| qwen3.5:27b / gemma4:27b | stronger reasoning | 17–20 GB (download sizes), doesn't fit next to Docker | no |
 | thinking mode on | better reasoning on hard questions | multiplies output tokens, and output tokens are the bottleneck | off (`reasoning=False`) |
 | Dummy LLM | runs anywhere, deterministic | not intelligent | kept for tests/CI/demo (`LLM_BACKEND=dummy`) |
 
 **Settings and why.**
 * Temperature 0, for reproducibility.
-* `num_ctx=8192`: the largest prompt is about 2.5K tokens, and a bigger context costs
-  KV memory per parallel slot.
+* `num_ctx=8192`: the largest prompts measured are 3.5K tokens (Run 9) and 4.1K (Run 4,
+  grading off). A bigger context costs KV memory per parallel slot.
 * Output caps: 1024 tokens for structured calls (400 truncated JSON in Run 1) and 700
   for the answer.
-* `keep_alive=30m`, so the model is not reloaded between requests (about 9 s cold load).
+* `keep_alive=30m`, so the model is not reloaded between requests (a cold load took
+  about 9 s in our traces).
 
 ## 3. Structured output instead of free tool calling
 
@@ -116,10 +119,15 @@ and tests, or as a server in Docker.
   thread-safe. We serialise calls with a lock and use one process; the Compose
   deployment uses the server. While the API is running, scripts such as the eval
   cannot use the embedded store.
+* *Index versioning:* each build goes into `aiact_<fingerprint>` (texts, payloads,
+  models), and the `aiact` alias is switched once the upload is verified. A changed text
+  is detected and rebuilt, and readers never see a half-built index. The cost is one
+  extra collection on disk during a rebuild.
 
 **fastembed (ONNX).** The dense, sparse and reranker models run on onnxruntime, with no
-PyTorch. This keeps the image smaller (PyTorch alone adds about 2 GB) and the CPU
-inference fast enough: retrieve about 0.1–0.2 s, rerank 20 candidates about 0.3 s.
+PyTorch. This keeps the image smaller (a PyTorch install is typically 1–2 GB on its
+own) and the CPU inference fast enough for this corpus (measured per-node times are in
+LOADTEST.md).
 * `bge-small-en-v1.5` (384-d, 67 MB): a strong small English embedder. *Trade-off:*
   weaker than bge-large or e5-large on paraphrase, which BM25 and the reranker
   compensate for.
@@ -130,18 +138,26 @@ inference fast enough: retrieve about 0.1–0.2 s, rerank 20 candidates about 0.
   scores correlate only loosely with the LLM's relevance judgement, yet as the
   grading gate they gave better end-to-end answers.
 
-**Measured (Run 0):** hybrid has the best MRR (0.62) and hybrid+rerank the best
-recall@5 (0.78) on raw questions. On the agent's own planned queries, evidence recall
-reaches 0.94.
+**Measured (Run 0, like-for-like at top 5):** hybrid RRF has the best MRR (0.61), and
+the cross-encoder the best recall@5 (0.78 vs 0.72). On raw questions, amendment links
+add no provision-level recall; their value shows in the answers (the amended rule next
+to the original). On the agent's planned queries, the gold provisions reached the
+synthesizer in 0.63–0.94 of cases across runs (Run 1 lowest, Run 5 highest). The variance is mostly the planner's
+choice of query (EVAL_JOURNAL.md, Run 9).
 
 ## 5. Chunking: structure-aware, amendment-aware
 
-The EUR-Lex text is parsed into articles, split at numbered paragraphs (≤ 1,500
-characters); annexes one chunk per top-level point (`Annex III(4)`); recitals; and
+The EUR-Lex text is parsed into articles, split at numbered paragraphs (about 1,500
+characters at most; the longest chunk is 1,501); annexes one chunk per top-level point (`Annex III(4)`; with the section
+where an annex restarts its numbering, e.g. `Annex VIII Sec. B(1)`); recitals; and
 Omnibus amendment points with `amends=[…]` metadata (all 43 parsed and unit-tested).
 Each chunk is embedded with a header naming its source, provision and title.
 * *Pro:* every passage maps to a citable provision, and amendment linking is a metadata
-  join rather than something the model has to infer.
+  join rather than something the model has to infer. Chunks go to the synthesizer
+  whole: an earlier 1,100-character cut once removed exactly the inserted Art. 99(6a)
+  sentence. Prefill is about 28× cheaper per token than decode (about 1,000 vs 35
+  tok/s), but not free: whole chunks made the verifier's call prefill-heavy (see
+  LOADTEST.md). The trade-off is correctness over roughly a second per call.
 * *Con:* long enumerations (Art. 5's ten practices) span several chunks, and the top 5
   may hold only some of them (eval q02). Fixed-size windows would not fix this either;
   neighbour expansion would, at a prompt-token cost.
@@ -202,6 +218,9 @@ the prompt and completion tokens, prefill time, decode time, load time and the r
 * *Con:* the residual "overhead" combines queueing at Ollama with HTTP and client time.
   Under concurrency it is mostly queueing, but it is not measured separately. LangSmith
   or OpenTelemetry tracing would be the production upgrade.
+* *Parallel branches:* calls from parallel subtasks overlap in time. Each call records
+  its start, and the load-test analysis takes the union of call intervals for "time
+  waiting on the LLM". It reports summed call-seconds separately, as work.
 
 ## 10. Summary of key trade-offs
 
@@ -210,8 +229,8 @@ the prompt and completion tokens, prefill time, decode time, load time and the r
 | Plan-and-execute with typed steps | predictable small-model behaviour; each step evaluable | open-ended tool use |
 | Local 9B on the host GPU | no paid API, data stays local | about 35 tok/s, so 10–40 s answers |
 | Deterministic fine/date tools | exact, cited amounts and dates | manual upkeep when the law changes |
-| Amendment linking (not consolidation) | the amended rule is always shown, with provenance | the reader sees two texts, not one |
-| Reranker-gated grading (not LLM) | +3 correct questions, −1.5 LLM calls/q | a judge not trained on legal text |
-| Verifier with one revision | caught real contradictions; caveat when unverified | +1 LLM call per answer; some false alarms |
+| Amendment linking (not consolidation) | the amending text is shown next to the provision, with provenance (up to 4 linked passages per search) | the reader sees two texts, not one; retrieval must find one of them |
+| Reranker-gated grading (not LLM) | 13 vs 11 of 16 correct (rubric v2), −1.5 LLM calls/q | a judge not trained on legal text |
+| Verifier with one revision + code checks | caught "€35m or 3%", invalid citations, missing tool figures; caveat when unverified | +1 LLM call per answer; some false alarms (q04); needs a regression test per rule (Run 8) |
 | Embedded Qdrant for dev | zero-setup local runs | single process; use the server for concurrency |
 | One fat image | one reproducible build | 2.5 GB image |

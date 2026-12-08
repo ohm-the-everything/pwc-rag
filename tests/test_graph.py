@@ -190,6 +190,15 @@ def test_none_like_verifier_fields_are_blank():
     for v in ("None", "none", "0", "[]", "", " N/A. ", "null"):
         assert main_graph._blank_if_none(v) == ""
     assert main_graph._blank_if_none("the fine part") == "the fine part"
+    # Run 9, q01: an empty answer with an explanation caused a pointless replan
+    for v in ("None. All claims regarding dates are supported by the evidence.",
+              "N/A - everything is covered", "No missing evidence.", "Nothing missing"):
+        assert main_graph._blank_if_none(v) == "", v
+    for v in ("None of the evidence states the 7% cap.", "No evidence for the SMC rule",
+              "None. However the cited provision does not support the date.",
+              "N/A - but the SMC rule is missing",
+              "Nothing in the evidence covers Article 27"):
+        assert main_graph._blank_if_none(v) == v, v
 
 
 async def test_verifier_accepts_when_model_writes_none(monkeypatch):
@@ -207,3 +216,35 @@ async def test_verifier_accepts_when_model_writes_none(monkeypatch):
                  "the cap is EUR 35,000,000 or 7% of turnover (EUR 2,800,000), whichever is lower"}}]}
     out = await main_graph.verifier(state)
     assert out["verdict"]["action"] == "accept", out["verdict"]
+
+
+def test_turnover_is_the_amount_tied_to_turnover_wording():
+    p = main_graph.parse_turnover
+    assert p("a €15m fine at €2bn turnover") == 2e9  # the fine is not the turnover
+    assert p("€2bn turnover and a €15m fine") == 2e9
+    assert p("annual turnover of EUR 300 million") == 3e8
+    assert p("turnover €2bn, last year €1.5bn turnover") is None  # ambiguous: don't guess
+    assert p("We had a €5m fine last year") is None
+    stated = main_graph.turnover_stated
+    assert not stated("Article 26 applies", 2_000_000)  # the '2' of an article number
+    assert stated("at €2bn turnover", 2e9) and stated("turnover 2,000,000,000 EUR", 2e9)
+
+
+async def test_fine_without_size_states_the_assumption():
+    from aiact.graph.state import Subtask
+
+    out = await main_graph.run_subtask({
+        "question": "What is our maximum fine at €2bn turnover for breaching Article 26?",
+        "today": "2026-12-08", "round": 0, "id": 0,
+        "subtask": Subtask(kind="fine", violation_type="operator_obligation",
+                           annual_turnover_eur=2e9).model_dump()}, {})
+    o = out["results"][0]["output"]
+    assert o["max_fine_eur"] == 60_000_000 and "does not state the company size" in o["assumption"]
+    assert "EUR 15,000,000" in o["assumption"]  # SME: the lower of 15m and 3% of 2bn
+
+
+def test_cut_off_answer_ends_at_a_complete_sentence():
+    from aiact.llm import cut_to_last_sentence
+
+    text = "- Point one is complete. [AI Act Article 6]\n- Point two is also complete.\n- Point thr"
+    assert cut_to_last_sentence(text).endswith("also complete.")
