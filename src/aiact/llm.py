@@ -13,7 +13,6 @@ analysis is built on.
 from __future__ import annotations
 
 import contextvars
-import re
 import time
 from dataclasses import asdict, dataclass
 from typing import TypeVar
@@ -202,11 +201,5 @@ def get_llm() -> LLM:
     return _LLMS[key]
 
 
-get_llm.cache_clear = _LLMS.clear  # type: ignore[attr-defined]
-
-
 def stats_to_dicts(calls: list[CallStats]) -> list[dict]:
     return [asdict(c) for c in calls]
-
-
-CITATION_RE = re.compile(r"\[([^\[\]]{3,80})\]")

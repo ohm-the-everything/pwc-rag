@@ -190,5 +190,6 @@ Codex (codex-cli 0.174, read-only sandbox). Its findings, and what we did:
 * Quote-backed claims (8 Dec, after Run 13 still showed a figure-free legal error):
   the writer returns claims, each with its source and a verbatim quote that code finds
   in that source; failures get one repair, then removal. Measured cost: +76% output
-  tokens, +4.7 s median latency (Run 15), above the 30-40% estimated beforehand. Kept on
-  by default (`QUOTE_CLAIMS`), switchable for speed.
+  tokens, +4.7 s median latency (Run 15), above the 30-40% estimated beforehand. Run 15 enabled
+  this by default. After repeated runs, free text became the default. Set
+  `QUOTE_CLAIMS=true` to enable quote-backed answers.

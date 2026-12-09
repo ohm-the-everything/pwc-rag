@@ -43,10 +43,10 @@ class Settings(BaseSettings):
     max_revisions: int = 1  # corrective loops after the verifier (replan or repair)
     max_subtasks: int = 4
     use_reranker: bool = True
-    grade_mode: str = "reranker"  # reranker | llm | off  (see eval/README results)
+    grade_mode: str = "reranker"  # reranker | llm | off
     rerank_floor: float = 1.0  # reranker mode: minimum cross-encoder logit to keep a passage
     today: str | None = None  # freeze "today" (ISO date) for reproducible evaluation
-    # allow GET/PUT /config to change prompts and settings at runtime (user testing)
+    # Disable to make the configuration read-only.
     allow_runtime_config: bool = True
 
     raw_dir: Path = ROOT / "data" / "raw"

@@ -20,10 +20,10 @@ Scoring (per in-scope question):
 from __future__ import annotations
 
 import argparse
-import os
 import asyncio
 import hashlib
 import json
+import os
 import statistics
 import subprocess
 import time
@@ -34,25 +34,13 @@ import httpx
 import yaml
 
 from aiact.config import get_settings
+from aiact.evidence import build_evidence, extract_citations
 from aiact.graph import prompts
-from aiact.graph.main_graph import build_evidence, extract_citations, graph
+from aiact.graph.main_graph import graph
 from aiact.llm import get_llm, start_recording, stats_to_dicts
 from aiact.retrieval.query import retrieve_candidates
 from aiact.retrieval.store import get_store
-from aiact.scoring import (  # noqa: F401  (re-exported for rescore and the tests)
-    CAVEAT,
-    STATUTORY_CAPS,
-    answer_body,
-    contradictions,
-    fact_ok,
-    facts_score,
-    planned_tool_calls,
-    ref_match,
-    ref_recall,
-    score_row,
-    tool_scores,
-    verifier_path,
-)
+from aiact.scoring import ref_match, ref_recall, score_row
 
 HERE = Path(__file__).parent
 OUT = HERE / "results"
@@ -74,13 +62,13 @@ async def run_graph(question: str, today: str) -> tuple[dict, list[dict], str | 
     state: dict = {}
     trace: list[dict] = []
     try:
-        async for ns, mode, chunk in graph.astream(
+        async for mode, chunk in graph.astream(
                 {"question": question, "today": today,
                  **({"grounded": GROUNDED} if GROUNDED is not None else {})},
-                stream_mode=["updates", "values"], subgraphs=True):
-            if mode == "values" and not ns:
+                stream_mode=["updates", "values"]):
+            if mode == "values":
                 state = chunk
-            elif mode == "updates" and not ns:
+            else:
                 for upd in chunk.values():
                     trace += (upd or {}).get("trace", [])
         return state, state.get("trace", trace), None
@@ -116,45 +104,44 @@ async def run_agent(as_of: str, qs: list[dict]) -> list[dict]:
 
 
 async def _agent_row(as_of: str, q: dict) -> dict:
-    if True:
-        t0 = time.perf_counter()
-        st, trace, err = await run_graph(q["question"], as_of)
-        latency = time.perf_counter() - t0
-        results = st.get("results", []) if not err else []
-        _, labels = build_evidence(results)  # what the synthesizer was shown
-        retrieved = sorted({p["citation"] for r in results
-                            for p in (r.get("output") or {}).get("passages", [])})
-        answer = st.get("answer", "")
-        llm_calls = [c for e in trace for c in e.get("llm", [])]
-        row = {
-            "id": q["id"], "category": q["category"], "error": err,
-            "in_scope": st.get("in_scope"),
-            **score_row(q, answer, st.get("citations", []), trace, labels, st.get("in_scope"),
-                        results, as_of),
-            "evidence_recall": ref_recall(q["expected_refs"], sorted(labels)),
-            "retrieved_recall": ref_recall(q["expected_refs"], retrieved),
-            "verifier_action": (st.get("verdict") or {}).get("action"),
-            # quote-backed claims as returned (after any removal), and each draft's checks
-            "claims": st.get("claims", []),
-            "draft_claims": [(e.get("detail") or {}) for e in trace if e.get("node") == "synthesizer"],
-            "removed_claims": (st.get("verdict") or {}).get("removed_claims", []),
-            "rounds": st.get("round", 0), "plan": st.get("plan", []),
-            "latency_s": latency, "llm_calls": len(llm_calls),
-            "invalid_llm_outputs": sum(not c.get("valid", True) for c in llm_calls),
-            "completion_tokens": sum(c["completion_tokens"] for c in llm_calls),
-            "prompt_tokens": sum(c["prompt_tokens"] for c in llm_calls),
-            "answer": answer, "citations": st.get("citations", []),
-            "evidence_labels": sorted(labels),
-            "results": [_result_summary(r) for r in results],
-            "trace": trace,
-        }
-        print(f"{q['id']} {q['category']:13} facts={row['facts']:.2f} "
-              f"ok={row['fully_correct']} path={row['verifier_path']} {latency:5.1f}s "
-              f"calls={len(llm_calls)}"
-              + (f" MISSED {row['missed_facts']}" if row["missed_facts"] else "")
-              + (f" CONTRA {row['contradictions']}" if row["contradictions"] else "")
-              + (f" ERROR {err}" if err else ""))
-        return row
+    t0 = time.perf_counter()
+    st, trace, err = await run_graph(q["question"], as_of)
+    latency = time.perf_counter() - t0
+    results = st.get("results", []) if not err else []
+    _, labels = build_evidence(results)  # what the synthesizer was shown
+    retrieved = sorted({p["citation"] for r in results
+                        for p in (r.get("output") or {}).get("passages", [])})
+    answer = st.get("answer", "")
+    llm_calls = [c for e in trace for c in e.get("llm", [])]
+    row = {
+        "id": q["id"], "category": q["category"], "error": err,
+        "in_scope": st.get("in_scope"),
+        **score_row(q, answer, st.get("citations", []), trace, labels, st.get("in_scope"),
+                    results, as_of),
+        "evidence_recall": ref_recall(q["expected_refs"], sorted(labels)),
+        "retrieved_recall": ref_recall(q["expected_refs"], retrieved),
+        "verifier_action": (st.get("verdict") or {}).get("action"),
+        # quote-backed claims as returned (after any removal), and each draft's checks
+        "claims": st.get("claims", []),
+        "draft_claims": [(e.get("detail") or {}) for e in trace if e.get("node") == "synthesizer"],
+        "removed_claims": (st.get("verdict") or {}).get("removed_claims", []),
+        "rounds": st.get("round", 0), "plan": st.get("plan", []),
+        "latency_s": latency, "llm_calls": len(llm_calls),
+        "invalid_llm_outputs": sum(not c.get("valid", True) for c in llm_calls),
+        "completion_tokens": sum(c["completion_tokens"] for c in llm_calls),
+        "prompt_tokens": sum(c["prompt_tokens"] for c in llm_calls),
+        "answer": answer, "citations": st.get("citations", []),
+        "evidence_labels": sorted(labels),
+        "results": [_result_summary(r) for r in results],
+        "trace": trace,
+    }
+    print(f"{q['id']} {q['category']:13} facts={row['facts']:.2f} "
+          f"ok={row['fully_correct']} path={row['verifier_path']} {latency:5.1f}s "
+          f"calls={len(llm_calls)}"
+          + (f" MISSED {row['missed_facts']}" if row["missed_facts"] else "")
+          + (f" CONTRA {row['contradictions']}" if row["contradictions"] else "")
+          + (f" ERROR {err}" if err else ""))
+    return row
 
 
 async def run_baseline(as_of: str, qs: list[dict]) -> list[dict]:
@@ -165,24 +152,27 @@ async def run_baseline(as_of: str, qs: list[dict]) -> list[dict]:
     for q in qs:
         t0 = time.perf_counter()
         calls = start_recording()
-        hits = await asyncio.to_thread(store.search, q["question"])
-        top = await asyncio.to_thread(store.rerank, q["question"], hits)
+        settings = get_settings()
+        hits = await asyncio.to_thread(retrieve_candidates, store, q["question"], q["question"],
+                                       settings.retrieve_k)
+        top = (await asyncio.to_thread(store.rerank, q["question"], hits, settings.rerank_k)
+               if settings.use_reranker else hits[:settings.rerank_k])
         res = [{"id": 0, "kind": "search", "query": q["question"],
                 "output": {"passages": [p.to_dict() for p in top]}}]
         evidence, labels = build_evidence(res)
         answer = await llm.text(prompts.SYNTHESIZER.format(today=as_of),
                                 f"Question: {q['question']}\n\nEVIDENCE:\n{evidence}",
-                                ctx={"question": q["question"], "evidence": evidence, "results": res})
+                                ctx={"results": res})
         cits = extract_citations(answer)
         row = {"id": q["id"], "category": q["category"], "error": None, "in_scope": True,
                **score_row(q, answer, cits, [], labels, True, res, as_of),
                "evidence_recall": ref_recall(q["expected_refs"], sorted(labels)),
-               "retrieved_recall": ref_recall(q["expected_refs"], sorted(labels)),
+               "retrieved_recall": ref_recall(q["expected_refs"], [p.citation for p in top]),
                "latency_s": time.perf_counter() - t0, "llm_calls": len(calls),
                "completion_tokens": sum(c.completion_tokens for c in calls),
                "prompt_tokens": sum(c.prompt_tokens for c in calls),
                "llm": stats_to_dicts(calls), "answer": answer, "citations": cits,
-               "evidence_labels": sorted(labels)}
+               "evidence_labels": sorted(labels), "results": [_result_summary(r) for r in res]}
         rows.append(row)
         print(f"{q['id']} facts={row['facts']:.2f} ok={row['fully_correct']} "
               f"ev_recall={row['evidence_recall']}")
@@ -209,15 +199,14 @@ def run_retrieval(qs: list[dict], k: int = 5) -> dict:
         }
         for name, hits in variants.items():
             cits = [p.citation for p in hits]
-            first = next((i + 1 for i, c in enumerate(cits)
-                          if any(ref_match(e, c) for e in q["expected_refs"])), None)
-            rr = 1 / first if first else 0.0
-            modes.setdefault(name, []).append((ref_recall(q["expected_refs"], cits), rr))
+            ranked = {name: cits}
             if "+rerank" in name:
-                linked = cits + [a.citation for a in store.amendments_for(
-                    sorted({p.ref for p in hits if p.source == "ai_act"}))]
-                modes.setdefault(f"{name}+links", []).append(
-                    (ref_recall(q["expected_refs"], linked), rr))
+                amendments = store.amendments_for(sorted({p.ref for p in hits if p.source == "ai_act"}))
+                ranked[f"{name}+links"] = cits + [a.citation for a in amendments]
+            for arm, citations in ranked.items():
+                rr = next((1 / rank for rank, c in enumerate(citations, 1)
+                           if any(ref_match(e, c) for e in q["expected_refs"])), 0.0)
+                modes.setdefault(arm, []).append((ref_recall(q["expected_refs"], citations), rr))
     summary = {name: {"recall": statistics.mean(r for r, _ in v),
                       "mrr": statistics.mean(m for _, m in v), "n": len(v)}
                for name, v in modes.items()}
@@ -231,9 +220,8 @@ def run_retrieval(qs: list[dict], k: int = 5) -> dict:
 
 def _quotes_found(rows: list[dict]) -> str | None:
     """Quotes found / claims written, in the first draft of each answer."""
-    firsts = [next((d for d in r.get("draft_claims") or [] if d.get("mode") == "claims"), None)
-              for r in rows]
-    firsts = [d for d in firsts if d]
+    firsts = [drafts[0] for r in rows if (drafts := r.get("draft_claims"))
+              and drafts[0].get("mode") == "claims"]
     if not firsts:
         return None
     return f"{sum(d['quotes_found'] for d in firsts)}/{sum(d['claims'] for d in firsts)}"
@@ -255,8 +243,7 @@ def summarise(rows: list[dict]) -> dict:
     expected = sum(t["n_expected"] for t in tools)
     tp = sum(t["tp"] for t in tools)
     lat = sorted(r["latency_s"] for r in rows)
-    paths = [r.get("verifier_path") or [] for r in ins]
-    paths = [p for p in paths if p]
+    paths = [path for path in vals("verifier_path") if path]
     return {
         "n": len(rows), "n_in_scope": len(ins),
         "fully_correct": mean(float(r["fully_correct"]) for r in ins),
@@ -274,9 +261,7 @@ def summarise(rows: list[dict]) -> dict:
         # labels only (runs saved without evidence text), which cannot see a wrong paragraph
         "citation_check": sorted({r.get("citation_check", "paragraph") for r in ins}),
         # answers stating a figure found in no source; None when no evidence text was saved
-        "ungrounded_rate": (mean(float(bool(r["ungrounded_figures"])) for r in ins
-                                 if r.get("ungrounded_figures") is not None)
-                            if any(r.get("ungrounded_figures") is not None for r in ins) else None),
+        "ungrounded_rate": mean(bool(figures) for figures in vals("ungrounded_figures")),
         # quote-backed claims: drafts written as claims, quotes found in first drafts, and
         # answers that lost a claim at give-up
         "claims_mode_rate": (mean(float(any(d.get("mode") == "claims" for d in r["draft_claims"]))
@@ -365,7 +350,7 @@ def rescore(paths: list[str]) -> None:
                 r["citation_check"] = "paragraph"
             elif synth:
                 labels = set((synth[-1].get("detail") or {}).get("labels", []))
-            elif r.get("evidence_labels"):
+            elif r.get("evidence_labels") is not None:
                 labels = set(r["evidence_labels"])
             else:
                 labels = None
@@ -385,7 +370,7 @@ def rescore(paths: list[str]) -> None:
         dest.write_text(json.dumps(out, indent=2, default=str))
         s = out["summary"]
         print(f"{Path(path).stem:24} fully_correct={s['fully_correct_n']}/{s['n_in_scope']} "
-              f"contradiction_rate={s['contradiction_rate']:.2f} facts={s['facts_coverage']:.2f} "
+              f"contradiction_rate={s['contradiction_rate']} facts={s['facts_coverage']} "
               f"first_pass={s['verifier_first_pass_accept']} invalid_cit={s['invalid_citation_rate']}")
 
 
@@ -411,6 +396,8 @@ def main() -> None:
     started = datetime.now().astimezone()
     as_of, qs = load()
     if a.only:
+        if unknown := set(a.only) - {q["id"] for q in qs}:
+            ap.error(f"unknown question ids: {', '.join(sorted(unknown))}")
         qs = [q for q in qs if q["id"] in a.only]
     OUT.mkdir(exist_ok=True)
     name = a.mode + (f"-{a.tag}" if a.tag else "")

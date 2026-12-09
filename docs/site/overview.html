@@ -8,7 +8,7 @@
 <header class="top"><button id="menu" aria-label="Menu">☰</button>
 <a class="brand" href="index.html">⚖️ EU AI Act <span>assistant</span></a>
 <span class="tag">LangGraph · local LLM · docs</span><span class="spacer"></span>
-<span class="meta">built 2026-12-09 10:07</span></header>
+<span class="meta">built 2026-12-09 11:41</span></header>
 <div class="layout">
 <nav class="side" id="side"><div class="group">Start</div><a href="index.html">Start here</a><div class="group">Use</div><a href="overview.html" class="active">Overview & results</a><a href="user-guide.html">User guide</a><div class="group">Understand</div><a href="technical-spec.html">Technical specification</a><a href="design.html">Design</a><a href="technologies.html">Technologies & trade-offs</a><div class="group">Evidence</div><a href="eval-journal.html">Eval journal</a><a href="loadtest.html">Load test</a><a href="review.html">External review</a></nav>
 <main><article><h1>EU AI Act compliance assistant: an agentic RAG prototype</h1>
@@ -272,8 +272,8 @@ for structured calls, 700 for the answer).</p>
 Omnibus-specific, one with missing facts) and 2 out-of-scope traps. Each has gold
 provisions, expected tool calls with arguments, required facts, and checks for known
 wrong statements, such as a fine cap paired with the wrong percentage (rubric v3).
-Metrics are computed per node and end to end (<code>eval/run_eval.py</code>). The current system
-(Run 15), compared with two controls on the same questions, model and retriever, all
+Metrics are computed per node and end to end (<code>eval/run_eval.py</code>). Run 15 used the
+quote-backed writer. The table compares it with two controls on the same questions,
 scored with rubric v3:</p>
 <div class="table-wrap"><table>
 <thead>
@@ -281,7 +281,7 @@ scored with rubric v3:</p>
 <th></th>
 <th>single-shot RAG</th>
 <th>agent, LLM grading (Run 7)</th>
-<th><strong>agent, current (Run 15)</strong></th>
+<th><strong>agent, quote-backed (Run 15)</strong></th>
 </tr>
 </thead>
 <tbody>
@@ -388,14 +388,14 @@ scored with rubric v3:</p>
 their citations are checked at label level. Runs 11–15 are checked at paragraph level.</p>
 <p><strong>Grounding.</strong> Two code checks (<code>aiact.grounding</code>), not the model's judgement:</p>
 <ul>
-<li><strong>Quote-backed claims</strong> (<code>QUOTE_CLAIMS</code>, on by default): the writer returns each
+<li><strong>Quote-backed claims</strong> (<code>QUOTE_CLAIMS=true</code>, opt-in): the writer returns each
 statement with its source and a quote copied from it. Code checks the quote is in
 that source word for word (ignoring case, punctuation and plurals). A claim whose
 quote is not found gets one repair, then is removed. The UI shows every claim next to
 its quote. It is an option per question: the <strong>Grounded facts</strong> toggle on the Ask and
 Test bench pages, <code>&quot;grounded&quot;: true|false</code> in the API, <code>--grounded</code> / <code>--free-text</code> in
-the eval. Off gives a free-text answer, about 5 s faster; the figure and citation
-checks below still apply.</li>
+the eval. Free text is the default. Both modes check figures and citations.
+The repeated-run comparison is in the <a href="eval-journal.html">eval journal</a>.</li>
 <li><strong>Figures:</strong> every amount, percentage and date must appear in the evidence, a tool
 result or the question, under the same repair-then-remove rule.</li>
 </ul>
@@ -531,6 +531,7 @@ uv run pytest
   graph/rag_subgraph.py   corrective-RAG subgraph
   graph/prompts.py, tracing.py, dummy_rules.py
   api/server.py           FastAPI, NDJSON streaming of node events
+  evidence.py             evidence rendering and citation validation
   scoring.py              answer checks shared by the eval and the UI Test bench
   runtime_config.py       prompts + settings at runtime (GET/PUT /config)
 ui/app.py, views/         Streamlit UI: Ask, Test bench, Configuration, Docs

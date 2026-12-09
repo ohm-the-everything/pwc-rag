@@ -9,30 +9,24 @@ from __future__ import annotations
 
 import re
 
-from aiact.graph.main_graph import (
-    TOOL_LABELS,
-    build_evidence,
+from aiact.evidence import TOOL_LABELS, answer_body, build_evidence, citation_valid
+from aiact.grounding import (
     cap_pairs,
-    citation_valid,
     mentions_amount,
     mentions_date,
+    tier_misattributions,
+    ungrounded_figures,
 )
-from aiact.grounding import tier_misattributions, ungrounded_figures
 
 # Statutory caps: amount -> percentage (Art. 99(3)-(5), Art. 101(1)).
 STATUTORY_CAPS = {35_000_000.0: 7.0, 15_000_000.0: 3.0, 7_500_000.0: 1.0}
-CAVEAT = re.compile(r"\n\s*>\s*(?:⚠️|ℹ️).*", re.S)
+
 
 
 def ref_match(expected: str, citation: str) -> bool:
     """'AI Act Article 6' matches 'AI Act Article 6' but not 'AI Act Article 60';
     'Omnibus Art. 1(38)' matches 'Omnibus Art. 1(38) → Article 99'."""
     return citation == expected or citation.startswith((expected + "(", expected + " "))
-
-
-def answer_body(answer: str) -> str:
-    """The answer without the verifier's appended caveat."""
-    return CAVEAT.sub("", answer)
 
 
 def fact_ok(fact: str, answer: str) -> bool:
@@ -88,9 +82,8 @@ def _arg_equal(key: str, got, want) -> bool:
 def tool_scores(expected: list[dict], trace: list[dict]) -> dict:
     """Tool selection (by tool) and argument exactness (every expected argument equal to
     what the planner passed), from the planner's own trace."""
-    name = {"fine": "fine_calculator", "deadline": "deadline_calculator"}
     called = planned_tool_calls(trace)
-    got = [name[c["kind"]] for c in called]
+    got = [TOOL_LABELS[c["kind"]] for c in called]
     exp = [t["tool"] for t in expected]
     tp = sum(min(exp.count(n), got.count(n)) for n in set(exp))
     # one-to-one: each planned call can satisfy at most one expected call
@@ -98,7 +91,7 @@ def tool_scores(expected: list[dict], trace: list[dict]) -> dict:
     args_ok = []
     for t in expected:
         want = {k: v for k, v in t.items() if k != "tool"}
-        hit = next((c for c in unused if name[c["kind"]] == t["tool"]
+        hit = next((c for c in unused if TOOL_LABELS[c["kind"]] == t["tool"]
                     and all(_arg_equal(k, c.get(k), v) for k, v in want.items())), None)
         if hit is not None:
             unused.remove(hit)
@@ -135,7 +128,7 @@ def score_row(q: dict, answer: str, citations: list[str], trace: list[dict],
     return {
         "guard_ok": in_scope == q["in_scope"],
         "facts": fscore, "missed_facts": missed, "contradictions": contra,
-        "fully_correct": fscore == 1.0 and not contra,
+        "fully_correct": (fscore == 1.0 and not contra) if q["in_scope"] else in_scope is False,
         "citation_recall": ref_recall(q["expected_refs"], citations),
         "invalid_citations": invalid,
         # grounding: figures with no source (None: evidence text not saved), and fine caps

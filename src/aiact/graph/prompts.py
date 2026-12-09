@@ -1,6 +1,8 @@
 """Prompts. Kept short: a 9B model follows short, concrete instructions best, and every
 prompt token is prefill latency."""
 
+from contextvars import ContextVar
+
 GUARD = """You are the intake filter of an EU AI Act compliance assistant.
 Decide if the user question is about EU AI regulation: the AI Act (Regulation 2024/1689),
 its Digital Omnibus amendment (Regulation 2026/1744), AI compliance obligations, risk
@@ -104,8 +106,6 @@ REFUSAL = ("I can only help with questions about the EU AI Act and its 2026 Digi
 # configuration revision bound to the current request (aiact.runtime_config), or the
 # live revision outside a request. Module attributes are looked up first, so the
 # constants are moved into DEFAULTS and served by __getattr__.
-from contextvars import ContextVar  # noqa: E402
-
 NAMES = ("GUARD", "PLANNER", "REPLAN", "GRADER", "REWRITER", "SYNTHESIZER", "SYNTHESIZER_CLAIMS",
          "VERIFIER", "REFUSAL")
 DEFAULTS: dict[str, str] = {n: globals().pop(n) for n in NAMES}

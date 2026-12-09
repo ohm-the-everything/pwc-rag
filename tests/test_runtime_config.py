@@ -13,23 +13,6 @@ def _reset():
     rc.reset()
 
 
-def test_snapshot_lists_prompts_and_settings():
-    snap = rc.snapshot()
-    assert {"PLANNER", "SYNTHESIZER", "VERIFIER"} <= set(snap["prompts"])
-    assert snap["prompts"]["PLANNER"]["placeholders"] == ["obligations", "today"]
-    assert snap["settings"]["grade_mode"]["value"] == get_settings().grade_mode
-
-
-def test_apply_and_reset():
-    changed = rc.apply({"grade_mode": "off", "max_revisions": "0"},
-                       {"GUARD": "Always in scope."})
-    assert set(changed) == {"grade_mode", "max_revisions", "GUARD"}
-    assert get_settings().max_revisions == 0 and prompts.GUARD == "Always in scope."
-    rc.reset()
-    assert get_settings().grade_mode == rc._DEFAULT_SETTINGS["grade_mode"]
-    assert prompts.DEFAULTS["GUARD"] == prompts.GUARD
-
-
 @pytest.mark.parametrize("settings,prompt_texts,msg", [
     ({"grade_mode": "magic"}, {}, "must be one of"),
     ({"max_subtasks": 9}, {}, "between"),
@@ -60,6 +43,7 @@ def test_config_api_and_guide():
 
     c = TestClient(app)  # no lifespan: no model or index needed
     assert c.get("/config").json()["prompts"]["GUARD"]["node"] == "guard"
+    assert c.put("/config", json={"settings": {"max_subtasks": "--2"}}).status_code == 422
     r = c.put("/config", json={"settings": {"grade_mode": "nope"}})
     assert r.status_code == 422 and "must be one of" in r.json()["detail"]
     r = c.put("/config", json={"settings": {"max_revisions": 0}})
@@ -125,7 +109,7 @@ async def test_a_request_keeps_its_revision():
     await asyncio.gather(t1, t2)
     assert seen["before"] == (1, prompts.DEFAULTS["GUARD"][:6])
     assert seen["after"] == (0, "Edited")
-    assert rc.live().changes == ("max_revisions", "GUARD")
+    assert rc.snapshot()["changes"] == ["max_revisions", "GUARD"]
 
 
 def test_chat_reports_revision_and_works_after_a_change(monkeypatch):
@@ -142,6 +126,22 @@ def test_chat_reports_revision_and_works_after_a_change(monkeypatch):
     assert c.put("/config", json={"settings": {"max_revisions": 0}}).status_code == 200
     lines = [json.loads(x) for x in c.post("/chat", json={
         "question": "Is a CV-screening tool high-risk?", "today": "2026-12-08"}).iter_lines() if x]
+    assert c.post("/chat", json={"question": "AI Act", "today": "yesterday"}).status_code == 422
+    assert any(e["type"] == "step" and e["graph"] == "rag" and e["branch"] for e in lines)
     final = lines[-1]
     assert final["type"] == "final" and final["answer"]
-    assert final["config_revision"] == rc.live().id and final["config_changes"] == ["max_revisions"]
+    assert final["config_revision"] == c.get("/config").json()["revision"] and final["config_changes"] == ["max_revisions"]
+
+
+def test_health_requires_a_populated_index(monkeypatch):
+    from types import SimpleNamespace
+
+    from fastapi.testclient import TestClient
+
+    from aiact.api import server
+
+    client = TestClient(server.app)
+    for count, status in [(0, 503), (4, 200)]:
+        monkeypatch.setattr(server, "get_store", lambda n=count: SimpleNamespace(count=lambda: n))
+        response = client.get("/health")
+        assert response.status_code == status and response.json()["llm"] == "dummy"

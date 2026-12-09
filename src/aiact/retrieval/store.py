@@ -94,13 +94,13 @@ class Store:
                                 sort_keys=True).encode())
         return h.hexdigest()[:12]
 
-    def is_current(self, fp: str) -> bool:
+    def is_current(self, fp: str, expected_count: int) -> bool:
         """The alias serves a complete build of this fingerprint."""
         live = self.live_collection()
         if not live or not (live == f"{self.s.collection}_{fp}"
                             or live.startswith(f"{self.s.collection}_{fp}_")):
             return False
-        return self.client.count(live).count > 0
+        return self.client.count(live).count == expected_count
 
     def live_collection(self) -> str | None:
         """The physical collection the alias points to (None if there is no alias)."""
@@ -171,9 +171,11 @@ class Store:
                flt: models.Filter | None = None) -> list[Passage]:
         """mode: 'hybrid' (RRF of dense+bm25), 'dense' or 'sparse'."""
         k = k or self.s.retrieve_k
-        qd = next(iter(self.dense.query_embed(query))).tolist()
-        qs = next(iter(self.sparse.query_embed(query)))
-        sv = models.SparseVector(indices=qs.indices.tolist(), values=qs.values.tolist())
+        if mode != "sparse":
+            qd = next(iter(self.dense.query_embed(query))).tolist()
+        if mode != "dense":
+            qs = next(iter(self.sparse.query_embed(query)))
+            sv = models.SparseVector(indices=qs.indices.tolist(), values=qs.values.tolist())
         with self._lock:
             if mode == "dense":
                 res = self.client.query_points(self.s.collection, query=qd, using=DENSE,
@@ -296,19 +298,12 @@ class Store:
         """The whole provision ('AI Act Article 5'), its chunks joined in order. A quote's
         meaning can depend on a lead-in that sits in the previous chunk (Art. 5(1)(h):
         '...unless ... the following objectives:' then '(iii) ...')."""
-        key = (self.s.collection, citation)
-        cache = self.__dict__.setdefault("_article_cache", {})
-        if key not in cache:
+        with self._lock:
+            collection = self.live_collection() or self.s.collection
             flt = models.Filter(must=[models.FieldCondition(
                 key="citation", match=models.MatchValue(value=citation))])
-            with self._lock:
-                points, _ = self.client.scroll(self.s.collection, scroll_filter=flt, limit=200)
-            def seq(pt):
-                tail = str(pt.payload.get("id", "")).rsplit(":", 1)[-1]
-                return int(tail) if tail.isdigit() else 0
-            cache[key] = ("\n".join(pt.payload["text"] for pt in sorted(points, key=seq))
-                          if points else None)
-        return cache[key]
+            points, _ = self.client.scroll(collection, scroll_filter=flt, limit=200)
+        return "\n".join(p.payload["text"] for p in sorted(points, key=lambda p: p.payload["part"])) or None
 
 
 @lru_cache

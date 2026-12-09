@@ -1,6 +1,6 @@
 """Summarise load-test runs: latency percentiles, throughput, and where the time goes.
 
-  uv run python loadtest/analyze.py c1 c4 c4-adaptive
+  uv run python loadtest/analyze.py c1 c4 c4-llmgrade
 
 Writes loadtest/results/report.md and PNG charts next to it.
 """
@@ -57,7 +57,7 @@ def analyse(tag: str) -> dict:
     rows, meta = load(tag)
     ok = [r for r in rows if r["ok"]]
     if not ok:
-        return {"tag": tag, **meta, "ok": 0, "errors": len(rows), "_lat": [], "_rows": []}
+        return {"tag": tag, **meta, "ok": 0, "errors": len(rows), "_lat": []}
     lat = [r["latency_s"] for r in ok]
     full = [r for r in ok if r.get("in_scope")]
 
@@ -84,11 +84,11 @@ def analyse(tag: str) -> dict:
     return {
         "tag": tag, **meta, "ok": len(ok), "errors": len(rows) - len(ok),
         "p50": pct(lat, 50), "p90": pct(lat, 90), "p95": pct(lat, 95), "p99": pct(lat, 99),
-        "mean": float(np.mean(lat)) if lat else float("nan"), "max": max(lat, default=0),
+        "mean": float(np.mean(lat)), "max": max(lat),
         "first_step_p50": pct([r["first_step_s"] for r in ok if "first_step_s" in r], 50),
         "full_p50": pct([r["latency_s"] for r in full], 50),
         "refused_p50": pct([r["latency_s"] for r in ok if r.get("in_scope") is False], 50),
-        "llm_calls_per_req": sum(d["calls"] for d in llm.values()) / max(len(ok), 1),
+        "llm_calls_per_req": sum(d["calls"] for d in llm.values()) / len(ok),
         # share of request wall time with an LLM call in flight (overlap counted once)
         "llm_share_of_server_time": sum(req_llm) / max(sum(r["server_latency_s"] for r in ok), 1e-9),
         "llm_call_s_per_req": llm_total / len(ok),
@@ -104,27 +104,26 @@ def analyse(tag: str) -> dict:
                         for n in sorted({r["n_subtasks"] for r in full})},
         "rag_retry_rate": float(np.mean([r["rag_retries"] > 0 for r in full])) if full else 0,
         "revision_rate": float(np.mean([r["rounds"] > 0 for r in full])) if full else 0,
-        "_lat": lat, "_rows": ok,
+        "_lat": lat,
     }
 
 
-def charts(results: list[dict]) -> list[str]:
-    files = []
+def charts(results: list[dict]) -> None:
     # 1) latency CDF per run
-    fig, ax = plt.subplots(figsize=(7, 4))
     results = [r for r in results if r["ok"]]
     if not results:
-        return files
+        return
+    fig, ax = plt.subplots(figsize=(7, 4))
     for r in results:
         xs = np.sort(r["_lat"])
-        ax.plot(xs, np.linspace(0, 1, len(xs)), label=f"{r['tag']} (c={r['concurrency']})")
+        ax.step(xs, np.arange(1, len(xs) + 1) / len(xs), where="post", label=f"{r['tag']} (c={r['concurrency']})")
     ax.set_xlabel("end-to-end latency (s)")
     ax.set_ylabel("fraction of requests")
     ax.grid(alpha=0.3)
     ax.legend()
     fig.tight_layout()
     fig.savefig(RES / "latency_cdf.png", dpi=120)
-    files.append("latency_cdf.png")
+    plt.close(fig)
 
     # 2) where LLM time goes, per run: prefill / decode / queue+overhead / load
     fig, ax = plt.subplots(figsize=(7, 3.5))
@@ -139,7 +138,7 @@ def charts(results: list[dict]) -> list[str]:
     ax.legend(loc="lower right")
     fig.tight_layout()
     fig.savefig(RES / "llm_breakdown.png", dpi=120)
-    files.append("llm_breakdown.png")
+    plt.close(fig)
 
     # 3) time by node for the first run
     r = results[0]
@@ -149,8 +148,7 @@ def charts(results: list[dict]) -> list[str]:
     ax.set_xlabel(f"seconds per request ({r['tag']})")
     fig.tight_layout()
     fig.savefig(RES / "node_time.png", dpi=120)
-    files.append("node_time.png")
-    return files
+    plt.close(fig)
 
 
 def report(results: list[dict]) -> str:

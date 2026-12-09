@@ -15,7 +15,7 @@ from __future__ import annotations
 
 import string
 import threading
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from typing import Any
 
 from aiact import config
@@ -40,9 +40,6 @@ PROMPTS: dict[str, tuple[str, str, set[str]]] = {
     "VERIFIER": ("Checks every claim of the answer against the evidence.", "verifier", set()),
     "REFUSAL": ("Fixed reply to out-of-scope questions (not sent to the model).", "refuse", set()),
 }
-# Prompts the code passes through str.format (the others are used verbatim).
-FORMATTED = {"PLANNER", "REPLAN", "SYNTHESIZER", "SYNTHESIZER_CLAIMS"}
-
 # setting -> (type, allowed values or (min, max), help)
 SETTINGS: dict[str, tuple[type, Any, str]] = {
     "grade_mode": (str, ("reranker", "llm", "off"),
@@ -74,15 +71,11 @@ class Revision:
     id: int
     settings: Settings
     prompts: dict[str, str]
-    changes: tuple[str, ...] = field(default=())  # names that differ from the defaults
+    changes: tuple[str, ...] = ()  # names that differ from the defaults
 
 
 _lock = threading.Lock()
 _rev = Revision(0, base_settings(), dict(prompts.DEFAULTS))
-
-
-def live() -> Revision:
-    return _rev
 
 
 def bind_live() -> Revision:
@@ -144,15 +137,20 @@ def _coerce(key: str, value: Any) -> Any:
     if isinstance(value, bool):
         raise ConfigError(f"{key}: expected a number")
     if t is int:
-        ok = (isinstance(value, int) or (isinstance(value, float) and value.is_integer())
-              or (isinstance(value, str) and value.strip().lstrip("-").isdigit()))
-        if not ok:
+        if isinstance(value, str) and value.strip().removeprefix("-").isdecimal():
+            try:
+                value = int(value)
+            except ValueError as e:
+                raise ConfigError(f"{key}: expected a whole number") from e
+        if isinstance(value, float) and value.is_integer():
+            value = int(value)
+        if not isinstance(value, int):
             raise ConfigError(f"{key}: expected a whole number")
-        v: float = int(value)
+        v = value
     else:
         try:
             v = float(value)
-        except (TypeError, ValueError) as e:
+        except (TypeError, ValueError, OverflowError) as e:
             raise ConfigError(f"{key}: expected a number") from e
         if v != v:  # NaN
             raise ConfigError(f"{key}: expected a number")
@@ -164,8 +162,8 @@ def _coerce(key: str, value: Any) -> Any:
 def _check_prompt(name: str, text: Any) -> str:
     if not isinstance(text, str) or not text.strip():
         raise ConfigError(f"{name}: prompt must not be empty")
-    if name in FORMATTED:
-        need, have = PROMPTS[name][2], placeholders(text)
+    if need := PROMPTS[name][2]:
+        have = placeholders(text)
         if need - have:
             raise ConfigError(f"{name}: missing placeholder(s) {{{', '.join(sorted(need - have))}}}")
         if have - need:

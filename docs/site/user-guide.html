@@ -8,7 +8,7 @@
 <header class="top"><button id="menu" aria-label="Menu">☰</button>
 <a class="brand" href="index.html">⚖️ EU AI Act <span>assistant</span></a>
 <span class="tag">LangGraph · local LLM · docs</span><span class="spacer"></span>
-<span class="meta">built 2026-12-09 10:07</span></header>
+<span class="meta">built 2026-12-09 11:41</span></header>
 <div class="layout">
 <nav class="side" id="side"><div class="group">Start</div><a href="index.html">Start here</a><div class="group">Use</div><a href="overview.html">Overview & results</a><a href="user-guide.html" class="active">User guide</a><div class="group">Understand</div><a href="technical-spec.html">Technical specification</a><a href="design.html">Design</a><a href="technologies.html">Technologies & trade-offs</a><div class="group">Evidence</div><a href="eval-journal.html">Eval journal</a><a href="loadtest.html">Load test</a><a href="review.html">External review</a></nav>
 <main><article><h1>User guide</h1>
@@ -86,7 +86,7 @@ time:</p>
 <tr>
 <td>Writer</td>
 <td><strong>synthesizer</strong></td>
-<td>writes the answer using only the evidence; each statement comes with its source and a quote copied from it, and code checks the quote is really there</td>
+<td>writes the answer from the evidence with citations. Grounded facts mode also checks the verbatim quote for each statement</td>
 <td>yes, plus code checks</td>
 </tr>
 <tr>
@@ -202,7 +202,7 @@ and four pages.</p>
 <li>
 <p><strong>Ask:</strong> type a question, or click one of the examples in the sidebar, then press <strong>Ask</strong>.</p>
 <ul>
-<li><strong>Grounded facts</strong> (sidebar toggle, on by default): every statement in the answer
+<li><strong>Grounded facts</strong> (sidebar toggle, off by default): every statement in the answer
 comes with a quote from the law, and code checks that the quote is really there;
 a statement whose quote is not found is repaired once, then removed. Switch it off
 for a faster free-text answer (about 5 s less); figures and citations are still
@@ -380,8 +380,9 @@ curl -s -X POST localhost:8000/config/reset &gt; /dev/null
 <p><code>PUT</code> returns 422 with the reason when a change is invalid, and 403 when
 <code>ALLOW_RUNTIME_CONFIG=false</code>. Interactive API docs: http://localhost:8000/docs.</p>
 <h2 id="7-tests-evaluation-load-test">7. Tests, evaluation, load test <a class="header-anchor" href="#7-tests-evaluation-load-test">#</a></h2>
-<pre><code class="language-bash">uv run pytest                                   # 59 tests, about 1 s, no model needed
-uv run ruff check src eval tests ui loadtest
+<p>For rented GPU runs, the runpod-eval skill uses <code>scripts/runpod.sh watchdog</code> to enforce the spend and time limits.</p>
+<pre><code class="language-bash">uv run pytest                                   # offline, no model or index needed
+uv run ruff check .
 
 # evaluation (stop the native API first: embedded Qdrant is single-process)
 uv run python eval/run_eval.py retrieval        # retrieval ablation, no LLM, ~1 min
@@ -447,8 +448,8 @@ likely to change:</p>
 </tr>
 <tr>
 <td><code>QUOTE_CLAIMS</code></td>
-<td><code>true</code></td>
-<td>default for <strong>Grounded facts</strong>: each claim comes with a verbatim quote checked by code; <code>false</code> for the free-text writer (about 40% fewer output tokens, faster). Each question can override it: the Grounded facts toggle in the UI, or <code>&quot;grounded&quot;: true/false</code> in the API</td>
+<td><code>false</code></td>
+<td>server default for <strong>Grounded facts</strong>: each claim comes with a verbatim quote checked by code; <code>false</code> for the free-text writer (about 40% fewer output tokens, faster). Each question can override it: the Grounded facts toggle in the UI, or <code>&quot;grounded&quot;: true/false</code> in the API</td>
 </tr>
 <tr>
 <td><code>FEEDBACK_PATH</code></td>

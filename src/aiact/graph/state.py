@@ -3,9 +3,9 @@
 from __future__ import annotations
 
 import operator
-from typing import Annotated, Literal, TypedDict, Union
+from typing import Annotated, Literal, TypedDict, get_args
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 from aiact.tools.deadlines import Obligation
 from aiact.tools.fines import CompanySize, ViolationType
@@ -38,19 +38,25 @@ class SearchStep(BaseModel):
 
 class FineStep(BaseModel):
     kind: Literal["fine"]
-    violation_type: ViolationType
+    violation_type: ViolationType | None = None
     # Optional on purpose: a missing figure must not invalidate the whole plan (and its
-    # valid sibling steps). validate_plan turns a fine step without a turnover into a search.
+    # valid sibling steps). The executor can still provide the tier overview.
     annual_turnover_eur: float | None = None
     company_size: CompanySize | None = None
 
 
 class DeadlineStep(BaseModel):
     kind: Literal["deadline"]
-    obligation: Obligation
+    obligation: Obligation | None = None
+
+    @field_validator("obligation", mode="before")
+    @classmethod
+    def known_obligation(cls, value):
+        # A bad tool argument must not discard the valid sibling steps in a plan.
+        return value if value in get_args(Obligation) else None
 
 
-Step = Annotated[Union[SearchStep, FineStep, DeadlineStep], Field(discriminator="kind")]  # noqa: UP007
+Step = Annotated[SearchStep | FineStep | DeadlineStep, Field(discriminator="kind")]
 
 
 class Plan(BaseModel):
@@ -62,9 +68,9 @@ class Plan(BaseModel):
         out = []
         for st in self.subtasks:
             d = st.model_dump()
-            if st.kind == "fine":
+            if st.kind == "fine" and st.violation_type:
                 d["query"] = f"maximum fine ({st.violation_type}, {st.company_size})"
-            elif st.kind == "deadline":
+            elif st.kind == "deadline" and st.obligation:
                 d["query"] = f"application date: {st.obligation}"
             out.append(Subtask(**d))
         return out
@@ -121,7 +127,9 @@ class SubtaskResult(TypedDict, total=False):
     kind: str
     query: str
     tool: str
-    output: dict  # tool output, or {"passages": [...], "amendments": [...]} for search
+    key: str
+    args: dict
+    output: dict
     error: str
 
 

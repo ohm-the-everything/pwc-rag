@@ -25,14 +25,14 @@ import httpx
 OUT = Path(__file__).parent / "results"
 
 SYSTEMS = [
-    ("a CV-screening tool for recruiters", "employment"),
-    ("a credit-scoring model for consumer loans", "credit"),
-    ("an AI proctoring tool that monitors students during exams", "education"),
-    ("an AI triage feature inside a certified medical device", "medical"),
-    ("a customer-service chatbot", "chatbot"),
-    ("an emotion-recognition system for call-centre staff", "emotion"),
-    ("a life-insurance risk pricing model", "insurance"),
-    ("a remote biometric identification system for shopping malls", "biometric"),
+    "a CV-screening tool for recruiters",
+    "a credit-scoring model for consumer loans",
+    "an AI proctoring tool that monitors students during exams",
+    "an AI triage feature inside a certified medical device",
+    "a customer-service chatbot",
+    "an emotion-recognition system for call-centre staff",
+    "a life-insurance risk pricing model",
+    "a remote biometric identification system for shopping malls",
 ]
 TURNOVERS = ["€5m", "€40m", "€250m", "€800m", "€2bn", "€12bn"]
 SIZES = ["", " We are an SME.", " We are a small mid-cap company."]
@@ -78,7 +78,7 @@ def make_queries(n: int, seed: int) -> list[dict]:
     for i in range(n):
         rng = random.Random(f"{seed}:{i}")
         cat = rng.choices(list(MIX), weights=list(MIX.values()))[0]
-        sys_, _ = rng.choice(SYSTEMS)
+        sys_ = rng.choice(SYSTEMS)
         q = rng.choice(TEMPLATES[cat]).format(sys=sys_, to=rng.choice(TURNOVERS),
                                               size=rng.choice(SIZES))
         out.append({"i": i, "category": cat, "question": q})
@@ -190,6 +190,8 @@ def main() -> None:
     ap.add_argument("--ollama-slots", type=int, default=None,
                     help="OLLAMA_NUM_PARALLEL of the model server, recorded in the meta")
     a = ap.parse_args()
+    if a.concurrency < 1 or a.n < 1:
+        ap.error("--concurrency and --n must be positive")
     OUT.mkdir(exist_ok=True)
     queries = make_queries(a.n, a.seed)
     asyncio.run(run(a.url, queries, a.concurrency, a.today, OUT / f"{a.tag}.jsonl",

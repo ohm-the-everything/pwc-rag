@@ -38,3 +38,11 @@ def test_already_applicable():
     d = deadline_calculator.invoke({"obligation": "prohibited_practices",
                                     "reference_date": "2026-12-08"})
     assert d["status"] == "already applies" and d["days_remaining"] == 0
+
+
+def test_deadline_kinds_use_the_right_verb():
+    legacy = compute_deadline("transparency_watermarking_legacy", date(2026, 12, 8))
+    assert "must comply by 2 December 2026" in legacy["explanation"]
+    assert legacy["kind"] == "compliance_deadline"
+    hr = compute_deadline("high_risk_annex_iii", date(2026, 12, 8))
+    assert "except Art. 6(5)" in hr["note"] and "applies from 2 December 2027" in hr["explanation"]

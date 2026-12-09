@@ -99,12 +99,10 @@ async def link_amendments(state: RagState) -> dict:
     targets = sorted({t for p in passages if p["doc_type"] == "amendment"
                       for t in p.get("amends", []) if t not in refs})
     if targets:
-        base = await asyncio.to_thread(store.by_refs, targets, 2 * len(targets))
-        firsts = {}
-        for b in base:  # first chunk of each amended provision
-            firsts.setdefault(b.ref, b)
-        linked += [dict(b.to_dict(), linked=True, amends=[]) for b in firsts.values()
-                   if b.id not in have]
+        # A long article must not exhaust the lookup budget for the other targets.
+        for target in targets:
+            base = await asyncio.to_thread(store.by_refs, [target], 1)
+            linked.extend(dict(b.to_dict(), linked=True, amends=[]) for b in base if b.id not in have)
     return {"passages": passages + linked,
             "_detail": {"articles": refs, "amendments": [a["citation"] for a in linked
                                                          if a["doc_type"] == "amendment"],
@@ -117,7 +115,6 @@ async def grade(state: RagState) -> dict:
     s = get_settings()
     passages = state["passages"]
     mode = s.grade_mode
-    keep: list[int] | None = None
     if mode == "off" or not passages:
         keep, how = list(range(len(passages))), "off"
     elif mode == "reranker":  # cross-encoder score as the relevance judge: no LLM call

@@ -83,8 +83,10 @@ def sidebar_health() -> None:
 
 def step_label(s: dict) -> str:
     if s.get("kind") == "fine":
+        if s.get("violation_type") is None or s.get("annual_turnover_eur") is None:
+            return "fine (tier overview)"
         return (f"fine({s.get('violation_type')}, {s.get('company_size')}, "
-                f"€{(s.get('annual_turnover_eur') or 0):,.0f})")
+                f"€{s['annual_turnover_eur']:,.0f})")
     if s.get("kind") == "deadline":
         return f"deadline({s.get('obligation')})"
     return f"search `{s.get('query', '')}`"
@@ -196,10 +198,10 @@ def render_details(final: dict) -> None:
                                     "quote": c["quote"],
                                     "quote found": "✅" if c.get("quote_found") else "❌"}
                                    for c in final["claims"]]), width="stretch", hide_index=True)
-        removed = (final.get("verdict") or {}).get("removed_claims") or []
-        if removed:
-            st.warning("Removed because the quote was not found in the source:\n\n"
-                       + "\n".join(f"- {html.escape(t)}" for t in removed))
+    removed = (final.get("verdict") or {}).get("removed_claims") or []
+    if removed:
+        st.warning("Statements removed by the grounding checks:\n\n"
+                   + "\n".join(f"- {html.escape(t)}" for t in removed))
     if final.get("plan"):
         st.subheader("Plan")
         st.dataframe(pd.DataFrame([{k: v for k, v in p.items() if v is not None}

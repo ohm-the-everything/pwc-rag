@@ -14,7 +14,7 @@ import streamlit as st
 import yaml
 from common import live_steps, render_answer, render_details, stream_chat
 
-from aiact.graph.main_graph import build_evidence
+from aiact.evidence import answer_body, build_evidence
 from aiact.scoring import score_row
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -41,7 +41,7 @@ def check(sc: dict, final: dict) -> dict:
     llm = [c for e in trace for c in e.get("llm", [])]
     t = m["tools"]
     in_scope = sc["in_scope"]
-    substantive = len(final["answer"].split()) >= 15
+    substantive = len(answer_body(final["answer"]).split()) >= 15
     refs_ok = m["citation_recall"] is None or m["citation_recall"] > 0
     tools_ok = not sc["tools"] or (t is not None and t["tp"] == t["n_expected"]
                                    and t["args_ok"] == t["args_n"])
@@ -77,7 +77,6 @@ def run_record(sc: dict, question: str, final: dict | None, error: str | None) -
     edited = question != sc["question"]
     return {"final": final, "error": error, "question": question, "edited": edited,
             "checks": check(sc, final) if final else {"pass": False, "error": f"❌ {error}"},
-            "grounded": (final or {}).get("grounded"),
             "config_revision": (final or {}).get("config_revision"),
             "config_changes": (final or {}).get("config_changes", [])}
 

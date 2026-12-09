@@ -21,7 +21,7 @@ OMNIBUS = "omnibus"
 SOURCE_LABEL = {AI_ACT: "AI Act (Reg. 2024/1689)", OMNIBUS: "Digital Omnibus (Reg. 2026/1744)"}
 REGULATION = {AI_ACT: "2024/1689", OMNIBUS: "2026/1744"}
 
-_FOOTNOTE = re.compile(r"\[\((?:\*?\d+)\)\]\([^)]*\)|\[\(\*\d+\)\]\([^)]*\)")
+_FOOTNOTE = re.compile(r"\[\(\*?\d+\)\]\([^)]*\)")
 _LINK = re.compile(r"\[([^\]]*)\]\([^)]*\)")
 _RECITAL = re.compile(r"^\((\d+)\)\s+(.*)")
 _ARTICLE = re.compile(r"^Article (\d+[a-z]?)$")
@@ -368,11 +368,7 @@ def _amended_refs(first_line: str, body: list[str]) -> list[str]:
         # "the following Article is inserted": the new article's number is in the body
         refs += [m[1] for line in body
                  if (m := re.match(r"^[‘']?(Article \d+[a-z]?|Annex [IVXL]+)$", line, re.I))]
-    seen: list[str] = []
-    for ref in map(_canonical_ref, refs):
-        if ref not in seen:
-            seen.append(ref)
-    return seen
+    return list(dict.fromkeys(map(_canonical_ref, refs)))
 
 
 def parse_omnibus(markdown: str) -> list[Chunk]:

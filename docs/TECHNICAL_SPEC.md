@@ -68,7 +68,8 @@ EUR-Lex, which serves automated clients a bot challenge.
 | Omnibus Art. 1 amendments | `(1)`…`(43)` matched in sequence (nested `(1)` inside inserted text is ignored) | one amendment point | `Amendment 40` → `Omnibus Art. 1(40) → Article 113` |
 | Omnibus Arts. 2–4 | `Article N` headings | article | `Omnibus Article 4` |
 
-**Split rule (`_split`):** pack numbered-paragraph units up to `MAX_CHARS = 1500`. A
+**Split rule (`_split`):** pack numbered-paragraph units toward `MAX_CHARS = 1500`. The longest
+chunk in the bundled corpus is 1,501 characters including its separator. A
 paragraph that is longer is split at line boundaries, and a line that is longer at
 sentence boundaries.
 
@@ -87,7 +88,8 @@ amendment, 68 recital, 8 article (Omnibus). Chunk ids are unique (tested).
  "text": "4. Employment, workers’ management …", "amends": [], "part": 0,
  "citation": "AI Act Annex III(4)", "source_label": "AI Act (Reg. 2024/1689)"}
 ```
-Payload indexes (keyword): `source`, `doc_type`, `ref`, `amends`.
+The payload also stores paragraph paths, lead-ins and exact provision references.
+Keyword indexes cover `source`, `doc_type`, `ref`, `amends` and `references`.
 
 ### 3.5 Vectors
 | Name | Model | Type |
@@ -100,12 +102,11 @@ Building the index took 35–45 s natively on the M6 (measured), and 48.5 s in t
 Colima VM (measured once, during the Compose run).
 
 ### 3.6 Index versions
-The indexer writes to a physical collection `aiact_<fingerprint>`. The fingerprint is
+The indexer writes to a physical collection `aiact_<fingerprint>_<build id>`. The fingerprint is
 a SHA-256 over the embedding model names and every chunk's payload and embedded text.
 Once the upload is complete and the count is verified, the alias `aiact` is switched to
-it in one `update_collection_aliases` call, and older `aiact_*` collections are
-deleted. `--if-missing` skips the build only if the alias already points to the
-current fingerprint. A changed text or parser therefore triggers a rebuild, and readers
+it in one `update_collection_aliases` call. Cleanup removes only the superseded
+collection. `--if-missing` checks the live fingerprint and exact chunk count. A changed text or parser therefore triggers a rebuild, and readers
 never see a half-built index.
 
 ## 4. Retrieval contract (`Store`)
@@ -148,10 +149,10 @@ process may open `data/qdrant`.
 | `verifier` | `Verdict{grounded, unsupported_claims, missing_evidence}` | question, results, answer | verdict, round, answer (caveat on give-up) | `after_verify`: planner (replan) \| synthesizer (repair) \| END |
 
 **Planner post-processing (`validate_plan`).**
-* **Fine steps:** a computed fine needs a breach type and a turnover. A figure in the
-  question (`€2bn`, `EUR 40 million`) wins over the model's reading. A turnover the
-  question does not state is discarded (`turnover_stated`), so the tool never computes
-  with an invented figure. A turnover of 0 is valid.
+* **Fine steps:** a computed fine needs a breach type and a turnover. An amount tied
+  directly to turnover wins over the planner's estimate. For other phrasing, the
+  planner's figure must match the single monetary amount in a turnover question.
+  Ambiguous turnover amounts produce the tier overview. Zero is a valid turnover.
 * **Fine tier overview:** a fine step without a breach type or turnover becomes the
   tier overview (`fine_tiers()`: all four caps with their legal basis and scope, plus
   the SME/SMC rules) and a search. A question asking for a fine amount
@@ -164,7 +165,7 @@ process may open `data/qdrant`.
 * **On a replan:** subtasks that already *succeeded* are dropped (same key). If nothing
   new is left, one search for the missing part is made instead.
 
-**Quote-backed claims (`QUOTE_CLAIMS=true`, default).** The synthesizer asks for
+**Quote-backed claims (`QUOTE_CLAIMS=true`, opt-in).** The synthesizer asks for
 `Draft{claims: [Claim{source, quote, text}] (1..8), not_covered}`. The field order makes
 the model choose a source and copy a quote before it writes the statement. Then code:
 1. A claim whose source is not an evidence label but "not_covered"/"none" is moved to
@@ -172,7 +173,7 @@ the model choose a source and copy a quote before it writes the statement. Then 
 2. `resolve_source` maps the source to an evidence label (exact, or a paragraph of one).
 3. `quote_found` requires the quote in that label's text word for word, after removing
    case, punctuation, markdown and plural endings. Each "..."-elided part needs 2+
-   words, and the whole quote 3+ words. There is no fuzzy match: one changed word can
+   words, in source order, and the whole quote 3+ words. There is no fuzzy match: one changed word can
    reverse a rule.
 4. The answer is rendered as a lead sentence plus bullets, each ending with `[source]`,
    then "Not covered by the sources: …".
@@ -221,7 +222,7 @@ answer says that the automatic claim check was unavailable (`llm_checked=false`)
 ### 5.3 RAG subgraph (`rag_graph`, input `{query}`, output `{query, relevant, retries, grading, trace}`)
 | Node | Work | LLM |
 |---|---|---|
-| `retrieve` | hybrid top-20, plus exact `by_refs` for any `Article N` / `Annex X` named in the query | – |
+| `retrieve` | fuse hybrid results for the original question and current query with exact provision lookups and heading matches, then keep the top `RETRIEVE_K` | – |
 | `rerank` | cross-encoder → top 5 | – |
 | `link_amendments` | AI Act provision → *every chunk* of each Omnibus point that amends it; Omnibus point → first chunk of the provision it amends; marked `linked` | – |
 | `grade` | `reranker` (default): keep non-linked passages with logit ≥ `RERANK_FLOOR=1.0` (no score, as with `USE_RERANKER=false`: keep); `llm`: one `Grades` call over all passages; `off`: keep all. Linked passages follow what they are linked to: amendments of a kept provision, and the provision a kept amendment changes, are always kept. | only in `llm` mode |
@@ -232,7 +233,7 @@ flagged `weak`, and the synthesizer marks them "(low relevance)".
 
 ### 5.4 Evidence for synthesis (`build_evidence`)
 Per search subtask: up to 4 base passages and 4 linked ones, deduplicated by chunk id,
-each passed whole (the cap of 1,600 characters is above the 1,500 maximum chunk size),
+each passed whole (the cap of 1,600 characters covers the longest bundled chunk),
 labelled `[citation] (title)`. Tool results are labelled `[fine_calculator]` and
 `[deadline_calculator]` with their explanation text. The labels and their texts feed
 the citation check. (An earlier 1,100-character cut removed the inserted Art. 99(6a)
@@ -353,7 +354,8 @@ The HTML documentation (`docs/site/`), static files. `GET /` redirects there.
 | `OLLAMA_MODEL` | `qwen3.5:9b` | any Ollama model with JSON-schema output |
 | `LLM_TEMPERATURE` | `0.0` | |
 | `LLM_NUM_CTX` | `8192` | context window per request |
-| `MAX_TOKENS_STRUCTURED` / `MAX_TOKENS_TEXT` | `1024` / `700` | output caps |
+| `MAX_TOKENS_STRUCTURED` / `MAX_TOKENS_TEXT` / `MAX_TOKENS_CLAIMS` | `1024` / `700` / `2048` | output caps for decisions, free text and the quote-backed draft |
+| `QUOTE_CLAIMS` | `false` | default answer mode for requests omitting `grounded`. Set to `true` for quote-backed claims |
 | `LLM_TIMEOUT_S` | `300` | per-call HTTP timeout |
 | `QDRANT_URL` | unset | set to use a server (Compose: `http://qdrant:6333`); unset = embedded |
 | `QDRANT_PATH` | `data/qdrant` | embedded store folder |
@@ -397,42 +399,19 @@ The HTML documentation (`docs/site/`), static files. `GET /` redirects there.
   measured at 4 users).
 
 ## 11. Testing
-* `tests/test_parse.py`: corpus completeness (113 articles, 13 annexes, 43 amendment
-  points in sequence), amendment targets, Annex III(4) chunk, size bounds, footnote
-  stripping, unique chunk ids with annex sections.
-* `tests/test_tools.py`: 8 fine cases covering every tier and size rule, invalid
-  input, Omnibus dates, countdown.
-* `tests/test_graph.py`:
-  * graph paths: the full path (all main and RAG nodes visited, amendment joined,
-    verifier accepts), refusal path, reranker grading + rewrite loop
-  * planning: plan repair, turnover parsing, invented turnover rejected, zero turnover
-    kept, subtask identity by arguments
-  * matching: whole-token amount/date matching, fine-cap pairs (the "35m or 3%" case),
-    citation parsing and paragraph-level validation
-  * verifier: replan on missing evidence; "None"-like fields ignored
-* `tests/test_graph.py` also checks the deadline tool's kinds ("must comply by") and scope notes.
-* `tests/test_runtime_config.py`: runtime prompt and setting changes, strict validation
-  (placeholders, malformed braces, conversions, ranges, booleans, whole numbers, unknown
-  keys, atomic rejection), reset, a request keeping its revision while the configuration
-  changes, `/chat` reporting its revision, 403/422 over HTTP, the docs mount, and the
-  Test bench scenario file.
-* `tests/test_grounding.py`: figure extraction (amount, percent and date formats; bare
-  numbers ignored), the q01 invented threshold, rounding tolerance, sentence removal that
-  keeps tool figures, tier misattribution with its non-flag cases (contrast, several
-  pairs, no article), the fine tier overview, and the verifier's repair → removal path.
-* `tests/test_grounding.py` (claims): verbatim quotes with plurals and elisions, invented
-  or reversed quotes rejected, source resolution, rendering, the repair → removal path,
-  gap claims moved to "not covered", misfiled verifier flags, the free-text fallback,
-  and `quote_claims` off.
-* `tests/test_index_versions.py`: rebuilds never delete the live collection before the
-  alias switch, and only the superseded version is removed (temporary embedded store;
-  skipped without the cached ONNX models).
-* `tests/test_graph.py` also covers turnover parsing (the amount tied to turnover
-  wording), the stated size assumption, and trimming of cut-off answers.
 
-All 59 tests run with `LLM_BACKEND=dummy`: no model or network, and only the
-index-version test uses a (temporary) real store, with the cached embedding models
-(`uv run pytest`, about 1 s).
+Run `uv run pytest -q` and `uv run ruff check .`. The suite runs offline with the dummy LLM.
+The parser reads the bundled corpus. The index test builds fixed vectors in a temporary
+Qdrant store and exercises the alias switch, chunk count and lookup after a rebuild.
+
+* Parser and retrieval tests cover citable provisions, paragraph and annex paths, exact
+  reference extraction, reciprocal-rank fusion and amendment linking.
+* Calculator and graph tests cover the fine tiers, deadlines, planner repairs, parallel
+  subtasks, refusal, query rewriting and verifier-driven replanning.
+* Grounding tests cover figure formats, ordered quotes, dropped conditions, exception
+  lists, citation validation and what survives a failed repair.
+* API tests cover streamed events, runtime configuration validation and isolation
+  between concurrent revisions. The Test bench scenarios are checked against the tool schema.
 
 ## 12. Security and privacy notes
 * No credentials are used. The API and Qdrant have no authentication. Compose

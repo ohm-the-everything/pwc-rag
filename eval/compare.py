@@ -22,21 +22,17 @@ def num(digits):
     return lambda x: f"{x:.{digits}f}"
 
 
-def as_is(x):
-    return str(x)
-
-
 METRICS = [
-    ("fully_correct_n", "questions fully correct (of in-scope)", as_is),
+    ("fully_correct_n", "questions fully correct (of in-scope)", str),
     ("facts_coverage", "required facts covered", pct),
     ("contradiction_rate", "answers with a contradiction", pct),
-    ("out_of_scope_refused", "out-of-scope refused", as_is),
+    ("out_of_scope_refused", "out-of-scope refused", str),
     ("evidence_recall", "gold provisions shown to the synthesizer", num(2)),
     ("citation_recall", "gold provisions cited", num(2)),
     ("invalid_citation_rate", "answers with invalid citations", pct),
-    ("tool_precision", "tool calls correct (of calls made)", as_is),
-    ("tool_recall", "expected tool calls made", as_is),
-    ("tool_args_exact", "tool arguments exact", as_is),
+    ("tool_precision", "tool calls correct (of calls made)", str),
+    ("tool_recall", "expected tool calls made", str),
+    ("tool_args_exact", "tool arguments exact", str),
     ("verifier_first_pass_accept", "verifier accepted first answer", pct),
     ("verifier_give_up", "answers returned with a caveat", pct),
     ("llm_calls_mean", "LLM calls / question", num(1)),

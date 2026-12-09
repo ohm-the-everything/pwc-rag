@@ -9,6 +9,7 @@ import re
 
 from pydantic import BaseModel
 
+from aiact.evidence import TOOL_LABELS
 from aiact.graph.state import (
     Claim,
     DeadlineStep,
@@ -60,7 +61,7 @@ def respond(schema: type[BaseModel], ctx: dict, user: str) -> BaseModel:
         return GuardDecision(in_scope=ok)
     if schema is Plan:
         subtasks: list = [SearchStep(kind="search", query=q)]
-        if re.search(r"fine|penalt|how much", q, re.I) and (t := parse_turnover(q)):
+        if re.search(r"fine|penalt|how much", q, re.I) and (t := parse_turnover(q)) is not None:
             # SMC first: "small mid-cap" must not match the SME rule's "small"
             size = "smc" if re.search(r"\bsmc\b|mid-?cap", q, re.I) else (
                 "sme" if re.search(r"\bsme\b|start-?up|small", q, re.I) else "large")
@@ -89,12 +90,10 @@ def compose_answer(ctx: dict) -> str:
     lines = []
     for r in ctx.get("results", []):
         out = r.get("output", {})
-        if r["kind"] == "fine" and out:
-            lines.append(f"- {out['explanation']} [fine_calculator]")
-        elif r["kind"] == "deadline" and out:
-            lines.append(f"- {out['explanation']} [deadline_calculator]")
+        if r["kind"] in TOOL_LABELS and out:
+            lines.append(f"- {out['explanation']} [{TOOL_LABELS[r['kind']]}]")
         elif r["kind"] == "search":
-            for p in out.get("passages", [])[:2] + out.get("amendments", [])[:1]:
+            for p in out.get("passages", [])[:2]:
                 snippet = p["text"][:220].replace("\n", " ")
                 lines.append(f"- {snippet}… [{p['citation']}]")
     return "(dummy LLM) Relevant provisions:\n" + "\n".join(lines or ["- no evidence found"])
@@ -107,7 +106,7 @@ def compose_claims(ctx: dict) -> Draft:
     for r in ctx.get("results", []):
         out = r.get("output", {})
         if r["kind"] in ("fine", "deadline") and out:
-            label = "fine_calculator" if r["kind"] == "fine" else "deadline_calculator"
+            label = TOOL_LABELS[r["kind"]]
             claims.append(Claim(source=label, quote=" ".join(out["explanation"].split()[:12]),
                                 text=out["explanation"]))
         elif r["kind"] == "search":

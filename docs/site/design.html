@@ -8,7 +8,7 @@
 <header class="top"><button id="menu" aria-label="Menu">☰</button>
 <a class="brand" href="index.html">⚖️ EU AI Act <span>assistant</span></a>
 <span class="tag">LangGraph · local LLM · docs</span><span class="spacer"></span>
-<span class="meta">built 2026-12-09 10:07</span></header>
+<span class="meta">built 2026-12-09 11:41</span></header>
 <div class="layout">
 <nav class="side" id="side"><div class="group">Start</div><a href="index.html">Start here</a><div class="group">Use</div><a href="overview.html">Overview & results</a><a href="user-guide.html">User guide</a><div class="group">Understand</div><a href="technical-spec.html">Technical specification</a><a href="design.html" class="active">Design</a><a href="technologies.html">Technologies & trade-offs</a><div class="group">Evidence</div><a href="eval-journal.html">Eval journal</a><a href="loadtest.html">Load test</a><a href="review.html">External review</a></nav>
 <main><article><h1>Design: EU AI Act agentic RAG assistant</h1>
@@ -266,8 +266,9 @@ from the fine tool, and the writer is told to list tiers and ask for the facts.<
 <li>Quote-backed claims (8 Dec, after Run 13 still showed a figure-free legal error):
 the writer returns claims, each with its source and a verbatim quote that code finds
 in that source; failures get one repair, then removal. Measured cost: +76% output
-tokens, +4.7 s median latency (Run 15), above the 30-40% estimated beforehand. Kept on
-by default (<code>QUOTE_CLAIMS</code>), switchable for speed.</li>
+tokens, +4.7 s median latency (Run 15), above the 30-40% estimated beforehand. Run 15 enabled
+this by default. After repeated runs, free text became the default. Set
+<code>QUOTE_CLAIMS=true</code> to enable quote-backed answers.</li>
 </ul>
 <div class="pager"><a class="prev" href="technical-spec.html"><small>← Previous</small>Technical specification</a><a class="next" href="technologies.html"><small>Next →</small>Technologies & trade-offs</a></div></article></main>
 <aside class="toc"><div class="title">On this page</div><a class="h2" href="#1-problem">1. Problem #</a><a class="h2" href="#2-architecture">2. Architecture #</a><a class="h3" href="#rag-subgraph-separate-compiled-stategraph-called-from-run_subtask">RAG subgraph (separate compiled StateGraph, called from run_subtask) #</a><a class="h3" href="#tools">Tools #</a><a class="h2" href="#3-data-and-ingestion">3. Data and ingestion #</a><a class="h2" href="#4-model-choice">4. Model choice #</a><a class="h2" href="#5-runtime">5. Runtime #</a><a class="h2" href="#6-evaluation">6. Evaluation #</a><a class="h2" href="#7-load-test">7. Load test #</a><a class="h2" href="#8-design-review-codex-2026-12-08-0955-and-dispositions">8. Design review (Codex, 2026-12-08 ~09:55) and dispositions #</a><a class="h3" href="#where-the-implementation-diverged-from-27-above">Where the implementation diverged from §2–§7 above #</a></aside>

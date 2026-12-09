@@ -8,7 +8,7 @@
 <header class="top"><button id="menu" aria-label="Menu">☰</button>
 <a class="brand" href="index.html">⚖️ EU AI Act <span>assistant</span></a>
 <span class="tag">LangGraph · local LLM · docs</span><span class="spacer"></span>
-<span class="meta">built 2026-12-09 10:07</span></header>
+<span class="meta">built 2026-12-09 11:41</span></header>
 <div class="layout">
 <nav class="side" id="side"><div class="group">Start</div><a href="index.html">Start here</a><div class="group">Use</div><a href="overview.html">Overview & results</a><a href="user-guide.html">User guide</a><div class="group">Understand</div><a href="technical-spec.html">Technical specification</a><a href="design.html">Design</a><a href="technologies.html">Technologies & trade-offs</a><div class="group">Evidence</div><a href="eval-journal.html">Eval journal</a><a href="loadtest.html">Load test</a><a href="review.html" class="active">External review</a></nav>
 <main><article><h1>Independent review: findings and dispositions</h1>
@@ -142,7 +142,7 @@ they triggered are in <a href="eval-journal.html">EVAL_JOURNAL.md</a> (Runs 8–
 <td>S8</td>
 <td>Zero turnover was dropped, the planner could invent a turnover, and amounts with cents were rounded</td>
 <td><strong>Fixed</strong></td>
-<td><code>is None</code> checks; a turnover must be stated in the question (<code>turnover_stated</code>); cents shown when present; the GPAI explanation states the intent/negligence condition of Art. 101(1). Tests.</td>
+<td><code>is None</code> checks; a turnover must be stated in the question (<code>parse_turnover</code>); cents shown when present; the GPAI explanation states the intent/negligence condition of Art. 101(1). Tests.</td>
 </tr>
 <tr>
 <td>S9</td>
@@ -311,7 +311,7 @@ narrower wording.</p>
 </tr>
 <tr>
 <td>M6</td>
-<td>Turnover parsing took the first amount (&quot;€15m fine at €2bn turnover&quot; → €15m); <code>turnover_stated</code> matched the &quot;2&quot; in &quot;Article 2&quot;; size silently defaulted to large</td>
+<td>Turnover parsing took the first amount (&quot;€15m fine at €2bn turnover&quot; → €15m); the old turnover check matched the &quot;2&quot; in &quot;Article 2&quot;; size silently defaulted to large</td>
 <td><strong>Fixed</strong></td>
 <td>The turnover is the amount tied to turnover wording (none when ambiguous); whole-amount matching; without a stated size the tool states its assumption and gives the SME cap. Tests.</td>
 </tr>
@@ -343,7 +343,7 @@ narrower wording.</p>
 <td>S4</td>
 <td>Citation validation: nested letters unchecked; re-scores label-level only; long citation groups ignored</td>
 <td><strong>Partly</strong></td>
-<td>Runs now save the evidence text and re-scores check paragraphs (<code>citation_check</code> records the level; Runs 1–10 label-level). Nested letters and groups over 80 characters: not changed, documented.</td>
+<td>Runs now save the evidence text and re-scores check paragraphs (<code>citation_check</code> records the level; Runs 1–10 label-level). Grouped citations are now checked at any length. Nested letters still use only the paragraph check.</td>
 </tr>
 <tr>
 <td>S5</td>

@@ -20,7 +20,7 @@ the ones locked in `uv.lock` and tested on 8 December 2026.
 | Packaging | uv 0.13, Python 3.12 | locked, reproducible environment, fast Docker builds |
 | Containers | Docker Engine 29 via Colima 0.10 (macOS), Docker Compose 5.8 | qdrant, indexer, api, ui, optional ollama |
 | Eval / load test | PyYAML, httpx, numpy, matplotlib | gold set, closed-loop load generator, report + charts |
-| Quality | pytest, ruff | 59 tests with a dummy LLM (fake or temporary store); lint |
+| Quality | pytest, ruff | offline tests with a dummy LLM, fake retrieval and a temporary Qdrant store |
 | Data | EUR-Lex HTML of Reg. 2024/1689 and Reg. 2026/1744 (stored as Markdown) | the only knowledge source |
 
 ---

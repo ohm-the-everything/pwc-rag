@@ -171,11 +171,11 @@ for structured calls, 700 for the answer).
 Omnibus-specific, one with missing facts) and 2 out-of-scope traps. Each has gold
 provisions, expected tool calls with arguments, required facts, and checks for known
 wrong statements, such as a fine cap paired with the wrong percentage (rubric v3).
-Metrics are computed per node and end to end (`eval/run_eval.py`). The current system
-(Run 15), compared with two controls on the same questions, model and retriever, all
+Metrics are computed per node and end to end (`eval/run_eval.py`). Run 15 used the
+quote-backed writer. The table compares it with two controls on the same questions,
 scored with rubric v3:
 
-| | single-shot RAG | agent, LLM grading (Run 7) | **agent, current (Run 15)** |
+| | single-shot RAG | agent, LLM grading (Run 7) | **agent, quote-backed (Run 15)** |
 |---|---|---|---|
 | fully correct, rubric (of 16) | 9 | 11 | **15** |
 | correct, human read of every answer (of 16) | – | – | **13** (+1 partly) |
@@ -199,14 +199,14 @@ The single-shot baseline is `baseline-v2` (Run 9 code). The LLM-grading column i
 their citations are checked at label level. Runs 11–15 are checked at paragraph level.
 
 **Grounding.** Two code checks (`aiact.grounding`), not the model's judgement:
-* **Quote-backed claims** (`QUOTE_CLAIMS`, on by default): the writer returns each
+* **Quote-backed claims** (`QUOTE_CLAIMS=true`, opt-in): the writer returns each
   statement with its source and a quote copied from it. Code checks the quote is in
   that source word for word (ignoring case, punctuation and plurals). A claim whose
   quote is not found gets one repair, then is removed. The UI shows every claim next to
   its quote. It is an option per question: the **Grounded facts** toggle on the Ask and
   Test bench pages, `"grounded": true|false` in the API, `--grounded` / `--free-text` in
-  the eval. Off gives a free-text answer, about 5 s faster; the figure and citation
-  checks below still apply.
+  the eval. Free text is the default. Both modes check figures and citations.
+  The repeated-run comparison is in the [eval journal](docs/EVAL_JOURNAL.md).
 * **Figures:** every amount, percentage and date must appear in the evidence, a tool
   result or the question, under the same repair-then-remove rule.
 
@@ -319,6 +319,7 @@ src/aiact/
   graph/rag_subgraph.py   corrective-RAG subgraph
   graph/prompts.py, tracing.py, dummy_rules.py
   api/server.py           FastAPI, NDJSON streaming of node events
+  evidence.py             evidence rendering and citation validation
   scoring.py              answer checks shared by the eval and the UI Test bench
   runtime_config.py       prompts + settings at runtime (GET/PUT /config)
 ui/app.py, views/         Streamlit UI: Ask, Test bench, Configuration, Docs

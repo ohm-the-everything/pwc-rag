@@ -23,7 +23,7 @@ time:
 | Team lead | **planner** | splits the question into 1–4 subtasks: searches, a fine calculation, a deadline lookup | yes |
 | Researchers | **RAG subgraph** (one per search, in parallel) | find the legal text: hybrid search → rerank → attach Omnibus amendments → keep the relevant passages → rewrite the query once if too little was found | only to rewrite |
 | Calculators | **fine / deadline tools** | exact legal arithmetic and dates, written as code and unit-tested | no |
-| Writer | **synthesizer** | writes the answer using only the evidence; each statement comes with its source and a quote copied from it, and code checks the quote is really there | yes, plus code checks |
+| Writer | **synthesizer** | writes the answer from the evidence with citations. Grounded facts mode also checks the verbatim quote for each statement | yes, plus code checks |
 | Fact-checker | **verifier** | checks citations, figures and claims: every amount, percentage and date must come from a source (code); can send the work back **once** (to the lead for more evidence, or to the writer for a fix); a figure that still has no source is removed | yes, plus code checks |
 
 Three ideas explain most of its behaviour:
@@ -130,7 +130,7 @@ and four pages.
 ### 5.1 Ask 💬
 
 1. **Ask:** type a question, or click one of the examples in the sidebar, then press **Ask**.
-   * **Grounded facts** (sidebar toggle, on by default): every statement in the answer
+   * **Grounded facts** (sidebar toggle, off by default): every statement in the answer
      comes with a quote from the law, and code checks that the quote is really there;
      a statement whose quote is not found is repaired once, then removed. Switch it off
      for a faster free-text answer (about 5 s less); figures and citations are still
@@ -269,9 +269,11 @@ curl -s -X POST localhost:8000/config/reset > /dev/null
 
 ## 7. Tests, evaluation, load test
 
+For rented GPU runs, the runpod-eval skill uses `scripts/runpod.sh watchdog` to enforce the spend and time limits.
+
 ```bash
-uv run pytest                                   # 59 tests, about 1 s, no model needed
-uv run ruff check src eval tests ui loadtest
+uv run pytest                                   # offline, no model or index needed
+uv run ruff check .
 
 # evaluation (stop the native API first: embedded Qdrant is single-process)
 uv run python eval/run_eval.py retrieval        # retrieval ablation, no LLM, ~1 min
@@ -304,7 +306,7 @@ likely to change:
 | `GRADE_MODE` | `reranker` | `llm` to grade passages with the LLM (slower, scored lower in our eval) |
 | `TODAY` | system date | freeze "today" for reproducible deadline answers |
 | `ALLOW_RUNTIME_CONFIG` | `true` | `false` to make prompts and settings read-only in the UI/API |
-| `QUOTE_CLAIMS` | `true` | default for **Grounded facts**: each claim comes with a verbatim quote checked by code; `false` for the free-text writer (about 40% fewer output tokens, faster). Each question can override it: the Grounded facts toggle in the UI, or `"grounded": true/false` in the API |
+| `QUOTE_CLAIMS` | `false` | server default for **Grounded facts**: each claim comes with a verbatim quote checked by code; `false` for the free-text writer (about 40% fewer output tokens, faster). Each question can override it: the Grounded facts toggle in the UI, or `"grounded": true/false` in the API |
 | `FEEDBACK_PATH` | `data/feedback/feedback.jsonl` | where the Test bench saves tester verdicts |
 
 The full list is in `docs/TECHNICAL_SPEC.md` §8.

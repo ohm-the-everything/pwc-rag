@@ -20,7 +20,7 @@ def main() -> None:
     store = Store(s)
     if args.if_missing:
         fp = store.fingerprint(chunks)
-        if store.is_current(fp):
+        if store.is_current(fp, len(chunks)):
             print(f"index '{s.collection}' -> {store.live_collection()} is current, skipping")
             return
         print(f"index '{s.collection}' is missing or stale (want fingerprint {fp}), rebuilding")
