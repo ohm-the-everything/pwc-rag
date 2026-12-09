@@ -795,6 +795,111 @@ Fully correct, per question (runs passed / runs):
 something an exception only if it does not also call it prohibited. Then 10 more pod runs
 (about USD 0.30).
 
+## Grounded claims cap and exception check (pod3, 11:17–11:29)
+
+**Setup.** Ten grounded runs at `64440f9` on a secure RunPod RTX 4090
+(USD 0.89/h, ~15 min of pod time, about USD 0.17), with Ollama `qwen3.5:9b`
+(digest `56671c2ab938`). The claims writer has a 2,048-token cap and records
+truncation when it falls back to free text. The exception check rejects a claim
+that calls an exception prohibited, even if it also calls it an exception.
+Both batches used the old retrieval pipeline. Pod3 ran before `43e4390`.
+
+**Results against pod2.**
+
+| metric | grounded-pod3 (n=10) | grounded-pod2 (n=10) |
+|---|---|---|
+| fully correct (of 16) | 15.0 ± 0.7 [14.0–16.0] | 15.4 ± 0.7 [14.0–16.0] |
+| facts coverage | 0.970 ± 0.019 [0.938–1.000] | 0.982 ± 0.020 [0.948–1.000] |
+| contradictions | 0.006 ± 0.020 [0.000–0.062] | 0.000 ± 0.000 [0.000–0.000] |
+| invalid citations | 0.000 ± 0.000 [0.000–0.000] | 0.000 ± 0.000 [0.000–0.000] |
+| answers with unsourced figures | 0.000 ± 0.000 [0.000–0.000] | 0.000 ± 0.000 [0.000–0.000] |
+| verifier give-ups | 0.119 ± 0.046 [0.062–0.188] | 0.075 ± 0.040 [0.000–0.125] |
+| answers with removed claims | 1.10 ± 0.74 [0.00–2.00] | 1.00 ± 0.67 [0.00–2.00] |
+| p50 latency s (8 at once) | 20.1 ± 2.8 [18.1–27.6] | 29.4 ± 7.5 [22.4–48.6] |
+| output tokens / question | 781 ± 62 [728–929] | 853 ± 95 [697–991] |
+| LLM calls / question | 4.10 ± 0.09 [4.00–4.28] | 4.20 ± 0.17 [3.94–4.44] |
+
+Fully correct, per question (runs passed / runs):
+
+| question | grounded-pod3 | grounded-pod2 |
+|---|---|---|
+| q01 | 9/10 ⚠ | 9/10 ⚠ |
+| q02 | 10/10 | 10/10 |
+| q03 | 10/10 | 10/10 |
+| q04 | 9/10 ⚠ | 10/10 |
+| q05 | 2/10 ⚠ | 5/10 ⚠ |
+| q06 | 10/10 | 10/10 |
+| q07 | 10/10 | 10/10 |
+| q08 | 10/10 | 10/10 |
+| q09 | 10/10 | 10/10 |
+| q10 | 10/10 | 10/10 |
+| q11 | 10/10 | 10/10 |
+| q12 | 10/10 | 10/10 |
+| q13 | 10/10 | 10/10 |
+| q14 | 10/10 | 10/10 |
+| q15 | 10/10 | 10/10 |
+| q16 | 10/10 | 10/10 |
+| q17 | 10/10 | 10/10 |
+| q18 | 10/10 | 10/10 |
+
+**What the saved answers and traces show:**
+* **Fallback fell from 13/160 to 1/160 in-scope answers.** The only pod3
+  fallback was q05 in r2. Both structured `Draft` attempts stopped at length
+  (2,048 tokens each), and the trace records `claims_fallback: true`,
+  `claims_fallback_reason: truncated` and `mode: text`. That answer passed
+  and explicitly says the reduction “does not extend … to paragraph 3.”
+  Pod2 fell back on all ten q13 answers, one q05 and two q16 answers.
+* **q13 passed 10/10 with grounded claims.** Each first draft used 1,061–1,079
+  tokens and the verifier accepted all eight claims with their quotes. The
+  answers name “bodies governed by public law” and “private entities providing
+  public services,” include Annex III points 5(b) and (c), and retain the
+  point 2 exception. The writer kept these qualifiers on the first pass in
+  every run.
+* **q02 passed 10/10, and none of the final answers lists localisation of
+  suspects as prohibited.** The check flagged an exception item in every first
+  draft. Nine repairs replaced it with other prohibited practices. In r7 the
+  repair still said “Prohibited practice 5 (Exception)” and “is prohibited.”
+  The check rejected it again, and the final answer showed the removal notice.
+* **q05 (5/10 → 2/10) was a retrieval miss.** The amendment
+  `Omnibus Art. 1(38) → Article 99` reached the writer in both pod3 passes
+  and in none of the eight failures. Pod2 had the same split (five with
+  the amendment, five without). In pod3 r1 the amendment appeared in
+  the reranker candidates but never reached the writer. All eight failures
+  missed the rubric's paragraphs 4 and 5 fact, and r10 also missed the “no”
+  to prohibited practices. The answers fell back on Recital 6's “where
+  appropriate” or quoted the €1.5m cap “for Union institutions” from Art. 100.
+  With the amendment, r2 gave a clear answer in free text. R9 passed with
+  claims by saying “applies only to fines under Article 99(4) and (5),” but
+  then hedged that “the evidence does not cover whether” the reduction
+  applies. The retrieval split accounts for the score drop.
+* **q04 (10/10 → 9/10) was a model and scoring issue.** R8 had the amendment
+  and the calculator, and gave the correct €15m result for €800m turnover.
+  It also put two tiers in one sentence, “3% of turnover or EUR 15M” and
+  “1% of turnover or EUR 7.5M.” The cap check paired the adjacent €15m
+  and 1% across the two tiers, the repair kept that wording, and the
+  verifier warning reported “EUR 15,000,000 or 1%.” The rubric recorded
+  that pair as a contradiction even though the answer pairs €15m with 3%.
+  The wording also blurs the distinction between applying the lower cap
+  within each tier and comparing the tiers. Both drafts had zero exception
+  flags and neither used fallback.
+* **Verifier give-ups rose from 12/160 to 19/160 (0.075 → 0.119).** q05
+  accounted for five of the seven extra give-ups (2 → 7). Six pod3 give-ups
+  lacked the amendment. The verifier repeatedly challenged Recital 6's
+  general extension language or an inference drawn from it, sometimes
+  alongside non-verbatim quotes. In the seventh (r9), it challenged the
+  correct exclusion even with the amendment present. q04 gave up eight
+  times in each batch, usually over quotes that could not be found “word
+  for word” in Art. 99, with the cap warning in pod3 r8. The rest of the
+  change was q12 (1 → 2, dropped conditions), q16 (0 → 1, non-verbatim
+  quote), q02 (0 → 1, the removed exception) and q03 (1 → 0). All 19
+  pod3 give-ups followed a repair attempt.
+
+**Next for grounded mode:** repeat the ten runs with `43e4390` retrieval and
+track how often q05's amendment reaches the writer, along with q05 correctness
+and verifier give-ups. Use q04 r8 to test that the cap check keeps adjacent
+paragraphs' amounts and percentages paired correctly. Recheck q02 and q13
+from the answers and keep counting truncation fallbacks.
+
 ## Summary
 
 | | Run 1 | Run 5 (as reported at 10:45) | Run 5 (rubric v2) | Run 9 | Run 10 | Run 11 (rubric v2) |
