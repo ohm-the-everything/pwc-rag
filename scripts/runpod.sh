@@ -1,0 +1,140 @@
+#!/bin/bash
+# RunPod control for GPU eval runs. Every step that went wrong by hand is scripted here.
+#
+#   scripts/runpod.sh status                 balance, spend rate, pods
+#   scripts/runpod.sh up                     deploy an Ollama pod (GPU fallback list), print its URL
+#   scripts/runpod.sh ready <pod-id>         wait for Ollama, pull the model, print its digest
+#   scripts/runpod.sh eval <pod-id> <prefix> <grounded|free-text> <first> <last> [concurrency]
+#                                            repeated eval runs; checks each run used the mode
+#   scripts/runpod.sh watchdog [budget-usd] [max-seconds]
+#                                            terminate all pods at the budget or time limit
+#   scripts/runpod.sh down                   terminate every pod of the account
+#
+# Key: ~/.config/runpod/api_key (chmod 600, outside the repo). API: GraphQL only; the REST
+# host (rest.runpod.io) is not reachable from this machine.
+set -euo pipefail
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+KEY_FILE="${RUNPOD_KEY_FILE:-$HOME/.config/runpod/api_key}"
+API=https://api.runpod.io/graphql
+MODEL="${MODEL:-qwen3.5:9b}"
+# cheapest suitable first; the model needs ~7 GB VRAM, 8 parallel slots fit in 24 GB
+GPUS="${GPUS:-COMMUNITY:NVIDIA GeForce RTX 4090,SECURE:NVIDIA GeForce RTX 4090,SECURE:NVIDIA RTX A6000,SECURE:NVIDIA L40S,SECURE:NVIDIA GeForce RTX 3090}"
+STATE_DIR="${STATE_DIR:-$HOME/.config/runpod}"
+UA="eval-client/1.0"  # the pod proxy (Cloudflare) rejects Python's default user agent
+
+die() { echo "error: $*" >&2; exit 1; }
+[ -r "$KEY_FILE" ] || die "no API key at $KEY_FILE (save it with: pbpaste | tr -d '[:space:]' > $KEY_FILE; chmod 600 $KEY_FILE)"
+
+gql() {  # gql '<graphql>' -> JSON; a query and a mutation cannot be mixed in one call
+  python3 - "$1" <<'PY' | curl -s -m 60 -H "Content-Type: application/json" \
+      -H "Authorization: Bearer $(cat "$KEY_FILE")" "$API" -d @-
+import json, sys; print(json.dumps({"query": sys.argv[1]}))
+PY
+}
+jget() { python3 -c "import json,sys; d=json.load(sys.stdin); print(eval(sys.argv[1]))" "$1"; }
+url() { echo "https://$1-11434.proxy.runpod.net"; }
+
+cmd_status() {
+  gql '{ myself { clientBalance currentSpendPerHr pods { id name desiredStatus costPerHr machine { gpuDisplayName } } } }' \
+    | jget '"balance=%.2f spend/h=%.2f pods=%s" % (d["data"]["myself"]["clientBalance"], d["data"]["myself"]["currentSpendPerHr"], [(p["id"], p["machine"]["gpuDisplayName"] if p.get("machine") else None, p["costPerHr"], p["desiredStatus"]) for p in d["data"]["myself"]["pods"]])'
+}
+
+cmd_up() {
+  local IFS=','
+  for spec in $GPUS; do
+    local cloud="${spec%%:*}" gpu="${spec#*:}"
+    local r
+    r=$(gql "mutation { podFindAndDeployOnDemand(input: { cloudType: $cloud, gpuCount: 1, gpuTypeId: \"$gpu\", name: \"aiact-eval-ollama\", imageName: \"ollama/ollama:latest\", containerDiskInGb: 30, volumeInGb: 0, ports: \"11434/http\", env: [{key:\"OLLAMA_HOST\",value:\"0.0.0.0\"},{key:\"OLLAMA_NUM_PARALLEL\",value:\"8\"},{key:\"OLLAMA_KEEP_ALIVE\",value:\"60m\"}] }) { id costPerHr machine { gpuDisplayName } } }")
+    if echo "$r" | grep -q '"id"'; then
+      local id; id=$(echo "$r" | jget 'd["data"]["podFindAndDeployOnDemand"]["id"]')
+      echo "$r" | jget '"deployed %s on %s at $%s/h" % (d["data"]["podFindAndDeployOnDemand"]["id"], d["data"]["podFindAndDeployOnDemand"]["machine"]["gpuDisplayName"], d["data"]["podFindAndDeployOnDemand"]["costPerHr"])'
+      echo "$id" > "$STATE_DIR/current_pod"
+      echo "url: $(url "$id")"
+      echo "next: scripts/runpod.sh watchdog (in the background), then scripts/runpod.sh ready $id"
+      return 0
+    fi
+    echo "  $cloud $gpu: $(echo "$r" | jget 'd.get("errors",[{}])[0].get("message","?")' 2>/dev/null || echo "$r")" >&2
+  done
+  die "no GPU available from the list; try later or set GPUS"
+}
+
+cmd_ready() {
+  local id="${1:?pod id}" u; u=$(url "$id")
+  for _ in $(seq 1 60); do
+    curl -s -m 10 -A "$UA" "$u/api/version" | grep -q version && break; sleep 10
+  done
+  curl -s -m 10 -A "$UA" "$u/api/version" | grep -q version || die "Ollama not up after 10 min"
+  echo "ollama $(curl -s -A "$UA" "$u/api/version")"
+  curl -s -m 1200 -A "$UA" "$u/api/pull" -d "{\"model\":\"$MODEL\",\"stream\":false}" | grep -q success \
+    || die "model pull failed"
+  curl -s -A "$UA" "$u/api/tags" | jget '"; ".join(m["name"]+" "+m["digest"][:12] for m in d["models"])'
+  echo "(earlier pod runs used digest 56671c2ab938, GGUF Q4_K_M; the Mac mini serves MLX NVFP4: compare pod with pod)"
+  # load the model now so the first eval question does not carry the ~100 s cold start
+  curl -s -m 300 -A "$UA" "$u/api/generate" -d "{\"model\":\"$MODEL\",\"prompt\":\"OK\",\"stream\":false,\"options\":{\"num_predict\":1}}" >/dev/null
+  echo "ready: $u"
+}
+
+cmd_eval() {
+  local id="${1:?pod id}" prefix="${2:?tag prefix}" mode="${3:?grounded|free-text}"
+  local first="${4:?first run}" last="${5:?last run}" conc="${6:-8}"
+  [[ "$mode" == grounded || "$mode" == free-text ]] || die "mode must be grounded or free-text"
+  local gpu
+  gpu=$(gql '{ myself { pods { id machine { gpuDisplayName } } } }' \
+        | jget "next((p['machine']['gpuDisplayName'] for p in d['data']['myself']['pods'] if p['id']=='$id'), '?')")
+  cd "$ROOT"
+  export OLLAMA_BASE_URL; OLLAMA_BASE_URL=$(url "$id")
+  export EVAL_HARDWARE="RunPod $gpu, Ollama, $MODEL GGUF"
+  for r in $(seq "$first" "$last"); do
+    local tag="${prefix}-${mode}-r${r}" t0; t0=$(date +%s)
+    uv run python eval/run_eval.py agent "--${mode}" --concurrency "$conc" --tag "$tag" \
+      > "$STATE_DIR/${tag}.log" 2>&1 || { echo "$tag FAILED, see $STATE_DIR/${tag}.log"; continue; }
+    python3 - "$tag" "$mode" "$(( $(date +%s) - t0 ))" <<'PY'
+import json, sys
+tag, mode, secs = sys.argv[1:]
+d = json.load(open(f"eval/results/agent-{tag}.json"))
+ok = d["meta"]["grounded"] == (mode == "grounded")  # the run really used the mode asked for
+print(f"{tag} {secs}s mode_ok={ok} correct={d['summary']['fully_correct_n']}/16 errors={d['summary']['errors']}")
+if not ok:
+    sys.exit("MODE MISMATCH: stop and investigate")
+PY
+  done
+}
+
+cmd_watchdog() {  # run in the background; stops everything at the budget or the time limit
+  local budget="${1:-15}" max_s="${2:-10800}" start bal0 floor
+  start=$(date +%s)
+  bal0=$(gql '{ myself { clientBalance } }' | jget 'd["data"]["myself"]["clientBalance"]')
+  floor=$(python3 -c "print($bal0 - $budget)")
+  echo "watchdog: balance $bal0, stops at $floor or after ${max_s}s"
+  while true; do
+    local s bal ids
+    s=$(gql '{ myself { clientBalance pods { id } } }') || { sleep 60; continue; }
+    bal=$(echo "$s" | jget 'd["data"]["myself"]["clientBalance"]' 2>/dev/null || echo "")
+    ids=$(echo "$s" | jget '" ".join(p["id"] for p in d["data"]["myself"]["pods"])' 2>/dev/null || echo "")
+    echo "$(date +%H:%M:%S) balance=$bal pods=[$ids]"
+    if { [ -n "$bal" ] && python3 -c "import sys; sys.exit(0 if $bal <= $floor else 1)"; } \
+        || [ $(( $(date +%s) - start )) -ge "$max_s" ]; then
+      cmd_down; echo "STOPPED: budget or time limit"; return 0
+    fi
+    if [ -z "$ids" ] && [ $(( $(date +%s) - start )) -gt 600 ]; then echo "no pods; watchdog exits"; return 0; fi
+    sleep 60
+  done
+}
+
+cmd_down() {
+  local ids
+  ids=$(gql '{ myself { pods { id } } }' | jget '" ".join(p["id"] for p in d["data"]["myself"]["pods"])')
+  for id in $ids; do gql "mutation { podTerminate(input: {podId: \"$id\"}) }" >/dev/null; echo "terminated $id"; done
+  rm -f "$STATE_DIR/current_pod"
+  cmd_status
+}
+
+case "${1:-}" in
+  status) cmd_status ;;
+  up) cmd_up ;;
+  ready) shift; cmd_ready "$@" ;;
+  eval) shift; cmd_eval "$@" ;;
+  watchdog) shift; cmd_watchdog "$@" ;;
+  down) cmd_down ;;
+  *) sed -n '2,14p' "$0"; exit 1 ;;
+esac
