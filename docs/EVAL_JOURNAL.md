@@ -619,6 +619,91 @@ integration faults:
 
 ---
 
+## Repeated runs on a rented GPU (2026-12-09, 10:05–10:31)
+
+**Why.** Every comparison so far rested on one run of 16 questions, where one question
+is 6 points. We rented one RTX 4090 on RunPod (USD 0.89/h, budget cap USD 15 enforced by
+`scripts/runpod_watchdog.sh`; actual spend **USD 0.25**) and ran 15 full evals there.
+
+**Setup.** Same code and prompts; the LLM URL pointed at the pod (`OLLAMA_BASE_URL`);
+retrieval and reranking stayed on the Mac mini. New `--concurrency 8` runs 8 questions
+at once, and a warm-up call keeps the pod's ~100 s model load out of the timings.
+* **Not the same model build as the mini.** Ollama serves `qwen3.5:9b` as MLX NVFP4 on
+  Apple silicon and as GGUF Q4_K_M on NVIDIA, so pod and mini results are not directly
+  comparable. Comparisons below are pod against pod; the hardware is in each file's
+  `meta.hardware`.
+* **Speed.** One request: 125 output tokens/s on the pod against 31 on the mini; 8 at
+  once: about 390 tokens/s in total. A full eval took about 1 min (5–6 on the mini).
+
+**A mistake on the way (10:16).** The first batch was meant to alternate grounded and
+free-text runs, but zsh passed "mode run-number" as one argument, so the eval never got
+the mode flag and all nine runs used the default (grounded). Each result records the
+mode it ran with (`meta.grounded`, `claims_mode_rate`), which is how it was caught; the
+nine runs were renamed grounded r2–r10 and the free-text runs redone with a check.
+
+**Results: 10 grounded runs, 5 free-text runs** (`eval/aggregate_runs.py`, mean ± SD
+[min–max]):
+
+| metric | grounded (n=10) | free-text (n=5) |
+|---|---|---|
+| fully correct (of 16) | 13.5 ± 0.7 [13.0–15.0] | 15.4 ± 0.5 [15.0–16.0] |
+| facts coverage | 0.917 ± 0.027 [0.896–0.969] | 0.983 ± 0.016 [0.969–1.000] |
+| contradictions | 0.000 ± 0.000 [0.000–0.000] | 0.000 ± 0.000 [0.000–0.000] |
+| invalid citations | 0.000 ± 0.000 [0.000–0.000] | 0.025 ± 0.034 [0.000–0.062] |
+| answers with unsourced figures | 0.000 ± 0.000 [0.000–0.000] | 0.000 ± 0.000 [0.000–0.000] |
+| verifier give-ups | 0.050 ± 0.049 [0.000–0.125] | 0.037 ± 0.034 [0.000–0.062] |
+| answers with removed claims | 0.20 ± 0.42 [0.00–1.00] | 0.00 ± 0.00 [0.00–0.00] |
+| p50 latency s (8 at once) | 25.6 ± 1.6 [24.0–29.3] | 17.3 ± 0.7 [16.4–18.2] |
+| output tokens / question | 666 ± 41 [613–726] | 422 ± 11 [413–440] |
+| LLM calls / question | 3.96 ± 0.11 [3.83–4.11] | 4.16 ± 0.11 [4.06–4.33] |
+
+Fully correct, per question (runs passed / runs):
+
+| question | grounded | free-text |
+|---|---|---|
+| q01 | 9/10 ⚠ | 4/5 ⚠ |
+| q02 | 2/10 ⚠ | 5/5 |
+| q03 | 10/10 | 5/5 |
+| q04 | 10/10 | 5/5 |
+| q05 | 4/10 ⚠ | 3/5 ⚠ |
+| q06 | 10/10 | 5/5 |
+| q07 | 10/10 | 5/5 |
+| q08 | 10/10 | 5/5 |
+| q09 | 10/10 | 5/5 |
+| q10 | 10/10 | 5/5 |
+| q11 | 10/10 | 5/5 |
+| q12 | 10/10 | 5/5 |
+| q13 | 0/10 ⚠ | 5/5 |
+| q14 | 10/10 | 5/5 |
+| q15 | 10/10 | 5/5 |
+| q16 | 10/10 | 5/5 |
+| q17 | 10/10 | 5/5 |
+| q18 | 10/10 | 5/5 |
+
+
+**What this shows.**
+* **The spread is real but small:** ±0.5–0.7 questions between repeats. The
+  14 → 15 → 13 moves between single runs earlier in this journal were mostly noise.
+* **On this model build, quote-backed claims cost accuracy:** 13.5 against 15.4 of 16,
+  far outside the spread. The losses are systematic, not noise:
+  * **q13 fails 10/10.** The quote is the full, correct Art. 27(1) sentence, but the
+    claim written from it says *every* deployer must do the assessment, dropping "bodies
+    governed by public law, private entities providing public services, Annex III 5(b)/(c)".
+    The code checks that the quote exists, not that the claim keeps its qualifiers, and
+    the LLM verifier accepted it every time. The free-text writer, given the same
+    evidence, names the right deployers in 5/5.
+  * **q02 fails 8/10:** the short claims list an exception (locating crime suspects) as a
+    prohibition and leave out social scoring; free-text lists the practices correctly 5/5.
+* **What grounded mode still buys:** 0 invalid citations in 10 runs against 2.5% in
+  free text. Unsourced figures are 0 in both modes, because the figure check runs in
+  both.
+* **Cost:** grounded answers use 58% more output tokens and are 48% slower at p50.
+
+**Decision pending.** Grounded facts stays available as a per-question option (Ask and
+Test bench toggle, API `grounded`). Whether it should remain the default is open: on
+this build it is less accurate. These results do not yet cover the mini's MLX build,
+where Run 15 (one run) scored 15/16 grounded.
+
 ## Summary
 
 | | Run 1 | Run 5 (as reported at 10:45) | Run 5 (rubric v2) | Run 9 | Run 10 | Run 11 (rubric v2) |
@@ -675,6 +760,10 @@ Rubric v3 (q16 must state the €35m tier) and the grounding metrics:
 
 ## Known remaining failures and next steps
 
+* **Quote-backed claims drop qualifiers** (pod repeats: q13 10/10, q02 8/10). The quote
+  is checked, the paraphrase is not. Next: require the claim to keep the quote's scope
+  words (who, unless, except, only), or show the verifier the quote with the claim side
+  by side and ask specifically about lost conditions.
 * **Genuine quotes read out of context** (Run 15: q02 lists an exception as a
   prohibition; q05 omits that Art. 100 covers only Union institutions). Next: show the
   checker the sentence around each quote.

@@ -102,6 +102,9 @@ CONCURRENCY = 1  # --concurrency: questions in flight at once (needs a server wi
 
 async def run_agent(as_of: str, qs: list[dict]) -> list[dict]:
     sem = asyncio.Semaphore(CONCURRENCY)
+    # load the model before timing starts, so the first questions do not carry a cold start
+    # (about 100 s on a fresh GPU pod)
+    await get_llm().text("Reply with OK.", "OK?")
 
     async def one(q: dict) -> dict:
         async with sem:
