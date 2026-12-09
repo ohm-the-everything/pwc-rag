@@ -34,6 +34,9 @@ class ConfigUpdate(BaseModel):
 class ChatRequest(BaseModel):
     question: str = Field(min_length=3, max_length=2000)
     today: date | None = Field(None, description="ISO date to treat as today (evaluation)")
+    grounded: bool | None = Field(
+        None, description="Grounded-facts mode: every statement carries a verbatim quote that "
+                          "code finds in its source. Omit to use the server setting (QUOTE_CLAIMS).")
 
 
 @asynccontextmanager
@@ -108,6 +111,7 @@ def _final(state: dict, t0: float, rev: runtime_config.Revision) -> dict:
             "citations": state.get("citations", []), "verdict": state.get("verdict", {}),
             "claims": state.get("claims", []),
             "in_scope": state.get("in_scope"), "today": state.get("today"),
+            "grounded": state.get("grounded", get_settings().quote_claims),
             "plan": state.get("plan", []),
             "results": state.get("results", []), "trace": state.get("trace", []),
             "round": state.get("round", 0), "latency_s": time.perf_counter() - t0}
@@ -115,7 +119,8 @@ def _final(state: dict, t0: float, rev: runtime_config.Revision) -> dict:
 
 async def run_stream(req: ChatRequest):
     t0 = time.perf_counter()
-    inputs = {"question": req.question, **({"today": req.today.isoformat()} if req.today else {})}
+    inputs = {"question": req.question, **({"today": req.today.isoformat()} if req.today else {}),
+              **({"grounded": req.grounded} if req.grounded is not None else {})}
     final: dict = {}
     # one configuration revision for the whole request, across all nodes and branches
     rev = runtime_config.bind_live()

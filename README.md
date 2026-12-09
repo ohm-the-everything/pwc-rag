@@ -203,7 +203,10 @@ their citations are checked at label level. Runs 11–15 are checked at paragrap
   statement with its source and a quote copied from it. Code checks the quote is in
   that source word for word (ignoring case, punctuation and plurals). A claim whose
   quote is not found gets one repair, then is removed. The UI shows every claim next to
-  its quote.
+  its quote. It is an option per question: the **Grounded facts** toggle on the Ask and
+  Test bench pages, `"grounded": true|false` in the API, `--grounded` / `--free-text` in
+  the eval. Off gives a free-text answer, about 5 s faster; the figure and citation
+  checks below still apply.
 * **Figures:** every amount, percentage and date must appear in the evidence, a tool
   result or the question, under the same repair-then-remove rule.
 

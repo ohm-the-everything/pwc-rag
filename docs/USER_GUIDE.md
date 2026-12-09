@@ -130,6 +130,11 @@ and four pages.
 ### 5.1 Ask 💬
 
 1. **Ask:** type a question, or click one of the examples in the sidebar, then press **Ask**.
+   * **Grounded facts** (sidebar toggle, on by default): every statement in the answer
+     comes with a quote from the law, and code checks that the quote is really there;
+     a statement whose quote is not found is repaired once, then removed. Switch it off
+     for a faster free-text answer (about 5 s less); figures and citations are still
+     checked either way. The Test bench has the same toggle, to compare the two modes.
 2. **Watch the agent:** the status panel streams each step as it finishes:
    * 🛡️ **guard:** in scope or not
    * 🧭 **planner:** the subtasks it chose, e.g. one search, one deadline, one fine
@@ -235,7 +240,7 @@ compute a fine without a turnover. In that last case it explains the rule instea
 
 ```bash
 curl -sN localhost:8000/chat -H 'content-type: application/json' \
-  -d '{"question":"When do the Annex III high-risk obligations apply?","today":"2026-12-08"}'
+  -d '{"question":"When do the Annex III high-risk obligations apply?","today":"2026-12-08","grounded":true}'
 ```
 
 The response is NDJSON: one `step` event per node, then a `final` event (see
@@ -299,7 +304,7 @@ likely to change:
 | `GRADE_MODE` | `reranker` | `llm` to grade passages with the LLM (slower, scored lower in our eval) |
 | `TODAY` | system date | freeze "today" for reproducible deadline answers |
 | `ALLOW_RUNTIME_CONFIG` | `true` | `false` to make prompts and settings read-only in the UI/API |
-| `QUOTE_CLAIMS` | `true` | each claim comes with a verbatim quote checked by code; `false` for the free-text writer (about 40% fewer output tokens, faster) |
+| `QUOTE_CLAIMS` | `true` | default for **Grounded facts**: each claim comes with a verbatim quote checked by code; `false` for the free-text writer (about 40% fewer output tokens, faster). Each question can override it: the Grounded facts toggle in the UI, or `"grounded": true/false` in the API |
 | `FEEDBACK_PATH` | `data/feedback/feedback.jsonl` | where the Test bench saves tester verdicts |
 
 The full list is in `docs/TECHNICAL_SPEC.md` §8.

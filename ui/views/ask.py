@@ -23,12 +23,18 @@ with st.sidebar:
         if st.button(ex[:70] + ("…" if len(ex) > 70 else ""), key=ex):
             st.session_state.question = ex
     st.caption("More examples with expected answers: **Test bench**.")
+    st.subheader("Answer mode")
+    grounded = st.toggle(
+        "Grounded facts", value=True,
+        help="On: every statement comes with a verbatim quote from the law, and code checks "
+             "the quote is really there; statements that fail are removed. Safer, about 5 s "
+             "slower. Off: free-text answer (figures and citations are still checked).")
 
 question = st.text_area("Question", key="question", height=90,
                         placeholder="e.g. Is an AI system for credit scoring high-risk?")
 if st.button("Ask", type="primary", disabled=not question):
     box = st.status("Agent running…", expanded=True)
-    final, error = stream_chat(question, on_step=live_steps(box))
+    final, error = stream_chat(question, on_step=live_steps(box), grounded=grounded)
     if error:
         box.update(label="Failed", state="error")
         st.error(error)

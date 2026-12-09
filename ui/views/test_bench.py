@@ -77,6 +77,7 @@ def run_record(sc: dict, question: str, final: dict | None, error: str | None) -
     edited = question != sc["question"]
     return {"final": final, "error": error, "question": question, "edited": edited,
             "checks": check(sc, final) if final else {"pass": False, "error": f"❌ {error}"},
+            "grounded": (final or {}).get("grounded"),
             "config_revision": (final or {}).get("config_revision"),
             "config_changes": (final or {}).get("config_changes", [])}
 
@@ -95,6 +96,8 @@ st.markdown(
     "page apply here too, so you can test a prompt change against the same scenarios.")
 
 src = st.radio("Scenario set", list(SOURCES), horizontal=True)
+grounded = st.toggle("Grounded facts (quote-backed claims)", value=True,
+                     help="Off runs the free-text writer, to compare the two modes.")
 as_of, scenarios = load(*map(str, SOURCES[src]))
 st.caption(f"{len(scenarios)} scenarios in this set.")
 results: dict = st.session_state.setdefault("bench", {})
@@ -143,7 +146,8 @@ with tab_one:
             + (f"* must not say: {' | '.join(sc['forbidden'])}\n" if sc.get("forbidden") else ""))
     if st.button("▶ Run scenario", type="primary"):
         box = st.status("Agent running…", expanded=True)
-        final, error = stream_chat(question, today=as_of, on_step=live_steps(box))
+        final, error = stream_chat(question, today=as_of, on_step=live_steps(box),
+                                   grounded=grounded)
         if error:
             box.update(label="Failed", state="error")
         else:
@@ -195,7 +199,7 @@ with tab_batch:
         t0 = time.perf_counter()
         for i, sc in enumerate(shown):
             bar.progress(i / len(shown), text=f"{sc['id']}: {sc['question'][:60]}")
-            final, error = stream_chat(sc["question"], today=as_of)
+            final, error = stream_chat(sc["question"], today=as_of, grounded=grounded)
             batch[sc["id"]] = results[sc["id"]] = run_record(sc, sc["question"], final, error)
         bar.progress(1.0, text=f"Done in {time.perf_counter() - t0:.0f} s")
         st.session_state.last_batch = {"set": src, "at": datetime.now().isoformat(timespec="seconds"),

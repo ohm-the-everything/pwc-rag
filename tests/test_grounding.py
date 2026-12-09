@@ -251,3 +251,28 @@ async def test_gap_claims_and_misfiled_flags(monkeypatch):
     v = await main_graph.verifier(st)
     assert v["verdict"]["action"] == "repair" and v["verdict"]["missing_evidence"] == ""
     assert "1: SMEs pay the lower amount." in v["verdict"]["unsupported_claims"]
+
+
+def test_grounded_per_question_overrides_setting():
+    """A question's `grounded` flag wins over the quote_claims setting, both ways."""
+    import asyncio
+    from aiact import runtime_config
+    from aiact.graph.main_graph import graph
+
+    async def run(**extra):
+        return await graph.ainvoke({"question": "Is a CV-screening tool high-risk?",
+                                    "today": "2026-12-08", **extra})
+
+    def mode(state):
+        ev = next(e for e in state["trace"] if e["node"] == "synthesizer")
+        return ev["detail"]["grounded"]
+
+    runtime_config.apply(settings={"quote_claims": True})
+    try:
+        assert mode(asyncio.run(run(grounded=False))) is False
+        assert mode(asyncio.run(run())) is True
+        runtime_config.apply(settings={"quote_claims": False})
+        assert mode(asyncio.run(run(grounded=True))) is True
+        assert mode(asyncio.run(run())) is False
+    finally:
+        runtime_config.reset()

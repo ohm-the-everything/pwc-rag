@@ -8,7 +8,7 @@
 <header class="top"><button id="menu" aria-label="Menu">☰</button>
 <a class="brand" href="index.html">⚖️ EU AI Act <span>assistant</span></a>
 <span class="tag">LangGraph · local LLM · docs</span><span class="spacer"></span>
-<span class="meta">built 2026-12-08 16:42</span></header>
+<span class="meta">built 2026-12-09 10:07</span></header>
 <div class="layout">
 <nav class="side" id="side"><div class="group">Start</div><a href="index.html">Start here</a><div class="group">Use</div><a href="overview.html">Overview & results</a><a href="user-guide.html" class="active">User guide</a><div class="group">Understand</div><a href="technical-spec.html">Technical specification</a><a href="design.html">Design</a><a href="technologies.html">Technologies & trade-offs</a><div class="group">Evidence</div><a href="eval-journal.html">Eval journal</a><a href="loadtest.html">Load test</a><a href="review.html">External review</a></nav>
 <main><article><h1>User guide</h1>
@@ -201,6 +201,13 @@ and four pages.</p>
 <ol>
 <li>
 <p><strong>Ask:</strong> type a question, or click one of the examples in the sidebar, then press <strong>Ask</strong>.</p>
+<ul>
+<li><strong>Grounded facts</strong> (sidebar toggle, on by default): every statement in the answer
+comes with a quote from the law, and code checks that the quote is really there;
+a statement whose quote is not found is repaired once, then removed. Switch it off
+for a faster free-text answer (about 5 s less); figures and citations are still
+checked either way. The Test bench has the same toggle, to compare the two modes.</li>
+</ul>
 </li>
 <li>
 <p><strong>Watch the agent:</strong> the status panel streams each step as it finishes:</p>
@@ -353,7 +360,7 @@ what is our maximum fine at €300m turnover as an SME?&quot;</p>
 compute a fine without a turnover. In that last case it explains the rule instead.</p>
 <h2 id="6-using-the-api-directly">6. Using the API directly <a class="header-anchor" href="#6-using-the-api-directly">#</a></h2>
 <pre><code class="language-bash">curl -sN localhost:8000/chat -H 'content-type: application/json' \
-  -d '{&quot;question&quot;:&quot;When do the Annex III high-risk obligations apply?&quot;,&quot;today&quot;:&quot;2026-12-08&quot;}'
+  -d '{&quot;question&quot;:&quot;When do the Annex III high-risk obligations apply?&quot;,&quot;today&quot;:&quot;2026-12-08&quot;,&quot;grounded&quot;:true}'
 </code></pre>
 <p>The response is NDJSON: one <code>step</code> event per node, then a <code>final</code> event (see
 <code>docs/TECHNICAL_SPEC.md</code> §7). In Python:</p>
@@ -441,7 +448,7 @@ likely to change:</p>
 <tr>
 <td><code>QUOTE_CLAIMS</code></td>
 <td><code>true</code></td>
-<td>each claim comes with a verbatim quote checked by code; <code>false</code> for the free-text writer (about 40% fewer output tokens, faster)</td>
+<td>default for <strong>Grounded facts</strong>: each claim comes with a verbatim quote checked by code; <code>false</code> for the free-text writer (about 40% fewer output tokens, faster). Each question can override it: the Grounded facts toggle in the UI, or <code>&quot;grounded&quot;: true/false</code> in the API</td>
 </tr>
 <tr>
 <td><code>FEEDBACK_PATH</code></td>

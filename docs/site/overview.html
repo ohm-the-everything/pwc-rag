@@ -8,7 +8,7 @@
 <header class="top"><button id="menu" aria-label="Menu">☰</button>
 <a class="brand" href="index.html">⚖️ EU AI Act <span>assistant</span></a>
 <span class="tag">LangGraph · local LLM · docs</span><span class="spacer"></span>
-<span class="meta">built 2026-12-08 16:42</span></header>
+<span class="meta">built 2026-12-09 10:07</span></header>
 <div class="layout">
 <nav class="side" id="side"><div class="group">Start</div><a href="index.html">Start here</a><div class="group">Use</div><a href="overview.html" class="active">Overview & results</a><a href="user-guide.html">User guide</a><div class="group">Understand</div><a href="technical-spec.html">Technical specification</a><a href="design.html">Design</a><a href="technologies.html">Technologies & trade-offs</a><div class="group">Evidence</div><a href="eval-journal.html">Eval journal</a><a href="loadtest.html">Load test</a><a href="review.html">External review</a></nav>
 <main><article><h1>EU AI Act compliance assistant: an agentic RAG prototype</h1>
@@ -392,7 +392,10 @@ their citations are checked at label level. Runs 11–15 are checked at paragrap
 statement with its source and a quote copied from it. Code checks the quote is in
 that source word for word (ignoring case, punctuation and plurals). A claim whose
 quote is not found gets one repair, then is removed. The UI shows every claim next to
-its quote.</li>
+its quote. It is an option per question: the <strong>Grounded facts</strong> toggle on the Ask and
+Test bench pages, <code>&quot;grounded&quot;: true|false</code> in the API, <code>--grounded</code> / <code>--free-text</code> in
+the eval. Off gives a free-text answer, about 5 s faster; the figure and citation
+checks below still apply.</li>
 <li><strong>Figures:</strong> every amount, percentage and date must appear in the evidence, a tool
 result or the question, under the same repair-then-remove rule.</li>
 </ul>

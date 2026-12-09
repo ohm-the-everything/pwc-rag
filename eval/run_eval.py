@@ -64,13 +64,17 @@ def load() -> tuple[str, list[dict]]:
 # --------------------------------------------------------------------------- modes
 
 
+GROUNDED: bool | None = None  # --grounded / --free-text; None = the QUOTE_CLAIMS setting
+
+
 async def run_graph(question: str, today: str) -> tuple[dict, list[dict], str | None]:
     """Stream the graph so the trace of completed nodes survives a crash."""
     state: dict = {}
     trace: list[dict] = []
     try:
         async for ns, mode, chunk in graph.astream(
-                {"question": question, "today": today},
+                {"question": question, "today": today,
+                 **({"grounded": GROUNDED} if GROUNDED is not None else {})},
                 stream_mode=["updates", "values"], subgraphs=True):
             if mode == "values" and not ns:
                 state = chunk
@@ -366,7 +370,14 @@ def main() -> None:
     ap.add_argument("files", nargs="*", help="rescore: result files")
     ap.add_argument("--tag", default="")
     ap.add_argument("--only", nargs="*", help="question ids")
+    g = ap.add_mutually_exclusive_group()
+    g.add_argument("--grounded", dest="grounded", action="store_true", default=None,
+                   help="quote-backed claims on for every question")
+    g.add_argument("--free-text", dest="grounded", action="store_false",
+                   help="quote-backed claims off for every question")
     a = ap.parse_args()
+    global GROUNDED
+    GROUNDED = a.grounded
     if a.mode == "rescore":
         rescore(a.files)
         return

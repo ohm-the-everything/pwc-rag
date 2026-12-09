@@ -131,11 +131,13 @@ def describe(ev: dict) -> str:
 
 
 def stream_chat(question: str, today: str | None = None,
-                on_step: Callable[[dict, str], None] | None = None) -> tuple[dict | None, str | None]:
+                on_step: Callable[[dict, str], None] | None = None,
+                grounded: bool | None = None) -> tuple[dict | None, str | None]:
     """POST /chat and follow the NDJSON stream. Calls on_step(event, prefix) per step.
     Returns (final event, error message)."""
     branches: dict[str, int] = {}
-    body = {"question": question, **({"today": today} if today else {})}
+    body = {"question": question, **({"today": today} if today else {}),
+            **({"grounded": grounded} if grounded is not None else {})}
     try:
         with httpx.stream("POST", f"{API_URL}/chat", json=body,
                           timeout=httpx.Timeout(600.0)) as r:

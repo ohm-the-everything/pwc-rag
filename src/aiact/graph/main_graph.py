@@ -388,7 +388,11 @@ async def synthesizer(state: AgentState) -> dict:
            "results": state.get("results", [])}
     detail = {"evidence_chars": len(evidence), "labels": sorted(labels), "repair": repairing}
 
-    if get_settings().quote_claims:
+    grounded = state.get("grounded")
+    if grounded is None:
+        grounded = get_settings().quote_claims
+    detail["grounded"] = grounded
+    if grounded:
         draft = await get_llm().structured(
             prompts.SYNTHESIZER_CLAIMS.format(today=state["today"]), user, Draft, ctx=ctx,
             fallback=None)

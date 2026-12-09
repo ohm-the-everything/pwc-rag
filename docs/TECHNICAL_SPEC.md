@@ -297,7 +297,9 @@ check waits on this. A failed LLM warm-up shows in `llm_status` but does not fai
 check, because the model may come up later.
 
 ### `POST /chat`
-Request: `{"question": str (3–2000 chars), "today": "YYYY-MM-DD" | null}`. Invalid
+Request: `{"question": str (3–2000 chars), "today": "YYYY-MM-DD" | null, "grounded": bool | null}`.
+`grounded` switches quote-backed claims on or off for this question only; null uses the
+`quote_claims` setting. The final event reports the mode used (`"grounded"`). Invalid
 input gets FastAPI's `422` JSON (the UI shows it).
 
 Response `200`, `application/x-ndjson`, one event per line (values illustrative):

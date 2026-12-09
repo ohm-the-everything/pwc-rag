@@ -135,6 +135,7 @@ class AgentState(TypedDict, total=False):
     answer: str
     citations: list[str]
     claims: list[dict]  # quote-backed claims (quote_claims mode), with their code checks
+    grounded: bool  # per-question override of the quote_claims setting (absent = setting)
     verdict: dict
     trace: Annotated[list[TraceEvent], operator.add]
 

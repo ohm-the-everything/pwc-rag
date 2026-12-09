@@ -8,7 +8,7 @@
 <header class="top"><button id="menu" aria-label="Menu">☰</button>
 <a class="brand" href="index.html">⚖️ EU AI Act <span>assistant</span></a>
 <span class="tag">LangGraph · local LLM · docs</span><span class="spacer"></span>
-<span class="meta">built 2026-12-08 16:42</span></header>
+<span class="meta">built 2026-12-09 10:07</span></header>
 <div class="layout">
 <nav class="side" id="side"><div class="group">Start</div><a href="index.html">Start here</a><div class="group">Use</div><a href="overview.html">Overview & results</a><a href="user-guide.html">User guide</a><div class="group">Understand</div><a href="technical-spec.html" class="active">Technical specification</a><a href="design.html">Design</a><a href="technologies.html">Technologies & trade-offs</a><div class="group">Evidence</div><a href="eval-journal.html">Eval journal</a><a href="loadtest.html">Load test</a><a href="review.html">External review</a></nav>
 <main><article><h1>Technical specification</h1>
@@ -671,7 +671,9 @@ accordingly. Scope limits and legacy rules come in a <code>note</code> field.</p
 check waits on this. A failed LLM warm-up shows in <code>llm_status</code> but does not fail the
 check, because the model may come up later.</p>
 <h3 id="post-chat"><code>POST /chat</code> <a class="header-anchor" href="#post-chat">#</a></h3>
-<p>Request: <code>{&quot;question&quot;: str (3–2000 chars), &quot;today&quot;: &quot;YYYY-MM-DD&quot; | null}</code>. Invalid
+<p>Request: <code>{&quot;question&quot;: str (3–2000 chars), &quot;today&quot;: &quot;YYYY-MM-DD&quot; | null, &quot;grounded&quot;: bool | null}</code>.
+<code>grounded</code> switches quote-backed claims on or off for this question only; null uses the
+<code>quote_claims</code> setting. The final event reports the mode used (<code>&quot;grounded&quot;</code>). Invalid
 input gets FastAPI's <code>422</code> JSON (the UI shows it).</p>
 <p>Response <code>200</code>, <code>application/x-ndjson</code>, one event per line (values illustrative):</p>
 <pre><code class="language-json">{&quot;type&quot;:&quot;step&quot;,&quot;t&quot;:0.41,&quot;branch&quot;:&quot;5c1e09ab&quot;,&quot;node&quot;:&quot;retrieve&quot;,&quot;graph&quot;:&quot;rag&quot;,&quot;ms&quot;:180.2,&quot;llm&quot;:[],&quot;detail&quot;:{&quot;query&quot;:&quot;…&quot;,&quot;hits&quot;:20,&quot;explicit_refs&quot;:[&quot;Article 6&quot;]}}
