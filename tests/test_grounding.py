@@ -1,7 +1,10 @@
+from types import SimpleNamespace
+
 import pytest
 """Grounding checks: invented figures, fine-tier misattribution, the fine-tier overview.
 Cases come from real eval answers (q01 Run 11, q16 agent-v3, agent-final)."""
 
+from aiact.config import Settings
 from aiact.graph import main_graph
 from aiact.graph.state import Subtask, Verdict
 from aiact.grounding import (
@@ -14,6 +17,7 @@ from aiact.grounding import (
     ungrounded_figures,
 )
 from aiact.tools.fines import fine_tiers
+from aiact.llm import OllamaLLM
 
 EVIDENCE = ("[AI Act Article 99] ... administrative fines of up to EUR 35 000 000 or, if the "
             "offender is an undertaking, up to 7 % of its total worldwide annual turnover ... "
@@ -230,6 +234,7 @@ async def test_claims_fall_back_to_text_and_can_be_switched_off(monkeypatch, cla
     out = await main_graph.synthesizer(_state())
     detail = out["trace"][-1]["detail"]
     assert detail["claims_fallback"] and detail["mode"] == "text"
+    assert "claims_fallback_reason" not in detail
     assert out["answer"].startswith("free-text") and out["claims"] == []
 
     # quote_claims off: the free-text writer, no structured call at all
@@ -241,6 +246,35 @@ async def test_claims_fall_back_to_text_and_can_be_switched_off(monkeypatch, cla
         assert out["trace"][-1]["detail"]["mode"] == "text" and out["claims"] == []
     finally:
         runtime_config.reset()
+
+
+async def test_claims_writer_cap_and_truncation_trace(monkeypatch, caplog):
+    class FakeChat:
+        def __init__(self, *, num_predict, format=None, **kwargs):
+            self.cap = num_predict
+            self.schema = format["title"] if format else None
+
+        async def ainvoke(self, messages):
+            if self.schema == "Draft":
+                assert self.cap == 2300
+                return SimpleNamespace(content='{"claims":[', response_metadata={"done_reason": "length"})
+            if self.schema == "Verdict":
+                assert self.cap == 1024
+                return SimpleNamespace(content='{"grounded":true}')
+            return SimpleNamespace(content="free-text answer [AI Act Article 99]")
+
+    monkeypatch.setattr("langchain_ollama.ChatOllama", FakeChat)
+    monkeypatch.setenv("MAX_TOKENS_CLAIMS", "2300")
+    llm = OllamaLLM(Settings(_env_file=None))
+    monkeypatch.setattr(main_graph, "get_llm", lambda: llm)
+
+    out = await main_graph.synthesizer({**_state(), "grounded": True})
+    detail = out["trace"][-1]["detail"]
+    assert detail["claims_fallback"] and detail["mode"] == "text"
+    assert detail["claims_fallback_reason"] == "truncated"
+    assert "Claims writer output was truncated" in caplog.text
+    assert out["answer"].startswith("free-text")
+    assert (await llm.structured("system", "question", Verdict)).grounded
 
 
 async def test_gap_claims_and_misfiled_flags(monkeypatch, claims_on):
@@ -329,6 +363,21 @@ def test_quote_from_an_exception_list_must_be_called_an_exception():
     assert as_rule["exception_lead"] and not as_exception["exception_lead"]
     # an item of the main list is not an exception
     assert exception_context("(g) the use of biometric categorisation systems", ART_5_1_H) is None
+
+
+@pytest.mark.parametrize(("claim", "flagged"), [
+    ("Localising suspects is prohibited unless authorized under law-enforcement conditions.", True),
+    ("Localising suspects is banned except with prior authorization.", True),
+    ("Localising suspects is not allowed unless authorized.", True),
+    ("Localising suspects is forbidden and may proceed only if authorized.", True),
+    ("Localising suspects is an exception to the general prohibition.", False),
+    ("Localising suspects is permitted only if authorized.", False),
+    ("Localising suspects is allowed under specific law-enforcement conditions.", False),
+    ("Localising suspects is not prohibited when the conditions are met.", False),
+])
+def test_exception_claim_polarity(claim, flagged):
+    quote = "(iii) the localisation or identification of a person suspected of having committed"
+    assert bool(claim_context_problems(quote, claim, ART_5_1_H)["exception_lead"]) is flagged
 
 
 def test_condition_checks_do_not_flag_word_forms_or_carve_outs():

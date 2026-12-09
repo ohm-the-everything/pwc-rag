@@ -341,6 +341,9 @@ _EXCEPTION_LEAD = re.compile(r"\bunless\b|\bexcept\b|\bexceptions?\b|shall not a
 _APPLIES = re.compile(r"shall apply|appl(?:y|ies) from", re.I)
 _SAYS_EXCEPTION = re.compile(r"except|exception|unless|permitted|allowed|exempt|derogat|"
                              r"does not apply|not prohibited|carve-out|carve out", re.I)
+_PROHIBITION = re.compile(
+    r"\b(?P<negated>(?:not|never)\s+)?(?:prohibited|banned|forbidden)\b|"
+    r"\b(?:not|never)\s+(?:allowed|permitted)\b", re.I)
 
 
 def _locate(quote: str, source_text: str) -> int | None:
@@ -376,5 +379,7 @@ def exception_context(quote: str, source_text: str, reach: int = 1500) -> str | 
 def claim_context_problems(quote: str, claim: str, source_text: str) -> dict:
     """Both checks for one claim: conditions it drops, and an exception it states as a rule."""
     lead = exception_context(quote, source_text)
+    claim = claim or ""
+    states_prohibition = lead and any(not m["negated"] for m in _PROHIBITION.finditer(claim))
     return {"dropped_conditions": dropped_conditions(quote, claim),
-            "exception_lead": lead if lead and not _SAYS_EXCEPTION.search(claim or "") else None}
+            "exception_lead": lead if lead and (states_prohibition or not _SAYS_EXCEPTION.search(claim)) else None}

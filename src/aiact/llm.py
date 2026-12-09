@@ -59,6 +59,11 @@ def _record(stats: CallStats) -> None:
         calls.append(stats)
 
 
+def had_truncated_call(schema: type[BaseModel]) -> bool:
+    return any(call.schema == schema.__name__ and call.stop_reason == "length"
+               for call in _calls.get() or ())
+
+
 _RAISE = object()
 
 
@@ -100,8 +105,9 @@ class OllamaLLM(LLM):
                       temperature=s.llm_temperature, num_ctx=s.llm_num_ctx, reasoning=False,
                       keep_alive="30m", client_kwargs={"timeout": s.llm_timeout_s})
         self._chat = ChatOllama(**common, num_predict=s.max_tokens_text)
-        self._factory = lambda fmt: ChatOllama(**common, format=fmt,
-                                               num_predict=s.max_tokens_structured)
+        self._factory = lambda fmt, cap: ChatOllama(**common, format=fmt, num_predict=cap)
+        self._max_tokens_structured = s.max_tokens_structured
+        self._max_tokens_claims = s.max_tokens_claims
         self._schema_models: dict[type, object] = {}
 
     @staticmethod
@@ -122,9 +128,12 @@ class OllamaLLM(LLM):
         return st
 
     async def _structured(self, system, user, schema, ctx):
+        from aiact.graph.state import Draft
+
         model = self._schema_models.get(schema)
         if model is None:
-            model = self._schema_models[schema] = self._factory(schema.model_json_schema())
+            cap = self._max_tokens_claims if schema is Draft else self._max_tokens_structured
+            model = self._schema_models[schema] = self._factory(schema.model_json_schema(), cap)
         wall, t0 = time.time(), time.perf_counter()
         msg = await model.ainvoke([SystemMessage(system), HumanMessage(user)])
         _record(self._stats("structured", schema.__name__, msg, time.perf_counter() - t0, wall))
@@ -186,7 +195,8 @@ def get_llm() -> LLM:
     so there is one per distinct combination (runtime configuration can change them)."""
     s = get_settings()
     key = (s.llm_backend, s.ollama_base_url, s.ollama_model, s.llm_temperature,
-           s.llm_num_ctx, s.llm_timeout_s, s.max_tokens_text, s.max_tokens_structured)
+           s.llm_num_ctx, s.llm_timeout_s, s.max_tokens_text, s.max_tokens_structured,
+           s.max_tokens_claims)
     if key not in _LLMS:
         _LLMS[key] = DummyLLM() if s.llm_backend == "dummy" else OllamaLLM(s)
     return _LLMS[key]

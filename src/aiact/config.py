@@ -20,6 +20,7 @@ class Settings(BaseSettings):
     llm_num_ctx: int = 8192
     llm_timeout_s: float = 300.0
     max_tokens_structured: int = 1024
+    max_tokens_claims: int = 2048
     max_tokens_text: int = 700
 
     # Vector store: a server URL, or a local on-disk path (embedded mode)

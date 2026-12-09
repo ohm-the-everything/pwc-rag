@@ -12,6 +12,7 @@
 from __future__ import annotations
 
 import json
+import logging
 import re
 from datetime import date
 
@@ -44,7 +45,7 @@ from aiact.grounding import (
     tier_misattributions,
     ungrounded_figures,
 )
-from aiact.llm import CITATION_RE, get_llm
+from aiact.llm import CITATION_RE, get_llm, had_truncated_call
 from aiact.retrieval.store import get_store
 from aiact.tools.deadlines import SCHEDULE, deadline_calculator
 from aiact.tools.fines import fine_calculator, fine_tiers
@@ -425,6 +426,9 @@ async def synthesizer(state: AgentState) -> dict:
             return {"answer": answer, "citations": extract_citations(answer), "claims": claims,
                     "_detail": detail}
         detail["claims_fallback"] = True  # malformed twice or empty: free text instead
+        if had_truncated_call(Draft):
+            detail["claims_fallback_reason"] = "truncated"
+            logging.getLogger(__name__).warning("Claims writer output was truncated; falling back to free text")
 
     answer = await get_llm().text(prompts.SYNTHESIZER.format(today=state["today"]), user,
                                   ctx=ctx)
