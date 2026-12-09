@@ -704,6 +704,97 @@ Test bench toggle, API `grounded`). Whether it should remain the default is open
 this build it is less accurate. These results do not yet cover the mini's MLX build,
 where Run 15 (one run) scored 15/16 grounded.
 
+## Free text becomes the default; condition checks for grounded facts (10:35–11:25)
+
+**Decision (user, 10:35).** Free text is the default (`QUOTE_CLAIMS=false`); grounded facts
+stays a per-question option, and gets a fix for the two systematic failures above.
+
+**What was built.** Two code checks in `aiact.grounding`, run on every claim whose quote
+was found:
+* **Dropped condition** (`dropped_conditions`): if the quote carries a condition ("that
+  are …", "except …", "unless …", "only where …"), at least a third of that condition's
+  content words must be in the claim (q13).
+* **Exception context** (`exception_context`): find the quote in the *whole* article
+  (`Store.article_text`, chunks joined in order, because Art. 5(1)(h)'s lead-in is in the
+  chunk before item (iii)); if the list's lead-in says "unless/except/shall not apply", the
+  claim must call it an exception (q02).
+* A flag triggers one repair; at give-up a too-broad claim is kept with the law's words
+  next to it, an exception stated as a rule is removed. The writer and verifier prompts
+  ask for the same.
+* **False-alarm test before use** (as for the figure check): run over all 837 saved
+  claims. First version: word forms ("verified"/"verify"), "exceptionally", and the Art.
+  113 date list ("with the exception of Article 6(5), shall apply from:") gave false
+  alarms; fixed (5-letter word prefixes, whole-word "exception", carve-outs followed by
+  "shall apply" ignored). After that the exception check flagged only the 12 real q02
+  misreadings. One mistake of mine: `get_store` was not imported, and a broad `except`
+  hid it; the check then silently used the chunk. Found by testing the real index, fixed,
+  and the fallback now logs.
+
+**Pod trouble (10:40–10:47).** No secure RTX 4090 was free; a community 4090 came up but
+Ollama ran the model on CPU (`size_vram: 0`), and the first eval crawled. Stopped,
+terminated, redeployed on a secure 4090. `scripts/runpod.sh ready` now refuses a pod
+whose model is not in GPU memory (the `runpod-eval` skill records all such pitfalls).
+
+**Results: 10 grounded + 5 free-text runs with the fix** (same pod build, digest
+56671c2ab938; RunPod spend for the whole day USD 0.67):
+
+| metric | before-fix grounded (n=10) | fixed grounded (n=10) | free-text (new verifier) (n=5) | free-text (before) (n=5) |
+|---|---|---|---|---|
+| fully correct (of 16) | 13.5 ± 0.7 [13.0–15.0] | 15.4 ± 0.7 [14.0–16.0] | 15.6 ± 0.5 [15.0–16.0] | 15.4 ± 0.5 [15.0–16.0] |
+| facts coverage | 0.917 ± 0.027 [0.896–0.969] | 0.982 ± 0.020 [0.948–1.000] | 0.983 ± 0.027 [0.938–1.000] | 0.983 ± 0.016 [0.969–1.000] |
+| contradictions | 0.000 ± 0.000 [0.000–0.000] | 0.000 ± 0.000 [0.000–0.000] | 0.000 ± 0.000 [0.000–0.000] | 0.000 ± 0.000 [0.000–0.000] |
+| invalid citations | 0.000 ± 0.000 [0.000–0.000] | 0.000 ± 0.000 [0.000–0.000] | 0.062 ± 0.044 [0.000–0.125] | 0.025 ± 0.034 [0.000–0.062] |
+| answers with unsourced figures | 0.000 ± 0.000 [0.000–0.000] | 0.000 ± 0.000 [0.000–0.000] | 0.000 ± 0.000 [0.000–0.000] | 0.000 ± 0.000 [0.000–0.000] |
+| verifier give-ups | 0.050 ± 0.049 [0.000–0.125] | 0.075 ± 0.040 [0.000–0.125] | 0.075 ± 0.052 [0.000–0.125] | 0.037 ± 0.034 [0.000–0.062] |
+| answers with removed claims | 0.20 ± 0.42 [0.00–1.00] | 1.00 ± 0.67 [0.00–2.00] | 0.00 ± 0.00 [0.00–0.00] | 0.00 ± 0.00 [0.00–0.00] |
+| p50 latency s (8 at once) | 25.6 ± 1.6 [24.0–29.3] | 29.4 ± 7.5 [22.4–48.6] | 20.1 ± 1.2 [19.0–21.7] | 17.3 ± 0.7 [16.4–18.2] |
+| output tokens / question | 666 ± 41 [613–726] | 853 ± 95 [697–991] | 417 ± 34 [381–463] | 422 ± 11 [413–440] |
+| LLM calls / question | 3.96 ± 0.11 [3.83–4.11] | 4.20 ± 0.17 [3.94–4.44] | 4.12 ± 0.13 [3.94–4.28] | 4.16 ± 0.11 [4.06–4.33] |
+
+Fully correct, per question (runs passed / runs):
+
+| question | before-fix grounded | fixed grounded | free-text (new verifier) | free-text (before) |
+|---|---|---|---|---|
+| q01 | 9/10 ⚠ | 9/10 ⚠ | 4/5 ⚠ | 4/5 ⚠ |
+| q02 | 2/10 ⚠ | 10/10 | 5/5 | 5/5 |
+| q03 | 10/10 | 10/10 | 4/5 ⚠ | 5/5 |
+| q04 | 10/10 | 10/10 | 5/5 | 5/5 |
+| q05 | 4/10 ⚠ | 5/10 ⚠ | 5/5 | 3/5 ⚠ |
+| q06 | 10/10 | 10/10 | 5/5 | 5/5 |
+| q07 | 10/10 | 10/10 | 5/5 | 5/5 |
+| q08 | 10/10 | 10/10 | 5/5 | 5/5 |
+| q09 | 10/10 | 10/10 | 5/5 | 5/5 |
+| q10 | 10/10 | 10/10 | 5/5 | 5/5 |
+| q11 | 10/10 | 10/10 | 5/5 | 5/5 |
+| q12 | 10/10 | 10/10 | 5/5 | 5/5 |
+| q13 | 0/10 ⚠ | 10/10 | 5/5 | 5/5 |
+| q14 | 10/10 | 10/10 | 5/5 | 5/5 |
+| q15 | 10/10 | 10/10 | 5/5 | 5/5 |
+| q16 | 10/10 | 10/10 | 5/5 | 5/5 |
+| q17 | 10/10 | 10/10 | 5/5 | 5/5 |
+| q18 | 10/10 | 10/10 | 5/5 | 5/5 |
+
+
+**What this shows, read answer by answer, not just by the rubric:**
+* **Rubric:** grounded 13.5 → **15.4 ± 0.7**, level with free text (15.6 ± 0.5).
+* **q13 10/10, but not by the new check.** In all 10 runs the claims output hit the
+  1,024-token cap for structured output (`stop_reason: length`) and the writer fell back
+  to free text, which answers q13 correctly. Asking claims to keep their conditions makes
+  them longer, and Art. 27's quotes are long. The fallback did its job; the check itself
+  was not tested on q13 in these runs.
+* **q02 10/10 by the rubric, about 3/10 fully right by reading.** Social scoring is now
+  listed, but 7 of 10 answers still list "localising suspects" as a prohibition, phrased
+  "… unless authorized under specific law-enforcement conditions". The word "unless" in
+  the claim satisfies the check, although the claim still frames an exception as a ban.
+* **Cost of grounded mode:** 853 output tokens per answer (free text 417), p50 29 s
+  against 20 s; about one answer per run has a removed claim.
+* **Free text with the stricter verifier prompt:** unchanged within noise (15.6 vs 15.4).
+
+**Next for grounded mode:** raise the structured-output cap for the claims writer (1,024 →
+2,048 tokens) so q13 actually exercises the condition check; count a claim as calling
+something an exception only if it does not also call it prohibited. Then 10 more pod runs
+(about USD 0.30).
+
 ## Summary
 
 | | Run 1 | Run 5 (as reported at 10:45) | Run 5 (rubric v2) | Run 9 | Run 10 | Run 11 (rubric v2) |
