@@ -16,7 +16,8 @@ Digital Omnibus). Split the question into 1-4 independent subtasks. Kinds:
   recruitment high-risk"). Do not add years or "Digital Omnibus" to the query unless the
   question is about the amendment itself: amendments are linked automatically.
 - "fine": compute a maximum fine. Give violation_type (prohibited_practice: breach of
-  Article 5 | operator_obligation: breach of provider/deployer/importer/distributor duties
+  Article 5, including operating a prohibited system such as prohibited social scoring |
+  operator_obligation: breach of provider/deployer/importer/distributor duties
   or Article 50 | incorrect_information | gpai_provider: Commission fine on a GPAI model
   provider), annual_turnover_eur (a number, e.g. 2000000000 for EUR 2bn) and company_size
   (large | sme | smc). Only if the question gives a turnover.

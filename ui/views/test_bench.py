@@ -135,9 +135,11 @@ with tab_one:
         st.info(sc.get("look_for") or "Compare with the expected facts and provisions.")
     with c2:
         st.markdown("**Expected (automatic checks)**")
+        fact_rule = (f"at least {sc['min_fact_groups']} distinct groups" if "min_fact_groups" in sc
+                     else "any of each group")
         st.markdown(
             f"* in scope: `{sc['in_scope']}`\n"
-            + (f"* facts (any of each group): {' · '.join('/'.join(g) for g in sc['facts'])}\n" if sc["facts"] else "")
+            + (f"* facts ({fact_rule}): {' · '.join('/'.join(g) for g in sc['facts'])}\n" if sc["facts"] else "")
             + (f"* provisions: {', '.join(sc['expected_refs'])}\n" if sc["expected_refs"] else "")
             + "".join(f"* tool: `{t['tool']}` "
                       + ", ".join(f"{k}={v}" for k, v in t.items() if k != "tool") + "\n"

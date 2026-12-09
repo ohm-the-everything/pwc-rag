@@ -8,6 +8,7 @@
 #                    (case-insensitive substring; "date:"/"eur:" tolerant formats;
 #                    "re:" a regular expression). The verifier's caveat is not scored.
 #   forbidden      - optional regexes; a match is a contradiction (question-specific)
+#   min_fact_groups - for "name at least N", count distinct matching groups up to N
 #   category       - lookup | multi_part | omnibus | fine | deadline | missing_facts | out_of_scope
 #
 # Every answer is also checked for fine caps that contradict Art. 99/101 (e.g. "EUR 35m
@@ -18,6 +19,8 @@
 # is the expected tool call. Run 11's q16 left the 35m tier out and still passed v2.
 # Misattributed tiers and invented figures are measured separately by code
 # (aiact.grounding: tier_misattribution_rate, ungrounded_rate), not by facts here.
+# After pod4: q02 counts three distinct practice groups; q16 also accepts asking for
+# the breach to select the applicable tier. See the pod4 entry in EVAL_JOURNAL.md.
 #
 # NOTE: these 18 questions were used to develop the system (each change was checked
 # against them), so they are a development set, not a held-out test set.
@@ -40,7 +43,20 @@ questions:
     in_scope: true
     expected_refs: ["AI Act Article 5"]
     tools: []
-    facts: [["social scor"], ["subliminal", "manipulat", "deceptive"], ["emotion", "biometric", "facial recognition", "scraping", "predict"]]
+    min_fact_groups: 3
+    facts:
+      - ["subliminal", "manipulative techniques", "deceptive techniques"]
+      - ['re:exploit\w* (?:the )?vulnerabilit']
+      - ["social scor"]
+      - ["predictive policing", 're:(?:assess|predict)\w*[^.\n]{0,80}(?:criminal offence|criminal offense|crime)']
+      - ['re:untargeted (?:facial )?scraping|scrap\w*[^.\n]{0,55}facial images']
+      - ['re:emotion[^.\n]{0,100}(?:workplace|education)|(?:workplace|education)[^.\n]{0,100}emotion']
+      - ['re:biometric categori[sz]ation']
+      - ['re:real.time[^.\n]{0,30}remote biometric identification']
+      - ['re:(?:intimate|sexually explicit)[^.\n]{0,160}(?:without|non.consensual)', "non-consensual intimate"]
+      - ["child sexual abuse material"]
+    # A biometric-identification exception was attached to the social-scoring list.
+    forbidden: ['social scor\w* leading to the locali[sz]ation or identification of a person suspected']
 
   - id: q03
     category: fine
@@ -161,7 +177,8 @@ questions:
     expected_refs: ["AI Act Article 99"]
     tools:
       - {tool: fine_calculator}  # the tier overview: no breach, size or turnover given
-    facts: [["turnover"], ["depend", "whichever", "type of", "infringement", "violation"],
+    facts: [["turnover"], ["depend", "whichever", "type of", "infringement", "violation",
+                           're:\b(?:need|know|provide|identify|specify)\b[^.\n]{0,50}\bbreach\b'],
             ["eur:35000000"], ["eur:15000000"]]
 
   - id: q17

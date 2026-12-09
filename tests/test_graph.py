@@ -116,6 +116,25 @@ async def test_retrieval_keeps_user_question_after_query_rewrite(monkeypatch):
     assert searched == [question, planned, question, out["query"]]
 
 
+@pytest.mark.parametrize(("question", "planned", "expected"), [
+    ("Maximum fine for a prohibited system at €40m turnover?", "Article 99 fines SME turnover",
+     "Article 99 fines SME turnover"),
+    ("Does the Digital Omnibus extend this reduction?", "Article 99(2) SME definition",
+     "Article 99(2) SME definition Digital Omnibus amendment"),
+])
+async def test_rerank_preserves_subtask_focus_and_named_amendment(monkeypatch, question, planned, expected):
+    seen = []
+
+    class RecordingStore(FakeStore):
+        def rerank(self, query, passages, k=None):
+            seen.append(query)
+            return super().rerank(query, passages, k)
+
+    monkeypatch.setattr(rag_subgraph, "get_store", RecordingStore)
+    await rag_subgraph.rag_graph.ainvoke({"question": question, "query": planned})
+    assert seen == [expected]
+
+
 def test_citation_parsing_and_validation():
     ans = "x [deadline_calculator, AI Act Article 99] y [AI Act Article 26(2)] [Omnibus Art. 1(40) → Article 113]"
     cits = main_graph.extract_citations(ans)
@@ -146,6 +165,12 @@ def test_fine_cap_pair_must_match_the_evidence():
     assert main_graph.cap_pairs(wrong) - known == {(35_000_000, 3.0)}
     right = "up to €35 million or 7% of worldwide turnover"
     assert main_graph.cap_pairs(right) <= known
+
+
+def test_separate_lists_of_caps_and_rates_do_not_create_a_cap_pair():
+    text = "the fixed amounts (EUR 15M/EUR 7.5M) and the percentage of turnover (3%/1%)"
+    assert not main_graph.cap_pairs(text)
+    assert main_graph.cap_pairs("EUR 7.5M or 3%") == {(7_500_000, 3.0)}
 
 
 def test_citation_paragraph_must_exist_in_the_evidence():

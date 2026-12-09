@@ -20,6 +20,7 @@ evaluable in isolation and reusable from any parent graph."""
 from __future__ import annotations
 
 import asyncio
+import re
 from typing import NotRequired, TypedDict
 
 from langgraph.graph import END, START, StateGraph
@@ -33,6 +34,7 @@ from aiact.retrieval.query import extract_references, retrieve_candidates
 from aiact.retrieval.store import Passage, get_store
 
 PASSAGE_CHARS = 700  # what the grader sees per passage
+_OMNIBUS = re.compile(r"\b(?:Omnibus|2026/1744)\b", re.I)
 
 
 class RagInput(TypedDict):
@@ -65,16 +67,37 @@ async def retrieve(state: RagState) -> dict:
     return update
 
 
+def _with_list_continuations(ranked: list[Passage], k: int, floor: float) -> list[Passage]:
+    """Keep an open list and its next chunk together within the passage budget."""
+    by_id = {p.id: p for p in ranked}
+    selected = {}
+    for p in ranked:
+        selected.setdefault(p.id, p)
+        prefix, _, part = p.id.rpartition(":")
+        if p.text.rstrip().endswith(":") and part.isdecimal():
+            following = by_id.get(f"{prefix}:{int(part) + 1}")
+            if following and following.rerank_score is not None and following.rerank_score >= floor:
+                selected.pop(following.id, None)
+                selected[following.id] = following
+        if len(selected) >= k:
+            break
+    return list(selected.values())[:k]
+
+
 @traced("rerank", "rag")
 async def rerank(state: RagState) -> dict:
     s, store = get_settings(), get_store()
     passages = [Passage(**p) for p in state["passages"]]
     if s.use_reranker:
-        # Keep the focused query first and include the user's wording to counter drift.
+        # The floor is calibrated on a single legal search. A whole case description
+        # dilutes its scores, even when the requested paragraph is among the candidates.
         query = state["query"]
         question = state.get("question") or state.get("original_query") or query
-        rerank_query = "\n".join(dict.fromkeys((query, question)))
-        top = await asyncio.to_thread(store.rerank, rerank_query, passages, s.rerank_k)
+        if _OMNIBUS.search(question) and not _OMNIBUS.search(query):
+            query += " Digital Omnibus amendment"
+        ranked = await asyncio.to_thread(store.rerank, query, passages, len(passages))
+        floor = s.rerank_floor if s.grade_mode == "reranker" else float("-inf")
+        top = _with_list_continuations(ranked, s.rerank_k, floor)
     else:
         top = passages[: s.rerank_k]
     return {"passages": [p.to_dict() for p in top],

@@ -3,6 +3,7 @@ from types import SimpleNamespace
 import pytest
 
 from aiact.config import get_settings
+from aiact.graph.rag_subgraph import _with_list_continuations
 from aiact.grounding import quote_found
 from aiact.ingest.parse import load_corpus
 from aiact.retrieval.query import Reference, extract_references, reciprocal_rank_fusion
@@ -69,3 +70,16 @@ def test_breadcrumbs_and_nested_lead_ins_preserve_verbatim_evidence():
     assert quote_found("the localisation or identification of a person suspected", passage.text)
     assert not quote_found("The following AI practices shall be prohibited", passage.text)
     assert not quote_found("unless and in so far as such use is strictly necessary", passage.text)
+
+
+def test_rerank_keeps_an_open_list_with_its_own_continuation():
+    chunks = [c for c in load_corpus(get_settings().raw_dir)
+              if c.source == "ai_act" and c.ref == "Article 5"]
+    passages = [Passage.from_point(SimpleNamespace(payload=chunks[i].to_payload()))
+                for i in (0, 3, 1)]
+    for passage, score in zip(passages, [7.2, 7.1, 6.5], strict=True):
+        passage.rerank_score = score
+    top = _with_list_continuations(passages, k=2, floor=1.0)
+    assert [p.id for p in top] == [chunks[0].id, chunks[1].id]
+    assert "untargeted scraping" in top[1].text
+    assert _with_list_continuations(passages, k=2, floor=7.0) == passages[:2]

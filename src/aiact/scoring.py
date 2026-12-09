@@ -39,11 +39,19 @@ def fact_ok(fact: str, answer: str) -> bool:
     return fact.lower() in answer.lower()
 
 
-def facts_score(groups: list[list[str]], answer: str) -> tuple[float, list[str]]:
+def facts_score(groups: list[list[str]], answer: str,
+                minimum: int | None = None) -> tuple[float, list[str]]:
     if not groups:
         return 1.0, []
     missed = [" | ".join(g) for g in groups if not any(fact_ok(f, answer) for f in g)]
-    return 1 - len(missed) / len(groups), missed
+    if minimum is None:
+        return 1 - len(missed) / len(groups), missed
+    if not 1 <= minimum <= len(groups):
+        raise ValueError("the required number of facts must be between one and the number of groups")
+    matched = len(groups) - len(missed)
+    if matched >= minimum:
+        return 1.0, []
+    return matched / minimum, [f"{minimum - matched} more distinct example(s) needed"]
 
 
 def contradictions(q: dict, answer: str) -> list[str]:
@@ -120,7 +128,7 @@ def score_row(q: dict, answer: str, citations: list[str], trace: list[dict],
               as_of: str = "") -> dict:
     """Metrics that can be recomputed from a saved row (used by run and rescore)."""
     body = answer_body(answer)
-    fscore, missed = facts_score(q["facts"], body)
+    fscore, missed = facts_score(q["facts"], body, q.get("min_fact_groups"))
     contra = contradictions(q, body) if q["in_scope"] else []
     path = verifier_path(trace)
     invalid = ([c for c in citations if not citation_valid(c, labels)]

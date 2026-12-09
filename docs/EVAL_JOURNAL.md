@@ -980,3 +980,170 @@ Rubric v3 (q16 must state the €35m tier) and the grounding metrics:
   with an explicit note rather than silently, but the note can mislead.
 * **Long enumerations:** Art. 5 spans several chunks, so lists can come back
   incomplete. Next: neighbour-chunk expansion.
+
+## Pod4 regression diagnosis (9 December 2026, 11:58–12:24)
+
+Pod4 ran `b335501` on a secure RunPod RTX 4090 at USD 0.89/h, approximately USD 0.39
+for the pod. Ollama served `qwen3.5:9b`, GGUF Q4_K_M, digest `56671c2ab938`.
+All four groups used concurrency 8 and question-set hash `9be848555f40`. The table
+uses the scores recorded at run time, with mean ± sample standard deviation and range
+across runs. Each run had 16 in-scope questions and two refusal questions.
+
+| metric | grounded-pod4 (n=10) | grounded-pod3 (n=10) | free-text-pod4 (n=5) | free-text-pod2 (n=5) |
+|---|---|---|---|---|
+| fully correct (in scope) | 13.9 ± 0.6 [13.0–15.0] | 15.0 ± 0.7 [14.0–16.0] | 14.2 ± 0.4 [14.0–15.0] | 15.6 ± 0.5 [15.0–16.0] |
+| facts coverage | 0.952 ± 0.027 [0.885–0.979] | 0.970 ± 0.019 [0.938–1.000] | 0.929 ± 0.028 [0.917–0.979] | 0.983 ± 0.027 [0.938–1.000] |
+| contradictions | 0.006 ± 0.020 [0.000–0.062] | 0.006 ± 0.020 [0.000–0.062] | 0.000 ± 0.000 [0.000–0.000] | 0.000 ± 0.000 [0.000–0.000] |
+| invalid citations | 0.000 ± 0.000 [0.000–0.000] | 0.000 ± 0.000 [0.000–0.000] | 0.062 ± 0.044 [0.000–0.125] | 0.062 ± 0.044 [0.000–0.125] |
+| answers with unsourced figures | 0.000 ± 0.000 [0.000–0.000] | 0.000 ± 0.000 [0.000–0.000] | 0.013 ± 0.028 [0.000–0.062] | 0.000 ± 0.000 [0.000–0.000] |
+| verifier give-ups | 0.075 ± 0.040 [0.000–0.125] | 0.119 ± 0.046 [0.062–0.188] | 0.100 ± 0.034 [0.062–0.125] | 0.075 ± 0.052 [0.000–0.125] |
+| answers with removed claims | 1.00 ± 0.82 [0.00–2.00] | 1.10 ± 0.74 [0.00–2.00] | 0.00 ± 0.00 [0.00–0.00] | 0.00 ± 0.00 [0.00–0.00] |
+| p50 latency (s) | 35.5 ± 4.3 [29.0–43.5] | 20.1 ± 2.8 [18.1–27.6] | 22.9 ± 2.4 [20.6–26.2] | 20.1 ± 1.2 [19.0–21.7] |
+| output tokens / question | 862 ± 88 [741–1016] | 781 ± 62 [728–929] | 493 ± 42 [441–532] | 417 ± 34 [381–463] |
+| LLM calls / question | 4.26 ± 0.14 [4.11–4.50] | 4.10 ± 0.09 [4.00–4.28] | 4.47 ± 0.14 [4.33–4.67] | 4.12 ± 0.13 [3.94–4.28] |
+
+Per question (passed / scored runs, correct refusal for out-of-scope questions):
+
+| question | grounded-pod4 | grounded-pod3 | free-text-pod4 | free-text-pod2 |
+|---|---|---|---|---|
+| q01 | 8/10 ⚠ | 9/10 ⚠ | 5/5 | 4/5 ⚠ |
+| q02 | 0/10 ⚠ | 10/10 | 0/5 ⚠ | 5/5 |
+| q03 | 8/10 ⚠ | 10/10 | 1/5 ⚠ | 4/5 ⚠ |
+| q04 | 10/10 | 9/10 ⚠ | 5/5 | 5/5 |
+| q05 | 6/10 ⚠ | 2/10 ⚠ | 5/5 | 5/5 |
+| q06 | 10/10 | 10/10 | 5/5 | 5/5 |
+| q07 | 10/10 | 10/10 | 5/5 | 5/5 |
+| q08 | 10/10 | 10/10 | 5/5 | 5/5 |
+| q09 | 10/10 | 10/10 | 5/5 | 5/5 |
+| q10 | 10/10 | 10/10 | 5/5 | 5/5 |
+| q11 | 10/10 | 10/10 | 5/5 | 5/5 |
+| q12 | 10/10 | 10/10 | 5/5 | 5/5 |
+| q13 | 10/10 | 10/10 | 5/5 | 5/5 |
+| q14 | 10/10 | 10/10 | 5/5 | 5/5 |
+| q15 | 10/10 | 10/10 | 5/5 | 5/5 |
+| q16 | 7/10 ⚠ | 10/10 | 5/5 | 5/5 |
+| q17 | 10/10 | 10/10 | 5/5 | 5/5 |
+| q18 | 10/10 | 10/10 | 5/5 | 5/5 |
+
+### Scoring and evidence
+
+Before editing, we rescored temporary copies of all 15 pod3/pod2 comparison runs
+with the pod4 scorer, then all 15 pod4 files with the `64440f9` scoring module and
+its matching dependencies. **Zero of 540 pass/fail decisions changed.** All 60
+out-of-scope rows were correct refusals. The scorer refactor's refusal handling
+does not explain any of the three drops. The deterministic development rubric and
+the graph verifier are distinct: a verifier acceptance can still contain a wrong answer.
+
+Retrieval-only evaluation used a detached `64440f9` worktree with its own copy of
+the old index (`684104b0f0e8`) and HEAD (`f6dd9f5`) with a separately rebuilt index
+(`a49e1a1ed8b9`), from the same raw corpus and cached models. On the raw questions,
+top-five reranked article recall was 1 at both revisions for q02, q03 and q16.
+Replaying the actual planner and rewrite strings through retrieval, reranking, linking
+and grading exposed differences within those articles.
+
+- **q02 — retrieval order plus a longstanding rubric defect.** Every run searched
+  “Article 5 prohibited practices list”. The old top four were Art. 5 parts 3, 0,
+  9 and Omnibus Recital 10. Pod4 showed Art. 5 parts 0, 3, 6 and 8. Part 0 ends
+  with “the social score leading to either or both of the following”. Part 1 supplies
+  those outcomes. Part 3 opens with an exception to the remote biometric identification
+  ban. All five pod4 free-text answers joined the fragments into “social scoring
+  leading to the localisation or identification of a person suspected” of a crime.
+  The verifier accepted the repaired answers. Grounded r1 instead named manipulation,
+  exploiting vulnerabilities, and social scoring “that leads to specific adverse
+  outcomes”, plus two amended practices. All ten grounded answers missed the old
+  third keyword group. All ten pod3 grounded passes got that keyword from “predicted
+  characteristics” *within social scoring*. The apparent ten-answer loss conflates
+  a paraphrase with the real free-text error.
+- **q03 — the combined rerank query removed the applicable fine tier.** For the shared
+  query “Article 99 fines calculation method SME turnover”, Art. 99 part 0, containing
+  paragraph 3, scored 2.02 at `64440f9`. It was still a HEAD candidate, but scoring
+  the query plus the full SME scenario gave it −0.92, below the 1.0 floor. Part 1,
+  containing paragraphs 4–6, survived at 1.43. With the same HEAD candidates and
+  the focused query alone, part 0 scored 2.02 again. Pod3 retrieved part 0 in 10/10
+  runs, pod4 in 1/10 grounded and 0/5 free-text. All four free-text failures had the
+  correct €2.8m tool output. R1 instead chose “the 3% rate (€1,200,000)” and called
+  the tool result “a hypothetical or amended scenario”. Its final verifier warning
+  says “fine amount EUR 2,800,000 not stated”.
+- **The two grounded q03 misses had different immediate causes.** In r1 the planner
+  supplied `operator_obligation` and the calculator correctly returned €1.2m for
+  those arguments. Pod2 free-text also made this mistake once. The refactor made the
+  plan's violation type optional, but the logged r1 type was explicitly wrong, and the
+  traces do not establish that the schema change caused it. In r5 the answer gave
+  €2.8m. Both versions of the cap checker misread “(EUR 15M/EUR 7.5M) … (3%/1%)”
+  as €7.5m or 3%, triggering a repair and a scored contradiction. Several other
+  nominal passes hedged about whether Art. 5 was covered.
+- **q16 — a wording miss, with additional distraction from retrieval.** Grounded r2,
+  r7 and r8 gave both required tiers and said “one must know the specific breach
+  committed, the company size … and the worldwide annual turnover”. The verifier
+  accepted each after repairing a non-verbatim quote. Their only missed fact was the
+  dependency keyword group. In the saved search for “Article 99 administrative fines
+  amounts”, Art. 100 moved into ranks 2 and 5, and the writer added Union-institution
+  fines. The tier tool and its figures were present throughout.
+- **q05 and q01.** The operative Art. 99(6a) text reached the writer in the two pod3
+  grounded passes and the six pod4 grounded passes. In those six pod4 traces the first
+  Art. 99(2) search retained only Recital 6. The rewrite recovered Art. 99 and pulled
+  in its amendment. In a pod4 miss, r1 says the
+  Omnibus extends support “where appropriate” from Recital 6 and cannot establish
+  which penalties qualify. Free-text stayed at 5/5, although r1 treated Art. 100 as
+  a general prohibited-practice fine. The smaller q01 grounded change (9/10 to 8/10)
+  also has a precedent in pod3. Pod4 r3 and r10 used the tier overview, giving
+  “EUR 15,000,000 or 3%” without a computed €60m. The saved plan lacks a specific
+  fine type. A batch this size does not establish a new q01 failure mechanism.
+
+### Latency
+
+Grounded p50 rose from 20.1 to 35.5 s. The table below sums trace events per question
+over the 180 questions in each grounded group. Parallel subtasks overlap, so the node
+means describe workload and cannot be added to reproduce the median.
+
+| Node | Calls, pod3 → pod4 | Mean wall s/question, pod3 → pod4 | Output tokens/question, pod3 → pod4 |
+|---|---:|---:|---:|
+| Guard | 180 → 180 | 1.54 → 3.64 | 11 → 11 |
+| Planner | 160 → 161 | 2.22 → 3.67 | 55 → 56 |
+| RAG rewrite | 6 → 41 | 0.04 → 0.72 | 1 → 9 |
+| Synthesizer | 197 → 194 | 16.93 → 28.83 | 682 → 757 |
+| Verifier | 195 → 191 | 1.39 → 2.37 | 32 → 30 |
+
+The writer accounted for about 75 of the 81 extra output tokens per question and
+11.9 s of additional mean node time. Across all nodes q03 grew from 576 to 1,950
+tokens and q16 from 1,010 to 1,663 per answer. Pod4 had fewer writer calls overall,
+but its non-repair writer calls averaged 698 tokens versus 618. Writer decode time
+per question rose from 16.34 to 27.54 s. Observed per-call decode throughput
+(total tokens divided by summed Ollama decode seconds) fell from about 42 to 27
+tokens/s. The traces establish slower service at concurrency 8, including for the
+unchanged guard. They do not identify a unique hardware or scheduling cause.
+
+RAG rewrites accounted for the net increase in grounded call count. Pod4 made 20
+on q05, 11 on q03 and 10 on q04 after the reranker found too few qualifying hits.
+Pod3 made six, all on q08. CPU reranking itself fell from 0.72 to 0.41 s per
+question. In free text, rewrites rose from 5 to 21, writer calls from 97 to 105
+and writer output from 316 to 383 tokens/question. Mean writer time rose from
+13.60 to 17.88 s.
+
+### Changes and offline verification
+
+- The original question, explicit provisions and headings still feed candidate fusion.
+  The cross-encoder now grades the focused subtask. If the user names the Omnibus
+  and the planner drops it, the rerank query retains the amendment name. When a
+  selected chunk ends in a list opener, its consecutive candidate can take the next
+  evidence slot using its own relevance score. This puts the social-scoring outcomes
+  and the untargeted-scraping prohibition directly after Art. 5 part 0.
+- The planner instructions distinguish operating a prohibited system from breaching
+  operator duties. The cap checker respects parentheses separating lists of amounts
+  and rates. q02 now counts any three distinct practice groups and flags the observed
+  social-scoring/biometric-exception contradiction. q16 accepts a request for the
+  breach to determine the applicable tier. Both required amounts remain mandatory.
+- Replaying the **initial pod4 plans** through the patched RAG graph and evidence
+  builder put Art. 5 part 1 in the writer's q02 evidence, Art. 99(3) in q03, and
+  the operative Omnibus “paragraphs 4 and 5” in q05, each in **15/15** plans.
+  Art. 100 dropped out of the q16 writer evidence in all 15. Across q02, q03, q04,
+  q05 and q16 none of the initial plans needed a rewrite.
+- **Rescoring the existing answers with the amended development rubric** yields
+  grounded q02 10/10, q03 9/10 and q16 10/10. Free-text q02 stays 0/5 on the actual
+  contradiction and q03 stays 1/5. These are the same saved answers. The historical
+  tables above use the original rubric. Only retrieval and scoring were replayed;
+  post-fix generation accuracy and pod latency remain unmeasured. The Mac mini's MLX
+  NVFP4 quantization differs from the pod's GGUF Q4_K_M.
+- Six new regression cases cover list continuation, focused and amendment-aware
+  reranking, separated fine tiers, and the two rubric corrections. All 92 tests and
+  the Ruff check passed.

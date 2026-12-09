@@ -185,7 +185,9 @@ TIER_PAIRS: dict[tuple[float, float], set[str]] = {
 _OPERATOR_ARTICLES = {16, 22, 23, 24, 26, 31, 32, 33, 34, 50}
 _ARTICLE = re.compile(r"\bart(?:icle)?s?\.?\s*(\d+)(?:\s*\((\d+[a-z]?)\))?")
 _CAP_PAIR = re.compile(rf"((?:eur|€)\s?(?:{_NUM})(?:\s?(?:billion|bn|million|mn|m|b)\b)?)"
-                       rf"[^.\n%]{{0,90}}?({_NUM})\s?(?:%|per ?cent\b)")
+                       # Pair within the same expression. In "(€15M/€7.5M) ... (3%/1%)"
+                       # proximity alone associates the last amount with the first rate.
+                       rf"[^.\n%)]{{0,90}}?(?:\)\s*(?:or\b|/)\s*[( *]*)?({_NUM})\s?(?:%|per ?cent\b)")
 # a sentence that contrasts provisions ("unlike Article 26 ...") is not an attribution
 _CONTRAST = re.compile(r"\b(?:not|unlike|rather than|instead|whereas|while|except|exclud\w*|"
                        r"other than|apart from|compared|versus|vs)\b|n't")
