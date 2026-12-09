@@ -23,7 +23,7 @@ loops by hand: each of these went wrong at least once when done by hand.
 ## Steps
 ```bash
 scripts/runpod.sh status                     # balance, pods (should be none)
-scripts/runpod.sh up                         # tries 4090 community, 4090 secure, A6000, L40S, 3090
+scripts/runpod.sh up                         # tries 4090, A6000, L40S (secure), then 4090 community, 3090
 scripts/runpod.sh watchdog 15 10800          # run_in_background: stops all pods at $15 or 3 h
 scripts/runpod.sh ready <pod-id>             # waits, pulls the model, prints digest, warms it
 scripts/runpod.sh eval <pod-id> <prefix> grounded 1 10    # run_in_background; ~1 min per run
@@ -48,6 +48,9 @@ only call it when they are finished.
 - zsh does not split `$var` into words: `set -- $spec` gave the eval one argument
   "grounded r2" and nine runs silently used the default mode. The script is bash and
   checks each run's `meta.grounded` against the mode asked for.
+- A pod can come up with a GPU that Ollama cannot use: the model then loads on CPU
+  (`/api/ps` shows `size_vram: 0`) and an eval crawls. `ready` checks this and fails;
+  run `down`, then `up` again. Secure cloud comes first in the GPU list for this reason.
 - The account balance updates with a delay of minutes; the watchdog's time limit is the
   backstop.
 

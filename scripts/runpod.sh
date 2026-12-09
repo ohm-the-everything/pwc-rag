@@ -18,7 +18,8 @@ KEY_FILE="${RUNPOD_KEY_FILE:-$HOME/.config/runpod/api_key}"
 API=https://api.runpod.io/graphql
 MODEL="${MODEL:-qwen3.5:9b}"
 # cheapest suitable first; the model needs ~7 GB VRAM, 8 parallel slots fit in 24 GB
-GPUS="${GPUS:-COMMUNITY:NVIDIA GeForce RTX 4090,SECURE:NVIDIA GeForce RTX 4090,SECURE:NVIDIA RTX A6000,SECURE:NVIDIA L40S,SECURE:NVIDIA GeForce RTX 3090}"
+# secure cloud first: a community 4090 once ran the model on CPU (size_vram 0)
+GPUS="${GPUS:-SECURE:NVIDIA GeForce RTX 4090,SECURE:NVIDIA RTX A6000,SECURE:NVIDIA L40S,COMMUNITY:NVIDIA GeForce RTX 4090,SECURE:NVIDIA GeForce RTX 3090}"
 STATE_DIR="${STATE_DIR:-$HOME/.config/runpod}"
 UA="eval-client/1.0"  # the pod proxy (Cloudflare) rejects Python's default user agent
 
@@ -71,7 +72,12 @@ cmd_ready() {
   echo "(earlier pod runs used digest 56671c2ab938, GGUF Q4_K_M; the Mac mini serves MLX NVFP4: compare pod with pod)"
   # load the model now so the first eval question does not carry the ~100 s cold start
   curl -s -m 300 -A "$UA" "$u/api/generate" -d "{\"model\":\"$MODEL\",\"prompt\":\"OK\",\"stream\":false,\"options\":{\"num_predict\":1}}" >/dev/null
-  echo "ready: $u"
+  # the model must sit in GPU memory: a pod whose driver Ollama cannot use runs on CPU,
+  # 10-50x slower (2026-12-09, community 4090)
+  local vram
+  vram=$(curl -s -A "$UA" "$u/api/ps" | jget 'sum(m.get("size_vram", 0) for m in d["models"])')
+  [ "$vram" -gt 0 ] || die "model loaded on CPU (size_vram 0): run 'down' and 'up' for another machine"
+  echo "ready: $u (model in GPU memory: $(( vram / 1000000 )) MB)"
 }
 
 cmd_eval() {
