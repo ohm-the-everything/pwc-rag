@@ -20,6 +20,7 @@ Scoring (per in-scope question):
 from __future__ import annotations
 
 import argparse
+import os
 import asyncio
 import hashlib
 import json
@@ -96,9 +97,22 @@ def _result_summary(r: dict) -> dict:
         "output": out}  # full evidence text: lets rescore check citations paragraph by paragraph
 
 
+CONCURRENCY = 1  # --concurrency: questions in flight at once (needs a server with parallel slots)
+
+
 async def run_agent(as_of: str, qs: list[dict]) -> list[dict]:
-    rows = []
-    for q in qs:
+    sem = asyncio.Semaphore(CONCURRENCY)
+
+    async def one(q: dict) -> dict:
+        async with sem:
+            return await _agent_row(as_of, q)
+
+    # gather keeps the question order whatever order they finish in
+    return list(await asyncio.gather(*(one(q) for q in qs)))
+
+
+async def _agent_row(as_of: str, q: dict) -> dict:
+    if True:
         t0 = time.perf_counter()
         st, trace, err = await run_graph(q["question"], as_of)
         latency = time.perf_counter() - t0
@@ -130,14 +144,13 @@ async def run_agent(as_of: str, qs: list[dict]) -> list[dict]:
             "results": [_result_summary(r) for r in results],
             "trace": trace,
         }
-        rows.append(row)
         print(f"{q['id']} {q['category']:13} facts={row['facts']:.2f} "
               f"ok={row['fully_correct']} path={row['verifier_path']} {latency:5.1f}s "
               f"calls={len(llm_calls)}"
               + (f" MISSED {row['missed_facts']}" if row["missed_facts"] else "")
               + (f" CONTRA {row['contradictions']}" if row["contradictions"] else "")
               + (f" ERROR {err}" if err else ""))
-    return rows
+        return row
 
 
 async def run_baseline(as_of: str, qs: list[dict]) -> list[dict]:
@@ -287,6 +300,9 @@ def provenance(started: datetime) -> dict:
     meta = {"started_at": started.isoformat(timespec="seconds"),
             "finished_at": datetime.now().astimezone().isoformat(timespec="seconds"),
             "questions_sha256": hashlib.sha256(QUESTIONS.read_bytes()).hexdigest()[:12],
+            "concurrency": CONCURRENCY, "grounded": GROUNDED,
+            # where the LLM ran, e.g. "Mac mini M6" or "RunPod RTX 4090" (EVAL_HARDWARE)
+            "hardware": os.environ.get("EVAL_HARDWARE"),
             "settings": {k: v for k, v in s.model_dump().items()
                          if k not in ("raw_dir", "qdrant_path", "fastembed_cache")}}
     try:
@@ -375,9 +391,11 @@ def main() -> None:
                    help="quote-backed claims on for every question")
     g.add_argument("--free-text", dest="grounded", action="store_false",
                    help="quote-backed claims off for every question")
+    ap.add_argument("--concurrency", type=int, default=1,
+                    help="agent mode: questions in flight at once (latency then includes queueing)")
     a = ap.parse_args()
-    global GROUNDED
-    GROUNDED = a.grounded
+    global GROUNDED, CONCURRENCY
+    GROUNDED, CONCURRENCY = a.grounded, max(1, a.concurrency)
     if a.mode == "rescore":
         rescore(a.files)
         return
