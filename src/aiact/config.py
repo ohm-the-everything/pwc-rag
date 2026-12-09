@@ -38,7 +38,7 @@ class Settings(BaseSettings):
     rerank_k: int = 5
     min_relevant: int = 2
     max_rag_retries: int = 1
-    quote_claims: bool = True  # writer returns claims with verbatim quotes, checked by code
+    quote_claims: bool = False  # grounded facts: claims with verbatim quotes, checked by code (opt-in; see EVAL_JOURNAL "Repeated runs")
     max_revisions: int = 1  # corrective loops after the verifier (replan or repair)
     max_subtasks: int = 4
     use_reranker: bool = True

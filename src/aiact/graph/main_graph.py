@@ -38,12 +38,14 @@ from aiact.grounding import (
     figures_in,
     find_ungrounded,
     quote_found,
+    claim_context_problems,
     render_claims,
     resolve_source,
     tier_misattributions,
     ungrounded_figures,
 )
 from aiact.llm import CITATION_RE, get_llm
+from aiact.retrieval.store import get_store
 from aiact.tools.deadlines import SCHEDULE, deadline_calculator
 from aiact.tools.fines import fine_calculator, fine_tiers
 
@@ -352,15 +354,30 @@ def split_uncovered(claims: list[dict], not_covered: str) -> tuple[list[dict], s
     return kept, " ".join(gaps)
 
 
+def _full_text(label: str) -> str | None:
+    """The whole provision behind an evidence label, for reading a quote in context; None
+    when the index has no such citation (Omnibus labels, tools) or is not available."""
+    try:
+        return get_store().article_text(label)
+    except Exception as e:  # no index (tests, first start): fall back to the retrieved text
+        print(f"article_text({label!r}) unavailable: {type(e).__name__}: {e}")
+        return None
+
+
 def check_claims(claims: list[dict], labels: dict[str, str]) -> list[dict]:
     """Code checks per claim: the source is an evidence label, and the quote is in that
     source's text."""
     out = []
     for c in claims:
         label = resolve_source(c.get("source", ""), labels)
+        found = label is not None and quote_found(c.get("quote", ""), labels[label])
+        # a real quote can still be misused: the claim drops its condition (q13), or the
+        # quote is an item of an exception list stated as a rule (q02)
+        ctx = (claim_context_problems(c.get("quote", ""), c.get("text", ""),
+                                      _full_text(label) or labels[label])
+               if found else {"dropped_conditions": [], "exception_lead": None})
         out.append({**c, "source": label or c.get("source", ""), "source_valid": label is not None,
-                    "quote_found": label is not None and quote_found(c.get("quote", ""),
-                                                                      labels[label])})
+                    "quote_found": found, **ctx})
     return out
 
 
@@ -402,7 +419,9 @@ async def synthesizer(state: AgentState) -> dict:
             claims = check_claims(raw, labels)
             answer = render_claims(claims, gaps)
             detail.update(mode="claims", claims=len(claims),
-                          quotes_found=sum(c["quote_found"] for c in claims))
+                          quotes_found=sum(c["quote_found"] for c in claims),
+                          context_flags=sum(bool(c.get("dropped_conditions") or c.get("exception_lead"))
+                                            for c in claims))
             return {"answer": answer, "citations": extract_citations(answer), "claims": claims,
                     "_detail": detail}
         detail["claims_fallback"] = True  # malformed twice or empty: free text instead
@@ -524,6 +543,14 @@ async def verifier(state: AgentState) -> dict:
             problems.append(f"claim {n}: source [{c['source']}] is not an evidence label")
         elif not c["quote_found"]:
             problems.append(f"claim {n}: its quote is not in [{c['source']}] word for word")
+        else:
+            for cond in c.get("dropped_conditions") or []:
+                problems.append(f"claim {n}: drops a condition of its quote: \"{cond}\"; "
+                                "state the claim with that condition")
+            if c.get("exception_lead"):
+                problems.append(f"claim {n}: its quote is an item of an exception "
+                                f"(\"{c['exception_lead']}\"); say it is an exception, "
+                                "not the rule, or drop the claim")
     # every amount, percentage and date must be in the evidence, a tool result or the
     # question (q01, Run 11: an invented "turnover >EUR 150M" threshold)
     tool_outputs = [r.get("output") or {} for r in results if r["kind"] in TOOL_LABELS]
@@ -593,8 +620,13 @@ async def verifier(state: AgentState) -> dict:
             kept, dropped = [], []
             for c in claims:
                 figs = figures_in(c["text"])
-                if not c["quote_found"] or (figs & ungrounded and not figs & keep):
+                if (not c["quote_found"] or c.get("exception_lead")
+                        or (figs & ungrounded and not figs & keep)):
                     dropped.append(c)
+                elif c.get("dropped_conditions"):
+                    # the claim is too broad but its quote is right: show the law's words
+                    kept.append({**c, "text": f"{c['text']} (in the law's words: "
+                                              f"\"{c['quote']}\")"})
                 else:
                     kept.append(c)
             not_covered = answer.split("\n\nNot covered by the sources: ", 1)[1:]
@@ -603,11 +635,12 @@ async def verifier(state: AgentState) -> dict:
             removed = sorted({f for c in dropped for f in ungrounded_figures(c["text"], [], [])}
                              & set(ungrounded_labels))
             v["removed_claims"] = [c["text"] for c in dropped]
-            v["unsupported_claims"] = [x for x in v["unsupported_claims"]
-                                       if not re.match(r"claim \d+: (?:its quote|source)", x)]
+            v["unsupported_claims"] = [
+                x for x in v["unsupported_claims"]
+                if not re.match(r"claim \d+: (?:its quote|source|drops a condition)", x)]
             if dropped:
-                answer += (f"\n\n> ℹ️ Removed {len(dropped)} statement(s) whose quoted source "
-                           "text could not be found in the evidence"
+                answer += (f"\n\n> ℹ️ Removed {len(dropped)} statement(s) that the checks "
+                           "could not confirm against the source text"
                            + (f", including the figure(s) {', '.join(removed)}" if removed else "")
                            + ".")
             update["claims"] = kept

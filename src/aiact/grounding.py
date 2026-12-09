@@ -290,3 +290,91 @@ def render_claims(claims: list[dict], not_covered: str = "") -> str:
     if (not_covered or "").strip():
         out += f"\n\nNot covered by the sources: {not_covered.strip()}"
     return out
+
+
+# ------------------------------------------------- conditions a claim must keep (q02, q13)
+# A quote can be real and still be misused: the claim drops the quote's condition
+# ("deployers *that are bodies governed by public law*" -> "deployers"; q13), or the quote
+# is an item of a list that is itself an exception ("unless ... strictly necessary for one
+# of the following objectives: ... (iii) the localisation of a suspect"; q02).
+
+_CONDITION = re.compile(
+    r"\b(with the exception of|except(?:\s+(?:where|for|in|when|if))?|unless|provided that"
+    r"|only (?:where|if|when|for)|in so far as|insofar as|(?:that|who|which) are)\b", re.I)
+_STOP = set("""a an and are as at be by for from has have in into is it its of on or such
+than that the their them these this those to was were which who whom with within without
+any all other same own each per not shall may must can""".split())
+# words too generic to show that a condition was kept
+_GENERIC = set("""ai system systems high risk high-risk deployer deployers provider providers
+point points article articles annex paragraph paragraphs referred regulation use used
+intended market placing""".split())
+
+
+def _terms(text: str) -> set[str]:
+    """Content words, cut to 5 letters so word forms match ('verified' = 'verify',
+    'authorities' = 'authority', 'appropriately' = 'appropriate')."""
+    return {w[:5] for w in _words(text)
+            if len(w) >= 3 and w not in _STOP and w not in _GENERIC and not w.isdigit()}
+
+
+def dropped_conditions(quote: str, claim: str, max_words: int = 10) -> list[str]:
+    """Conditions in the quote ('that are bodies governed by public law', 'unless ...')
+    whose key words are missing from the claim: at least a third of them must be there."""
+    q = (quote or "").translate(_QUOTE_CHARS)
+    have = _terms(claim)
+    out = []
+    for m in _CONDITION.finditer(q):
+        clause = re.split(r"\bshall\b|[;:]|\.(?:\s|$)", q[m.end():], maxsplit=1)[0]
+        clause = " ".join(clause.split()[:max_words]).strip(" ,")
+        need = _terms(clause)
+        if len(need) < 2:
+            continue
+        if len(need & have) < -(-len(need) // 3):  # ceil(len/3)
+            out.append(f"{m.group(0)} {clause}")
+    return out
+
+
+_EXCEPTION_LEAD = re.compile(r"\bunless\b|\bexcept\b|\bexceptions?\b|shall not apply|"
+                             r"does not apply|derogat|shall not prevent", re.I)
+# "Chapter III, with the exception of Article 6(5), shall apply from:" is a rule with a
+# carve-out, not a list of exceptions
+_APPLIES = re.compile(r"shall apply|appl(?:y|ies) from", re.I)
+_SAYS_EXCEPTION = re.compile(r"except|exception|unless|permitted|allowed|exempt|derogat|"
+                             r"does not apply|not prohibited|carve-out|carve out", re.I)
+
+
+def _locate(quote: str, source_text: str) -> int | None:
+    """Character offset of the quote's opening words in the source, or None."""
+    first = re.split(r"\.\.\.|…|\[\.\.\.\]", quote or "")[0]
+    words = _words(first)[:8]
+    if len(words) < 3:
+        return None
+    gap = r"[\W_]+"
+    m = re.search(gap.join(re.escape(w) for w in words),
+                  (source_text or "").translate(_QUOTE_CHARS), re.I)
+    return m.start() if m else None
+
+
+def exception_context(quote: str, source_text: str, reach: int = 1500) -> str | None:
+    """If the quote is an item of a list whose lead-in ('...unless ... the following
+    objectives:') makes the list an exception, that lead-in; else None."""
+    pos = _locate(quote, source_text)
+    if pos is None:
+        return None
+    before = (source_text or "").translate(_QUOTE_CHARS)[max(0, pos - reach):pos]
+    colon = before.rfind(":")
+    if colon < 0:
+        return None
+    # the lead-in: from the previous item or sentence boundary up to the colon
+    lead = re.split(r"[;.]\s|\n", before[:colon])[-1].strip()
+    marks = list(_EXCEPTION_LEAD.finditer(lead))
+    if not marks or _APPLIES.search(lead[marks[-1].end():]):
+        return None
+    return (lead if len(lead) <= 220 else "…" + lead[-220:]) + ":"
+
+
+def claim_context_problems(quote: str, claim: str, source_text: str) -> dict:
+    """Both checks for one claim: conditions it drops, and an exception it states as a rule."""
+    lead = exception_context(quote, source_text)
+    return {"dropped_conditions": dropped_conditions(quote, claim),
+            "exception_lead": lead if lead and not _SAYS_EXCEPTION.search(claim or "") else None}

@@ -66,7 +66,11 @@ ONLY the evidence below, as a list of claims. For each claim:
   Omnibus Art. 1(40) → Article 113, fine_calculator or deadline_calculator.
 - quote: copy 5 to 40 consecutive words from that source, verbatim. Do not paraphrase,
   shorten or join sentences inside the quote.
-- text: the claim in plain words. It may say no more than the quote supports.
+- text: the claim in plain words. It may say no more than the quote supports, and it
+  keeps the quote's conditions: who exactly ("deployers that are public bodies"), "only",
+  "unless", "except". Never state a rule more broadly than the quote.
+- If the quote is an item of a list introduced by "unless" or "except", it is an
+  exception to a rule: say so, do not present it as the rule.
 Rules:
 - The first claim answers the question directly; then one claim per part of the question.
 - For amounts and dates use the tool results; quote the tool's own words.
@@ -85,7 +89,8 @@ system does) are premises, not claims to verify. Flag only claims that are absen
 evidence: at most 3, each under 20 words. If everything is supported, grounded = true.
 Set missing_evidence only if a part of the question is not addressed by any evidence.
 If the answer comes as numbered claims with quotes, a claim is supported only if its quote
-(or other evidence) states it. Put each unsupported claim in unsupported_claims, starting
+(or other evidence) states it, with the same conditions: a claim that drops who the rule
+applies to, or an "only/unless/except", or presents an exception as a rule, is unsupported. Put each unsupported claim in unsupported_claims, starting
 with its number, e.g. "3: ...". missing_evidence is only for a part of the QUESTION that
 no evidence covers, never for a claim."""
 

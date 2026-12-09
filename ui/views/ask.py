@@ -25,10 +25,11 @@ with st.sidebar:
     st.caption("More examples with expected answers: **Test bench**.")
     st.subheader("Answer mode")
     grounded = st.toggle(
-        "Grounded facts", value=True,
+        "Grounded facts", value=False,
         help="On: every statement comes with a verbatim quote from the law, and code checks "
              "the quote is really there; statements that fail are removed. Safer, about 5 s "
-             "slower. Off: free-text answer (figures and citations are still checked).")
+             "slower, and in our repeated runs less complete (it can drop a rule's conditions). "
+             "Off (default): free-text answer; figures and citations are still checked.")
 
 question = st.text_area("Question", key="question", height=90,
                         placeholder="e.g. Is an AI system for credit scoring high-risk?")

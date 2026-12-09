@@ -14,7 +14,7 @@ x-app: &app
     OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen3.5:9b}
     GRADE_MODE: ${GRADE_MODE:-reranker}
     ALLOW_RUNTIME_CONFIG: ${ALLOW_RUNTIME_CONFIG:-true}
-    QUOTE_CLAIMS: ${QUOTE_CLAIMS:-true}
+    QUOTE_CLAIMS: ${QUOTE_CLAIMS:-false}
     FASTEMBED_CACHE: /models
   extra_hosts:
     - "host.docker.internal:host-gateway"

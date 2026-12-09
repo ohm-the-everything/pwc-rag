@@ -1,3 +1,4 @@
+import pytest
 """Grounding checks: invented figures, fine-tier misattribution, the fine-tier overview.
 Cases come from real eval answers (q01 Run 11, q16 agent-v3, agent-final)."""
 
@@ -132,6 +133,16 @@ async def test_verifier_handles_the_tier_overview(monkeypatch):
 from aiact.graph.state import Claim, Draft  # noqa: E402
 from aiact.grounding import quote_found, render_claims, resolve_source  # noqa: E402
 
+
+@pytest.fixture
+def claims_on():
+    """Grounded facts is opt-in (QUOTE_CLAIMS=false by default); these tests switch it on."""
+    from aiact import runtime_config
+    runtime_config.apply(settings={"quote_claims": True})
+    yield
+    runtime_config.reset()
+
+
 ART_99_6 = ("6.   In the case of SMEs, including start-ups, each fine referred to in this "
             "Article shall be up to the percentages or amount referred to in paragraphs 3, 4 "
             "and 5, whichever thereof is lower.")
@@ -192,7 +203,7 @@ BAD = Claim(source="AI Act Article 99", quote="SMEs do not receive a reduction f
             text="SMEs do not receive a reduction for prohibited practices.")
 
 
-async def test_claims_failed_quote_is_repaired_then_removed(monkeypatch):
+async def test_claims_failed_quote_is_repaired_then_removed(monkeypatch, claims_on):
     llm = _Writer([Draft(claims=[GOOD, BAD]), Draft(claims=[GOOD, BAD])])
     monkeypatch.setattr(main_graph, "get_llm", lambda: llm)
     st = _state()
@@ -210,7 +221,7 @@ async def test_claims_failed_quote_is_repaired_then_removed(monkeypatch):
     assert v["citations"] == ["AI Act Article 99"]
 
 
-async def test_claims_fall_back_to_text_and_can_be_switched_off(monkeypatch):
+async def test_claims_fall_back_to_text_and_can_be_switched_off(monkeypatch, claims_on):
     class Broken(_Writer):
         async def structured(self, system, user, schema, **k):
             return None if schema is Draft else Verdict(grounded=True)
@@ -232,7 +243,7 @@ async def test_claims_fall_back_to_text_and_can_be_switched_off(monkeypatch):
         runtime_config.reset()
 
 
-async def test_gap_claims_and_misfiled_flags(monkeypatch):
+async def test_gap_claims_and_misfiled_flags(monkeypatch, claims_on):
     # Run 14: 'not covered' statements filed as claims with source 'not_covered'
     gap = Claim(source="not_covered", quote="-", text="The breach type is needed for a figure.")
     llm = _Writer([Draft(claims=[GOOD, gap])])
@@ -276,3 +287,88 @@ def test_grounded_per_question_overrides_setting():
         assert mode(asyncio.run(run())) is False
     finally:
         runtime_config.reset()
+
+
+# ------------------------------------------- conditions a claim must keep (q02, q13 on the pod)
+from aiact.grounding import claim_context_problems, dropped_conditions, exception_context  # noqa: E402
+
+ART_27_1 = ("1.   Prior to deploying a high-risk AI system referred to in Article 6(2), with the "
+            "exception of high-risk AI systems intended to be used in the area listed in point 2 "
+            "of Annex III, deployers that are bodies governed by public law, or are private "
+            "entities providing public services, and deployers of high-risk AI systems referred "
+            "to in points 5 (b) and (c) of Annex III, shall perform an assessment of the impact "
+            "on fundamental rights that the use of such system may produce.")
+ART_5_1_H = ("(g) the use of biometric categorisation systems;\n(h) the use of 'real-time' remote "
+             "biometric identification systems in publicly accessible spaces for the purposes of "
+             "law enforcement, unless and in so far as such use is strictly necessary for one of "
+             "the following objectives:\n(i) the targeted search for specific victims of "
+             "abduction;\n(ii) the prevention of a specific threat to life;\n(iii) the "
+             "localisation or identification of a person suspected of having committed a "
+             "criminal offence, for the purpose of conducting a criminal investigation.")
+
+
+def test_claim_that_drops_who_a_rule_applies_to_is_flagged():
+    quote = ART_27_1[5:ART_27_1.index(" shall perform")]
+    broad = ("Deployers must carry out a fundamental rights impact assessment before deploying, "
+             "except for systems in the area listed in point 2 of Annex III.")
+    exact = ("Deployers that are public bodies or private entities providing public services, "
+             "and deployers of Annex III 5(b)/(c) systems, must do the assessment; critical "
+             "infrastructure (Annex III point 2) is excepted.")
+    assert dropped_conditions(quote, broad) == [
+        "that are bodies governed by public law, or are private entities providing"]
+    assert dropped_conditions(quote, exact) == []
+
+
+def test_quote_from_an_exception_list_must_be_called_an_exception():
+    quote = "(iii) the localisation or identification of a person suspected of having committed"
+    lead = exception_context(quote, ART_5_1_H)
+    assert lead and "unless and in so far as" in lead
+    as_rule = claim_context_problems(quote, "Prohibited: AI that locates criminal suspects.", ART_5_1_H)
+    as_exception = claim_context_problems(
+        quote, "Real-time identification is allowed, as an exception, to locate suspects.", ART_5_1_H)
+    assert as_rule["exception_lead"] and not as_exception["exception_lead"]
+    # an item of the main list is not an exception
+    assert exception_context("(g) the use of biometric categorisation systems", ART_5_1_H) is None
+
+
+def test_condition_checks_do_not_flag_word_forms_or_carve_outs():
+    # 'verified' / 'verify': word forms of the same condition (q12 false alarm)
+    q = "unless that identification has been separately verified and confirmed by at least two natural persons"
+    assert dropped_conditions(q, "Deployers must separately verify and confirm the identification "
+                                 "by two natural persons.") == []
+    # 'exceptionally' is not an exception list (q05 false alarm)
+    src = "providers may exceptionally process special categories of personal data to the extent that:\n(a) the bias detection"
+    assert exception_context("(a) the bias detection", src) is None
+    # a dated rule with a carve-out is not an exception list (q08 false alarm)
+    src = "(c) Chapter III, with the exception of Article 6(5), shall apply from:\n(i) 2 December 2027 for"
+    assert exception_context("(i) 2 December 2027 for", src) is None
+
+
+def _state27():
+    passage = {"id": "a27-1", "citation": "AI Act Article 27", "title": "FRIA",
+               "doc_type": "regulation", "text": ART_27_1}
+    return {"question": "Who has to carry out a fundamental rights impact assessment?",
+            "today": "2026-12-08", "round": 0,
+            "results": [{"id": 0, "kind": "search", "query": "q", "output": {"passages": [passage]}}]}
+
+
+BROAD = Claim(source="AI Act Article 27", quote=ART_27_1[5:ART_27_1.index(" shall perform")],
+              text="Every deployer must carry out a fundamental rights impact assessment.")
+
+
+async def test_broad_claim_is_repaired_then_shown_with_its_quote(monkeypatch, claims_on):
+    llm = _Writer([Draft(claims=[BROAD]), Draft(claims=[BROAD])])
+    monkeypatch.setattr(main_graph, "get_llm", lambda: llm)
+    st = _state27()
+    st.update(await main_graph.synthesizer(st))
+    assert st["claims"][0]["quote_found"] and st["claims"][0]["dropped_conditions"]
+    v = await main_graph.verifier(st)
+    assert v["verdict"]["action"] == "repair"
+    assert any("drops a condition" in x for x in v["verdict"]["unsupported_claims"])
+    st.update(v)
+    st.update(await main_graph.synthesizer(st))  # the repair repeats the broad claim
+    v = await main_graph.verifier(st)
+    assert v["verdict"]["action"] == "give_up"
+    # kept, not removed, with the law's own words next to it, and no warning for it
+    assert "bodies governed by public law" in v["answer"] and "Removed" not in v["answer"]
+    assert "⚠️" not in v["answer"]

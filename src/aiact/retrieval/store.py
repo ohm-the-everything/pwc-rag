@@ -224,6 +224,24 @@ class Store:
             points, _ = self.client.scroll(self.s.collection, scroll_filter=flt, limit=limit)
         return [Passage.from_point(p) for p in points]
 
+    def article_text(self, citation: str) -> str | None:
+        """The whole provision ('AI Act Article 5'), its chunks joined in order. A quote's
+        meaning can depend on a lead-in that sits in the previous chunk (Art. 5(1)(h):
+        '...unless ... the following objectives:' then '(iii) ...')."""
+        key = (self.s.collection, citation)
+        cache = self.__dict__.setdefault("_article_cache", {})
+        if key not in cache:
+            flt = models.Filter(must=[models.FieldCondition(
+                key="citation", match=models.MatchValue(value=citation))])
+            with self._lock:
+                points, _ = self.client.scroll(self.s.collection, scroll_filter=flt, limit=200)
+            def seq(pt):
+                tail = str(pt.payload.get("id", "")).rsplit(":", 1)[-1]
+                return int(tail) if tail.isdigit() else 0
+            cache[key] = ("\n".join(pt.payload["text"] for pt in sorted(points, key=seq))
+                          if points else None)
+        return cache[key]
+
 
 @lru_cache
 def get_store() -> Store:
