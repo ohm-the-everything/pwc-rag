@@ -265,7 +265,7 @@ async def run_subtask(state: SubtaskState, config: RunnableConfig) -> dict:
                 "obligation": st.obligation, "reference_date": state["today"]})
         else:
             result["tool"] = "search_ai_act"
-            out = await rag_graph.ainvoke({"query": st.query}, config)
+            out = await rag_graph.ainvoke({"query": st.query, "question": state["question"]}, config)
             result["output"] = {"passages": out.get("relevant", []), "query": out.get("query"),
                                 "retries": out.get("retries", 0), "grading": out.get("grading")}
             trace = out.get("trace", [])

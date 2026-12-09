@@ -8,6 +8,7 @@ import json
 import threading
 import time
 import uuid
+from collections import Counter
 from dataclasses import dataclass
 from functools import cached_property, lru_cache
 
@@ -17,6 +18,7 @@ from qdrant_client import QdrantClient, models
 
 from aiact.config import Settings, get_settings
 from aiact.ingest.parse import Chunk
+from aiact.retrieval.query import Reference, heading_words
 
 DENSE, SPARSE = "dense", "bm25"
 
@@ -52,6 +54,8 @@ class Store:
     def __init__(self, settings: Settings | None = None):
         self.s = settings or get_settings()
         self._lock = threading.Lock()  # embedded Qdrant is not thread-safe
+        self._heading_version = None
+        self._headings = []
 
     # -- models (lazy: the API process loads them once) --------------------------------
     @cached_property
@@ -86,8 +90,8 @@ class Store:
         """Identity of an index: corpus content, chunk payloads and embedding models."""
         h = hashlib.sha256(f"{self.s.dense_model}|{self.s.sparse_model}".encode())
         for c in chunks:
-            h.update(json.dumps(c.to_payload(), sort_keys=True).encode())
-            h.update(c.embed_text().encode())
+            h.update(json.dumps([c.to_payload(), c.embed_text(), c.bm25_text()],
+                                sort_keys=True).encode())
         return h.hexdigest()[:12]
 
     def is_current(self, fp: str) -> bool:
@@ -121,17 +125,16 @@ class Store:
             raise
 
     def _build_into(self, target: str, chunks: list[Chunk], batch: int) -> str:
-        texts = [c.embed_text() for c in chunks]
         t0 = time.perf_counter()
-        dense = list(self.dense.embed(texts, batch_size=batch))
-        sparse = list(self.sparse.embed(texts, batch_size=batch))
+        dense = list(self.dense.embed([c.embed_text() for c in chunks], batch_size=batch))
+        sparse = list(self.sparse.embed([c.bm25_text() for c in chunks], batch_size=batch))
         dim = len(dense[0])
         self.client.create_collection(
             target,
             vectors_config={DENSE: models.VectorParams(size=dim, distance=models.Distance.COSINE)},
             sparse_vectors_config={SPARSE: models.SparseVectorParams(modifier=models.Modifier.IDF)},
         )
-        for field in ("source", "doc_type", "ref", "amends"):
+        for field in ("source", "doc_type", "ref", "amends", "references"):
             self.client.create_payload_index(target, field, "keyword")
         points = [
             models.PointStruct(
@@ -223,6 +226,71 @@ class Store:
         with self._lock:
             points, _ = self.client.scroll(self.s.collection, scroll_filter=flt, limit=limit)
         return [Passage.from_point(p) for p in points]
+
+    def lookup_reference(self, ref: Reference, question: str, limit: int) -> list[Passage]:
+        """Use exact provision keys; rank within the source for regulation-only references."""
+        source = models.FieldCondition(key="source", match=models.MatchValue(value=ref.source))
+        if not ref.provision:
+            return self.search(question, k=limit, flt=models.Filter(must=[source]))
+        match = models.MatchValue(value=ref.provision)
+        flt = models.Filter(must=[source], should=[
+            models.FieldCondition(key="references", match=match),
+            models.FieldCondition(key="ref", match=match),
+        ])
+        with self._lock:
+            points, _ = self.client.scroll(self.s.collection, scroll_filter=flt, limit=limit)
+        return [Passage.from_point(p) for p in points]
+
+    def _heading_catalog(self, collection: str) -> list:
+        """Cache heading words and point IDs for the physical index behind the alias."""
+        if self._heading_version != collection:
+            flt = models.Filter(must=[
+                models.FieldCondition(key="doc_type", match=models.MatchAny(any=["article", "annex"])),
+                models.FieldCondition(key="part", match=models.MatchValue(value=0)),
+            ])
+            headings, offset = [], None
+            while True:
+                points, offset = self.client.scroll(
+                    collection, scroll_filter=flt, offset=offset, limit=256,
+                    with_payload=["title", "chapter", "ref", "source"],
+                )
+                for p in points:
+                    section = p.payload.get("chapter", "").rpartition(" / ")[2]
+                    section = section if section.startswith("Section ") else ""
+                    headings.append((p.id, p.payload["source"], p.payload["ref"],
+                                     heading_words(p.payload["title"]), heading_words(section)))
+                if offset is None:
+                    break
+            self._headings, self._heading_version = headings, collection
+        return self._headings
+
+    def match_headings(self, question: str, limit: int = 3) -> list[Passage]:
+        """Rank lexical title/section matches without requiring another embedding."""
+        words = heading_words(question)
+        if not words:
+            return []
+        with self._lock:
+            collection = self.live_collection() or self.s.collection
+            headings = self._heading_catalog(collection)
+            frequency = Counter(word for _, _, _, title, _ in headings for word in title)
+            scores = {}
+            for id_, source, ref, title, section in headings:
+                title_hits, section_hits = words & title, words & section
+                title_match = len(title_hits) >= 2 or bool(title_hits and title <= words)
+                section_match = len(section_hits) >= 2
+                if not (title_match or section_match):
+                    continue
+                score = sum(1 / frequency[word] ** 0.5 for word in sorted(title_hits))
+                score += 0.25 * len(section_hits)
+                key = (source, ref)
+                if key not in scores or score > scores[key][0]:
+                    scores[key] = (score, id_)
+            ids = [id_ for _, id_ in sorted(scores.values(), reverse=True)[:limit]]
+            if not ids:
+                return []
+            points = self.client.retrieve(collection, ids=ids)
+        found = {p.id: Passage.from_point(p) for p in points}
+        return [found[id_] for id_ in ids if id_ in found]
 
     def article_text(self, citation: str) -> str | None:
         """The whole provision ('AI Act Article 5'), its chunks joined in order. A quote's

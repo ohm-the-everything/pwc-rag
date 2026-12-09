@@ -37,6 +37,7 @@ from aiact.config import get_settings
 from aiact.graph import prompts
 from aiact.graph.main_graph import build_evidence, extract_citations, graph
 from aiact.llm import get_llm, start_recording, stats_to_dicts
+from aiact.retrieval.query import retrieve_candidates
 from aiact.retrieval.store import get_store
 from aiact.scoring import (  # noqa: F401  (re-exported for rescore and the tests)
     CAVEAT,
@@ -190,8 +191,8 @@ async def run_baseline(as_of: str, qs: list[dict]) -> list[dict]:
 
 def run_retrieval(qs: list[dict], k: int = 5) -> dict:
     """Node-level ablation on the raw question. Every variant draws 20 candidates and is
-    scored on its top k=5 *without* amendment links, so the arms are comparable. A last
-    row adds the amendment links to the reranked top 5, to show what linking contributes.
+    scored on its top k=5 *without* amendment links, so the arms are comparable. The last
+    rows add amendment links to the reranked top 5, to show what linking contributes.
     Note: the hybrid arm prefetches 2x20 candidates per modality before RRF fusion."""
     store = get_store()
     modes: dict[str, list[tuple[float, float]]] = {}
@@ -199,18 +200,23 @@ def run_retrieval(qs: list[dict], k: int = 5) -> dict:
         if not q["expected_refs"]:
             continue
         variants = {m: store.search(q["question"], k=20, mode=m) for m in ("dense", "sparse", "hybrid")}
+        question = q["question"]
+        fused = retrieve_candidates(store, question, question, k=20)
         variants = {f"{m}@{k}": hits[:k] for m, hits in variants.items()} | {
-            f"hybrid+rerank@{k}": store.rerank(q["question"], store.search(q["question"], k=20), k)}
+            f"deterministic@{k}": fused[:k],
+            f"hybrid+rerank@{k}": store.rerank(question, variants["hybrid"], k),
+            f"deterministic+rerank@{k}": store.rerank(question, fused, k),
+        }
         for name, hits in variants.items():
             cits = [p.citation for p in hits]
             first = next((i + 1 for i, c in enumerate(cits)
                           if any(ref_match(e, c) for e in q["expected_refs"])), None)
             rr = 1 / first if first else 0.0
             modes.setdefault(name, []).append((ref_recall(q["expected_refs"], cits), rr))
-            if name.startswith("hybrid+rerank"):
+            if "+rerank" in name:
                 linked = cits + [a.citation for a in store.amendments_for(
                     sorted({p.ref for p in hits if p.source == "ai_act"}))]
-                modes.setdefault(f"hybrid+rerank@{k}+links", []).append(
+                modes.setdefault(f"{name}+links", []).append(
                     (ref_recall(q["expected_refs"], linked), rr))
     summary = {name: {"recall": statistics.mean(r for r, _ in v),
                       "mrr": statistics.mean(m for _, m in v), "n": len(v)}

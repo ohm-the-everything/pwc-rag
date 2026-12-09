@@ -151,6 +151,7 @@ class SubtaskState(TypedDict):
 
 class RagState(TypedDict, total=False):
     query: str
+    question: str
     original_query: str
     passages: list[dict]
     relevant: list[dict]

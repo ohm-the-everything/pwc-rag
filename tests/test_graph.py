@@ -32,6 +32,12 @@ class FakeStore:
     def by_refs(self, refs, limit=6):
         return []
 
+    def lookup_reference(self, ref, question, limit):
+        return []
+
+    def match_headings(self, question):
+        return []
+
 
 @pytest.fixture(autouse=True)
 def fake_store(monkeypatch):
@@ -94,6 +100,22 @@ async def test_reranker_grading_without_llm_and_rewrite_on_weak_results(monkeypa
     monkeypatch.setattr(get_settings(), "rerank_floor", 10.0)  # nothing passes -> rewrite once
     out = await rag_subgraph.rag_graph.ainvoke({"query": "CV screening"})
     assert out["retries"] == 1 and all(p.get("weak") for p in out["relevant"])
+
+
+async def test_retrieval_keeps_user_question_after_query_rewrite(monkeypatch):
+    class RecordingStore(FakeStore):
+        def search(self, query, k=None, mode="hybrid", flt=None):
+            searched.append(query)
+            return super().search(query, k, mode, flt)
+
+    searched = []
+    monkeypatch.setattr(rag_subgraph, "get_store", RecordingStore)
+    monkeypatch.setattr(rag_subgraph.get_settings(), "rerank_floor", 10.0)
+    question = "Is credit scoring high-risk?"
+    planned = "employment recruitment"
+    out = await rag_subgraph.rag_graph.ainvoke({"question": question, "query": planned})
+    assert out["retries"] == 1
+    assert searched == [question, planned, question, out["query"]]
 
 
 def test_citation_parsing_and_validation():

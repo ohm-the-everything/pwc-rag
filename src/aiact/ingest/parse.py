@@ -19,6 +19,7 @@ MAX_CHARS = 1500
 AI_ACT = "ai_act"
 OMNIBUS = "omnibus"
 SOURCE_LABEL = {AI_ACT: "AI Act (Reg. 2024/1689)", OMNIBUS: "Digital Omnibus (Reg. 2026/1744)"}
+REGULATION = {AI_ACT: "2024/1689", OMNIBUS: "2026/1744"}
 
 _FOOTNOTE = re.compile(r"\[\((?:\*?\d+)\)\]\([^)]*\)|\[\(\*\d+\)\]\([^)]*\)")
 _LINK = re.compile(r"\[([^\]]*)\]\([^)]*\)")
@@ -44,6 +45,8 @@ class Chunk:
     part: int = 0
     point: str = ""  # top-level annex point, e.g. "4" for Annex III point 4
     section: str = ""  # annex section ("A" in Annex VIII Section A); numbering restarts per section
+    locations: list[tuple[str, ...]] = field(default_factory=list)
+    lead_ins: list[str] = field(default_factory=list)
 
     @property
     def citation(self) -> str:
@@ -60,10 +63,15 @@ class Chunk:
         d = asdict(self)
         d["citation"] = self.citation
         d["source_label"] = SOURCE_LABEL[self.source]
+        base = "Article 1" if self.doc_type == "amendment" else self.ref
+        d["references"] = sorted({base} | {
+            base + "".join(f"({item})" for item in path[:depth])
+            for path in self.locations for depth in range(1, len(path) + 1)
+        })
         return d
 
     def embed_text(self) -> str:
-        """Text used for embedding: header + body, so titles help retrieval."""
+        """Use the source, provision and title as context for dense embeddings."""
         head = f"{SOURCE_LABEL[self.source]} — {self.ref}"
         if self.point:
             head += f" section {self.section} point {self.point}" if self.section else f" point {self.point}"
@@ -72,6 +80,28 @@ class Chunk:
         if self.amends:
             head += f" (amends {', '.join(self.amends)})"
         return f"{head}\n{self.text}"
+
+    def bm25_text(self) -> str:
+        """Index the provision breadcrumb and lead-ins for lexical retrieval."""
+        base = "Article 1" if self.doc_type == "amendment" else self.ref
+        crumbs = [f"Regulation (EU) {REGULATION[self.source]}", *filter(None, self.chapter.split(" / ")), base]
+        if self.section:
+            crumbs.append(f"Section {self.section}")
+        if self.locations:
+            first, *rest = self.locations
+            kind = "paragraph" if self.doc_type == "article" else "point"
+            for depth, item in enumerate(first):
+                crumbs.append(f"{kind if depth == 0 else 'point'} {item}")
+            # Packed passages can span several numbered paragraphs.
+            others = list(dict.fromkeys(path[0] for path in rest if path[0] != first[0]))
+            if others:
+                crumbs.append(f"also {kind}s {', '.join(others)}")
+        head = " > ".join(crumbs) + f" — {SOURCE_LABEL[self.source]}"
+        if self.title:
+            head += f": {self.title}"
+        if self.amends:
+            head += f" (amends {', '.join(self.amends)})"
+        return "\n".join([head, *self.lead_ins, self.text])
 
 
 # --------------------------------------------------------------------------- normalise
@@ -123,7 +153,6 @@ def _canonical_ref(ref: str) -> str:
 
 def _split(lines: list[str], max_chars: int = MAX_CHARS) -> list[str]:
     """Pack lines into chunks <= max_chars, preferring breaks at numbered paragraphs."""
-    lines = [piece for line in lines for piece in _split_long_line(line, max_chars)]
     units: list[list[str]] = []
     for line in lines:
         if not units or _PARA.match(line):
@@ -157,15 +186,62 @@ def _split(lines: list[str], max_chars: int = MAX_CHARS) -> list[str]:
     return chunks
 
 
+_NUMBERED = re.compile(r"^[‘']?(\d+[a-z]?)\.\s+")
+_ITEM = re.compile(r"^[‘']?\(([a-z]+|\d+[a-z]?)\)\s+")
+_ROMAN_ITEMS = {"i", "ii", "iii", "iv", "v", "vi", "vii", "viii", "ix", "x", "xi", "xii"}
+
+
+def _structured_lines(body: list[str], root: tuple[str, ...]):
+    """Track list parents before packing, so their lead-ins survive a chunk break."""
+    parents: list[tuple[str, str]] = []
+    root_lead = ""
+    for line in body:
+        if m := _NUMBERED.match(line):
+            if root and m[1] == root[-1]:
+                root_lead = line if line.endswith(":") else ""
+                parents = []
+            else:
+                parents = [(m[1], line)]
+        elif m := _ITEM.match(line):
+            item = m[1]
+            depth = int(bool(parents and parents[0][0][0].isdigit()))
+            if (item in _ROMAN_ITEMS and len(parents) > depth
+                    and (len(item) > 1 or (item == "i" and len(parents) == depth + 1
+                                          and parents[depth][1].endswith(":")))):
+                depth += 1
+            parents[depth:] = [(item, line)]
+        elif line.endswith(":"):
+            # A standalone lead-in can introduce a list in an unnumbered provision.
+            if parents and parents[0][0][0].isdigit():
+                parents = [(parents[0][0], line)]
+            else:
+                root_lead = line
+                parents = []
+        path = root + tuple(item for item, _ in parents)
+        lead_ins = tuple(lead for lead in [root_lead, *(lead for _, lead in parents)]
+                         if lead != line and lead.endswith(":"))
+        for piece in _split_long_line(line, MAX_CHARS):
+            yield piece, path, lead_ins
+
+
 def _emit(chunks: list[Chunk], *, source: str, doc_type: str, ref: str, title: str,
           body: list[str], chapter: str = "", amends: list[str] | None = None,
           point: str = "", section: str = "") -> None:
     slug = re.sub(r"\W+", "-", f"{ref} {section} {point}".lower()).strip("-")
-    for i, text in enumerate(_split(body)):
+    root = (ref.split()[-1],) if doc_type == "amendment" else (point,) if point else ()
+    lines = list(_structured_lines(body, root))
+    offset = 0
+    for i, text in enumerate(_split([line for line, _, _ in lines])):
+        size = text.count("\n") + 1
+        context = lines[offset:offset + size]
+        offset += size
+        locations = list(dict.fromkeys(path for _, path, _ in context if path))
+        lead_ins = list(dict.fromkeys(lead for _, _, leads in context for lead in leads
+                                      if lead not in text))
         chunks.append(Chunk(
             id=f"{source}:{slug}:{i}", source=source, doc_type=doc_type, ref=ref,
             title=title, text=text, chapter=chapter, amends=list(amends or []), part=i,
-            point=point, section=section,
+            point=point, section=section, locations=locations, lead_ins=lead_ins,
         ))
 
 

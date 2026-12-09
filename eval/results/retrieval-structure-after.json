@@ -1,0 +1,82 @@
+{
+  "retrieval": {
+    "dense@5": {
+      "recall": 0.71875,
+      "mrr": 0.5229166666666667,
+      "n": 16
+    },
+    "sparse@5": {
+      "recall": 0.75,
+      "mrr": 0.5729166666666666,
+      "n": 16
+    },
+    "hybrid@5": {
+      "recall": 0.78125,
+      "mrr": 0.5989583333333334,
+      "n": 16
+    },
+    "deterministic@5": {
+      "recall": 0.78125,
+      "mrr": 0.546875,
+      "n": 16
+    },
+    "hybrid+rerank@5": {
+      "recall": 0.78125,
+      "mrr": 0.5802083333333333,
+      "n": 16
+    },
+    "hybrid+rerank@5+links": {
+      "recall": 0.78125,
+      "mrr": 0.5802083333333333,
+      "n": 16
+    },
+    "deterministic+rerank@5": {
+      "recall": 0.78125,
+      "mrr": 0.5833333333333334,
+      "n": 16
+    },
+    "deterministic+rerank@5+links": {
+      "recall": 0.78125,
+      "mrr": 0.5833333333333334,
+      "n": 16
+    }
+  },
+  "meta": {
+    "started_at": "2026-12-09T11:28:32+01:00",
+    "finished_at": "2026-12-09T11:28:41+01:00",
+    "questions_sha256": "9be848555f40",
+    "concurrency": 1,
+    "grounded": null,
+    "hardware": null,
+    "settings": {
+      "llm_backend": "ollama",
+      "ollama_base_url": "http://localhost:11434",
+      "ollama_model": "qwen3.5:9b",
+      "llm_temperature": 0.0,
+      "llm_num_ctx": 8192,
+      "llm_timeout_s": 300.0,
+      "max_tokens_structured": 1024,
+      "max_tokens_claims": 2048,
+      "max_tokens_text": 700,
+      "qdrant_url": null,
+      "collection": "aiact",
+      "dense_model": "BAAI/bge-small-en-v1.5",
+      "sparse_model": "Qdrant/bm25",
+      "rerank_model": "Xenova/ms-marco-MiniLM-L-6-v2",
+      "retrieve_k": 20,
+      "rerank_k": 5,
+      "min_relevant": 2,
+      "max_rag_retries": 1,
+      "quote_claims": false,
+      "max_revisions": 1,
+      "max_subtasks": 4,
+      "use_reranker": true,
+      "grade_mode": "reranker",
+      "rerank_floor": 1.0,
+      "today": null,
+      "allow_runtime_config": true
+    },
+    "git_commit": "64440f9+dirty",
+    "model_digest": null
+  }
+}

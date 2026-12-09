@@ -3,8 +3,8 @@
   START -> retrieve -> rerank -> link_amendments -> grade -(too few relevant, retry left)-> rewrite -> retrieve
                                                           \\-(enough / no retries left)-> END
 
-* retrieve:        hybrid dense+BM25 search (RRF) plus exact lookup of any article or
-                   annex the query names explicitly.
+* retrieve:        fuse hybrid searches for the question and subtask with exact
+                   references and heading matches.
 * rerank:          cross-encoder, keep top-k.
 * link_amendments: deterministic join to the Omnibus amendments of every AI Act
                    provision in the top-k, *before* grading, so the grader and the
@@ -20,8 +20,7 @@ evaluable in isolation and reusable from any parent graph."""
 from __future__ import annotations
 
 import asyncio
-import re
-from typing import TypedDict
+from typing import NotRequired, TypedDict
 
 from langgraph.graph import END, START, StateGraph
 
@@ -30,14 +29,15 @@ from aiact.graph import prompts
 from aiact.graph.state import Grades, RagState, Rewrite
 from aiact.graph.tracing import traced
 from aiact.llm import get_llm
+from aiact.retrieval.query import extract_references, retrieve_candidates
 from aiact.retrieval.store import Passage, get_store
 
 PASSAGE_CHARS = 700  # what the grader sees per passage
-_EXPLICIT_REF = re.compile(r"\b(Article\s+\d+[a-z]?|Annex\s+[IVXL]+)\b", re.I)
 
 
 class RagInput(TypedDict):
     query: str
+    question: NotRequired[str]
 
 
 class RagOutput(TypedDict):
@@ -48,21 +48,16 @@ class RagOutput(TypedDict):
     trace: list
 
 
-def _canonical(ref: str) -> str:
-    kind, num = ref.split()
-    return f"Annex {num.upper()}" if kind.lower() == "annex" else f"Article {num.lower()}"
-
-
 @traced("retrieve", "rag")
 async def retrieve(state: RagState) -> dict:
     store = get_store()
     query = state["query"]
-    hits = await asyncio.to_thread(store.search, query)
-    explicit = sorted({_canonical(r) for r in _EXPLICIT_REF.findall(query)})
-    if explicit:
-        have = {p.id for p in hits}
-        exact = await asyncio.to_thread(store.by_refs, explicit)
-        hits = [p for p in exact if p.id not in have] + hits
+    question = state.get("question") or state.get("original_query") or query
+    hits = await asyncio.to_thread(retrieve_candidates, store, question, query,
+                                   get_settings().retrieve_k)
+    explicit = list(dict.fromkeys(ref.provision or ref.source
+                                  for text in (question, query)
+                                  for ref in extract_references(text)))
     update = {"passages": [p.to_dict() for p in hits],
               "_detail": {"query": query, "hits": len(hits), "explicit_refs": explicit}}
     if "original_query" not in state:
@@ -75,7 +70,11 @@ async def rerank(state: RagState) -> dict:
     s, store = get_settings(), get_store()
     passages = [Passage(**p) for p in state["passages"]]
     if s.use_reranker:
-        top = await asyncio.to_thread(store.rerank, state["query"], passages, s.rerank_k)
+        # Keep the focused query first and include the user's wording to counter drift.
+        query = state["query"]
+        question = state.get("question") or state.get("original_query") or query
+        rerank_query = "\n".join(dict.fromkeys((query, question)))
+        top = await asyncio.to_thread(store.rerank, rerank_query, passages, s.rerank_k)
     else:
         top = passages[: s.rerank_k]
     return {"passages": [p.to_dict() for p in top],
