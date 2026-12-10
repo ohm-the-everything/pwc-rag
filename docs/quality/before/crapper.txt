@@ -1,0 +1,62 @@
+CRAP Report
+===========
+Languages: python
+
+Function                       Namespace                             CC    Cov%     CRAP
+----------------------------------------------------------------------------------------
+tool_scores                    aiact.scoring                          6   7.1%     34.8
+planned_tool_calls             aiact.scoring                          6  12.5%     30.1
+tier_misattributions           aiact.grounding                       12 100.0%     12.0
+compute_fine                   aiact.tools.fines                     12 100.0%     12.0
+build_evidence                 aiact.evidence                        11  92.0%     11.1
+score_row                      aiact.scoring                         11 100.0%     11.0
+grounding                      aiact.scoring                          6  50.0%     10.5
+extract_references             aiact.retrieval.query                  9 100.0%      9.0
+compute_deadline               aiact.tools.deadlines                  9 100.0%      9.0
+_numbers_in_json               aiact.grounding                        8 100.0%      8.0
+quote_found                    aiact.grounding                        8 100.0%      8.0
+exception_context              aiact.grounding                        7  92.3%      7.0
+citation_valid                 aiact.evidence                         7 100.0%      7.0
+drop_ungrounded                aiact.grounding                        7 100.0%      7.0
+_arg_equal                     aiact.scoring                          3  25.0%      6.8
+tier_of_article                aiact.grounding                        6  80.0%      6.3
+facts_score                    aiact.scoring                          6  83.3%      6.2
+render_claims                  aiact.grounding                        6  90.9%      6.0
+claim_context_problems         aiact.grounding                        6 100.0%      6.0
+resolve_source                 aiact.grounding                        6 100.0%      6.0
+_locate                        aiact.grounding                        5  87.5%      5.0
+dates_in                       aiact.grounding                        5 100.0%      5.0
+dropped_conditions             aiact.grounding                        5 100.0%      5.0
+fact_ok                        aiact.scoring                          4  87.5%      4.0
+_label                         aiact.grounding                        4 100.0%      4.0
+_terms                         aiact.grounding                        4 100.0%      4.0
+money_in                       aiact.grounding                        4 100.0%      4.0
+reciprocal_rank_fusion         aiact.retrieval.query                  4 100.0%      4.0
+contradictions                 aiact.scoring                          4 100.0%      4.0
+extract_citations              aiact.evidence                         3 100.0%      3.0
+_number                        aiact.grounding                        3 100.0%      3.0
+_sentences                     aiact.grounding                        3 100.0%      3.0
+cap_pairs                      aiact.grounding                        3 100.0%      3.0
+find_ungrounded                aiact.grounding                        3 100.0%      3.0
+numeric_amounts                aiact.grounding                        3 100.0%      3.0
+retrieve_candidates            aiact.retrieval.query                  3 100.0%      3.0
+verifier_path                  aiact.scoring                          3 100.0%      3.0
+heading_words                  aiact.retrieval.query                  2  50.0%      2.5
+ref_match                      aiact.scoring                          2  50.0%      2.5
+_iso                           aiact.grounding                        2  60.0%      2.3
+_stem                          aiact.grounding                        2  75.0%      2.1
+ref_recall                     aiact.scoring                          2  75.0%      2.1
+_norm                          aiact.grounding                        2 100.0%      2.0
+_words                         aiact.grounding                        2 100.0%      2.0
+mentions_amount                aiact.grounding                        2 100.0%      2.0
+eur                            aiact.tools.fines                      2 100.0%      2.0
+answer_body                    aiact.evidence                         1 100.0%      1.0
+_close                         aiact.grounding                        1 100.0%      1.0
+figure_labels                  aiact.grounding                        1 100.0%      1.0
+figures_in                     aiact.grounding                        1 100.0%      1.0
+mentions_date                  aiact.grounding                        1 100.0%      1.0
+percents_in                    aiact.grounding                        1 100.0%      1.0
+ungrounded_figures             aiact.grounding                        1 100.0%      1.0
+deadline_calculator            aiact.tools.deadlines                  1 100.0%      1.0
+fine_calculator                aiact.tools.fines                      1 100.0%      1.0
+fine_tiers                     aiact.tools.fines                      1 100.0%      1.0

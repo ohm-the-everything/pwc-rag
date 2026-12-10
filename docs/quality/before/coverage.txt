@@ -1,0 +1,7 @@
+src/aiact/evidence.py                52      2    96%   57-58
+src/aiact/grounding.py              230      8    97%   90-91, 203, 206, 263, 309, 380, 392
+src/aiact/retrieval/query.py         58      1    98%   88
+src/aiact/scoring.py                 76     31    59%   29, 34, 45, 50, 68, 74-80, 85-87, 93-107, 121-123
+src/aiact/tools/__init__.py           0      0   100%
+src/aiact/tools/deadlines.py         26      0   100%
+src/aiact/tools/fines.py             50      0   100%

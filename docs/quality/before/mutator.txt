@@ -1,0 +1,297 @@
+KILLED    src/aiact/evidence.py:41 True -> False
+KILLED    src/aiact/evidence.py:43 + -> -
+KILLED    src/aiact/evidence.py:43 and -> or
+KILLED    src/aiact/evidence.py:44 delete not
+KILLED    src/aiact/evidence.py:45 True -> False
+KILLED    src/aiact/evidence.py:46 1 -> 0
+KILLED    src/aiact/evidence.py:47 True -> False
+KILLED    src/aiact/evidence.py:48 False -> True
+KILLED    src/aiact/evidence.py:63 + -> -
+KILLED    src/aiact/evidence.py:63 + -> -
+KILLED    src/aiact/evidence.py:67 delete not
+KILLED    src/aiact/evidence.py:69 + -> -
+KILLED    src/aiact/evidence.py:73 + -> -
+KILLED    src/aiact/evidence.py:73 + -> -
+KILLED    src/aiact/evidence.py:74 and -> or
+SURVIVED  src/aiact/evidence.py:74 != -> ==
+WARNING: 110 covered mutations selected in src/aiact/grounding.py.
+KILLED    src/aiact/grounding.py:32 or -> and
+KILLED    src/aiact/grounding.py:41 1 -> 0
+KILLED    src/aiact/grounding.py:41 + -> -
+KILLED    src/aiact/grounding.py:41 + -> -
+KILLED    src/aiact/grounding.py:49 * -> /
+KILLED    src/aiact/grounding.py:49 or -> and
+KILLED    src/aiact/grounding.py:49 1 -> 0
+KILLED    src/aiact/grounding.py:55 or -> and
+SURVIVED  src/aiact/grounding.py:55 or -> and
+KILLED    src/aiact/grounding.py:61 == -> !=
+KILLED    src/aiact/grounding.py:61 and -> or
+KILLED    src/aiact/grounding.py:61 delete not
+KILLED    src/aiact/grounding.py:70 1 -> 0
+SURVIVED  src/aiact/grounding.py:99 and -> or
+KILLED    src/aiact/grounding.py:99 delete not
+SURVIVED  src/aiact/grounding.py:99 and -> or
+KILLED    src/aiact/grounding.py:111 - -> +
+SURVIVED  src/aiact/grounding.py:111 <= -> <
+KILLED    src/aiact/grounding.py:111 * -> /
+KILLED    src/aiact/grounding.py:115 == -> !=
+KILLED    src/aiact/grounding.py:117 == -> !=
+KILLED    src/aiact/grounding.py:130 + -> -
+KILLED    src/aiact/grounding.py:130 + -> -
+KILLED    src/aiact/grounding.py:135 delete not
+KILLED    src/aiact/grounding.py:163 and -> or
+KILLED    src/aiact/grounding.py:163 delete not
+KILLED    src/aiact/grounding.py:167 == -> !=
+KILLED    src/aiact/grounding.py:172 delete not
+KILLED    src/aiact/grounding.py:197 == -> !=
+SURVIVED  src/aiact/grounding.py:199 or -> and
+KILLED    src/aiact/grounding.py:200 == -> !=
+KILLED    src/aiact/grounding.py:202 == -> !=
+KILLED    src/aiact/grounding.py:210 or -> and
+SURVIVED  src/aiact/grounding.py:216 1 -> 0
+KILLED    src/aiact/grounding.py:233 != -> ==
+KILLED    src/aiact/grounding.py:233 1 -> 0
+SURVIVED  src/aiact/grounding.py:233 or -> and
+KILLED    src/aiact/grounding.py:233 delete not
+SURVIVED  src/aiact/grounding.py:236 or -> and
+KILLED    src/aiact/grounding.py:236 - -> +
+KILLED    src/aiact/grounding.py:237 and -> or
+KILLED    src/aiact/grounding.py:237 delete not
+KILLED    src/aiact/grounding.py:238 + -> -
+SURVIVED  src/aiact/grounding.py:240 or -> and
+SURVIVED  src/aiact/grounding.py:241 0 -> 1
+SURVIVED  src/aiact/grounding.py:241 1 -> 0
+KILLED    src/aiact/grounding.py:254 or -> and
+UNCOVERED src/aiact/grounding.py:263 delete -
+KILLED    src/aiact/grounding.py:272 + -> -
+KILLED    src/aiact/grounding.py:272 + -> -
+UNCOVERED src/aiact/grounding.py:274 or -> and
+KILLED    src/aiact/grounding.py:276 delete not
+SURVIVED  src/aiact/grounding.py:276 or -> and
+SURVIVED  src/aiact/grounding.py:276 < -> <=
+SURVIVED  src/aiact/grounding.py:276 or -> and
+SURVIVED  src/aiact/grounding.py:276 < -> <=
+KILLED    src/aiact/grounding.py:277 False -> True
+SURVIVED  src/aiact/grounding.py:278 0 -> 1
+KILLED    src/aiact/grounding.py:280 + -> -
+KILLED    src/aiact/grounding.py:280 + -> -
+SURVIVED  src/aiact/grounding.py:282 < -> <=
+SURVIVED  src/aiact/grounding.py:282 0 -> 1
+KILLED    src/aiact/grounding.py:283 False -> True
+KILLED    src/aiact/grounding.py:284 + -> -
+SURVIVED  src/aiact/grounding.py:284 - -> +
+SURVIVED  src/aiact/grounding.py:284 1 -> 0
+KILLED    src/aiact/grounding.py:285 True -> False
+KILLED    src/aiact/grounding.py:291 or -> and
+KILLED    src/aiact/grounding.py:294 + -> -
+KILLED    src/aiact/grounding.py:294 and -> or
+KILLED    src/aiact/grounding.py:308 delete not
+KILLED    src/aiact/grounding.py:311 0 -> 1
+KILLED    src/aiact/grounding.py:311 + -> -
+KILLED    src/aiact/grounding.py:311 + -> -
+SURVIVED  src/aiact/grounding.py:311 1 -> 0
+SURVIVED  src/aiact/grounding.py:311 1 -> 0
+KILLED    src/aiact/grounding.py:312 or -> and
+SURVIVED  src/aiact/grounding.py:343 >= -> >
+KILLED    src/aiact/grounding.py:343 and -> or
+KILLED    src/aiact/grounding.py:343 and -> or
+KILLED    src/aiact/grounding.py:343 delete not
+KILLED    src/aiact/grounding.py:349 or -> and
+SURVIVED  src/aiact/grounding.py:353 1 -> 0
+KILLED    src/aiact/grounding.py:353 0 -> 1
+SURVIVED  src/aiact/grounding.py:356 < -> <=
+KILLED    src/aiact/grounding.py:358 * -> /
+SURVIVED  src/aiact/grounding.py:358 < -> <=
+SURVIVED  src/aiact/grounding.py:359 0 -> 1
+KILLED    src/aiact/grounding.py:377 or -> and
+KILLED    src/aiact/grounding.py:377 0 -> 1
+SURVIVED  src/aiact/grounding.py:379 < -> <=
+UNCOVERED src/aiact/grounding.py:383 or -> and
+KILLED    src/aiact/grounding.py:393 or -> and
+SURVIVED  src/aiact/grounding.py:393 0 -> 1
+KILLED    src/aiact/grounding.py:393 - -> +
+SURVIVED  src/aiact/grounding.py:395 < -> <=
+SURVIVED  src/aiact/grounding.py:395 0 -> 1
+KILLED    src/aiact/grounding.py:398 delete -
+KILLED    src/aiact/grounding.py:398 1 -> 0
+KILLED    src/aiact/grounding.py:400 delete not
+KILLED    src/aiact/grounding.py:400 or -> and
+KILLED    src/aiact/grounding.py:400 delete -
+SURVIVED  src/aiact/grounding.py:400 1 -> 0
+SURVIVED  src/aiact/grounding.py:402 <= -> <
+KILLED    src/aiact/grounding.py:402 + -> -
+KILLED    src/aiact/grounding.py:402 delete -
+KILLED    src/aiact/grounding.py:402 + -> -
+KILLED    src/aiact/grounding.py:408 or -> and
+KILLED    src/aiact/grounding.py:409 and -> or
+KILLED    src/aiact/grounding.py:409 delete not
+KILLED    src/aiact/grounding.py:411 and -> or
+KILLED    src/aiact/grounding.py:411 or -> and
+KILLED    src/aiact/grounding.py:411 delete not
+KILLED    src/aiact/retrieval/query.py:53 or -> and
+KILLED    src/aiact/retrieval/query.py:56 + -> -
+KILLED    src/aiact/retrieval/query.py:67 1 -> 0
+KILLED    src/aiact/retrieval/query.py:72 1 -> 0
+KILLED    src/aiact/retrieval/query.py:72 / -> *
+KILLED    src/aiact/retrieval/query.py:72 + -> -
+KILLED    src/aiact/retrieval/query.py:74 True -> False
+UNCOVERED src/aiact/scoring.py:29 == -> !=
+UNCOVERED src/aiact/scoring.py:29 or -> and
+UNCOVERED src/aiact/scoring.py:29 + -> -
+UNCOVERED src/aiact/scoring.py:29 + -> -
+KILLED    src/aiact/scoring.py:44 delete not
+KILLED    src/aiact/scoring.py:46 delete not
+KILLED    src/aiact/scoring.py:48 1 -> 0
+SURVIVED  src/aiact/scoring.py:48 - -> +
+SURVIVED  src/aiact/scoring.py:48 / -> *
+KILLED    src/aiact/scoring.py:49 delete not
+SURVIVED  src/aiact/scoring.py:49 1 -> 0
+SURVIVED  src/aiact/scoring.py:49 <= -> <
+SURVIVED  src/aiact/scoring.py:49 <= -> <
+KILLED    src/aiact/scoring.py:51 - -> +
+SURVIVED  src/aiact/scoring.py:52 >= -> >
+KILLED    src/aiact/scoring.py:54 / -> *
+SURVIVED  src/aiact/scoring.py:54 - -> +
+UNCOVERED src/aiact/scoring.py:60 and -> or
+UNCOVERED src/aiact/scoring.py:60 != -> ==
+SURVIVED  src/aiact/scoring.py:67 delete not
+SURVIVED  src/aiact/scoring.py:69 / -> *
+UNCOVERED src/aiact/scoring.py:76 == -> !=
+UNCOVERED src/aiact/scoring.py:77 or -> and
+UNCOVERED src/aiact/scoring.py:85 == -> !=
+UNCOVERED src/aiact/scoring.py:86 and -> or
+UNCOVERED src/aiact/scoring.py:86 - -> +
+UNCOVERED src/aiact/scoring.py:86 < -> <=
+UNCOVERED src/aiact/scoring.py:86 1 -> 0
+UNCOVERED src/aiact/scoring.py:87 == -> !=
+UNCOVERED src/aiact/scoring.py:101 != -> ==
+UNCOVERED src/aiact/scoring.py:102 == -> !=
+UNCOVERED src/aiact/scoring.py:103 and -> or
+SURVIVED  src/aiact/scoring.py:112 or -> and
+SURVIVED  src/aiact/scoring.py:112 == -> !=
+KILLED    src/aiact/scoring.py:119 delete not
+KILLED    src/aiact/scoring.py:119 or -> and
+SURVIVED  src/aiact/scoring.py:119 delete not
+SURVIVED  src/aiact/scoring.py:119 or -> and
+UNCOVERED src/aiact/scoring.py:122 or -> and
+SURVIVED  src/aiact/scoring.py:134 delete not
+SURVIVED  src/aiact/scoring.py:137 == -> !=
+KILLED    src/aiact/scoring.py:139 == -> !=
+KILLED    src/aiact/scoring.py:139 and -> or
+KILLED    src/aiact/scoring.py:139 delete not
+SURVIVED  src/aiact/scoring.py:139 False -> True
+SURVIVED  src/aiact/scoring.py:147 0 -> 1
+SURVIVED  src/aiact/scoring.py:147 == -> !=
+SURVIVED  src/aiact/scoring.py:148 and -> or
+KILLED    src/aiact/tools/deadlines.py:130 or -> and
+KILLED    src/aiact/tools/deadlines.py:131 - -> +
+KILLED    src/aiact/tools/deadlines.py:132 == -> !=
+SURVIVED  src/aiact/tools/deadlines.py:133 <= -> <
+SURVIVED  src/aiact/tools/deadlines.py:133 0 -> 1
+SURVIVED  src/aiact/tools/deadlines.py:136 < -> <=
+SURVIVED  src/aiact/tools/deadlines.py:136 0 -> 1
+KILLED    src/aiact/tools/deadlines.py:143 == -> !=
+KILLED    src/aiact/tools/deadlines.py:148 0 -> 1
+KILLED    src/aiact/tools/deadlines.py:153 + -> -
+KILLED    src/aiact/tools/fines.py:56 * -> /
+KILLED    src/aiact/tools/fines.py:59 False -> True
+KILLED    src/aiact/tools/fines.py:60 != -> ==
+KILLED    src/aiact/tools/fines.py:61 == -> !=
+KILLED    src/aiact/tools/fines.py:62 True -> False
+KILLED    src/aiact/tools/fines.py:62 + -> -
+KILLED    src/aiact/tools/fines.py:63 == -> !=
+KILLED    src/aiact/tools/fines.py:63 and -> or
+KILLED    src/aiact/tools/fines.py:63 != -> ==
+KILLED    src/aiact/tools/fines.py:64 True -> False
+KILLED    src/aiact/tools/fines.py:64 + -> -
+SURVIVED  src/aiact/tools/fines.py:69 == -> !=
+SURVIVED  src/aiact/tools/fines.py:69 and -> or
+SURVIVED  src/aiact/tools/fines.py:69 == -> !=
+SURVIVED  src/aiact/tools/fines.py:71 == -> !=
+SURVIVED  src/aiact/tools/fines.py:71 and -> or
+SURVIVED  src/aiact/tools/fines.py:71 != -> ==
+UNCOVERED src/aiact/tools/fines.py:75 == -> !=
+SURVIVED  src/aiact/tools/fines.py:102 * -> /
+UNCOVERED src/aiact/tools/fines.py:107 + -> -
+UNCOVERED src/aiact/tools/fines.py:107 + -> -
+Function               Namespace              Killed  Survived  Uncovered  Sites   Score
+----------------------------------------------------------------------------------------
+_arg_equal             aiact.scoring               0         0          6      6    n/a
+_iso                   aiact.grounding             0         0          0      0    n/a
+_stem                  aiact.grounding             0         0          1      1    n/a
+answer_body            aiact.evidence              0         0          0      0    n/a
+contradictions         aiact.scoring               0         0          2      2    n/a
+dates_in               aiact.grounding             0         0          0      0    n/a
+deadline_calculator    aiact.tools.deadlines       0         0          0      0    n/a
+eur                    aiact.tools.fines           0         0          0      0    n/a
+extract_citations      aiact.evidence              0         0          0      0    n/a
+fact_ok                aiact.scoring               0         0          0      0    n/a
+figure_labels          aiact.grounding             0         0          0      0    n/a
+figures_in             aiact.grounding             0         0          0      0    n/a
+fine_calculator        aiact.tools.fines           0         0          0      0    n/a
+heading_words          aiact.retrieval.query       0         0          0      0    n/a
+mentions_date          aiact.grounding             0         0          0      0    n/a
+planned_tool_calls     aiact.scoring               0         0          2      2    n/a
+ref_match              aiact.scoring               0         0          4      4    n/a
+retrieve_candidates    aiact.retrieval.query       0         0          0      0    n/a
+tool_scores            aiact.scoring               0         0          3      3    n/a
+ungrounded_figures     aiact.grounding             0         0          0      0    n/a
+ref_recall             aiact.scoring               0         2          0      2   0.0%
+verifier_path          aiact.scoring               0         2          0      2   0.0%
+cap_pairs              aiact.grounding             0         1          0      1   0.0%
+fine_tiers             aiact.tools.fines           0         1          2      3   0.0%
+score_row              aiact.scoring               3         6          0      9  33.3%
+_numbers_in_json       aiact.grounding             1         2          0      3  33.3%
+dropped_conditions     aiact.grounding             3         4          0      7  42.9%
+facts_score            aiact.scoring               6         7          0     13  46.2%
+quote_found            aiact.grounding             9         9          1     19  50.0%
+grounding              aiact.scoring               2         2          1      5  50.0%
+money_in               aiact.grounding             1         1          0      2  50.0%
+tier_misattributions   aiact.grounding             7         5          0     12  58.3%
+compute_deadline       aiact.tools.deadlines       6         4          0     10  60.0%
+compute_fine           aiact.tools.fines          11         6          1     18  64.7%
+exception_context      aiact.grounding            10         5          0     15  66.7%
+_close                 aiact.grounding             2         1          0      3  66.7%
+_locate                aiact.grounding             2         1          1      4  66.7%
+render_claims          aiact.grounding             5         2          0      7  71.4%
+_terms                 aiact.grounding             3         1          0      4  75.0%
+tier_of_article        aiact.grounding             3         1          0      4  75.0%
+build_evidence         aiact.evidence              7         1          0      8  87.5%
+_label                 aiact.grounding             2         0          0      2 100.0%
+_norm                  aiact.grounding             1         0          0      1 100.0%
+_number                aiact.grounding             3         0          0      3 100.0%
+_sentences             aiact.grounding             1         0          0      1 100.0%
+_words                 aiact.grounding             1         0          0      1 100.0%
+citation_valid         aiact.evidence              8         0          0      8 100.0%
+claim_context_problems aiact.grounding             6         0          0      6 100.0%
+drop_ungrounded        aiact.grounding             4         0          0      4 100.0%
+extract_references     aiact.retrieval.query       2         0          0      2 100.0%
+find_ungrounded        aiact.grounding             3         0          0      3 100.0%
+mentions_amount        aiact.grounding             3         0          0      3 100.0%
+numeric_amounts        aiact.grounding             3         0          0      3 100.0%
+percents_in            aiact.grounding             1         0          0      1 100.0%
+reciprocal_rank_fusion aiact.retrieval.query       5         0          0      5 100.0%
+resolve_source         aiact.grounding             3         0          0      3 100.0%
+----------------------------------------------------------------------------------------
+Total                                            127        64         24    215   66.5%
+Wrote /private/tmp/ub-tools.kxUpA5/base/.metrics/mutate/aiact.evidence.edn
+Wrote /private/tmp/ub-tools.kxUpA5/base/.metrics/mutate/aiact.evidence.edn
+Wrote /private/tmp/ub-tools.kxUpA5/base/.metrics/mutate/aiact.grounding.edn
+Wrote /private/tmp/ub-tools.kxUpA5/base/.metrics/mutate/aiact.evidence.edn
+Wrote /private/tmp/ub-tools.kxUpA5/base/.metrics/mutate/aiact.grounding.edn
+Wrote /private/tmp/ub-tools.kxUpA5/base/.metrics/mutate/aiact.retrieval.query.edn
+Wrote /private/tmp/ub-tools.kxUpA5/base/.metrics/mutate/aiact.evidence.edn
+Wrote /private/tmp/ub-tools.kxUpA5/base/.metrics/mutate/aiact.grounding.edn
+Wrote /private/tmp/ub-tools.kxUpA5/base/.metrics/mutate/aiact.retrieval.query.edn
+Wrote /private/tmp/ub-tools.kxUpA5/base/.metrics/mutate/aiact.scoring.edn
+Wrote /private/tmp/ub-tools.kxUpA5/base/.metrics/mutate/aiact.evidence.edn
+Wrote /private/tmp/ub-tools.kxUpA5/base/.metrics/mutate/aiact.grounding.edn
+Wrote /private/tmp/ub-tools.kxUpA5/base/.metrics/mutate/aiact.retrieval.query.edn
+Wrote /private/tmp/ub-tools.kxUpA5/base/.metrics/mutate/aiact.scoring.edn
+Wrote /private/tmp/ub-tools.kxUpA5/base/.metrics/mutate/aiact.tools.deadlines.edn
+Wrote /private/tmp/ub-tools.kxUpA5/base/.metrics/mutate/aiact.evidence.edn
+Wrote /private/tmp/ub-tools.kxUpA5/base/.metrics/mutate/aiact.grounding.edn
+Wrote /private/tmp/ub-tools.kxUpA5/base/.metrics/mutate/aiact.retrieval.query.edn
+Wrote /private/tmp/ub-tools.kxUpA5/base/.metrics/mutate/aiact.scoring.edn
+Wrote /private/tmp/ub-tools.kxUpA5/base/.metrics/mutate/aiact.tools.deadlines.edn
+Wrote /private/tmp/ub-tools.kxUpA5/base/.metrics/mutate/aiact.tools.fines.edn
