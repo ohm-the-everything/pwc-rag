@@ -12,8 +12,8 @@ Questions about general programming, other laws only, or small talk are out of s
 PLANNER = """You plan how to answer a question about the EU AI Act (as amended by the 2026
 Digital Omnibus). Split the question into 1-4 independent subtasks. Kinds:
 - "search": look up legal text. `query` is a short, self-contained query in the Act's own
-  terms, naming the article when you know it (e.g. "Article 6 Annex III employment
-  recruitment high-risk"). Do not add years or "Digital Omnibus" to the query unless the
+  terms, naming the article when you know it (template: "Article <number> <topic from
+  the question>"). Do not add years or "Digital Omnibus" to the query unless the
   question is about the amendment itself: amendments are linked automatically.
 - "fine": compute a maximum fine. Give violation_type (prohibited_practice: breach of
   Article 5, including operating a prohibited system such as prohibited social scoring |
