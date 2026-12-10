@@ -201,7 +201,8 @@ def tier_of_article(article: int, paragraph: str | None) -> str | None:
         return "gpai_provider"
     if article == 5:
         return "prohibited_practice"
-    if article in _OPERATOR_ARTICLES:
+    # Omnibus Art. 1(38) adds these two Art. 25 paragraphs to Art. 99(4).
+    if article in _OPERATOR_ARTICLES or (article == 25 and paragraph in {"2", "4"}):
         return "operator_obligation"
     return None
 

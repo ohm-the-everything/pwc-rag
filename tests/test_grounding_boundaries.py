@@ -69,3 +69,12 @@ def test_exception_lead_needs_a_locatable_item_of_at_least_three_words():
 def test_latest_exception_qualifies_an_otherwise_applicable_rule():
     lead = "Exceptions shall apply unless authorised for the following"
     assert exception_context("record suspect identity", lead + ": record suspect identity") == lead + ":"
+
+
+@pytest.mark.parametrize("paragraph", ["2", "4"])
+def test_amended_operator_obligations_use_the_operator_cap(paragraph):
+    provision = f"Article 25({paragraph})"
+    assert tier_misattributions(f"{provision}: EUR 35m or 7%.") == [
+        f"fine cap 'EUR 35,000,000 or 7%' is not the tier for {provision}"]
+    assert tier_misattributions(f"{provision}: EUR 15m or 3%.") == []
+    assert tier_misattributions("Article 25(1): EUR 35m or 7%.") == []
