@@ -132,6 +132,14 @@ def describe(ev: dict) -> str:
     return ""
 
 
+def answer_mode(key: str) -> bool | None:
+    modes = {"Server default": None, "Grounded facts": True, "Free text": False}
+    selected = st.selectbox("Answer mode", list(modes), key=key,
+                            help="Server default follows the current configuration. Grounded facts "
+                                 "requires source quotes; free text checks figures and citations.")
+    return modes[selected]
+
+
 def stream_chat(question: str, today: str | None = None,
                 on_step: Callable[[dict, str], None] | None = None,
                 grounded: bool | None = None) -> tuple[dict | None, str | None]:

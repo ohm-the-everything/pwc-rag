@@ -12,7 +12,7 @@ from pathlib import Path
 import pandas as pd
 import streamlit as st
 import yaml
-from common import live_steps, render_answer, render_details, stream_chat
+from common import answer_mode, live_steps, render_answer, render_details, stream_chat
 
 from aiact.evidence import answer_body, build_evidence
 from aiact.scoring import score_row
@@ -95,8 +95,7 @@ st.markdown(
     "page apply here too, so you can test a prompt change against the same scenarios.")
 
 src = st.radio("Scenario set", list(SOURCES), horizontal=True)
-grounded = st.toggle("Grounded facts (quote-backed claims)", value=False,
-                     help="Off runs the free-text writer, to compare the two modes.")
+grounded = answer_mode("bench_mode")
 as_of, scenarios = load(*map(str, SOURCES[src]))
 st.caption(f"{len(scenarios)} scenarios in this set.")
 results: dict = st.session_state.setdefault("bench", {})

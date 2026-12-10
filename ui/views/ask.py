@@ -1,7 +1,7 @@
 """Ask a question; the agent's steps stream in live."""
 
 import streamlit as st
-from common import live_steps, render_answer, render_details, stream_chat
+from common import answer_mode, live_steps, render_answer, render_details, stream_chat
 
 EXAMPLES = [
     "We sell a CV-screening tool. Is it high-risk, from when must we comply, and what is "
@@ -24,12 +24,7 @@ with st.sidebar:
             st.session_state.question = ex
     st.caption("More examples with expected answers: **Test bench**.")
     st.subheader("Answer mode")
-    grounded = st.toggle(
-        "Grounded facts", value=False,
-        help="On: every statement comes with a verbatim quote from the law, and code checks "
-             "the quote is really there; statements that fail are removed. Safer, about 5 s "
-             "slower, and in our repeated runs less complete (it can drop a rule's conditions). "
-             "Off (default): free-text answer; figures and citations are still checked.")
+    grounded = answer_mode("ask_mode")
 
 question = st.text_area("Question", key="question", height=90,
                         placeholder="e.g. Is an AI system for credit scoring high-risk?")

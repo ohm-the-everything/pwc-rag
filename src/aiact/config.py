@@ -4,8 +4,10 @@ from contextvars import ContextVar
 from functools import lru_cache
 from pathlib import Path
 
-from pydantic import SecretStr
+from pydantic import SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+from aiact.setting_domains import SETTINGS, coerce_setting
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -52,6 +54,13 @@ class Settings(BaseSettings):
     runtime_config_token: SecretStr | None = None
 
     raw_dir: Path = ROOT / "data" / "raw"
+
+
+    @model_validator(mode="after")
+    def validate_runtime_domains(self):
+        for key in SETTINGS:
+            coerce_setting(key, getattr(self, key))
+        return self
 
 
 @lru_cache

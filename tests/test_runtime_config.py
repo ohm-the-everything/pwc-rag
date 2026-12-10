@@ -175,3 +175,16 @@ def test_config_writes_require_optional_token(monkeypatch):
         assert request(path, json={}, headers={'Authorization': 'Bearer test-only-secret'}).status_code == 200
     monkeypatch.setattr(base_settings(), 'allow_runtime_config', False)
     assert client.post('/config/reset', headers={'Authorization': 'Bearer test-only-secret'}).status_code == 403
+
+
+@pytest.mark.parametrize(('key', 'value'), [
+    ('GRADE_MODE', 'unknown'), ('RERANK_K', '11'), ('RETRIEVE_K', '1'),
+    ('LLM_TEMPERATURE', '2'), ('RERANK_FLOOR', 'nan'), ('MAX_SUBTASKS', '0'),
+])
+def test_invalid_environment_is_rejected_at_startup(monkeypatch, key, value):
+    from pydantic import ValidationError
+
+    from aiact.config import Settings
+    monkeypatch.setenv(key, value)
+    with pytest.raises(ValidationError, match=key.lower()):
+        Settings(_env_file=None)
