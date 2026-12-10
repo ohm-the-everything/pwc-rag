@@ -29,6 +29,11 @@ top@5, not evidence: the floor is calibrated on short planner queries, and a who
 description scores below it even when the right passage ranks first (in the graph the
 reranker only ever sees planner queries).
 
+Floor arms (--arms floors) trade evidence for context: they report the passages and
+characters the writer receives. Retrieval cannot price that trade-off (a 9B writer can
+get worse with more context), so a floor change is only shortlisted here and decided in
+the end-to-end A/B on answers.
+
 Rerankers score on different scales, so each arm's floor is calibrated on the dev queries
 to keep the same share of top-5 passages as the baseline floor (1.0) keeps.
 Every arm (baseline included) indexes into data/bakeoff/<embedding>/ with the production
@@ -77,6 +82,7 @@ class Arm:
     query_prefix: str = ""
     doc_prefix: str = ""
     rerank: str | None = "Xenova/ms-marco-MiniLM-L-6-v2"
+    floor: float | None = None  # fixed floor (sweep); None: production 1.0 or calibrated
 
     @property
     def default_index(self) -> bool:
@@ -108,7 +114,13 @@ EMBEDDINGS = [
         query_prefix="Instruct: Given a question about EU AI law, retrieve the provisions "
                      "of the regulation that answer it\nQuery: "),
 ]
-GROUPS = {"rerankers": RERANKERS, "embeddings": EMBEDDINGS}
+# Floor sweep with the production reranker, and MiniLM-L12 without a floor: what the
+# floor costs in evidence against what it saves in context.
+FLOORS = [Arm(f"floor:{f:g}", floor=f) for f in (0.5, 0.0, -2.0)] + [
+    Arm("floor:off", floor=float("-inf")),
+    Arm("rr:minilm-l12+floor:off", rerank="Xenova/ms-marco-MiniLM-L-12-v2", floor=float("-inf")),
+]
+GROUPS = {"rerankers": RERANKERS, "embeddings": EMBEDDINGS, "floors": FLOORS}
 
 
 # --------------------------------------------------------------------------- stores
@@ -327,6 +339,8 @@ class Outcome:
     mrr: float
     evidence: float
     complete: float
+    passages: float = 0.0  # passages the writer receives (graded relevant, links included)
+    kchars: float = 0.0  # their text, thousands of characters
     scores: list[float] = field(default_factory=list)  # top-5 rerank scores (calibration)
 
 
@@ -358,10 +372,12 @@ def run_query(store: ArmStore, arm: Arm, question: str, query: str,
     ev = _hit(gold, evidence)
     return Outcome(cand=_hit(gold, [p.id for p in cands]), top=_hit(gold, [p.id for p in ranked[:TOP]]),
                    mrr=rr, evidence=ev, complete=float(ev == 1.0),
+                   passages=len(evidence),
+                   kchars=sum(len(p["text"]) for p in graded["relevant"]) / 1000,
                    scores=[p.rerank_score for p in ranked[:TOP] if p.rerank_score is not None])
 
 
-METRICS = ("cand", "top", "mrr", "evidence", "complete")
+METRICS = ("cand", "top", "mrr", "evidence", "complete", "passages", "kchars")
 
 
 def evaluate(arm: Arm, chunks, gold, queries, floor: float) -> dict:
@@ -436,13 +452,16 @@ def paired(base: dict[str, dict], other: dict[str, dict], metric: str,
 
 def report(results: dict[str, dict], gold: dict) -> str:
     keys = ["dev/planner", "dev/question", "heldout/question", "external/question"]
-    lines = ["| arm | floor | " + " | ".join(f"{k} top@5 / evid / cand" for k in keys) + " |",
-             "|---|---|" + "---|" * len(keys)]
+    lines = ["| arm | floor | dev/planner passages / kchars | "
+             + " | ".join(f"{k} top@5 / evid / cand" for k in keys) + " |",
+             "|---|---|---|" + "---|" * len(keys)]
     for name, r in results.items():
         summ = r["summary"]
         cells = [f"{summ[k]['top']:.3f} / {summ[k]['evidence']:.3f} / {summ[k]['cand']:.3f}"
                  if k in summ else "-" for k in keys]
-        lines.append(f"| {name} | {r['floor']:.2f} | " + " | ".join(cells) + " |")
+        dp = summ.get("dev/planner", {})
+        size = f"{dp['passages']:.1f} / {dp['kchars']:.1f}" if dp else "-"
+        lines.append(f"| {name} | {r['floor']:.2f} | {size} | " + " | ".join(cells) + " |")
     lines += ["", "Paired vs baseline (mean delta [95% bootstrap CI], wins/losses over questions;",
               "evidence on dev/planner, top@5 elsewhere):", ""]
     base = results["baseline"]["per_question"]
@@ -485,17 +504,19 @@ def main() -> None:
     print("gold questions:", {k: len(v) for k, v in gold.items()},
           "| planner queries:", sum(len(c) for c in queries.values()), "distinct")
 
-    groups = ["rerankers", "embeddings"] if "all" in args.arms else args.arms
+    groups = sorted(GROUPS) if "all" in args.arms else args.arms
     arms = [BASELINE] + [a for g in groups for a in GROUPS[g]]
     if args.only:
-        arms = [BASELINE] + [a for a in RERANKERS + EMBEDDINGS if a.name in args.only]
+        arms = [BASELINE] + [a for g in GROUPS.values() for a in g if a.name in args.only]
 
     results: dict[str, dict] = {}
     base_scores: list[float] = []
     for arm in arms:
         t0 = time.perf_counter()
         floor = s.rerank_floor
-        if arm.rerank is None:
+        if arm.floor is not None:
+            floor = arm.floor
+        elif arm.rerank is None:
             floor = float("-inf")
         elif arm.rerank != BASELINE.rerank:
             # pass 1 without a floor to learn the score scale, then calibrate
