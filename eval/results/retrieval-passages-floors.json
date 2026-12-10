@@ -38,6 +38,7 @@
       "mrr": 0.06666666666666667,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 0.0,
       "kchars": 0.0
      },
@@ -47,8 +48,9 @@
       "mrr": 0.16666666666666666,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 8.0,
-      "kchars": 5.455
+      "kchars": 5.726
      },
      "q03": {
       "cand": 1.0,
@@ -56,6 +58,7 @@
       "mrr": 1.0,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 0.0,
       "kchars": 0.0
      },
@@ -65,6 +68,7 @@
       "mrr": 0.06666666666666667,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 0.0,
       "kchars": 0.0
      },
@@ -74,6 +78,7 @@
       "mrr": 0.0,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 0.0,
       "kchars": 0.0
      },
@@ -83,8 +88,9 @@
       "mrr": 0.25,
       "evidence": 0.5,
       "complete": 0.0,
-      "passages": 8.0,
-      "kchars": 8.009
+      "writer": 0.5,
+      "passages": 7.0,
+      "kchars": 7.449
      },
      "q07": {
       "cand": 1.0,
@@ -92,8 +98,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 7.0,
-      "kchars": 4.789
+      "kchars": 5.039
      },
      "q08": {
       "cand": 1.0,
@@ -101,8 +108,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 6.0,
-      "kchars": 6.353
+      "kchars": 6.683
      },
      "q09": {
       "cand": 1.0,
@@ -110,8 +118,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 6.0,
-      "kchars": 5.407
+      "kchars": 5.926
      },
      "q10": {
       "cand": 1.0,
@@ -119,8 +128,9 @@
       "mrr": 0.5,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 6.0,
-      "kchars": 6.872
+      "kchars": 7.104
      },
      "q11": {
       "cand": 0.5,
@@ -128,8 +138,9 @@
       "mrr": 0.5,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 1.0,
-      "kchars": 1.251
+      "kchars": 1.272
      },
      "q12": {
       "cand": 1.0,
@@ -137,8 +148,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 5.0,
-      "kchars": 4.499
+      "kchars": 4.686
      },
      "q13": {
       "cand": 1.0,
@@ -146,8 +158,9 @@
       "mrr": 0.3333333333333333,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 7.0,
-      "kchars": 6.588
+      "kchars": 7.0
      },
      "q14": {
       "cand": 1.0,
@@ -155,8 +168,9 @@
       "mrr": 0.25,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 1.0,
-      "kchars": 0.395
+      "kchars": 0.416
      },
      "q15": {
       "cand": 1.0,
@@ -164,8 +178,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 5.0,
-      "kchars": 5.304
+      "kchars": 5.535
      },
      "q16": {
       "cand": 1.0,
@@ -173,8 +188,9 @@
       "mrr": 0.3333333333333333,
       "evidence": 0.5,
       "complete": 0.0,
-      "passages": 9.0,
-      "kchars": 8.86
+      "writer": 0.5,
+      "passages": 7.0,
+      "kchars": 7.232
      }
     },
     "dev/planner": {
@@ -184,8 +200,9 @@
       "mrr": 0.9168244949494949,
       "evidence": 0.23958333333333331,
       "complete": 0.0,
+      "writer": 0.23958333333333331,
       "passages": 5.708333333333334,
-      "kchars": 4.9746354166666675
+      "kchars": 5.332427083333333
      },
      "q02": {
       "cand": 1.0,
@@ -193,8 +210,9 @@
       "mrr": 0.48643410852713176,
       "evidence": 1.0,
       "complete": 1.0,
-      "passages": 7.953488372093023,
-      "kchars": 7.2758604651162795
+      "writer": 1.0,
+      "passages": 7.930232558139535,
+      "kchars": 7.561348837209303
      },
      "q03": {
       "cand": 1.0,
@@ -202,8 +220,9 @@
       "mrr": 0.6998062015503876,
       "evidence": 0.6511627906976745,
       "complete": 0.6511627906976745,
-      "passages": 4.569767441860465,
-      "kchars": 5.052209302325582
+      "writer": 0.6511627906976745,
+      "passages": 4.325581395348838,
+      "kchars": 5.020941860465117
      },
      "q04": {
       "cand": 0.9840425531914894,
@@ -211,8 +230,9 @@
       "mrr": 0.9698581560283687,
       "evidence": 0.9680851063829787,
       "complete": 0.9680851063829787,
+      "writer": 0.9680851063829787,
       "passages": 4.776595744680851,
-      "kchars": 5.60118085106383
+      "kchars": 5.849585106382978
      },
      "q05": {
       "cand": 0.6857142857142855,
@@ -220,8 +240,9 @@
       "mrr": 0.41619047619047633,
       "evidence": 0.6514285714285714,
       "complete": 0.6514285714285714,
-      "passages": 5.325714285714285,
-      "kchars": 5.139148571428571
+      "writer": 0.6514285714285714,
+      "passages": 5.314285714285714,
+      "kchars": 5.3370000000000015
      },
      "q06": {
       "cand": 0.5,
@@ -229,8 +250,9 @@
       "mrr": 0.14752747252747253,
       "evidence": 0.31538461538461543,
       "complete": 0.0,
-      "passages": 7.046153846153846,
-      "kchars": 7.770615384615384
+      "writer": 0.1076923076923077,
+      "passages": 6.061538461538461,
+      "kchars": 7.238907692307691
      },
      "q07": {
       "cand": 1.0,
@@ -238,8 +260,9 @@
       "mrr": 0.5119047619047619,
       "evidence": 1.0,
       "complete": 1.0,
-      "passages": 7.654761904761905,
-      "kchars": 7.239333333333333
+      "writer": 1.0,
+      "passages": 7.0,
+      "kchars": 6.568119047619048
      },
      "q08": {
       "cand": 1.0000000000000002,
@@ -247,8 +270,9 @@
       "mrr": 0.5975609756097562,
       "evidence": 0.19512195121951217,
       "complete": 0.19512195121951217,
+      "writer": 0.19512195121951217,
       "passages": 1.9512195121951221,
-      "kchars": 2.2751463414634148
+      "kchars": 2.353170731707317
      },
      "q09": {
       "cand": 1.0,
@@ -256,8 +280,9 @@
       "mrr": 0.5704545454545454,
       "evidence": 0.9772727272727273,
       "complete": 0.9772727272727273,
+      "writer": 0.9772727272727273,
       "passages": 5.863636363636363,
-      "kchars": 5.152704545454546
+      "kchars": 5.647818181818181
      },
      "q10": {
       "cand": 1.0000000000000002,
@@ -265,8 +290,9 @@
       "mrr": 0.44500487329434696,
       "evidence": 0.6666666666666667,
       "complete": 0.6666666666666667,
-      "passages": 3.956140350877193,
-      "kchars": 4.019561403508772
+      "writer": 0.6666666666666667,
+      "passages": 3.596491228070175,
+      "kchars": 3.83880701754386
      },
      "q11": {
       "cand": 0.5,
@@ -274,8 +300,9 @@
       "mrr": 0.5137362637362637,
       "evidence": 0.4880952380952381,
       "complete": 0.0,
+      "writer": 0.4880952380952381,
       "passages": 5.857142857142858,
-      "kchars": 5.9859285714285715
+      "kchars": 6.154357142857143
      },
      "q12": {
       "cand": 0.9999999999999999,
@@ -283,8 +310,9 @@
       "mrr": 0.9285714285714284,
       "evidence": 0.9318181818181817,
       "complete": 0.9318181818181817,
+      "writer": 0.9318181818181817,
       "passages": 5.363636363636364,
-      "kchars": 5.389124999999999
+      "kchars": 5.730772727272727
      },
      "q13": {
       "cand": 1.0,
@@ -292,8 +320,9 @@
       "mrr": 0.3736772486772487,
       "evidence": 0.9761904761904763,
       "complete": 0.9761904761904763,
+      "writer": 0.9761904761904763,
       "passages": 5.726190476190476,
-      "kchars": 5.394880952380953
+      "kchars": 5.7594642857142855
      },
      "q14": {
       "cand": 1.0,
@@ -301,8 +330,9 @@
       "mrr": 0.3380681818181818,
       "evidence": 0.29545454545454547,
       "complete": 0.011363636363636364,
+      "writer": 0.29545454545454547,
       "passages": 2.4545454545454546,
-      "kchars": 2.297102272727273
+      "kchars": 2.4661477272727272
      },
      "q15": {
       "cand": 1.0,
@@ -310,8 +340,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 4.249999999999999,
-      "kchars": 4.464821428571429
+      "kchars": 4.714964285714285
      },
      "q16": {
       "cand": 0.9806201550387598,
@@ -319,8 +350,9 @@
       "mrr": 0.7705795496493172,
       "evidence": 0.41860465116279066,
       "complete": 0.10077519379844961,
-      "passages": 3.992248062015504,
-      "kchars": 4.603108527131782
+      "writer": 0.41860465116279066,
+      "passages": 3.96124031007752,
+      "kchars": 4.738271317829457
      }
     },
     "heldout/question": {
@@ -330,6 +362,7 @@
       "mrr": 0.1111111111111111,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 0.0,
       "kchars": 0.0
      },
@@ -339,6 +372,7 @@
       "mrr": 1.0,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 0.0,
       "kchars": 0.0
      },
@@ -348,6 +382,7 @@
       "mrr": 0.3333333333333333,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 0.0,
       "kchars": 0.0
      },
@@ -357,8 +392,9 @@
       "mrr": 0.0,
       "evidence": 0.0,
       "complete": 0.0,
-      "passages": 8.0,
-      "kchars": 8.053
+      "writer": 0.0,
+      "passages": 7.0,
+      "kchars": 7.46
      },
      "h05": {
       "cand": 1.0,
@@ -366,6 +402,7 @@
       "mrr": 0.2,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 0.0,
       "kchars": 0.0
      },
@@ -375,6 +412,7 @@
       "mrr": 1.0,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 0.0,
       "kchars": 0.0
      },
@@ -384,6 +422,7 @@
       "mrr": 0.0,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 0.0,
       "kchars": 0.0
      },
@@ -393,6 +432,7 @@
       "mrr": 0.0,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 0.0,
       "kchars": 0.0
      },
@@ -402,6 +442,7 @@
       "mrr": 0.06666666666666667,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 0.0,
       "kchars": 0.0
      },
@@ -411,8 +452,9 @@
       "mrr": 1.0,
       "evidence": 0.5,
       "complete": 0.0,
+      "writer": 0.5,
       "passages": 3.0,
-      "kchars": 3.665
+      "kchars": 3.803
      },
      "h11": {
       "cand": 1.0,
@@ -420,6 +462,7 @@
       "mrr": 0.1111111111111111,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 0.0,
       "kchars": 0.0
      },
@@ -429,8 +472,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 1.0,
-      "kchars": 1.432
+      "kchars": 1.504
      },
      "h13": {
       "cand": 1.0,
@@ -438,6 +482,7 @@
       "mrr": 0.5,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 0.0,
       "kchars": 0.0
      },
@@ -447,8 +492,9 @@
       "mrr": 0.3333333333333333,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 1.0,
-      "kchars": 0.418
+      "kchars": 0.439
      },
      "h15": {
       "cand": 1.0,
@@ -456,6 +502,7 @@
       "mrr": 1.0,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 0.0,
       "kchars": 0.0
      },
@@ -465,6 +512,7 @@
       "mrr": 0.5,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 0.0,
       "kchars": 0.0
      },
@@ -474,8 +522,9 @@
       "mrr": 0.5,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 5.0,
-      "kchars": 5.763
+      "kchars": 6.076
      },
      "h18": {
       "cand": 1.0,
@@ -483,8 +532,9 @@
       "mrr": 0.2,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 1.0,
-      "kchars": 1.349
+      "kchars": 1.37
      },
      "h19": {
       "cand": 1.0,
@@ -492,8 +542,9 @@
       "mrr": 0.5,
       "evidence": 0.5,
       "complete": 0.0,
+      "writer": 0.5,
       "passages": 5.0,
-      "kchars": 6.218
+      "kchars": 6.483
      },
      "h20": {
       "cand": 1.0,
@@ -501,8 +552,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 1.0,
-      "kchars": 0.34
+      "kchars": 0.431
      },
      "h21": {
       "cand": 1.0,
@@ -510,8 +562,9 @@
       "mrr": 0.5,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 5.0,
-      "kchars": 5.07
+      "kchars": 5.26
      },
      "h22": {
       "cand": 1.0,
@@ -519,6 +572,7 @@
       "mrr": 0.3333333333333333,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 0.0,
       "kchars": 0.0
      },
@@ -528,8 +582,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 1.0,
-      "kchars": 0.874
+      "kchars": 0.947
      },
      "h24": {
       "cand": 1.0,
@@ -537,8 +592,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 2.0,
-      "kchars": 2.334
+      "kchars": 2.433
      },
      "h25": {
       "cand": 1.0,
@@ -546,6 +602,7 @@
       "mrr": 1.0,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 0.0,
       "kchars": 0.0
      },
@@ -555,6 +612,7 @@
       "mrr": 0.2,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 0.0,
       "kchars": 0.0
      },
@@ -564,8 +622,9 @@
       "mrr": 0.5,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 3.0,
-      "kchars": 3.082
+      "kchars": 3.241
      },
      "h28": {
       "cand": 0.0,
@@ -573,6 +632,7 @@
       "mrr": 0.0,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 0.0,
       "kchars": 0.0
      },
@@ -582,8 +642,9 @@
       "mrr": 0.5,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 4.0,
-      "kchars": 5.316
+      "kchars": 5.524
      },
      "h30": {
       "cand": 1.0,
@@ -591,8 +652,9 @@
       "mrr": 0.25,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 2.0,
-      "kchars": 2.547
+      "kchars": 2.651
      },
      "h31": {
       "cand": 1.0,
@@ -600,8 +662,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 8.0,
-      "kchars": 6.385
+      "kchars": 6.697
      },
      "h32": {
       "cand": 1.0,
@@ -609,8 +672,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 2.0,
-      "kchars": 1.986
+      "kchars": 2.04
      },
      "h33": {
       "cand": 1.0,
@@ -618,8 +682,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 4.0,
-      "kchars": 4.296
+      "kchars": 4.465
      },
      "h34": {
       "cand": 1.0,
@@ -627,8 +692,9 @@
       "mrr": 0.25,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 2.0,
-      "kchars": 2.74
+      "kchars": 2.782
      },
      "h35": {
       "cand": 1.0,
@@ -636,8 +702,9 @@
       "mrr": 0.5,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 4.0,
-      "kchars": 4.752
+      "kchars": 4.887
      },
      "h36": {
       "cand": 1.0,
@@ -645,8 +712,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 4.0,
-      "kchars": 5.107
+      "kchars": 5.255
      },
      "h37": {
       "cand": 1.0,
@@ -654,8 +722,9 @@
       "mrr": 0.14285714285714285,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 2.0,
-      "kchars": 2.886
+      "kchars": 3.007
      },
      "h38": {
       "cand": 1.0,
@@ -663,8 +732,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 5.0,
-      "kchars": 5.53
+      "kchars": 6.127
      },
      "h39": {
       "cand": 1.0,
@@ -672,6 +742,7 @@
       "mrr": 1.0,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 0.0,
       "kchars": 0.0
      },
@@ -681,6 +752,7 @@
       "mrr": 1.0,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 0.0,
       "kchars": 0.0
      },
@@ -690,6 +762,7 @@
       "mrr": 0.0,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 0.0,
       "kchars": 0.0
      },
@@ -699,8 +772,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 6.0,
-      "kchars": 5.568
+      "kchars": 6.209
      },
      "h43": {
       "cand": 1.0,
@@ -708,6 +782,7 @@
       "mrr": 1.0,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 0.0,
       "kchars": 0.0
      },
@@ -717,6 +792,7 @@
       "mrr": 1.0,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 0.0,
       "kchars": 0.0
      },
@@ -726,6 +802,7 @@
       "mrr": 1.0,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 0.0,
       "kchars": 0.0
      },
@@ -735,6 +812,7 @@
       "mrr": 0.0,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 0.0,
       "kchars": 0.0
      },
@@ -744,6 +822,7 @@
       "mrr": 1.0,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 0.0,
       "kchars": 0.0
      },
@@ -753,6 +832,7 @@
       "mrr": 0.5,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 0.0,
       "kchars": 0.0
      }
@@ -764,8 +844,9 @@
       "mrr": 0.3333333333333333,
       "evidence": 1.0,
       "complete": 1.0,
-      "passages": 7.0,
-      "kchars": 7.5
+      "writer": 1.0,
+      "passages": 6.0,
+      "kchars": 6.723
      },
      "x02": {
       "cand": 1.0,
@@ -773,8 +854,9 @@
       "mrr": 0.5,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 6.0,
-      "kchars": 5.094
+      "kchars": 5.316
      },
      "x03": {
       "cand": 1.0,
@@ -782,8 +864,9 @@
       "mrr": 0.3333333333333333,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 6.0,
-      "kchars": 6.8
+      "kchars": 6.97
      },
      "x04": {
       "cand": 1.0,
@@ -791,8 +874,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 5.0,
-      "kchars": 5.534
+      "kchars": 5.833
      },
      "x05": {
       "cand": 1.0,
@@ -800,8 +884,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 5.0,
-      "kchars": 5.096
+      "kchars": 5.402
      },
      "x06": {
       "cand": 1.0,
@@ -809,8 +894,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 2.0,
-      "kchars": 1.917
+      "kchars": 2.039
      },
      "x07": {
       "cand": 1.0,
@@ -818,8 +904,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 5.0,
-      "kchars": 5.135
+      "kchars": 5.34
      },
      "x08": {
       "cand": 1.0,
@@ -827,8 +914,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
-      "passages": 9.0,
-      "kchars": 8.703
+      "writer": 1.0,
+      "passages": 7.0,
+      "kchars": 7.526
      },
      "x09": {
       "cand": 1.0,
@@ -836,8 +924,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 3.0,
-      "kchars": 2.737
+      "kchars": 2.832
      },
      "x10": {
       "cand": 1.0,
@@ -845,8 +934,9 @@
       "mrr": 0.5,
       "evidence": 1.0,
       "complete": 1.0,
-      "passages": 8.0,
-      "kchars": 9.184
+      "writer": 1.0,
+      "passages": 6.0,
+      "kchars": 7.285
      },
      "x11": {
       "cand": 1.0,
@@ -854,8 +944,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 6.0,
-      "kchars": 6.102
+      "kchars": 6.466
      },
      "x12": {
       "cand": 1.0,
@@ -863,8 +954,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 6.0,
-      "kchars": 6.273
+      "kchars": 6.786
      },
      "x13": {
       "cand": 1.0,
@@ -872,8 +964,9 @@
       "mrr": 0.16666666666666666,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 5.0,
-      "kchars": 3.674
+      "kchars": 4.079
      },
      "x14": {
       "cand": 0.0,
@@ -881,8 +974,9 @@
       "mrr": 0.0,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 5.0,
-      "kchars": 3.543
+      "kchars": 3.86
      },
      "x15": {
       "cand": 1.0,
@@ -890,8 +984,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
-      "passages": 7.0,
-      "kchars": 8.536
+      "writer": 1.0,
+      "passages": 5.0,
+      "kchars": 6.661
      },
      "x16": {
       "cand": 1.0,
@@ -899,8 +994,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 5.0,
-      "kchars": 5.127
+      "kchars": 5.431
      },
      "x17": {
       "cand": 1.0,
@@ -908,8 +1004,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 2.0,
-      "kchars": 2.428
+      "kchars": 2.525
      },
      "x18": {
       "cand": 1.0,
@@ -917,8 +1014,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 5.0,
-      "kchars": 5.542
+      "kchars": 5.703
      },
      "x19": {
       "cand": 1.0,
@@ -926,8 +1024,9 @@
       "mrr": 0.5,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 5.0,
-      "kchars": 6.172
+      "kchars": 6.362
      },
      "x20": {
       "cand": 1.0,
@@ -935,8 +1034,9 @@
       "mrr": 0.125,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 6.0,
-      "kchars": 6.924
+      "kchars": 7.189
      }
     }
    },
@@ -947,8 +1047,9 @@
      "mrr": 0.5291666666666667,
      "evidence": 0.5,
      "complete": 0.4375,
-     "passages": 4.3125,
-     "kchars": 3.986375,
+     "writer": 0.5,
+     "passages": 4.125,
+     "kchars": 4.00425,
      "n": 16
     },
     "dev/planner": {
@@ -957,8 +1058,9 @@
      "mrr": 0.6053874211555739,
      "evidence": 0.6734293034442069,
      "complete": 0.5706178313649297,
-     "passages": 5.1530983980523155,
-     "kchars": 5.164710147951024,
+     "writer": 0.6604485342134377,
+     "passages": 5.008791860801317,
+     "kchars": 5.269506440315466,
      "n": 16
     },
     "heldout/question": {
@@ -967,8 +1069,9 @@
      "mrr": 0.583994708994709,
      "evidence": 0.3333333333333333,
      "complete": 0.3125,
-     "passages": 1.6458333333333333,
-     "kchars": 1.7856458333333334,
+     "writer": 0.3333333333333333,
+     "passages": 1.625,
+     "kchars": 1.8560625,
      "n": 48
     },
     "external/question": {
@@ -977,8 +1080,9 @@
      "mrr": 0.7229166666666667,
      "evidence": 0.85,
      "complete": 0.85,
-     "passages": 5.4,
-     "kchars": 5.60105,
+     "writer": 0.85,
+     "passages": 5.05,
+     "kchars": 5.5164,
      "n": 20
     }
    }
@@ -1001,6 +1105,7 @@
       "mrr": 0.06666666666666667,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 0.0,
       "kchars": 0.0
      },
@@ -1010,8 +1115,9 @@
       "mrr": 0.16666666666666666,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 8.0,
-      "kchars": 5.455
+      "kchars": 5.726
      },
      "q03": {
       "cand": 1.0,
@@ -1019,6 +1125,7 @@
       "mrr": 1.0,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 0.0,
       "kchars": 0.0
      },
@@ -1028,6 +1135,7 @@
       "mrr": 0.06666666666666667,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 0.0,
       "kchars": 0.0
      },
@@ -1037,6 +1145,7 @@
       "mrr": 0.0,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 0.0,
       "kchars": 0.0
      },
@@ -1046,8 +1155,9 @@
       "mrr": 0.25,
       "evidence": 0.5,
       "complete": 0.0,
-      "passages": 8.0,
-      "kchars": 8.009
+      "writer": 0.5,
+      "passages": 7.0,
+      "kchars": 7.449
      },
      "q07": {
       "cand": 1.0,
@@ -1055,8 +1165,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 7.0,
-      "kchars": 4.789
+      "kchars": 5.039
      },
      "q08": {
       "cand": 1.0,
@@ -1064,8 +1175,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 6.0,
-      "kchars": 6.353
+      "kchars": 6.683
      },
      "q09": {
       "cand": 1.0,
@@ -1073,8 +1185,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 6.0,
-      "kchars": 5.407
+      "kchars": 5.926
      },
      "q10": {
       "cand": 1.0,
@@ -1082,8 +1195,9 @@
       "mrr": 0.5,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 6.0,
-      "kchars": 6.872
+      "kchars": 7.104
      },
      "q11": {
       "cand": 0.5,
@@ -1091,8 +1205,9 @@
       "mrr": 0.5,
       "evidence": 0.5,
       "complete": 0.0,
+      "writer": 0.5,
       "passages": 3.0,
-      "kchars": 3.965
+      "kchars": 4.063
      },
      "q12": {
       "cand": 1.0,
@@ -1100,8 +1215,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 5.0,
-      "kchars": 4.499
+      "kchars": 4.686
      },
      "q13": {
       "cand": 1.0,
@@ -1109,8 +1225,9 @@
       "mrr": 0.3333333333333333,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 7.0,
-      "kchars": 6.588
+      "kchars": 7.0
      },
      "q14": {
       "cand": 1.0,
@@ -1118,8 +1235,9 @@
       "mrr": 0.25,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 1.0,
-      "kchars": 0.395
+      "kchars": 0.416
      },
      "q15": {
       "cand": 1.0,
@@ -1127,8 +1245,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 5.0,
-      "kchars": 5.304
+      "kchars": 5.535
      },
      "q16": {
       "cand": 1.0,
@@ -1136,8 +1255,9 @@
       "mrr": 0.3333333333333333,
       "evidence": 0.5,
       "complete": 0.0,
-      "passages": 9.0,
-      "kchars": 8.86
+      "writer": 0.5,
+      "passages": 7.0,
+      "kchars": 7.232
      }
     },
     "dev/planner": {
@@ -1147,8 +1267,9 @@
       "mrr": 0.9168244949494949,
       "evidence": 0.23958333333333331,
       "complete": 0.0,
+      "writer": 0.23958333333333331,
       "passages": 5.729166666666666,
-      "kchars": 5.004968750000001
+      "kchars": 5.365510416666667
      },
      "q02": {
       "cand": 1.0,
@@ -1156,8 +1277,9 @@
       "mrr": 0.48643410852713176,
       "evidence": 1.0,
       "complete": 1.0,
-      "passages": 7.953488372093023,
-      "kchars": 7.2758604651162795
+      "writer": 1.0,
+      "passages": 7.930232558139535,
+      "kchars": 7.561348837209303
      },
      "q03": {
       "cand": 1.0,
@@ -1165,8 +1287,9 @@
       "mrr": 0.6998062015503876,
       "evidence": 0.6511627906976745,
       "complete": 0.6511627906976745,
-      "passages": 5.1395348837209305,
-      "kchars": 5.850383720930234
+      "writer": 0.6511627906976745,
+      "passages": 4.895348837209303,
+      "kchars": 5.838093023255814
      },
      "q04": {
       "cand": 0.9840425531914894,
@@ -1174,8 +1297,9 @@
       "mrr": 0.9698581560283687,
       "evidence": 0.9680851063829787,
       "complete": 0.9680851063829787,
+      "writer": 0.9680851063829787,
       "passages": 4.819148936170213,
-      "kchars": 5.650053191489361
+      "kchars": 5.901478723404255
      },
      "q05": {
       "cand": 0.6857142857142855,
@@ -1183,8 +1307,9 @@
       "mrr": 0.41619047619047633,
       "evidence": 0.6514285714285714,
       "complete": 0.6514285714285714,
-      "passages": 5.697142857142857,
-      "kchars": 5.513765714285713
+      "writer": 0.6514285714285714,
+      "passages": 5.685714285714286,
+      "kchars": 5.725365714285716
      },
      "q06": {
       "cand": 0.5,
@@ -1192,8 +1317,9 @@
       "mrr": 0.14752747252747253,
       "evidence": 0.31538461538461543,
       "complete": 0.0,
-      "passages": 7.046153846153846,
-      "kchars": 7.770615384615384
+      "writer": 0.1076923076923077,
+      "passages": 6.061538461538461,
+      "kchars": 7.238907692307691
      },
      "q07": {
       "cand": 1.0,
@@ -1201,8 +1327,9 @@
       "mrr": 0.5119047619047619,
       "evidence": 1.0,
       "complete": 1.0,
-      "passages": 7.654761904761905,
-      "kchars": 7.239333333333333
+      "writer": 1.0,
+      "passages": 7.0,
+      "kchars": 6.568119047619048
      },
      "q08": {
       "cand": 1.0000000000000002,
@@ -1210,8 +1337,9 @@
       "mrr": 0.5975609756097562,
       "evidence": 1.0000000000000002,
       "complete": 1.0000000000000002,
+      "writer": 1.0000000000000002,
       "passages": 2.75609756097561,
-      "kchars": 3.4647560975609752
+      "kchars": 3.657073170731707
      },
      "q09": {
       "cand": 1.0,
@@ -1219,8 +1347,9 @@
       "mrr": 0.5704545454545454,
       "evidence": 0.9772727272727273,
       "complete": 0.9772727272727273,
+      "writer": 0.9772727272727273,
       "passages": 5.863636363636363,
-      "kchars": 5.152704545454546
+      "kchars": 5.647818181818181
      },
      "q10": {
       "cand": 1.0000000000000002,
@@ -1228,8 +1357,9 @@
       "mrr": 0.44500487329434696,
       "evidence": 0.6666666666666667,
       "complete": 0.6666666666666667,
-      "passages": 4.114035087719298,
-      "kchars": 4.194263157894737
+      "writer": 0.6666666666666667,
+      "passages": 3.7543859649122804,
+      "kchars": 4.021736842105263
      },
      "q11": {
       "cand": 0.5,
@@ -1237,8 +1367,9 @@
       "mrr": 0.5137362637362637,
       "evidence": 0.4880952380952381,
       "complete": 0.0,
+      "writer": 0.4880952380952381,
       "passages": 5.857142857142858,
-      "kchars": 5.9859285714285715
+      "kchars": 6.154357142857143
      },
      "q12": {
       "cand": 0.9999999999999999,
@@ -1246,8 +1377,9 @@
       "mrr": 0.9285714285714284,
       "evidence": 0.9318181818181817,
       "complete": 0.9318181818181817,
+      "writer": 0.9318181818181817,
       "passages": 5.363636363636364,
-      "kchars": 5.389124999999999
+      "kchars": 5.730772727272727
      },
      "q13": {
       "cand": 1.0,
@@ -1255,8 +1387,9 @@
       "mrr": 0.3736772486772487,
       "evidence": 0.9761904761904763,
       "complete": 0.9761904761904763,
+      "writer": 0.9761904761904763,
       "passages": 5.726190476190476,
-      "kchars": 5.394880952380953
+      "kchars": 5.7594642857142855
      },
      "q14": {
       "cand": 1.0,
@@ -1264,8 +1397,9 @@
       "mrr": 0.3380681818181818,
       "evidence": 0.41477272727272724,
       "complete": 0.011363636363636364,
+      "writer": 0.41477272727272724,
       "passages": 2.840909090909091,
-      "kchars": 2.7387840909090913
+      "kchars": 2.9305113636363633
      },
      "q15": {
       "cand": 1.0,
@@ -1273,8 +1407,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 4.309523809523809,
-      "kchars": 4.497880952380952
+      "kchars": 4.753095238095237
      },
      "q16": {
       "cand": 0.9806201550387598,
@@ -1282,8 +1417,9 @@
       "mrr": 0.7705795496493172,
       "evidence": 0.5038759689922481,
       "complete": 0.10077519379844961,
-      "passages": 4.348837209302326,
-      "kchars": 5.051155038759688
+      "writer": 0.5038759689922481,
+      "passages": 4.317829457364342,
+      "kchars": 5.199062015503876
      }
     },
     "heldout/question": {
@@ -1293,6 +1429,7 @@
       "mrr": 0.1111111111111111,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 0.0,
       "kchars": 0.0
      },
@@ -1302,6 +1439,7 @@
       "mrr": 1.0,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 0.0,
       "kchars": 0.0
      },
@@ -1311,6 +1449,7 @@
       "mrr": 0.3333333333333333,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 0.0,
       "kchars": 0.0
      },
@@ -1320,8 +1459,9 @@
       "mrr": 0.0,
       "evidence": 0.0,
       "complete": 0.0,
-      "passages": 8.0,
-      "kchars": 8.053
+      "writer": 0.0,
+      "passages": 7.0,
+      "kchars": 7.46
      },
      "h05": {
       "cand": 1.0,
@@ -1329,6 +1469,7 @@
       "mrr": 0.2,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 0.0,
       "kchars": 0.0
      },
@@ -1338,6 +1479,7 @@
       "mrr": 1.0,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 0.0,
       "kchars": 0.0
      },
@@ -1347,6 +1489,7 @@
       "mrr": 0.0,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 0.0,
       "kchars": 0.0
      },
@@ -1356,6 +1499,7 @@
       "mrr": 0.0,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 0.0,
       "kchars": 0.0
      },
@@ -1365,6 +1509,7 @@
       "mrr": 0.06666666666666667,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 0.0,
       "kchars": 0.0
      },
@@ -1374,8 +1519,9 @@
       "mrr": 1.0,
       "evidence": 0.5,
       "complete": 0.0,
+      "writer": 0.5,
       "passages": 3.0,
-      "kchars": 3.665
+      "kchars": 3.803
      },
      "h11": {
       "cand": 1.0,
@@ -1383,6 +1529,7 @@
       "mrr": 0.1111111111111111,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 0.0,
       "kchars": 0.0
      },
@@ -1392,8 +1539,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 1.0,
-      "kchars": 1.432
+      "kchars": 1.504
      },
      "h13": {
       "cand": 1.0,
@@ -1401,6 +1549,7 @@
       "mrr": 0.5,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 0.0,
       "kchars": 0.0
      },
@@ -1410,8 +1559,9 @@
       "mrr": 0.3333333333333333,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 1.0,
-      "kchars": 0.418
+      "kchars": 0.439
      },
      "h15": {
       "cand": 1.0,
@@ -1419,6 +1569,7 @@
       "mrr": 1.0,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 0.0,
       "kchars": 0.0
      },
@@ -1428,6 +1579,7 @@
       "mrr": 0.5,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 0.0,
       "kchars": 0.0
      },
@@ -1437,8 +1589,9 @@
       "mrr": 0.5,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 5.0,
-      "kchars": 5.763
+      "kchars": 6.076
      },
      "h18": {
       "cand": 1.0,
@@ -1446,8 +1599,9 @@
       "mrr": 0.2,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 1.0,
-      "kchars": 1.349
+      "kchars": 1.37
      },
      "h19": {
       "cand": 1.0,
@@ -1455,8 +1609,9 @@
       "mrr": 0.5,
       "evidence": 0.5,
       "complete": 0.0,
+      "writer": 0.5,
       "passages": 5.0,
-      "kchars": 6.218
+      "kchars": 6.483
      },
      "h20": {
       "cand": 1.0,
@@ -1464,8 +1619,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 2.0,
-      "kchars": 1.468
+      "kchars": 1.61
      },
      "h21": {
       "cand": 1.0,
@@ -1473,8 +1629,9 @@
       "mrr": 0.5,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 5.0,
-      "kchars": 5.07
+      "kchars": 5.26
      },
      "h22": {
       "cand": 1.0,
@@ -1482,6 +1639,7 @@
       "mrr": 0.3333333333333333,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 0.0,
       "kchars": 0.0
      },
@@ -1491,8 +1649,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 2.0,
-      "kchars": 1.496
+      "kchars": 1.642
      },
      "h24": {
       "cand": 1.0,
@@ -1500,8 +1659,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 2.0,
-      "kchars": 2.334
+      "kchars": 2.433
      },
      "h25": {
       "cand": 1.0,
@@ -1509,6 +1669,7 @@
       "mrr": 1.0,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 0.0,
       "kchars": 0.0
      },
@@ -1518,8 +1679,9 @@
       "mrr": 0.2,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 1.0,
-      "kchars": 1.136
+      "kchars": 1.156
      },
      "h27": {
       "cand": 1.0,
@@ -1527,8 +1689,9 @@
       "mrr": 0.5,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 3.0,
-      "kchars": 3.082
+      "kchars": 3.241
      },
      "h28": {
       "cand": 0.0,
@@ -1536,8 +1699,9 @@
       "mrr": 0.0,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 1.0,
-      "kchars": 1.213
+      "kchars": 1.263
      },
      "h29": {
       "cand": 1.0,
@@ -1545,8 +1709,9 @@
       "mrr": 0.5,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 4.0,
-      "kchars": 5.316
+      "kchars": 5.524
      },
      "h30": {
       "cand": 1.0,
@@ -1554,8 +1719,9 @@
       "mrr": 0.25,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 4.0,
-      "kchars": 5.077
+      "kchars": 5.299
      },
      "h31": {
       "cand": 1.0,
@@ -1563,8 +1729,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 8.0,
-      "kchars": 6.385
+      "kchars": 6.697
      },
      "h32": {
       "cand": 1.0,
@@ -1572,8 +1739,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 2.0,
-      "kchars": 1.986
+      "kchars": 2.04
      },
      "h33": {
       "cand": 1.0,
@@ -1581,8 +1749,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 4.0,
-      "kchars": 4.296
+      "kchars": 4.465
      },
      "h34": {
       "cand": 1.0,
@@ -1590,8 +1759,9 @@
       "mrr": 0.25,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 2.0,
-      "kchars": 2.74
+      "kchars": 2.782
      },
      "h35": {
       "cand": 1.0,
@@ -1599,8 +1769,9 @@
       "mrr": 0.5,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 4.0,
-      "kchars": 4.752
+      "kchars": 4.887
      },
      "h36": {
       "cand": 1.0,
@@ -1608,8 +1779,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 4.0,
-      "kchars": 5.107
+      "kchars": 5.255
      },
      "h37": {
       "cand": 1.0,
@@ -1617,8 +1789,9 @@
       "mrr": 0.14285714285714285,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 5.0,
-      "kchars": 5.901
+      "kchars": 6.242
      },
      "h38": {
       "cand": 1.0,
@@ -1626,8 +1799,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 5.0,
-      "kchars": 5.53
+      "kchars": 6.127
      },
      "h39": {
       "cand": 1.0,
@@ -1635,6 +1809,7 @@
       "mrr": 1.0,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 0.0,
       "kchars": 0.0
      },
@@ -1644,6 +1819,7 @@
       "mrr": 1.0,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 0.0,
       "kchars": 0.0
      },
@@ -1653,6 +1829,7 @@
       "mrr": 0.0,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 0.0,
       "kchars": 0.0
      },
@@ -1662,8 +1839,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 6.0,
-      "kchars": 5.568
+      "kchars": 6.209
      },
      "h43": {
       "cand": 1.0,
@@ -1671,6 +1849,7 @@
       "mrr": 1.0,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 0.0,
       "kchars": 0.0
      },
@@ -1680,6 +1859,7 @@
       "mrr": 1.0,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 0.0,
       "kchars": 0.0
      },
@@ -1689,6 +1869,7 @@
       "mrr": 1.0,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 0.0,
       "kchars": 0.0
      },
@@ -1698,8 +1879,9 @@
       "mrr": 0.0,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 1.0,
-      "kchars": 1.382
+      "kchars": 1.403
      },
      "h51": {
       "cand": 1.0,
@@ -1707,6 +1889,7 @@
       "mrr": 1.0,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 0.0,
       "kchars": 0.0
      },
@@ -1716,6 +1899,7 @@
       "mrr": 0.5,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 0.0,
       "kchars": 0.0
      }
@@ -1727,8 +1911,9 @@
       "mrr": 0.3333333333333333,
       "evidence": 1.0,
       "complete": 1.0,
-      "passages": 7.0,
-      "kchars": 7.5
+      "writer": 1.0,
+      "passages": 6.0,
+      "kchars": 6.723
      },
      "x02": {
       "cand": 1.0,
@@ -1736,8 +1921,9 @@
       "mrr": 0.5,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 6.0,
-      "kchars": 5.094
+      "kchars": 5.316
      },
      "x03": {
       "cand": 1.0,
@@ -1745,8 +1931,9 @@
       "mrr": 0.3333333333333333,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 6.0,
-      "kchars": 6.8
+      "kchars": 6.97
      },
      "x04": {
       "cand": 1.0,
@@ -1754,8 +1941,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 5.0,
-      "kchars": 5.534
+      "kchars": 5.833
      },
      "x05": {
       "cand": 1.0,
@@ -1763,8 +1951,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 5.0,
-      "kchars": 5.096
+      "kchars": 5.402
      },
      "x06": {
       "cand": 1.0,
@@ -1772,8 +1961,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 2.0,
-      "kchars": 1.917
+      "kchars": 2.039
      },
      "x07": {
       "cand": 1.0,
@@ -1781,8 +1971,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 5.0,
-      "kchars": 5.135
+      "kchars": 5.34
      },
      "x08": {
       "cand": 1.0,
@@ -1790,8 +1981,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
-      "passages": 9.0,
-      "kchars": 8.703
+      "writer": 1.0,
+      "passages": 7.0,
+      "kchars": 7.526
      },
      "x09": {
       "cand": 1.0,
@@ -1799,8 +1991,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 3.0,
-      "kchars": 2.737
+      "kchars": 2.832
      },
      "x10": {
       "cand": 1.0,
@@ -1808,8 +2001,9 @@
       "mrr": 0.5,
       "evidence": 1.0,
       "complete": 1.0,
-      "passages": 8.0,
-      "kchars": 9.184
+      "writer": 1.0,
+      "passages": 6.0,
+      "kchars": 7.285
      },
      "x11": {
       "cand": 1.0,
@@ -1817,8 +2011,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 6.0,
-      "kchars": 6.102
+      "kchars": 6.466
      },
      "x12": {
       "cand": 1.0,
@@ -1826,8 +2021,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 6.0,
-      "kchars": 6.273
+      "kchars": 6.786
      },
      "x13": {
       "cand": 1.0,
@@ -1835,8 +2031,9 @@
       "mrr": 0.16666666666666666,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 5.0,
-      "kchars": 3.674
+      "kchars": 4.079
      },
      "x14": {
       "cand": 0.0,
@@ -1844,8 +2041,9 @@
       "mrr": 0.0,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 5.0,
-      "kchars": 3.543
+      "kchars": 3.86
      },
      "x15": {
       "cand": 1.0,
@@ -1853,8 +2051,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
-      "passages": 8.0,
-      "kchars": 9.937
+      "writer": 1.0,
+      "passages": 5.0,
+      "kchars": 6.624
      },
      "x16": {
       "cand": 1.0,
@@ -1862,8 +2061,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 5.0,
-      "kchars": 5.127
+      "kchars": 5.431
      },
      "x17": {
       "cand": 1.0,
@@ -1871,8 +2071,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 2.0,
-      "kchars": 2.428
+      "kchars": 2.525
      },
      "x18": {
       "cand": 1.0,
@@ -1880,8 +2081,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 5.0,
-      "kchars": 5.542
+      "kchars": 5.703
      },
      "x19": {
       "cand": 1.0,
@@ -1889,8 +2091,9 @@
       "mrr": 0.5,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 5.0,
-      "kchars": 6.172
+      "kchars": 6.362
      },
      "x20": {
       "cand": 1.0,
@@ -1898,8 +2101,9 @@
       "mrr": 0.125,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 6.0,
-      "kchars": 6.924
+      "kchars": 7.189
      }
     }
    },
@@ -1910,8 +2114,9 @@
      "mrr": 0.5291666666666667,
      "evidence": 0.53125,
      "complete": 0.4375,
-     "passages": 4.4375,
-     "kchars": 4.156,
+     "writer": 0.53125,
+     "passages": 4.25,
+     "kchars": 4.1786875,
      "n": 16
     },
     "dev/planner": {
@@ -1920,8 +2125,9 @@
      "mrr": 0.6053874211555739,
      "evidence": 0.736521025220965,
      "complete": 0.6209227094137102,
-     "passages": 5.326212892859102,
-     "kchars": 5.3859036854087385,
+     "writer": 0.7235402559901957,
+     "passages": 5.1819063556081035,
+     "kchars": 5.503294651405205,
      "n": 16
     },
     "heldout/question": {
@@ -1930,8 +2136,9 @@
      "mrr": 0.583994708994709,
      "evidence": 0.3541666666666667,
      "complete": 0.3333333333333333,
-     "passages": 1.8541666666666667,
-     "kchars": 2.0153541666666666,
+     "writer": 0.3541666666666667,
+     "passages": 1.8333333333333333,
+     "kchars": 2.0972916666666666,
      "n": 48
     },
     "external/question": {
@@ -1940,8 +2147,9 @@
      "mrr": 0.7229166666666667,
      "evidence": 0.85,
      "complete": 0.85,
-     "passages": 5.45,
-     "kchars": 5.6711,
+     "writer": 0.85,
+     "passages": 5.05,
+     "kchars": 5.51455,
      "n": 20
     }
    }
@@ -1964,6 +2172,7 @@
       "mrr": 0.06666666666666667,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 0.0,
       "kchars": 0.0
      },
@@ -1973,8 +2182,9 @@
       "mrr": 0.16666666666666666,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 8.0,
-      "kchars": 5.455
+      "kchars": 5.726
      },
      "q03": {
       "cand": 1.0,
@@ -1982,6 +2192,7 @@
       "mrr": 1.0,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 0.0,
       "kchars": 0.0
      },
@@ -1991,6 +2202,7 @@
       "mrr": 0.06666666666666667,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 0.0,
       "kchars": 0.0
      },
@@ -2000,6 +2212,7 @@
       "mrr": 0.0,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 0.0,
       "kchars": 0.0
      },
@@ -2009,8 +2222,9 @@
       "mrr": 0.25,
       "evidence": 0.5,
       "complete": 0.0,
-      "passages": 8.0,
-      "kchars": 8.009
+      "writer": 0.5,
+      "passages": 7.0,
+      "kchars": 7.449
      },
      "q07": {
       "cand": 1.0,
@@ -2018,8 +2232,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 7.0,
-      "kchars": 4.789
+      "kchars": 5.039
      },
      "q08": {
       "cand": 1.0,
@@ -2027,8 +2242,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 6.0,
-      "kchars": 6.353
+      "kchars": 6.683
      },
      "q09": {
       "cand": 1.0,
@@ -2036,8 +2252,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 6.0,
-      "kchars": 5.407
+      "kchars": 5.926
      },
      "q10": {
       "cand": 1.0,
@@ -2045,8 +2262,9 @@
       "mrr": 0.5,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 6.0,
-      "kchars": 6.872
+      "kchars": 7.104
      },
      "q11": {
       "cand": 0.5,
@@ -2054,8 +2272,9 @@
       "mrr": 0.5,
       "evidence": 0.5,
       "complete": 0.0,
+      "writer": 0.5,
       "passages": 3.0,
-      "kchars": 3.965
+      "kchars": 4.063
      },
      "q12": {
       "cand": 1.0,
@@ -2063,8 +2282,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 5.0,
-      "kchars": 4.499
+      "kchars": 4.686
      },
      "q13": {
       "cand": 1.0,
@@ -2072,8 +2292,9 @@
       "mrr": 0.3333333333333333,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 7.0,
-      "kchars": 6.588
+      "kchars": 7.0
      },
      "q14": {
       "cand": 1.0,
@@ -2081,8 +2302,9 @@
       "mrr": 0.25,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 1.0,
-      "kchars": 0.395
+      "kchars": 0.416
      },
      "q15": {
       "cand": 1.0,
@@ -2090,8 +2312,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 5.0,
-      "kchars": 5.304
+      "kchars": 5.535
      },
      "q16": {
       "cand": 1.0,
@@ -2099,8 +2322,9 @@
       "mrr": 0.3333333333333333,
       "evidence": 0.5,
       "complete": 0.0,
-      "passages": 9.0,
-      "kchars": 8.86
+      "writer": 0.5,
+      "passages": 7.0,
+      "kchars": 7.232
      }
     },
     "dev/planner": {
@@ -2110,8 +2334,9 @@
       "mrr": 0.9168244949494949,
       "evidence": 0.23958333333333331,
       "complete": 0.0,
+      "writer": 0.23958333333333331,
       "passages": 5.770833333333333,
-      "kchars": 5.047385416666667
+      "kchars": 5.409989583333334
      },
      "q02": {
       "cand": 1.0,
@@ -2119,8 +2344,9 @@
       "mrr": 0.48643410852713176,
       "evidence": 1.0,
       "complete": 1.0,
-      "passages": 7.953488372093023,
-      "kchars": 7.2758604651162795
+      "writer": 1.0,
+      "passages": 7.930232558139535,
+      "kchars": 7.561348837209303
      },
      "q03": {
       "cand": 1.0,
@@ -2128,8 +2354,9 @@
       "mrr": 0.6998062015503876,
       "evidence": 0.6569767441860466,
       "complete": 0.6511627906976745,
-      "passages": 5.162790697674419,
-      "kchars": 5.879406976744187
+      "writer": 0.6569767441860466,
+      "passages": 4.918604651162791,
+      "kchars": 5.867883720930233
      },
      "q04": {
       "cand": 0.9840425531914894,
@@ -2137,8 +2364,9 @@
       "mrr": 0.9698581560283687,
       "evidence": 0.9680851063829787,
       "complete": 0.9680851063829787,
+      "writer": 0.9680851063829787,
       "passages": 4.861702127659574,
-      "kchars": 5.679265957446809
+      "kchars": 5.933840425531915
      },
      "q05": {
       "cand": 0.6857142857142855,
@@ -2146,8 +2374,9 @@
       "mrr": 0.41619047619047633,
       "evidence": 0.6514285714285714,
       "complete": 0.6514285714285714,
-      "passages": 5.788571428571428,
-      "kchars": 5.599502857142857
+      "writer": 0.6514285714285714,
+      "passages": 5.777142857142858,
+      "kchars": 5.81532
      },
      "q06": {
       "cand": 0.5,
@@ -2155,8 +2384,9 @@
       "mrr": 0.14752747252747253,
       "evidence": 0.31538461538461543,
       "complete": 0.0,
-      "passages": 7.046153846153846,
-      "kchars": 7.770615384615384
+      "writer": 0.1076923076923077,
+      "passages": 6.061538461538461,
+      "kchars": 7.238907692307691
      },
      "q07": {
       "cand": 1.0,
@@ -2164,8 +2394,9 @@
       "mrr": 0.5119047619047619,
       "evidence": 1.0,
       "complete": 1.0,
-      "passages": 7.654761904761905,
-      "kchars": 7.239333333333333
+      "writer": 1.0,
+      "passages": 7.0,
+      "kchars": 6.568119047619048
      },
      "q08": {
       "cand": 1.0000000000000002,
@@ -2173,8 +2404,9 @@
       "mrr": 0.5975609756097562,
       "evidence": 1.0000000000000002,
       "complete": 1.0000000000000002,
+      "writer": 1.0000000000000002,
       "passages": 4.365853658536586,
-      "kchars": 4.816951219512196
+      "kchars": 5.082512195121951
      },
      "q09": {
       "cand": 1.0,
@@ -2182,8 +2414,9 @@
       "mrr": 0.5704545454545454,
       "evidence": 0.9772727272727273,
       "complete": 0.9772727272727273,
+      "writer": 0.9772727272727273,
       "passages": 5.863636363636363,
-      "kchars": 5.152704545454546
+      "kchars": 5.647818181818181
      },
      "q10": {
       "cand": 1.0000000000000002,
@@ -2191,8 +2424,9 @@
       "mrr": 0.44500487329434696,
       "evidence": 0.6666666666666667,
       "complete": 0.6666666666666667,
-      "passages": 4.19298245614035,
-      "kchars": 4.267157894736842
+      "writer": 0.6666666666666667,
+      "passages": 3.8333333333333326,
+      "kchars": 4.099157894736843
      },
      "q11": {
       "cand": 0.5,
@@ -2200,8 +2434,9 @@
       "mrr": 0.5137362637362637,
       "evidence": 0.4880952380952381,
       "complete": 0.0,
+      "writer": 0.4880952380952381,
       "passages": 5.857142857142858,
-      "kchars": 5.9859285714285715
+      "kchars": 6.154357142857143
      },
      "q12": {
       "cand": 0.9999999999999999,
@@ -2209,8 +2444,9 @@
       "mrr": 0.9285714285714284,
       "evidence": 0.9318181818181817,
       "complete": 0.9318181818181817,
+      "writer": 0.9318181818181817,
       "passages": 5.363636363636364,
-      "kchars": 5.389124999999999
+      "kchars": 5.730772727272727
      },
      "q13": {
       "cand": 1.0,
@@ -2218,8 +2454,9 @@
       "mrr": 0.3736772486772487,
       "evidence": 0.9761904761904763,
       "complete": 0.9761904761904763,
+      "writer": 0.9761904761904763,
       "passages": 5.726190476190476,
-      "kchars": 5.394880952380953
+      "kchars": 5.7594642857142855
      },
      "q14": {
       "cand": 1.0,
@@ -2227,8 +2464,9 @@
       "mrr": 0.3380681818181818,
       "evidence": 0.41477272727272724,
       "complete": 0.011363636363636364,
+      "writer": 0.41477272727272724,
       "passages": 2.920454545454546,
-      "kchars": 2.8260000000000005
+      "kchars": 3.021238636363636
      },
      "q15": {
       "cand": 1.0,
@@ -2236,8 +2474,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 4.976190476190475,
-      "kchars": 5.377523809523809
+      "kchars": 5.6697380952380945
      },
      "q16": {
       "cand": 0.9806201550387598,
@@ -2245,8 +2484,9 @@
       "mrr": 0.7705795496493172,
       "evidence": 0.5038759689922481,
       "complete": 0.10077519379844961,
-      "passages": 4.472868217054264,
-      "kchars": 5.166875968992247
+      "writer": 0.5038759689922481,
+      "passages": 4.426356589147288,
+      "kchars": 5.302550387596899
      }
     },
     "heldout/question": {
@@ -2256,6 +2496,7 @@
       "mrr": 0.1111111111111111,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 0.0,
       "kchars": 0.0
      },
@@ -2265,6 +2506,7 @@
       "mrr": 1.0,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 0.0,
       "kchars": 0.0
      },
@@ -2274,6 +2516,7 @@
       "mrr": 0.3333333333333333,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 0.0,
       "kchars": 0.0
      },
@@ -2283,8 +2526,9 @@
       "mrr": 0.0,
       "evidence": 0.0,
       "complete": 0.0,
-      "passages": 8.0,
-      "kchars": 8.053
+      "writer": 0.0,
+      "passages": 7.0,
+      "kchars": 7.46
      },
      "h05": {
       "cand": 1.0,
@@ -2292,6 +2536,7 @@
       "mrr": 0.2,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 0.0,
       "kchars": 0.0
      },
@@ -2301,6 +2546,7 @@
       "mrr": 1.0,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 0.0,
       "kchars": 0.0
      },
@@ -2310,6 +2556,7 @@
       "mrr": 0.0,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 0.0,
       "kchars": 0.0
      },
@@ -2319,6 +2566,7 @@
       "mrr": 0.0,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 0.0,
       "kchars": 0.0
      },
@@ -2328,6 +2576,7 @@
       "mrr": 0.06666666666666667,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 0.0,
       "kchars": 0.0
      },
@@ -2337,8 +2586,9 @@
       "mrr": 1.0,
       "evidence": 0.5,
       "complete": 0.0,
-      "passages": 7.0,
-      "kchars": 7.606
+      "writer": 0.5,
+      "passages": 6.0,
+      "kchars": 7.075
      },
      "h11": {
       "cand": 1.0,
@@ -2346,6 +2596,7 @@
       "mrr": 0.1111111111111111,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 0.0,
       "kchars": 0.0
      },
@@ -2355,8 +2606,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 1.0,
-      "kchars": 1.432
+      "kchars": 1.504
      },
      "h13": {
       "cand": 1.0,
@@ -2364,6 +2616,7 @@
       "mrr": 0.5,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 0.0,
       "kchars": 0.0
      },
@@ -2373,8 +2626,9 @@
       "mrr": 0.3333333333333333,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 2.0,
-      "kchars": 1.754
+      "kchars": 1.813
      },
      "h15": {
       "cand": 1.0,
@@ -2382,6 +2636,7 @@
       "mrr": 1.0,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 0.0,
       "kchars": 0.0
      },
@@ -2391,6 +2646,7 @@
       "mrr": 0.5,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 0.0,
       "kchars": 0.0
      },
@@ -2400,8 +2656,9 @@
       "mrr": 0.5,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 5.0,
-      "kchars": 5.763
+      "kchars": 6.076
      },
      "h18": {
       "cand": 1.0,
@@ -2409,8 +2666,9 @@
       "mrr": 0.2,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 2.0,
-      "kchars": 2.5
+      "kchars": 2.635
      },
      "h19": {
       "cand": 1.0,
@@ -2418,8 +2676,9 @@
       "mrr": 0.5,
       "evidence": 0.5,
       "complete": 0.0,
+      "writer": 0.5,
       "passages": 5.0,
-      "kchars": 6.218
+      "kchars": 6.483
      },
      "h20": {
       "cand": 1.0,
@@ -2427,8 +2686,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 3.0,
-      "kchars": 2.393
+      "kchars": 2.556
      },
      "h21": {
       "cand": 1.0,
@@ -2436,8 +2696,9 @@
       "mrr": 0.5,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 5.0,
-      "kchars": 5.07
+      "kchars": 5.26
      },
      "h22": {
       "cand": 1.0,
@@ -2445,6 +2706,7 @@
       "mrr": 0.3333333333333333,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 0.0,
       "kchars": 0.0
      },
@@ -2454,8 +2716,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 2.0,
-      "kchars": 1.496
+      "kchars": 1.642
      },
      "h24": {
       "cand": 1.0,
@@ -2463,8 +2726,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 3.0,
-      "kchars": 3.78
+      "kchars": 3.899
      },
      "h25": {
       "cand": 1.0,
@@ -2472,6 +2736,7 @@
       "mrr": 1.0,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 0.0,
       "kchars": 0.0
      },
@@ -2481,8 +2746,9 @@
       "mrr": 0.2,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 1.0,
-      "kchars": 1.136
+      "kchars": 1.156
      },
      "h27": {
       "cand": 1.0,
@@ -2490,8 +2756,9 @@
       "mrr": 0.5,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 3.0,
-      "kchars": 3.082
+      "kchars": 3.241
      },
      "h28": {
       "cand": 0.0,
@@ -2499,8 +2766,9 @@
       "mrr": 0.0,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 2.0,
-      "kchars": 2.558
+      "kchars": 2.628
      },
      "h29": {
       "cand": 1.0,
@@ -2508,8 +2776,9 @@
       "mrr": 0.5,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 5.0,
-      "kchars": 6.422
+      "kchars": 6.664
      },
      "h30": {
       "cand": 1.0,
@@ -2517,8 +2786,9 @@
       "mrr": 0.25,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 5.0,
-      "kchars": 6.422
+      "kchars": 6.664
      },
      "h31": {
       "cand": 1.0,
@@ -2526,8 +2796,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 8.0,
-      "kchars": 6.385
+      "kchars": 6.697
      },
      "h32": {
       "cand": 1.0,
@@ -2535,8 +2806,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 2.0,
-      "kchars": 1.986
+      "kchars": 2.04
      },
      "h33": {
       "cand": 1.0,
@@ -2544,8 +2816,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 6.0,
-      "kchars": 4.783
+      "kchars": 5.22
      },
      "h34": {
       "cand": 1.0,
@@ -2553,8 +2826,9 @@
       "mrr": 0.25,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 3.0,
-      "kchars": 3.775
+      "kchars": 3.896
      },
      "h35": {
       "cand": 1.0,
@@ -2562,8 +2836,9 @@
       "mrr": 0.5,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 4.0,
-      "kchars": 4.752
+      "kchars": 4.887
      },
      "h36": {
       "cand": 1.0,
@@ -2571,8 +2846,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 6.0,
-      "kchars": 6.533
+      "kchars": 6.826
      },
      "h37": {
       "cand": 1.0,
@@ -2580,8 +2856,9 @@
       "mrr": 0.14285714285714285,
       "evidence": 0.0,
       "complete": 0.0,
-      "passages": 9.0,
-      "kchars": 10.704
+      "writer": 0.0,
+      "passages": 6.0,
+      "kchars": 7.464
      },
      "h38": {
       "cand": 1.0,
@@ -2589,8 +2866,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 5.0,
-      "kchars": 5.53
+      "kchars": 6.127
      },
      "h39": {
       "cand": 1.0,
@@ -2598,6 +2876,7 @@
       "mrr": 1.0,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 0.0,
       "kchars": 0.0
      },
@@ -2607,6 +2886,7 @@
       "mrr": 1.0,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 0.0,
       "kchars": 0.0
      },
@@ -2616,6 +2896,7 @@
       "mrr": 0.0,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 0.0,
       "kchars": 0.0
      },
@@ -2625,8 +2906,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 6.0,
-      "kchars": 5.568
+      "kchars": 6.209
      },
      "h43": {
       "cand": 1.0,
@@ -2634,6 +2916,7 @@
       "mrr": 1.0,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 0.0,
       "kchars": 0.0
      },
@@ -2643,6 +2926,7 @@
       "mrr": 1.0,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 0.0,
       "kchars": 0.0
      },
@@ -2652,6 +2936,7 @@
       "mrr": 1.0,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 0.0,
       "kchars": 0.0
      },
@@ -2661,8 +2946,9 @@
       "mrr": 0.0,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 1.0,
-      "kchars": 1.382
+      "kchars": 1.403
      },
      "h51": {
       "cand": 1.0,
@@ -2670,6 +2956,7 @@
       "mrr": 1.0,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 0.0,
       "kchars": 0.0
      },
@@ -2679,6 +2966,7 @@
       "mrr": 0.5,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 0.0,
       "kchars": 0.0
      }
@@ -2690,8 +2978,9 @@
       "mrr": 0.3333333333333333,
       "evidence": 1.0,
       "complete": 1.0,
-      "passages": 7.0,
-      "kchars": 7.5
+      "writer": 1.0,
+      "passages": 6.0,
+      "kchars": 6.723
      },
      "x02": {
       "cand": 1.0,
@@ -2699,8 +2988,9 @@
       "mrr": 0.5,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 6.0,
-      "kchars": 5.094
+      "kchars": 5.316
      },
      "x03": {
       "cand": 1.0,
@@ -2708,8 +2998,9 @@
       "mrr": 0.3333333333333333,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 6.0,
-      "kchars": 6.8
+      "kchars": 6.97
      },
      "x04": {
       "cand": 1.0,
@@ -2717,8 +3008,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 5.0,
-      "kchars": 5.534
+      "kchars": 5.833
      },
      "x05": {
       "cand": 1.0,
@@ -2726,8 +3018,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 5.0,
-      "kchars": 5.096
+      "kchars": 5.402
      },
      "x06": {
       "cand": 1.0,
@@ -2735,8 +3028,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 2.0,
-      "kchars": 1.917
+      "kchars": 2.039
      },
      "x07": {
       "cand": 1.0,
@@ -2744,8 +3038,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 5.0,
-      "kchars": 5.135
+      "kchars": 5.34
      },
      "x08": {
       "cand": 1.0,
@@ -2753,8 +3048,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
-      "passages": 9.0,
-      "kchars": 8.703
+      "writer": 1.0,
+      "passages": 7.0,
+      "kchars": 7.526
      },
      "x09": {
       "cand": 1.0,
@@ -2762,8 +3058,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 3.0,
-      "kchars": 2.737
+      "kchars": 2.832
      },
      "x10": {
       "cand": 1.0,
@@ -2771,8 +3068,9 @@
       "mrr": 0.5,
       "evidence": 1.0,
       "complete": 1.0,
-      "passages": 8.0,
-      "kchars": 9.184
+      "writer": 1.0,
+      "passages": 6.0,
+      "kchars": 7.285
      },
      "x11": {
       "cand": 1.0,
@@ -2780,8 +3078,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 6.0,
-      "kchars": 6.102
+      "kchars": 6.466
      },
      "x12": {
       "cand": 1.0,
@@ -2789,8 +3088,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 6.0,
-      "kchars": 6.273
+      "kchars": 6.786
      },
      "x13": {
       "cand": 1.0,
@@ -2798,8 +3098,9 @@
       "mrr": 0.16666666666666666,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 5.0,
-      "kchars": 3.674
+      "kchars": 4.079
      },
      "x14": {
       "cand": 0.0,
@@ -2807,8 +3108,9 @@
       "mrr": 0.0,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 5.0,
-      "kchars": 3.543
+      "kchars": 3.86
      },
      "x15": {
       "cand": 1.0,
@@ -2816,8 +3118,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
-      "passages": 8.0,
-      "kchars": 9.937
+      "writer": 1.0,
+      "passages": 5.0,
+      "kchars": 6.624
      },
      "x16": {
       "cand": 1.0,
@@ -2825,8 +3128,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 5.0,
-      "kchars": 5.127
+      "kchars": 5.431
      },
      "x17": {
       "cand": 1.0,
@@ -2834,8 +3138,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 3.0,
-      "kchars": 3.797
+      "kchars": 3.941
      },
      "x18": {
       "cand": 1.0,
@@ -2843,8 +3148,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 5.0,
-      "kchars": 5.542
+      "kchars": 5.703
      },
      "x19": {
       "cand": 1.0,
@@ -2852,8 +3158,9 @@
       "mrr": 0.5,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 5.0,
-      "kchars": 6.172
+      "kchars": 6.362
      },
      "x20": {
       "cand": 1.0,
@@ -2861,8 +3168,9 @@
       "mrr": 0.125,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 6.0,
-      "kchars": 6.924
+      "kchars": 7.189
      }
     }
    },
@@ -2873,8 +3181,9 @@
      "mrr": 0.5291666666666667,
      "evidence": 0.53125,
      "complete": 0.4375,
-     "passages": 4.4375,
-     "kchars": 4.156,
+     "writer": 0.53125,
+     "passages": 4.25,
+     "kchars": 4.1786875,
      "n": 16
     },
     "dev/planner": {
@@ -2883,8 +3192,9 @@
      "mrr": 0.6053874211555739,
      "evidence": 0.7368843973139881,
      "complete": 0.6209227094137102,
-     "passages": 5.498578570264363,
-     "kchars": 5.554282397068418,
+     "writer": 0.723903628083219,
+     "passages": 5.353303040765303,
+     "kchars": 5.678938678353205,
      "n": 16
     },
     "heldout/question": {
@@ -2893,8 +3203,9 @@
      "mrr": 0.583994708994709,
      "evidence": 0.3541666666666667,
      "complete": 0.3333333333333333,
-     "passages": 2.2708333333333335,
-     "kchars": 2.439229166666667,
+     "writer": 0.3541666666666667,
+     "passages": 2.1666666666666665,
+     "kchars": 2.4484375,
      "n": 48
     },
     "external/question": {
@@ -2903,8 +3214,9 @@
      "mrr": 0.7229166666666667,
      "evidence": 0.85,
      "complete": 0.85,
-     "passages": 5.5,
-     "kchars": 5.7395499999999995,
+     "writer": 0.85,
+     "passages": 5.1,
+     "kchars": 5.58535,
      "n": 20
     }
    }
@@ -2927,6 +3239,7 @@
       "mrr": 0.06666666666666667,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 0.0,
       "kchars": 0.0
      },
@@ -2936,8 +3249,9 @@
       "mrr": 0.16666666666666666,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 8.0,
-      "kchars": 5.455
+      "kchars": 5.726
      },
      "q03": {
       "cand": 1.0,
@@ -2945,8 +3259,9 @@
       "mrr": 1.0,
       "evidence": 0.5,
       "complete": 0.0,
+      "writer": 0.5,
       "passages": 2.0,
-      "kchars": 2.496
+      "kchars": 2.562
      },
      "q04": {
       "cand": 0.5,
@@ -2954,6 +3269,7 @@
       "mrr": 0.06666666666666667,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 0.0,
       "kchars": 0.0
      },
@@ -2963,8 +3279,9 @@
       "mrr": 0.0,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 1.0,
-      "kchars": 1.437
+      "kchars": 1.457
      },
      "q06": {
       "cand": 0.5,
@@ -2972,8 +3289,9 @@
       "mrr": 0.25,
       "evidence": 0.5,
       "complete": 0.0,
-      "passages": 8.0,
-      "kchars": 8.009
+      "writer": 0.5,
+      "passages": 7.0,
+      "kchars": 7.449
      },
      "q07": {
       "cand": 1.0,
@@ -2981,8 +3299,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 7.0,
-      "kchars": 4.789
+      "kchars": 5.039
      },
      "q08": {
       "cand": 1.0,
@@ -2990,8 +3309,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 6.0,
-      "kchars": 6.353
+      "kchars": 6.683
      },
      "q09": {
       "cand": 1.0,
@@ -2999,8 +3319,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 6.0,
-      "kchars": 5.407
+      "kchars": 5.926
      },
      "q10": {
       "cand": 1.0,
@@ -3008,8 +3329,9 @@
       "mrr": 0.5,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 6.0,
-      "kchars": 6.872
+      "kchars": 7.104
      },
      "q11": {
       "cand": 0.5,
@@ -3017,8 +3339,9 @@
       "mrr": 0.5,
       "evidence": 0.5,
       "complete": 0.0,
+      "writer": 0.5,
       "passages": 6.0,
-      "kchars": 7.309
+      "kchars": 7.469
      },
      "q12": {
       "cand": 1.0,
@@ -3026,8 +3349,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 5.0,
-      "kchars": 4.499
+      "kchars": 4.686
      },
      "q13": {
       "cand": 1.0,
@@ -3035,8 +3359,9 @@
       "mrr": 0.3333333333333333,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 7.0,
-      "kchars": 6.588
+      "kchars": 7.0
      },
      "q14": {
       "cand": 1.0,
@@ -3044,8 +3369,9 @@
       "mrr": 0.25,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 7.0,
-      "kchars": 6.732
+      "kchars": 7.103
      },
      "q15": {
       "cand": 1.0,
@@ -3053,8 +3379,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 6.0,
-      "kchars": 6.686
+      "kchars": 6.938
      },
      "q16": {
       "cand": 1.0,
@@ -3062,8 +3389,9 @@
       "mrr": 0.3333333333333333,
       "evidence": 0.5,
       "complete": 0.0,
-      "passages": 9.0,
-      "kchars": 8.86
+      "writer": 0.5,
+      "passages": 7.0,
+      "kchars": 7.232
      }
     },
     "dev/planner": {
@@ -3073,8 +3401,9 @@
       "mrr": 0.9168244949494949,
       "evidence": 0.23958333333333331,
       "complete": 0.0,
+      "writer": 0.23958333333333331,
       "passages": 5.833333333333333,
-      "kchars": 5.122614583333333
+      "kchars": 5.486510416666667
      },
      "q02": {
       "cand": 1.0,
@@ -3082,8 +3411,9 @@
       "mrr": 0.48643410852713176,
       "evidence": 1.0,
       "complete": 1.0,
-      "passages": 7.953488372093023,
-      "kchars": 7.2758604651162795
+      "writer": 1.0,
+      "passages": 7.930232558139535,
+      "kchars": 7.561348837209303
      },
      "q03": {
       "cand": 1.0,
@@ -3091,8 +3421,9 @@
       "mrr": 0.6998062015503876,
       "evidence": 0.6569767441860466,
       "complete": 0.6511627906976745,
-      "passages": 5.732558139534884,
-      "kchars": 6.532337209302327
+      "writer": 0.6569767441860466,
+      "passages": 5.488372093023256,
+      "kchars": 6.5467674418604656
      },
      "q04": {
       "cand": 0.9840425531914894,
@@ -3100,8 +3431,9 @@
       "mrr": 0.9698581560283687,
       "evidence": 0.9680851063829787,
       "complete": 0.9680851063829787,
+      "writer": 0.9680851063829787,
       "passages": 4.861702127659574,
-      "kchars": 5.679265957446809
+      "kchars": 5.933840425531915
      },
      "q05": {
       "cand": 0.6857142857142855,
@@ -3109,8 +3441,9 @@
       "mrr": 0.41619047619047633,
       "evidence": 0.6799999999999997,
       "complete": 0.6799999999999997,
-      "passages": 6.702857142857142,
-      "kchars": 6.680365714285713
+      "writer": 0.6799999999999997,
+      "passages": 6.542857142857144,
+      "kchars": 6.771217142857143
      },
      "q06": {
       "cand": 0.5,
@@ -3118,8 +3451,9 @@
       "mrr": 0.14752747252747253,
       "evidence": 0.31538461538461543,
       "complete": 0.0,
-      "passages": 7.046153846153846,
-      "kchars": 7.770615384615384
+      "writer": 0.1076923076923077,
+      "passages": 6.061538461538461,
+      "kchars": 7.238907692307691
      },
      "q07": {
       "cand": 1.0,
@@ -3127,8 +3461,9 @@
       "mrr": 0.5119047619047619,
       "evidence": 1.0,
       "complete": 1.0,
-      "passages": 7.654761904761905,
-      "kchars": 7.239333333333333
+      "writer": 1.0,
+      "passages": 7.0,
+      "kchars": 6.568119047619048
      },
      "q08": {
       "cand": 1.0000000000000002,
@@ -3136,8 +3471,9 @@
       "mrr": 0.5975609756097562,
       "evidence": 1.0000000000000002,
       "complete": 1.0000000000000002,
+      "writer": 1.0000000000000002,
       "passages": 5.195121951219513,
-      "kchars": 5.449878048780489
+      "kchars": 5.744097560975609
      },
      "q09": {
       "cand": 1.0,
@@ -3145,8 +3481,9 @@
       "mrr": 0.5704545454545454,
       "evidence": 0.9772727272727273,
       "complete": 0.9772727272727273,
+      "writer": 0.9772727272727273,
       "passages": 5.863636363636363,
-      "kchars": 5.152704545454546
+      "kchars": 5.647818181818181
      },
      "q10": {
       "cand": 1.0000000000000002,
@@ -3154,8 +3491,9 @@
       "mrr": 0.44500487329434696,
       "evidence": 0.6666666666666667,
       "complete": 0.6666666666666667,
-      "passages": 6.412280701754386,
-      "kchars": 6.7127368421052624
+      "writer": 0.6666666666666667,
+      "passages": 6.035087719298246,
+      "kchars": 6.667622807017543
      },
      "q11": {
       "cand": 0.5,
@@ -3163,8 +3501,9 @@
       "mrr": 0.5137362637362637,
       "evidence": 0.4880952380952381,
       "complete": 0.0,
+      "writer": 0.4880952380952381,
       "passages": 5.857142857142858,
-      "kchars": 5.9859285714285715
+      "kchars": 6.154357142857143
      },
      "q12": {
       "cand": 0.9999999999999999,
@@ -3172,8 +3511,9 @@
       "mrr": 0.9285714285714284,
       "evidence": 0.9318181818181817,
       "complete": 0.9318181818181817,
+      "writer": 0.9318181818181817,
       "passages": 5.363636363636364,
-      "kchars": 5.389124999999999
+      "kchars": 5.730772727272727
      },
      "q13": {
       "cand": 1.0,
@@ -3181,8 +3521,9 @@
       "mrr": 0.3736772486772487,
       "evidence": 0.9761904761904763,
       "complete": 0.9761904761904763,
+      "writer": 0.9761904761904763,
       "passages": 5.726190476190476,
-      "kchars": 5.394880952380953
+      "kchars": 5.7594642857142855
      },
      "q14": {
       "cand": 1.0,
@@ -3190,8 +3531,9 @@
       "mrr": 0.3380681818181818,
       "evidence": 0.7386363636363635,
       "complete": 0.5568181818181818,
+      "writer": 0.7386363636363635,
       "passages": 5.193181818181818,
-      "kchars": 5.150352272727273
+      "kchars": 5.474840909090909
      },
      "q15": {
       "cand": 1.0,
@@ -3199,8 +3541,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 5.476190476190475,
-      "kchars": 5.849666666666667
+      "kchars": 6.164238095238095
      },
      "q16": {
       "cand": 0.9806201550387598,
@@ -3208,8 +3551,9 @@
       "mrr": 0.7705795496493172,
       "evidence": 0.5155038759689923,
       "complete": 0.10077519379844961,
-      "passages": 4.5348837209302335,
-      "kchars": 5.247294573643411
+      "writer": 0.5155038759689923,
+      "passages": 4.488372093023257,
+      "kchars": 5.385992248062015
      }
     },
     "heldout/question": {
@@ -3219,6 +3563,7 @@
       "mrr": 0.1111111111111111,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 0.0,
       "kchars": 0.0
      },
@@ -3228,6 +3573,7 @@
       "mrr": 1.0,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 0.0,
       "kchars": 0.0
      },
@@ -3237,6 +3583,7 @@
       "mrr": 0.3333333333333333,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 0.0,
       "kchars": 0.0
      },
@@ -3246,8 +3593,9 @@
       "mrr": 0.0,
       "evidence": 0.0,
       "complete": 0.0,
-      "passages": 8.0,
-      "kchars": 8.053
+      "writer": 0.0,
+      "passages": 7.0,
+      "kchars": 7.46
      },
      "h05": {
       "cand": 1.0,
@@ -3255,6 +3603,7 @@
       "mrr": 0.2,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 0.0,
       "kchars": 0.0
      },
@@ -3264,6 +3613,7 @@
       "mrr": 1.0,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 0.0,
       "kchars": 0.0
      },
@@ -3273,6 +3623,7 @@
       "mrr": 0.0,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 0.0,
       "kchars": 0.0
      },
@@ -3282,6 +3633,7 @@
       "mrr": 0.0,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 0.0,
       "kchars": 0.0
      },
@@ -3291,6 +3643,7 @@
       "mrr": 0.06666666666666667,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 0.0,
       "kchars": 0.0
      },
@@ -3300,8 +3653,9 @@
       "mrr": 1.0,
       "evidence": 0.5,
       "complete": 0.0,
-      "passages": 7.0,
-      "kchars": 7.606
+      "writer": 0.5,
+      "passages": 6.0,
+      "kchars": 7.075
      },
      "h11": {
       "cand": 1.0,
@@ -3309,6 +3663,7 @@
       "mrr": 0.1111111111111111,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 0.0,
       "kchars": 0.0
      },
@@ -3318,8 +3673,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 2.0,
-      "kchars": 2.56
+      "kchars": 2.683
      },
      "h13": {
       "cand": 1.0,
@@ -3327,8 +3683,9 @@
       "mrr": 0.5,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 3.0,
-      "kchars": 3.386
+      "kchars": 3.538
      },
      "h14": {
       "cand": 1.0,
@@ -3336,8 +3693,9 @@
       "mrr": 0.3333333333333333,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 7.0,
-      "kchars": 6.549
+      "kchars": 7.028
      },
      "h15": {
       "cand": 1.0,
@@ -3345,8 +3703,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 2.0,
-      "kchars": 1.761
+      "kchars": 1.892
      },
      "h16": {
       "cand": 0.5,
@@ -3354,6 +3713,7 @@
       "mrr": 0.5,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 0.0,
       "kchars": 0.0
      },
@@ -3363,8 +3723,9 @@
       "mrr": 0.5,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 5.0,
-      "kchars": 5.763
+      "kchars": 6.076
      },
      "h18": {
       "cand": 1.0,
@@ -3372,8 +3733,9 @@
       "mrr": 0.2,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 5.0,
-      "kchars": 6.436
+      "kchars": 6.645
      },
      "h19": {
       "cand": 1.0,
@@ -3381,8 +3743,9 @@
       "mrr": 0.5,
       "evidence": 0.5,
       "complete": 0.0,
+      "writer": 0.5,
       "passages": 5.0,
-      "kchars": 6.218
+      "kchars": 6.483
      },
      "h20": {
       "cand": 1.0,
@@ -3390,8 +3753,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 5.0,
-      "kchars": 4.75
+      "kchars": 5.095
      },
      "h21": {
       "cand": 1.0,
@@ -3399,8 +3763,9 @@
       "mrr": 0.5,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 5.0,
-      "kchars": 5.07
+      "kchars": 5.26
      },
      "h22": {
       "cand": 1.0,
@@ -3408,6 +3773,7 @@
       "mrr": 0.3333333333333333,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 0.0,
       "kchars": 0.0
      },
@@ -3417,8 +3783,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 5.0,
-      "kchars": 4.781
+      "kchars": 5.152
      },
      "h24": {
       "cand": 1.0,
@@ -3426,8 +3793,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 6.0,
-      "kchars": 5.373
+      "kchars": 5.683
      },
      "h25": {
       "cand": 1.0,
@@ -3435,8 +3803,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 1.0,
-      "kchars": 0.854
+      "kchars": 0.886
      },
      "h26": {
       "cand": 1.0,
@@ -3444,8 +3813,9 @@
       "mrr": 0.2,
       "evidence": 0.5,
       "complete": 0.0,
+      "writer": 0.5,
       "passages": 6.0,
-      "kchars": 6.628
+      "kchars": 6.897
      },
      "h27": {
       "cand": 1.0,
@@ -3453,8 +3823,9 @@
       "mrr": 0.5,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 5.0,
-      "kchars": 5.096
+      "kchars": 5.402
      },
      "h28": {
       "cand": 0.0,
@@ -3462,8 +3833,9 @@
       "mrr": 0.0,
       "evidence": 0.0,
       "complete": 0.0,
-      "passages": 6.0,
-      "kchars": 7.822
+      "writer": 0.0,
+      "passages": 5.0,
+      "kchars": 6.91
      },
      "h29": {
       "cand": 1.0,
@@ -3471,8 +3843,9 @@
       "mrr": 0.5,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 5.0,
-      "kchars": 6.422
+      "kchars": 6.664
      },
      "h30": {
       "cand": 1.0,
@@ -3480,8 +3853,9 @@
       "mrr": 0.25,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 5.0,
-      "kchars": 6.422
+      "kchars": 6.664
      },
      "h31": {
       "cand": 1.0,
@@ -3489,8 +3863,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 8.0,
-      "kchars": 6.385
+      "kchars": 6.697
      },
      "h32": {
       "cand": 1.0,
@@ -3498,8 +3873,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 2.0,
-      "kchars": 1.986
+      "kchars": 2.04
      },
      "h33": {
       "cand": 1.0,
@@ -3507,8 +3883,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 6.0,
-      "kchars": 4.783
+      "kchars": 5.22
      },
      "h34": {
       "cand": 1.0,
@@ -3516,8 +3893,9 @@
       "mrr": 0.25,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 5.0,
-      "kchars": 5.54
+      "kchars": 5.752
      },
      "h35": {
       "cand": 1.0,
@@ -3525,8 +3903,9 @@
       "mrr": 0.5,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 5.0,
-      "kchars": 5.866
+      "kchars": 6.047
      },
      "h36": {
       "cand": 1.0,
@@ -3534,8 +3913,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
-      "passages": 11.0,
-      "kchars": 11.269
+      "writer": 1.0,
+      "passages": 6.0,
+      "kchars": 7.367
      },
      "h37": {
       "cand": 1.0,
@@ -3543,8 +3923,9 @@
       "mrr": 0.14285714285714285,
       "evidence": 0.0,
       "complete": 0.0,
-      "passages": 9.0,
-      "kchars": 10.704
+      "writer": 0.0,
+      "passages": 6.0,
+      "kchars": 7.464
      },
      "h38": {
       "cand": 1.0,
@@ -3552,8 +3933,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 5.0,
-      "kchars": 5.53
+      "kchars": 6.127
      },
      "h39": {
       "cand": 1.0,
@@ -3561,6 +3943,7 @@
       "mrr": 1.0,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 0.0,
       "kchars": 0.0
      },
@@ -3570,6 +3953,7 @@
       "mrr": 1.0,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 0.0,
       "kchars": 0.0
      },
@@ -3579,8 +3963,9 @@
       "mrr": 0.0,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 2.0,
-      "kchars": 1.848
+      "kchars": 1.975
      },
      "h42": {
       "cand": 1.0,
@@ -3588,8 +3973,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 6.0,
-      "kchars": 5.568
+      "kchars": 6.209
      },
      "h43": {
       "cand": 1.0,
@@ -3597,8 +3983,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 2.0,
-      "kchars": 2.496
+      "kchars": 2.562
      },
      "h44": {
       "cand": 0.5,
@@ -3606,6 +3993,7 @@
       "mrr": 1.0,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 0.0,
       "kchars": 0.0
      },
@@ -3615,8 +4003,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 1.0,
-      "kchars": 1.049
+      "kchars": 1.122
      },
      "h46": {
       "cand": 0.0,
@@ -3624,8 +4013,9 @@
       "mrr": 0.0,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 2.0,
-      "kchars": 1.984
+      "kchars": 2.074
      },
      "h51": {
       "cand": 1.0,
@@ -3633,6 +4023,7 @@
       "mrr": 1.0,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 0.0,
       "kchars": 0.0
      },
@@ -3642,6 +4033,7 @@
       "mrr": 0.5,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 0.0,
       "kchars": 0.0
      }
@@ -3653,8 +4045,9 @@
       "mrr": 0.3333333333333333,
       "evidence": 1.0,
       "complete": 1.0,
-      "passages": 7.0,
-      "kchars": 7.5
+      "writer": 1.0,
+      "passages": 6.0,
+      "kchars": 6.723
      },
      "x02": {
       "cand": 1.0,
@@ -3662,8 +4055,9 @@
       "mrr": 0.5,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 6.0,
-      "kchars": 5.094
+      "kchars": 5.316
      },
      "x03": {
       "cand": 1.0,
@@ -3671,8 +4065,9 @@
       "mrr": 0.3333333333333333,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 6.0,
-      "kchars": 6.8
+      "kchars": 6.97
      },
      "x04": {
       "cand": 1.0,
@@ -3680,8 +4075,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 5.0,
-      "kchars": 5.534
+      "kchars": 5.833
      },
      "x05": {
       "cand": 1.0,
@@ -3689,8 +4085,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 5.0,
-      "kchars": 5.096
+      "kchars": 5.402
      },
      "x06": {
       "cand": 1.0,
@@ -3698,8 +4095,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 3.0,
-      "kchars": 2.802
+      "kchars": 2.985
      },
      "x07": {
       "cand": 1.0,
@@ -3707,8 +4105,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 5.0,
-      "kchars": 5.135
+      "kchars": 5.34
      },
      "x08": {
       "cand": 1.0,
@@ -3716,8 +4115,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
-      "passages": 9.0,
-      "kchars": 8.703
+      "writer": 1.0,
+      "passages": 7.0,
+      "kchars": 7.526
      },
      "x09": {
       "cand": 1.0,
@@ -3725,8 +4125,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 4.0,
-      "kchars": 3.022
+      "kchars": 3.161
      },
      "x10": {
       "cand": 1.0,
@@ -3734,8 +4135,9 @@
       "mrr": 0.5,
       "evidence": 1.0,
       "complete": 1.0,
-      "passages": 8.0,
-      "kchars": 9.184
+      "writer": 1.0,
+      "passages": 6.0,
+      "kchars": 7.285
      },
      "x11": {
       "cand": 1.0,
@@ -3743,8 +4145,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 6.0,
-      "kchars": 6.102
+      "kchars": 6.466
      },
      "x12": {
       "cand": 1.0,
@@ -3752,8 +4155,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 6.0,
-      "kchars": 6.273
+      "kchars": 6.786
      },
      "x13": {
       "cand": 1.0,
@@ -3761,8 +4165,9 @@
       "mrr": 0.16666666666666666,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 5.0,
-      "kchars": 3.674
+      "kchars": 4.079
      },
      "x14": {
       "cand": 0.0,
@@ -3770,8 +4175,9 @@
       "mrr": 0.0,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 5.0,
-      "kchars": 3.543
+      "kchars": 3.86
      },
      "x15": {
       "cand": 1.0,
@@ -3779,8 +4185,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
-      "passages": 8.0,
-      "kchars": 9.937
+      "writer": 1.0,
+      "passages": 5.0,
+      "kchars": 6.624
      },
      "x16": {
       "cand": 1.0,
@@ -3788,8 +4195,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 5.0,
-      "kchars": 5.127
+      "kchars": 5.431
      },
      "x17": {
       "cand": 1.0,
@@ -3797,8 +4205,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 3.0,
-      "kchars": 3.797
+      "kchars": 3.941
      },
      "x18": {
       "cand": 1.0,
@@ -3806,8 +4215,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 5.0,
-      "kchars": 5.542
+      "kchars": 5.703
      },
      "x19": {
       "cand": 1.0,
@@ -3815,8 +4225,9 @@
       "mrr": 0.5,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 5.0,
-      "kchars": 6.172
+      "kchars": 6.362
      },
      "x20": {
       "cand": 1.0,
@@ -3824,8 +4235,9 @@
       "mrr": 0.125,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 6.0,
-      "kchars": 6.924
+      "kchars": 7.189
      }
     }
    },
@@ -3836,8 +4248,9 @@
      "mrr": 0.5291666666666667,
      "evidence": 0.625,
      "complete": 0.5,
-     "passages": 5.25,
-     "kchars": 5.09325,
+     "writer": 0.625,
+     "passages": 5.0625,
+     "kchars": 5.148375,
      "n": 16
     },
     "dev/planner": {
@@ -3846,8 +4259,9 @@
      "mrr": 0.6053874211555739,
      "evidence": 0.7596383330584763,
      "complete": 0.6567993327903335,
-     "passages": 5.9629449747047625,
-     "kchars": 6.039560007538772,
+     "writer": 0.746657563827707,
+     "passages": 5.807287239691917,
+     "kchars": 6.177244685131171,
      "n": 16
     },
     "heldout/question": {
@@ -3856,8 +4270,9 @@
      "mrr": 0.583994708994709,
      "evidence": 0.53125,
      "complete": 0.5,
-     "passages": 3.2708333333333335,
-     "kchars": 3.4699583333333335,
+     "writer": 0.53125,
+     "passages": 3.0416666666666665,
+     "kchars": 3.419770833333333,
      "n": 48
     },
     "external/question": {
@@ -3866,8 +4281,9 @@
      "mrr": 0.7229166666666667,
      "evidence": 0.85,
      "complete": 0.85,
-     "passages": 5.6,
-     "kchars": 5.79805,
+     "writer": 0.85,
+     "passages": 5.2,
+     "kchars": 5.6491,
      "n": 20
     }
    }
@@ -3890,8 +4306,9 @@
       "mrr": 0.06666666666666667,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 6.0,
-      "kchars": 7.27
+      "kchars": 7.515
      },
      "q02": {
       "cand": 1.0,
@@ -3899,8 +4316,9 @@
       "mrr": 0.16666666666666666,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 8.0,
-      "kchars": 5.455
+      "kchars": 5.726
      },
      "q03": {
       "cand": 1.0,
@@ -3908,8 +4326,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
-      "passages": 6.0,
-      "kchars": 7.481
+      "writer": 1.0,
+      "passages": 5.0,
+      "kchars": 6.528
      },
      "q04": {
       "cand": 0.5,
@@ -3917,8 +4336,9 @@
       "mrr": 0.06666666666666667,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 5.0,
-      "kchars": 5.544
+      "kchars": 5.848
      },
      "q05": {
       "cand": 0.0,
@@ -3926,8 +4346,9 @@
       "mrr": 0.0,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 6.0,
-      "kchars": 4.89
+      "kchars": 5.117
      },
      "q06": {
       "cand": 0.5,
@@ -3935,8 +4356,9 @@
       "mrr": 0.25,
       "evidence": 0.5,
       "complete": 0.0,
-      "passages": 8.0,
-      "kchars": 8.009
+      "writer": 0.5,
+      "passages": 7.0,
+      "kchars": 7.449
      },
      "q07": {
       "cand": 1.0,
@@ -3944,8 +4366,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 7.0,
-      "kchars": 4.789
+      "kchars": 5.039
      },
      "q08": {
       "cand": 1.0,
@@ -3953,8 +4376,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 6.0,
-      "kchars": 6.353
+      "kchars": 6.683
      },
      "q09": {
       "cand": 1.0,
@@ -3962,8 +4386,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 6.0,
-      "kchars": 5.407
+      "kchars": 5.926
      },
      "q10": {
       "cand": 1.0,
@@ -3971,8 +4396,9 @@
       "mrr": 0.5,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 6.0,
-      "kchars": 6.872
+      "kchars": 7.104
      },
      "q11": {
       "cand": 0.5,
@@ -3980,8 +4406,9 @@
       "mrr": 0.5,
       "evidence": 0.5,
       "complete": 0.0,
+      "writer": 0.5,
       "passages": 6.0,
-      "kchars": 7.309
+      "kchars": 7.469
      },
      "q12": {
       "cand": 1.0,
@@ -3989,8 +4416,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 5.0,
-      "kchars": 4.499
+      "kchars": 4.686
      },
      "q13": {
       "cand": 1.0,
@@ -3998,8 +4426,9 @@
       "mrr": 0.3333333333333333,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 7.0,
-      "kchars": 6.588
+      "kchars": 7.0
      },
      "q14": {
       "cand": 1.0,
@@ -4007,8 +4436,9 @@
       "mrr": 0.25,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 7.0,
-      "kchars": 6.732
+      "kchars": 7.103
      },
      "q15": {
       "cand": 1.0,
@@ -4016,8 +4446,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 6.0,
-      "kchars": 6.686
+      "kchars": 6.938
      },
      "q16": {
       "cand": 1.0,
@@ -4025,8 +4456,9 @@
       "mrr": 0.3333333333333333,
       "evidence": 0.5,
       "complete": 0.0,
-      "passages": 9.0,
-      "kchars": 8.86
+      "writer": 0.5,
+      "passages": 7.0,
+      "kchars": 7.232
      }
     },
     "dev/planner": {
@@ -4036,8 +4468,9 @@
       "mrr": 0.9168244949494949,
       "evidence": 0.24479166666666666,
       "complete": 0.0,
-      "passages": 5.958333333333333,
-      "kchars": 5.28253125
+      "writer": 0.24479166666666666,
+      "passages": 5.9375,
+      "kchars": 5.628427083333334
      },
      "q02": {
       "cand": 1.0,
@@ -4045,8 +4478,9 @@
       "mrr": 0.48643410852713176,
       "evidence": 1.0,
       "complete": 1.0,
-      "passages": 7.953488372093023,
-      "kchars": 7.2758604651162795
+      "writer": 1.0,
+      "passages": 7.930232558139535,
+      "kchars": 7.561348837209303
      },
      "q03": {
       "cand": 1.0,
@@ -4054,8 +4488,9 @@
       "mrr": 0.6998062015503876,
       "evidence": 0.6860465116279071,
       "complete": 0.6860465116279071,
-      "passages": 5.906976744186047,
-      "kchars": 6.7540697674418615
+      "writer": 0.6860465116279071,
+      "passages": 5.627906976744186,
+      "kchars": 6.735093023255814
      },
      "q04": {
       "cand": 0.9840425531914894,
@@ -4063,8 +4498,9 @@
       "mrr": 0.9698581560283687,
       "evidence": 0.9893617021276596,
       "complete": 0.9893617021276596,
-      "passages": 5.106382978723404,
-      "kchars": 5.952914893617022
+      "writer": 0.9893617021276596,
+      "passages": 5.042553191489361,
+      "kchars": 6.167010638297872
      },
      "q05": {
       "cand": 0.6857142857142855,
@@ -4072,8 +4508,9 @@
       "mrr": 0.41619047619047633,
       "evidence": 0.6799999999999997,
       "complete": 0.6799999999999997,
-      "passages": 6.954285714285714,
-      "kchars": 6.927428571428569
+      "writer": 0.6799999999999997,
+      "passages": 6.748571428571429,
+      "kchars": 6.969594285714286
      },
      "q06": {
       "cand": 0.5,
@@ -4081,8 +4518,9 @@
       "mrr": 0.14752747252747253,
       "evidence": 0.31538461538461543,
       "complete": 0.0,
-      "passages": 7.046153846153846,
-      "kchars": 7.770615384615384
+      "writer": 0.1076923076923077,
+      "passages": 6.061538461538461,
+      "kchars": 7.238907692307691
      },
      "q07": {
       "cand": 1.0,
@@ -4090,8 +4528,9 @@
       "mrr": 0.5119047619047619,
       "evidence": 1.0,
       "complete": 1.0,
-      "passages": 7.654761904761905,
-      "kchars": 7.239333333333333
+      "writer": 1.0,
+      "passages": 7.0,
+      "kchars": 6.568119047619048
      },
      "q08": {
       "cand": 1.0000000000000002,
@@ -4099,8 +4538,9 @@
       "mrr": 0.5975609756097562,
       "evidence": 1.0000000000000002,
       "complete": 1.0000000000000002,
+      "writer": 1.0000000000000002,
       "passages": 5.195121951219513,
-      "kchars": 5.449878048780489
+      "kchars": 5.744097560975609
      },
      "q09": {
       "cand": 1.0,
@@ -4108,8 +4548,9 @@
       "mrr": 0.5704545454545454,
       "evidence": 0.9772727272727273,
       "complete": 0.9772727272727273,
+      "writer": 0.9772727272727273,
       "passages": 6.0,
-      "kchars": 5.307727272727273
+      "kchars": 5.808977272727272
      },
      "q10": {
       "cand": 1.0000000000000002,
@@ -4117,8 +4558,9 @@
       "mrr": 0.44500487329434696,
       "evidence": 0.6666666666666667,
       "complete": 0.6666666666666667,
-      "passages": 6.412280701754386,
-      "kchars": 6.7127368421052624
+      "writer": 0.6666666666666667,
+      "passages": 6.035087719298246,
+      "kchars": 6.667622807017543
      },
      "q11": {
       "cand": 0.5,
@@ -4126,8 +4568,9 @@
       "mrr": 0.5137362637362637,
       "evidence": 0.5,
       "complete": 0.0,
-      "passages": 6.047619047619048,
-      "kchars": 6.186857142857143
+      "writer": 0.5,
+      "passages": 6.000000000000001,
+      "kchars": 6.333928571428571
      },
      "q12": {
       "cand": 0.9999999999999999,
@@ -4135,8 +4578,9 @@
       "mrr": 0.9285714285714284,
       "evidence": 0.9318181818181817,
       "complete": 0.9318181818181817,
+      "writer": 0.9318181818181817,
       "passages": 5.363636363636364,
-      "kchars": 5.389124999999999
+      "kchars": 5.730772727272727
      },
      "q13": {
       "cand": 1.0,
@@ -4144,8 +4588,9 @@
       "mrr": 0.3736772486772487,
       "evidence": 0.9761904761904763,
       "complete": 0.9761904761904763,
+      "writer": 0.9761904761904763,
       "passages": 5.726190476190476,
-      "kchars": 5.394880952380953
+      "kchars": 5.7594642857142855
      },
      "q14": {
       "cand": 1.0,
@@ -4153,8 +4598,9 @@
       "mrr": 0.3380681818181818,
       "evidence": 0.8579545454545454,
       "complete": 0.7840909090909091,
-      "passages": 5.863636363636364,
-      "kchars": 5.763965909090909
+      "writer": 0.8579545454545454,
+      "passages": 5.852272727272728,
+      "kchars": 6.124443181818181
      },
      "q15": {
       "cand": 1.0,
@@ -4162,8 +4608,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 5.5,
-      "kchars": 5.85497619047619
+      "kchars": 6.171833333333333
      },
      "q16": {
       "cand": 0.9806201550387598,
@@ -4171,8 +4618,9 @@
       "mrr": 0.7705795496493172,
       "evidence": 0.6162790697674418,
       "complete": 0.28682170542635654,
-      "passages": 5.434108527131784,
-      "kchars": 6.467457364341085
+      "writer": 0.6162790697674418,
+      "passages": 5.131782945736435,
+      "kchars": 6.370434108527132
      }
     },
     "heldout/question": {
@@ -4182,8 +4630,9 @@
       "mrr": 0.1111111111111111,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 5.0,
-      "kchars": 6.008
+      "kchars": 6.192
      },
      "h02": {
       "cand": 1.0,
@@ -4191,8 +4640,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 6.0,
-      "kchars": 6.754
+      "kchars": 6.993
      },
      "h03": {
       "cand": 0.5,
@@ -4200,8 +4650,9 @@
       "mrr": 0.3333333333333333,
       "evidence": 1.0,
       "complete": 1.0,
-      "passages": 7.0,
-      "kchars": 7.838
+      "writer": 0.5,
+      "passages": 6.0,
+      "kchars": 6.933
      },
      "h04": {
       "cand": 0.0,
@@ -4209,8 +4660,9 @@
       "mrr": 0.0,
       "evidence": 0.0,
       "complete": 0.0,
-      "passages": 8.0,
-      "kchars": 8.053
+      "writer": 0.0,
+      "passages": 7.0,
+      "kchars": 7.46
      },
      "h05": {
       "cand": 1.0,
@@ -4218,8 +4670,9 @@
       "mrr": 0.2,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 5.0,
-      "kchars": 5.333
+      "kchars": 5.458
      },
      "h06": {
       "cand": 1.0,
@@ -4227,8 +4680,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 6.0,
-      "kchars": 5.847
+      "kchars": 6.181
      },
      "h07": {
       "cand": 0.0,
@@ -4236,8 +4690,9 @@
       "mrr": 0.0,
       "evidence": 0.0,
       "complete": 0.0,
-      "passages": 8.0,
-      "kchars": 7.863
+      "writer": 0.0,
+      "passages": 7.0,
+      "kchars": 6.93
      },
      "h08": {
       "cand": 0.0,
@@ -4245,8 +4700,9 @@
       "mrr": 0.0,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 6.0,
-      "kchars": 5.983
+      "kchars": 6.132
      },
      "h09": {
       "cand": 1.0,
@@ -4254,8 +4710,9 @@
       "mrr": 0.06666666666666667,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 5.0,
-      "kchars": 6.353
+      "kchars": 6.455
      },
      "h10": {
       "cand": 0.5,
@@ -4263,8 +4720,9 @@
       "mrr": 1.0,
       "evidence": 0.5,
       "complete": 0.0,
-      "passages": 7.0,
-      "kchars": 7.606
+      "writer": 0.5,
+      "passages": 6.0,
+      "kchars": 7.075
      },
      "h11": {
       "cand": 1.0,
@@ -4272,8 +4730,9 @@
       "mrr": 0.1111111111111111,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 5.0,
-      "kchars": 3.428
+      "kchars": 3.532
      },
      "h12": {
       "cand": 1.0,
@@ -4281,8 +4740,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 5.0,
-      "kchars": 5.724
+      "kchars": 6.092
      },
      "h13": {
       "cand": 1.0,
@@ -4290,8 +4750,9 @@
       "mrr": 0.5,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 6.0,
-      "kchars": 6.425
+      "kchars": 6.64
      },
      "h14": {
       "cand": 1.0,
@@ -4299,8 +4760,9 @@
       "mrr": 0.3333333333333333,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 7.0,
-      "kchars": 6.549
+      "kchars": 7.028
      },
      "h15": {
       "cand": 1.0,
@@ -4308,8 +4770,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 6.0,
-      "kchars": 6.481
+      "kchars": 6.696
      },
      "h16": {
       "cand": 0.5,
@@ -4317,8 +4780,9 @@
       "mrr": 0.5,
       "evidence": 0.5,
       "complete": 0.0,
+      "writer": 0.5,
       "passages": 6.0,
-      "kchars": 5.366
+      "kchars": 5.63
      },
      "h17": {
       "cand": 1.0,
@@ -4326,8 +4790,9 @@
       "mrr": 0.5,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 5.0,
-      "kchars": 5.763
+      "kchars": 6.076
      },
      "h18": {
       "cand": 1.0,
@@ -4335,8 +4800,9 @@
       "mrr": 0.2,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 5.0,
-      "kchars": 6.436
+      "kchars": 6.645
      },
      "h19": {
       "cand": 1.0,
@@ -4344,8 +4810,9 @@
       "mrr": 0.5,
       "evidence": 0.5,
       "complete": 0.0,
+      "writer": 0.5,
       "passages": 5.0,
-      "kchars": 6.218
+      "kchars": 6.483
      },
      "h20": {
       "cand": 1.0,
@@ -4353,8 +4820,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 5.0,
-      "kchars": 4.75
+      "kchars": 5.095
      },
      "h21": {
       "cand": 1.0,
@@ -4362,8 +4830,9 @@
       "mrr": 0.5,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 5.0,
-      "kchars": 5.07
+      "kchars": 5.26
      },
      "h22": {
       "cand": 1.0,
@@ -4371,8 +4840,9 @@
       "mrr": 0.3333333333333333,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 6.0,
-      "kchars": 6.514
+      "kchars": 6.712
      },
      "h23": {
       "cand": 1.0,
@@ -4380,8 +4850,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 5.0,
-      "kchars": 4.781
+      "kchars": 5.152
      },
      "h24": {
       "cand": 1.0,
@@ -4389,8 +4860,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 6.0,
-      "kchars": 5.373
+      "kchars": 5.683
      },
      "h25": {
       "cand": 1.0,
@@ -4398,8 +4870,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 6.0,
-      "kchars": 4.204
+      "kchars": 4.468
      },
      "h26": {
       "cand": 1.0,
@@ -4407,8 +4880,9 @@
       "mrr": 0.2,
       "evidence": 0.5,
       "complete": 0.0,
+      "writer": 0.5,
       "passages": 6.0,
-      "kchars": 6.628
+      "kchars": 6.897
      },
      "h27": {
       "cand": 1.0,
@@ -4416,8 +4890,9 @@
       "mrr": 0.5,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 5.0,
-      "kchars": 5.096
+      "kchars": 5.402
      },
      "h28": {
       "cand": 0.0,
@@ -4425,8 +4900,9 @@
       "mrr": 0.0,
       "evidence": 0.0,
       "complete": 0.0,
-      "passages": 6.0,
-      "kchars": 7.822
+      "writer": 0.0,
+      "passages": 5.0,
+      "kchars": 6.91
      },
      "h29": {
       "cand": 1.0,
@@ -4434,8 +4910,9 @@
       "mrr": 0.5,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 5.0,
-      "kchars": 6.422
+      "kchars": 6.664
      },
      "h30": {
       "cand": 1.0,
@@ -4443,8 +4920,9 @@
       "mrr": 0.25,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 5.0,
-      "kchars": 6.422
+      "kchars": 6.664
      },
      "h31": {
       "cand": 1.0,
@@ -4452,8 +4930,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 8.0,
-      "kchars": 6.385
+      "kchars": 6.697
      },
      "h32": {
       "cand": 1.0,
@@ -4461,8 +4940,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 5.0,
-      "kchars": 4.712
+      "kchars": 4.934
      },
      "h33": {
       "cand": 1.0,
@@ -4470,8 +4950,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 6.0,
-      "kchars": 4.783
+      "kchars": 5.22
      },
      "h34": {
       "cand": 1.0,
@@ -4479,8 +4960,9 @@
       "mrr": 0.25,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 5.0,
-      "kchars": 5.54
+      "kchars": 5.752
      },
      "h35": {
       "cand": 1.0,
@@ -4488,8 +4970,9 @@
       "mrr": 0.5,
       "evidence": 1.0,
       "complete": 1.0,
-      "passages": 7.0,
-      "kchars": 7.784
+      "writer": 1.0,
+      "passages": 5.0,
+      "kchars": 5.779
      },
      "h36": {
       "cand": 1.0,
@@ -4497,8 +4980,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
-      "passages": 11.0,
-      "kchars": 11.269
+      "writer": 1.0,
+      "passages": 6.0,
+      "kchars": 7.367
      },
      "h37": {
       "cand": 1.0,
@@ -4506,8 +4990,9 @@
       "mrr": 0.14285714285714285,
       "evidence": 0.0,
       "complete": 0.0,
-      "passages": 9.0,
-      "kchars": 10.704
+      "writer": 0.0,
+      "passages": 6.0,
+      "kchars": 7.464
      },
      "h38": {
       "cand": 1.0,
@@ -4515,8 +5000,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 5.0,
-      "kchars": 5.53
+      "kchars": 6.127
      },
      "h39": {
       "cand": 1.0,
@@ -4524,8 +5010,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
-      "passages": 7.0,
-      "kchars": 8.262
+      "writer": 1.0,
+      "passages": 6.0,
+      "kchars": 7.091
      },
      "h40": {
       "cand": 1.0,
@@ -4533,8 +5020,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
-      "passages": 7.0,
-      "kchars": 8.703
+      "writer": 1.0,
+      "passages": 5.0,
+      "kchars": 7.037
      },
      "h41": {
       "cand": 0.0,
@@ -4542,8 +5030,9 @@
       "mrr": 0.0,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 5.0,
-      "kchars": 6.013
+      "kchars": 6.321
      },
      "h42": {
       "cand": 1.0,
@@ -4551,8 +5040,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 6.0,
-      "kchars": 5.568
+      "kchars": 6.209
      },
      "h43": {
       "cand": 1.0,
@@ -4560,8 +5050,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
-      "passages": 8.0,
-      "kchars": 8.674
+      "writer": 1.0,
+      "passages": 7.0,
+      "kchars": 7.52
      },
      "h44": {
       "cand": 0.5,
@@ -4569,8 +5060,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
-      "passages": 6.0,
-      "kchars": 7.51
+      "writer": 0.5,
+      "passages": 5.0,
+      "kchars": 6.669
      },
      "h45": {
       "cand": 1.0,
@@ -4578,8 +5070,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 5.0,
-      "kchars": 1.628
+      "kchars": 2.359
      },
      "h46": {
       "cand": 0.0,
@@ -4587,8 +5080,9 @@
       "mrr": 0.0,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 5.0,
-      "kchars": 5.893
+      "kchars": 6.127
      },
      "h51": {
       "cand": 1.0,
@@ -4596,8 +5090,9 @@
       "mrr": 1.0,
       "evidence": 0.5,
       "complete": 0.0,
+      "writer": 0.5,
       "passages": 7.0,
-      "kchars": 6.98
+      "kchars": 7.228
      },
      "h52": {
       "cand": 0.75,
@@ -4605,8 +5100,9 @@
       "mrr": 0.5,
       "evidence": 0.75,
       "complete": 0.0,
-      "passages": 9.0,
-      "kchars": 9.321
+      "writer": 0.5,
+      "passages": 6.0,
+      "kchars": 7.379
      }
     },
     "external/question": {
@@ -4616,8 +5112,9 @@
       "mrr": 0.3333333333333333,
       "evidence": 1.0,
       "complete": 1.0,
-      "passages": 7.0,
-      "kchars": 7.5
+      "writer": 1.0,
+      "passages": 6.0,
+      "kchars": 6.723
      },
      "x02": {
       "cand": 1.0,
@@ -4625,8 +5122,9 @@
       "mrr": 0.5,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 6.0,
-      "kchars": 5.094
+      "kchars": 5.316
      },
      "x03": {
       "cand": 1.0,
@@ -4634,8 +5132,9 @@
       "mrr": 0.3333333333333333,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 6.0,
-      "kchars": 6.8
+      "kchars": 6.97
      },
      "x04": {
       "cand": 1.0,
@@ -4643,8 +5142,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 5.0,
-      "kchars": 5.534
+      "kchars": 5.833
      },
      "x05": {
       "cand": 1.0,
@@ -4652,8 +5152,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 5.0,
-      "kchars": 5.096
+      "kchars": 5.402
      },
      "x06": {
       "cand": 1.0,
@@ -4661,8 +5162,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 5.0,
-      "kchars": 5.096
+      "kchars": 5.402
      },
      "x07": {
       "cand": 1.0,
@@ -4670,8 +5172,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 5.0,
-      "kchars": 5.135
+      "kchars": 5.34
      },
      "x08": {
       "cand": 1.0,
@@ -4679,8 +5182,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
-      "passages": 9.0,
-      "kchars": 8.703
+      "writer": 1.0,
+      "passages": 7.0,
+      "kchars": 7.526
      },
      "x09": {
       "cand": 1.0,
@@ -4688,8 +5192,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 5.0,
-      "kchars": 4.396
+      "kchars": 4.556
      },
      "x10": {
       "cand": 1.0,
@@ -4697,8 +5202,9 @@
       "mrr": 0.5,
       "evidence": 1.0,
       "complete": 1.0,
-      "passages": 8.0,
-      "kchars": 9.184
+      "writer": 1.0,
+      "passages": 6.0,
+      "kchars": 7.285
      },
      "x11": {
       "cand": 1.0,
@@ -4706,8 +5212,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 6.0,
-      "kchars": 6.102
+      "kchars": 6.466
      },
      "x12": {
       "cand": 1.0,
@@ -4715,8 +5222,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 6.0,
-      "kchars": 6.273
+      "kchars": 6.786
      },
      "x13": {
       "cand": 1.0,
@@ -4724,8 +5232,9 @@
       "mrr": 0.16666666666666666,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 5.0,
-      "kchars": 3.674
+      "kchars": 4.079
      },
      "x14": {
       "cand": 0.0,
@@ -4733,8 +5242,9 @@
       "mrr": 0.0,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 5.0,
-      "kchars": 3.543
+      "kchars": 3.86
      },
      "x15": {
       "cand": 1.0,
@@ -4742,8 +5252,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
-      "passages": 8.0,
-      "kchars": 9.937
+      "writer": 1.0,
+      "passages": 5.0,
+      "kchars": 6.624
      },
      "x16": {
       "cand": 1.0,
@@ -4751,8 +5262,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 5.0,
-      "kchars": 5.127
+      "kchars": 5.431
      },
      "x17": {
       "cand": 1.0,
@@ -4760,8 +5272,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 5.0,
-      "kchars": 5.889
+      "kchars": 6.103
      },
      "x18": {
       "cand": 1.0,
@@ -4769,8 +5282,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 5.0,
-      "kchars": 5.542
+      "kchars": 5.703
      },
      "x19": {
       "cand": 1.0,
@@ -4778,8 +5292,9 @@
       "mrr": 0.5,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 5.0,
-      "kchars": 6.172
+      "kchars": 6.362
      },
      "x20": {
       "cand": 1.0,
@@ -4787,8 +5302,9 @@
       "mrr": 0.125,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 6.0,
-      "kchars": 6.924
+      "kchars": 7.189
      }
     }
    },
@@ -4799,8 +5315,9 @@
      "mrr": 0.5291666666666667,
      "evidence": 0.65625,
      "complete": 0.5625,
-     "passages": 6.5,
-     "kchars": 6.4215,
+     "writer": 0.65625,
+     "passages": 6.25,
+     "kchars": 6.4601875,
      "n": 16
     },
     "dev/planner": {
@@ -4809,8 +5326,9 @@
      "mrr": 0.6053874211555739,
      "evidence": 0.7776103851860555,
      "complete": 0.6861418050138053,
-     "passages": 6.132686020295326,
-     "kchars": 6.233147399269485,
+     "writer": 0.7646296159552862,
+     "passages": 5.947024674989796,
+     "kchars": 6.3487546535345,
      "n": 16
     },
     "heldout/question": {
@@ -4819,8 +5337,9 @@
      "mrr": 0.583994708994709,
      "evidence": 0.734375,
      "complete": 0.6666666666666666,
-     "passages": 6.125,
-     "kchars": 6.424354166666666,
+     "writer": 0.7083333333333334,
+     "passages": 5.645833333333333,
+     "kchars": 6.225375,
      "n": 48
     },
     "external/question": {
@@ -4829,8 +5348,9 @@
      "mrr": 0.7229166666666667,
      "evidence": 0.85,
      "complete": 0.85,
-     "passages": 5.85,
-     "kchars": 6.08605,
+     "writer": 0.85,
+     "passages": 5.45,
+     "kchars": 5.9478,
      "n": 20
     }
    }
@@ -4853,8 +5373,9 @@
       "mrr": 0.07142857142857142,
       "evidence": 0.0,
       "complete": 0.0,
-      "passages": 6.0,
-      "kchars": 7.464
+      "writer": 0.0,
+      "passages": 5.0,
+      "kchars": 6.285
      },
      "q02": {
       "cand": 1.0,
@@ -4862,8 +5383,9 @@
       "mrr": 0.5,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 8.0,
-      "kchars": 7.112
+      "kchars": 7.383
      },
      "q03": {
       "cand": 1.0,
@@ -4871,8 +5393,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
-      "passages": 6.0,
-      "kchars": 7.8
+      "writer": 1.0,
+      "passages": 5.0,
+      "kchars": 6.922
      },
      "q04": {
       "cand": 0.5,
@@ -4880,8 +5403,9 @@
       "mrr": 0.058823529411764705,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 6.0,
-      "kchars": 6.903
+      "kchars": 7.201
      },
      "q05": {
       "cand": 0.0,
@@ -4889,8 +5413,9 @@
       "mrr": 0.0,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 7.0,
-      "kchars": 6.777
+      "kchars": 7.048
      },
      "q06": {
       "cand": 0.5,
@@ -4898,8 +5423,9 @@
       "mrr": 0.25,
       "evidence": 0.5,
       "complete": 0.0,
-      "passages": 8.0,
-      "kchars": 8.229
+      "writer": 0.5,
+      "passages": 7.0,
+      "kchars": 7.635
      },
      "q07": {
       "cand": 1.0,
@@ -4907,8 +5433,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 7.0,
-      "kchars": 4.789
+      "kchars": 5.039
      },
      "q08": {
       "cand": 1.0,
@@ -4916,8 +5443,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 6.0,
-      "kchars": 6.353
+      "kchars": 6.683
      },
      "q09": {
       "cand": 1.0,
@@ -4925,8 +5453,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 6.0,
-      "kchars": 6.205
+      "kchars": 6.648
      },
      "q10": {
       "cand": 1.0,
@@ -4934,8 +5463,9 @@
       "mrr": 0.5,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 6.0,
-      "kchars": 6.872
+      "kchars": 7.104
      },
      "q11": {
       "cand": 0.5,
@@ -4943,8 +5473,9 @@
       "mrr": 0.3333333333333333,
       "evidence": 0.5,
       "complete": 0.0,
+      "writer": 0.5,
       "passages": 6.0,
-      "kchars": 7.058
+      "kchars": 7.219
      },
      "q12": {
       "cand": 1.0,
@@ -4952,8 +5483,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 5.0,
-      "kchars": 4.499
+      "kchars": 4.686
      },
      "q13": {
       "cand": 1.0,
@@ -4961,8 +5493,9 @@
       "mrr": 0.3333333333333333,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 6.0,
-      "kchars": 7.067
+      "kchars": 7.329
      },
      "q14": {
       "cand": 1.0,
@@ -4970,8 +5503,9 @@
       "mrr": 0.5,
       "evidence": 1.0,
       "complete": 1.0,
-      "passages": 7.0,
-      "kchars": 7.368
+      "writer": 0.5,
+      "passages": 6.0,
+      "kchars": 6.609
      },
      "q15": {
       "cand": 1.0,
@@ -4979,8 +5513,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 6.0,
-      "kchars": 6.219
+      "kchars": 6.471
      },
      "q16": {
       "cand": 1.0,
@@ -4988,8 +5523,9 @@
       "mrr": 0.3333333333333333,
       "evidence": 0.5,
       "complete": 0.0,
-      "passages": 9.0,
-      "kchars": 9.669
+      "writer": 0.5,
+      "passages": 6.0,
+      "kchars": 7.379
      }
     },
     "dev/planner": {
@@ -4999,8 +5535,9 @@
       "mrr": 0.9164186507936507,
       "evidence": 0.32031249999999994,
       "complete": 0.0,
+      "writer": 0.32031249999999994,
       "passages": 5.958333333333333,
-      "kchars": 5.385520833333333
+      "kchars": 5.76125
      },
      "q02": {
       "cand": 1.0,
@@ -5008,8 +5545,9 @@
       "mrr": 0.939922480620155,
       "evidence": 1.0,
       "complete": 1.0,
-      "passages": 7.953488372093023,
-      "kchars": 7.267023255813954
+      "writer": 1.0,
+      "passages": 7.930232558139535,
+      "kchars": 7.552511627906977
      },
      "q03": {
       "cand": 1.0,
@@ -5017,8 +5555,9 @@
       "mrr": 0.694548474781033,
       "evidence": 0.6744186046511629,
       "complete": 0.6627906976744187,
-      "passages": 5.906976744186047,
-      "kchars": 6.258302325581396
+      "writer": 0.6744186046511629,
+      "passages": 5.651162790697675,
+      "kchars": 6.349046511627907
      },
      "q04": {
       "cand": 0.9840425531914894,
@@ -5026,8 +5565,9 @@
       "mrr": 0.9654255319148936,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 5.053191489361701,
-      "kchars": 5.756542553191489
+      "kchars": 5.968265957446809
      },
      "q05": {
       "cand": 0.6857142857142855,
@@ -5035,8 +5575,9 @@
       "mrr": 0.31000000000000005,
       "evidence": 0.7199999999999998,
       "complete": 0.7199999999999998,
-      "passages": 7.154285714285714,
-      "kchars": 7.35928
+      "writer": 0.6857142857142855,
+      "passages": 6.628571428571429,
+      "kchars": 7.25916
      },
      "q06": {
       "cand": 0.5,
@@ -5044,8 +5585,9 @@
       "mrr": 0.15986475063398137,
       "evidence": 0.44615384615384623,
       "complete": 0.0,
-      "passages": 6.56923076923077,
-      "kchars": 7.350953846153846
+      "writer": 0.23846153846153847,
+      "passages": 5.907692307692308,
+      "kchars": 7.057999999999999
      },
      "q07": {
       "cand": 1.0,
@@ -5053,8 +5595,9 @@
       "mrr": 0.5119047619047619,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 7.0476190476190474,
-      "kchars": 6.547630952380953
+      "kchars": 6.810702380952381
      },
      "q08": {
       "cand": 1.0000000000000002,
@@ -5062,8 +5605,9 @@
       "mrr": 0.378048780487805,
       "evidence": 1.0000000000000002,
       "complete": 1.0000000000000002,
-      "passages": 5.195121951219513,
-      "kchars": 5.571341463414635
+      "writer": 1.0000000000000002,
+      "passages": 5.146341463414635,
+      "kchars": 5.823536585365853
      },
      "q09": {
       "cand": 1.0,
@@ -5071,8 +5615,9 @@
       "mrr": 0.9678030303030303,
       "evidence": 0.9772727272727273,
       "complete": 0.9772727272727273,
+      "writer": 0.9772727272727273,
       "passages": 6.0,
-      "kchars": 5.434477272727273
+      "kchars": 5.949545454545454
      },
      "q10": {
       "cand": 1.0000000000000002,
@@ -5080,8 +5625,9 @@
       "mrr": 0.4400167084377611,
       "evidence": 0.6403508771929824,
       "complete": 0.6403508771929824,
-      "passages": 6.12280701754386,
-      "kchars": 6.398324561403508
+      "writer": 0.6403508771929824,
+      "passages": 6.008771929824561,
+      "kchars": 6.644271929824561
      },
      "q11": {
       "cand": 0.5,
@@ -5089,8 +5635,9 @@
       "mrr": 0.24146825396825394,
       "evidence": 0.4880952380952381,
       "complete": 0.0,
+      "writer": 0.4880952380952381,
       "passages": 5.976190476190476,
-      "kchars": 6.142095238095237
+      "kchars": 6.31302380952381
      },
      "q12": {
       "cand": 0.9999999999999999,
@@ -5098,8 +5645,9 @@
       "mrr": 0.9283685064935063,
       "evidence": 0.9318181818181817,
       "complete": 0.9318181818181817,
+      "writer": 0.9318181818181817,
       "passages": 5.284090909090909,
-      "kchars": 5.470227272727273
+      "kchars": 5.807738636363637
      },
      "q13": {
       "cand": 1.0,
@@ -5107,8 +5655,9 @@
       "mrr": 0.3819444444444444,
       "evidence": 0.9761904761904763,
       "complete": 0.9761904761904763,
+      "writer": 0.9761904761904763,
       "passages": 5.726190476190476,
-      "kchars": 5.5676547619047625
+      "kchars": 5.918273809523809
      },
      "q14": {
       "cand": 1.0,
@@ -5116,8 +5665,9 @@
       "mrr": 0.3541666666666666,
       "evidence": 0.5625,
       "complete": 0.125,
-      "passages": 5.8522727272727275,
-      "kchars": 5.878954545454546
+      "writer": 0.5625,
+      "passages": 5.78409090909091,
+      "kchars": 6.1928636363636365
      },
      "q15": {
       "cand": 1.0,
@@ -5125,8 +5675,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 5.511904761904762,
-      "kchars": 5.888761904761904
+      "kchars": 6.182940476190477
      },
      "q16": {
       "cand": 0.9806201550387598,
@@ -5134,8 +5685,9 @@
       "mrr": 0.9121447028423773,
       "evidence": 0.9224806201550388,
       "complete": 0.8682170542635659,
-      "passages": 5.434108527131784,
-      "kchars": 6.521480620155039
+      "writer": 0.9224806201550388,
+      "passages": 5.124031007751939,
+      "kchars": 6.393899224806201
      }
     },
     "heldout/question": {
@@ -5145,8 +5697,9 @@
       "mrr": 0.125,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 5.0,
-      "kchars": 6.602
+      "kchars": 6.786
      },
      "h02": {
       "cand": 1.0,
@@ -5154,8 +5707,9 @@
       "mrr": 0.5,
       "evidence": 1.0,
       "complete": 1.0,
-      "passages": 6.0,
-      "kchars": 7.811
+      "writer": 1.0,
+      "passages": 5.0,
+      "kchars": 6.886
      },
      "h03": {
       "cand": 0.5,
@@ -5163,8 +5717,9 @@
       "mrr": 0.2,
       "evidence": 1.0,
       "complete": 1.0,
-      "passages": 8.0,
-      "kchars": 8.906
+      "writer": 0.5,
+      "passages": 6.0,
+      "kchars": 6.56
      },
      "h04": {
       "cand": 0.0,
@@ -5172,8 +5727,9 @@
       "mrr": 0.0,
       "evidence": 0.0,
       "complete": 0.0,
-      "passages": 8.0,
-      "kchars": 8.053
+      "writer": 0.0,
+      "passages": 7.0,
+      "kchars": 7.46
      },
      "h05": {
       "cand": 1.0,
@@ -5181,8 +5737,9 @@
       "mrr": 0.25,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 5.0,
-      "kchars": 5.333
+      "kchars": 5.458
      },
      "h06": {
       "cand": 1.0,
@@ -5190,8 +5747,9 @@
       "mrr": 0.3333333333333333,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 6.0,
-      "kchars": 5.951
+      "kchars": 6.285
      },
      "h07": {
       "cand": 0.0,
@@ -5199,8 +5757,9 @@
       "mrr": 0.0,
       "evidence": 0.0,
       "complete": 0.0,
-      "passages": 8.0,
-      "kchars": 9.021
+      "writer": 0.0,
+      "passages": 6.0,
+      "kchars": 7.0
      },
      "h08": {
       "cand": 0.0,
@@ -5208,8 +5767,9 @@
       "mrr": 0.0,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 5.0,
-      "kchars": 5.42
+      "kchars": 5.641
      },
      "h09": {
       "cand": 1.0,
@@ -5217,8 +5777,9 @@
       "mrr": 0.07692307692307693,
       "evidence": 0.0,
       "complete": 0.0,
-      "passages": 8.0,
-      "kchars": 8.899
+      "writer": 0.0,
+      "passages": 6.0,
+      "kchars": 6.922
      },
      "h10": {
       "cand": 0.5,
@@ -5226,8 +5787,9 @@
       "mrr": 1.0,
       "evidence": 0.5,
       "complete": 0.0,
+      "writer": 0.5,
       "passages": 6.0,
-      "kchars": 6.659
+      "kchars": 6.988
      },
      "h11": {
       "cand": 1.0,
@@ -5235,8 +5797,9 @@
       "mrr": 0.5,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 7.0,
-      "kchars": 6.556
+      "kchars": 6.927
      },
      "h12": {
       "cand": 1.0,
@@ -5244,8 +5807,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
-      "passages": 11.0,
-      "kchars": 11.592
+      "writer": 1.0,
+      "passages": 7.0,
+      "kchars": 7.562
      },
      "h13": {
       "cand": 1.0,
@@ -5253,8 +5817,9 @@
       "mrr": 0.5,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 6.0,
-      "kchars": 6.425
+      "kchars": 6.64
      },
      "h14": {
       "cand": 1.0,
@@ -5262,8 +5827,9 @@
       "mrr": 0.5,
       "evidence": 1.0,
       "complete": 1.0,
-      "passages": 10.0,
-      "kchars": 9.151
+      "writer": 1.0,
+      "passages": 7.0,
+      "kchars": 7.23
      },
      "h15": {
       "cand": 1.0,
@@ -5271,8 +5837,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
-      "passages": 7.0,
-      "kchars": 7.732
+      "writer": 1.0,
+      "passages": 6.0,
+      "kchars": 6.483
      },
      "h16": {
       "cand": 0.5,
@@ -5280,8 +5847,9 @@
       "mrr": 0.5,
       "evidence": 0.5,
       "complete": 0.0,
-      "passages": 9.0,
-      "kchars": 8.25
+      "writer": 0.5,
+      "passages": 7.0,
+      "kchars": 7.46
      },
      "h17": {
       "cand": 1.0,
@@ -5289,8 +5857,9 @@
       "mrr": 0.3333333333333333,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 5.0,
-      "kchars": 5.682
+      "kchars": 5.891
      },
      "h18": {
       "cand": 1.0,
@@ -5298,8 +5867,9 @@
       "mrr": 0.2,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 5.0,
-      "kchars": 6.436
+      "kchars": 6.645
      },
      "h19": {
       "cand": 1.0,
@@ -5307,8 +5877,9 @@
       "mrr": 1.0,
       "evidence": 0.5,
       "complete": 0.0,
+      "writer": 0.5,
       "passages": 5.0,
-      "kchars": 5.795
+      "kchars": 6.193
      },
      "h20": {
       "cand": 1.0,
@@ -5316,8 +5887,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 5.0,
-      "kchars": 4.75
+      "kchars": 5.095
      },
      "h21": {
       "cand": 1.0,
@@ -5325,8 +5897,9 @@
       "mrr": 0.5,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 5.0,
-      "kchars": 4.558
+      "kchars": 4.748
      },
      "h22": {
       "cand": 1.0,
@@ -5334,8 +5907,9 @@
       "mrr": 0.25,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 5.0,
-      "kchars": 5.771
+      "kchars": 5.924
      },
      "h23": {
       "cand": 1.0,
@@ -5343,8 +5917,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 5.0,
-      "kchars": 5.15
+      "kchars": 5.521
      },
      "h24": {
       "cand": 1.0,
@@ -5352,8 +5927,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 6.0,
-      "kchars": 5.742
+      "kchars": 6.052
      },
      "h25": {
       "cand": 1.0,
@@ -5361,8 +5937,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 6.0,
-      "kchars": 2.715
+      "kchars": 3.052
      },
      "h26": {
       "cand": 1.0,
@@ -5370,8 +5947,9 @@
       "mrr": 0.5,
       "evidence": 0.5,
       "complete": 0.0,
-      "passages": 8.0,
-      "kchars": 7.781
+      "writer": 0.5,
+      "passages": 7.0,
+      "kchars": 7.312
      },
      "h27": {
       "cand": 1.0,
@@ -5379,8 +5957,9 @@
       "mrr": 0.5,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 5.0,
-      "kchars": 5.096
+      "kchars": 5.402
      },
      "h28": {
       "cand": 0.0,
@@ -5388,8 +5967,9 @@
       "mrr": 0.0,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 5.0,
-      "kchars": 5.989
+      "kchars": 6.119
      },
      "h29": {
       "cand": 1.0,
@@ -5397,8 +5977,9 @@
       "mrr": 0.5,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 6.0,
-      "kchars": 7.098
+      "kchars": 7.36
      },
      "h30": {
       "cand": 1.0,
@@ -5406,8 +5987,9 @@
       "mrr": 0.2,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 5.0,
-      "kchars": 6.422
+      "kchars": 6.664
      },
      "h31": {
       "cand": 1.0,
@@ -5415,8 +5997,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 8.0,
-      "kchars": 6.385
+      "kchars": 6.697
      },
      "h32": {
       "cand": 1.0,
@@ -5424,8 +6007,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 5.0,
-      "kchars": 4.712
+      "kchars": 4.934
      },
      "h33": {
       "cand": 1.0,
@@ -5433,8 +6017,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 6.0,
-      "kchars": 4.783
+      "kchars": 5.22
      },
      "h34": {
       "cand": 1.0,
@@ -5442,8 +6027,9 @@
       "mrr": 0.3333333333333333,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 5.0,
-      "kchars": 5.844
+      "kchars": 6.056
      },
      "h35": {
       "cand": 1.0,
@@ -5451,8 +6037,9 @@
       "mrr": 0.5,
       "evidence": 1.0,
       "complete": 1.0,
-      "passages": 7.0,
-      "kchars": 7.784
+      "writer": 1.0,
+      "passages": 5.0,
+      "kchars": 5.779
      },
      "h36": {
       "cand": 1.0,
@@ -5460,8 +6047,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
-      "passages": 11.0,
-      "kchars": 11.269
+      "writer": 1.0,
+      "passages": 6.0,
+      "kchars": 7.367
      },
      "h37": {
       "cand": 1.0,
@@ -5469,8 +6057,9 @@
       "mrr": 0.5,
       "evidence": 1.0,
       "complete": 1.0,
-      "passages": 9.0,
-      "kchars": 10.651
+      "writer": 1.0,
+      "passages": 6.0,
+      "kchars": 7.411
      },
      "h38": {
       "cand": 1.0,
@@ -5478,8 +6067,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 6.0,
-      "kchars": 6.052
+      "kchars": 6.773
      },
      "h39": {
       "cand": 1.0,
@@ -5487,8 +6077,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 6.0,
-      "kchars": 7.142
+      "kchars": 7.443
      },
      "h40": {
       "cand": 1.0,
@@ -5496,8 +6087,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
-      "passages": 7.0,
-      "kchars": 7.811
+      "writer": 1.0,
+      "passages": 6.0,
+      "kchars": 7.397
      },
      "h41": {
       "cand": 0.0,
@@ -5505,8 +6097,9 @@
       "mrr": 0.0,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 5.0,
-      "kchars": 4.902
+      "kchars": 5.21
      },
      "h42": {
       "cand": 1.0,
@@ -5514,8 +6107,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 6.0,
-      "kchars": 5.207
+      "kchars": 5.848
      },
      "h43": {
       "cand": 1.0,
@@ -5523,8 +6117,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
-      "passages": 8.0,
-      "kchars": 8.674
+      "writer": 1.0,
+      "passages": 7.0,
+      "kchars": 7.52
      },
      "h44": {
       "cand": 0.5,
@@ -5532,8 +6127,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
-      "passages": 6.0,
-      "kchars": 7.506
+      "writer": 0.5,
+      "passages": 5.0,
+      "kchars": 6.628
      },
      "h45": {
       "cand": 1.0,
@@ -5541,8 +6137,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 5.0,
-      "kchars": 2.162
+      "kchars": 2.771
      },
      "h46": {
       "cand": 0.0,
@@ -5550,8 +6147,9 @@
       "mrr": 0.0,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 5.0,
-      "kchars": 4.748
+      "kchars": 5.055
      },
      "h51": {
       "cand": 1.0,
@@ -5559,8 +6157,9 @@
       "mrr": 0.25,
       "evidence": 0.25,
       "complete": 0.0,
+      "writer": 0.25,
       "passages": 7.0,
-      "kchars": 6.778
+      "kchars": 7.025
      },
      "h52": {
       "cand": 0.75,
@@ -5568,8 +6167,9 @@
       "mrr": 1.0,
       "evidence": 0.75,
       "complete": 0.0,
-      "passages": 7.0,
-      "kchars": 8.431
+      "writer": 0.75,
+      "passages": 6.0,
+      "kchars": 7.197
      }
     },
     "external/question": {
@@ -5579,8 +6179,9 @@
       "mrr": 0.3333333333333333,
       "evidence": 1.0,
       "complete": 1.0,
-      "passages": 7.0,
-      "kchars": 7.5
+      "writer": 1.0,
+      "passages": 6.0,
+      "kchars": 6.723
      },
      "x02": {
       "cand": 1.0,
@@ -5588,8 +6189,9 @@
       "mrr": 0.5,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 6.0,
-      "kchars": 4.569
+      "kchars": 4.79
      },
      "x03": {
       "cand": 1.0,
@@ -5597,8 +6199,9 @@
       "mrr": 0.25,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 6.0,
-      "kchars": 6.8
+      "kchars": 6.97
      },
      "x04": {
       "cand": 1.0,
@@ -5606,8 +6209,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 5.0,
-      "kchars": 5.534
+      "kchars": 5.833
      },
      "x05": {
       "cand": 1.0,
@@ -5615,8 +6219,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 5.0,
-      "kchars": 5.096
+      "kchars": 5.402
      },
      "x06": {
       "cand": 1.0,
@@ -5624,8 +6229,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 5.0,
-      "kchars": 5.216
+      "kchars": 5.48
      },
      "x07": {
       "cand": 1.0,
@@ -5633,8 +6239,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 5.0,
-      "kchars": 5.135
+      "kchars": 5.34
      },
      "x08": {
       "cand": 1.0,
@@ -5642,8 +6249,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
-      "passages": 9.0,
-      "kchars": 8.648
+      "writer": 1.0,
+      "passages": 7.0,
+      "kchars": 7.378
      },
      "x09": {
       "cand": 1.0,
@@ -5651,8 +6259,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 5.0,
-      "kchars": 4.396
+      "kchars": 4.556
      },
      "x10": {
       "cand": 1.0,
@@ -5660,8 +6269,9 @@
       "mrr": 0.5,
       "evidence": 1.0,
       "complete": 1.0,
-      "passages": 8.0,
-      "kchars": 8.6
+      "writer": 1.0,
+      "passages": 6.0,
+      "kchars": 6.701
      },
      "x11": {
       "cand": 1.0,
@@ -5669,8 +6279,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 6.0,
-      "kchars": 6.218
+      "kchars": 6.483
      },
      "x12": {
       "cand": 1.0,
@@ -5678,8 +6289,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 6.0,
-      "kchars": 5.809
+      "kchars": 6.241
      },
      "x13": {
       "cand": 1.0,
@@ -5687,8 +6299,9 @@
       "mrr": 0.25,
       "evidence": 0.5,
       "complete": 0.0,
+      "writer": 0.5,
       "passages": 5.0,
-      "kchars": 4.742
+      "kchars": 5.064
      },
      "x14": {
       "cand": 0.0,
@@ -5696,8 +6309,9 @@
       "mrr": 0.0,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 5.0,
-      "kchars": 2.771
+      "kchars": 3.248
      },
      "x15": {
       "cand": 1.0,
@@ -5705,8 +6319,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
-      "passages": 9.0,
-      "kchars": 9.824
+      "writer": 1.0,
+      "passages": 6.0,
+      "kchars": 7.571
      },
      "x16": {
       "cand": 1.0,
@@ -5714,8 +6329,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 5.0,
-      "kchars": 4.623
+      "kchars": 4.927
      },
      "x17": {
       "cand": 1.0,
@@ -5723,8 +6339,9 @@
       "mrr": 1.0,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 5.0,
-      "kchars": 6.56
+      "kchars": 6.825
      },
      "x18": {
       "cand": 1.0,
@@ -5732,8 +6349,9 @@
       "mrr": 0.3333333333333333,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 5.0,
-      "kchars": 5.542
+      "kchars": 5.703
      },
      "x19": {
       "cand": 1.0,
@@ -5741,8 +6359,9 @@
       "mrr": 0.5,
       "evidence": 1.0,
       "complete": 1.0,
+      "writer": 1.0,
       "passages": 5.0,
-      "kchars": 5.723
+      "kchars": 5.961
      },
      "x20": {
       "cand": 1.0,
@@ -5750,8 +6369,9 @@
       "mrr": 0.14285714285714285,
       "evidence": 0.0,
       "complete": 0.0,
+      "writer": 0.0,
       "passages": 6.0,
-      "kchars": 7.07
+      "kchars": 7.308
      }
     }
    },
@@ -5762,8 +6382,9 @@
      "mrr": 0.555015756302521,
      "evidence": 0.71875,
      "complete": 0.625,
-     "passages": 6.5625,
-     "kchars": 6.899,
+     "writer": 0.6875,
+     "passages": 6.125,
+     "kchars": 6.7275624999999994,
      "n": 16
     },
     "dev/planner": {
@@ -5772,8 +6393,9 @@
      "mrr": 0.63137785901827,
      "evidence": 0.7912245669706034,
      "complete": 0.681352500900772,
-     "passages": 6.046613269790884,
-     "kchars": 6.174910712943697,
+     "writer": 0.776100940596977,
+     "passages": 5.921150930554606,
+     "kchars": 6.374064377527595,
      "n": 16
     },
     "heldout/question": {
@@ -5782,8 +6404,9 @@
      "mrr": 0.584415064102564,
      "evidence": 0.7708333333333334,
      "complete": 0.7083333333333334,
-     "passages": 6.458333333333333,
-     "kchars": 6.712229166666667,
+     "writer": 0.75,
+     "passages": 5.770833333333333,
+     "kchars": 6.304104166666667,
      "n": 48
     },
     "external/question": {
@@ -5792,8 +6415,9 @@
      "mrr": 0.6904761904761905,
      "evidence": 0.875,
      "complete": 0.85,
-     "passages": 5.9,
-     "kchars": 6.0188,
+     "writer": 0.875,
+     "passages": 5.5,
+     "kchars": 5.9252,
      "n": 20
     }
    }

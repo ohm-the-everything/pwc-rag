@@ -18,7 +18,9 @@ weighted), then over questions:
   cand@20   gold among the 20 candidates (first-stage recall)
   top@5     gold in the reranked top 5, before the floor (reranker quality)
   mrr       reciprocal rank of the first gold passage in the reranked list
-  evidence  gold among the passages grade keeps (what the writer can cite)
+  evidence  gold among the passages grade keeps
+  writer    gold in what the writer is shown: evidence after the per-search caps and the
+            context budget of src/aiact/evidence.py (passages / kchars: its size)
   complete  every gold item in the evidence
 
 Selection rule (fixed before the run): choose arms on the dev planner queries only;
@@ -58,6 +60,7 @@ from pathlib import Path
 import yaml
 from fastembed import TextEmbedding
 
+from aiact import evidence as writer_evidence
 from aiact.config import ROOT, Settings, get_settings
 from aiact.graph import rag_subgraph
 from aiact.ingest.parse import Chunk, load_corpus
@@ -339,9 +342,29 @@ class Outcome:
     mrr: float
     evidence: float
     complete: float
-    passages: float = 0.0  # passages the writer receives (graded relevant, links included)
-    kchars: float = 0.0  # their text, thousands of characters
+    writer: float = 0.0  # gold in what the writer receives (after caps and budget)
+    passages: float = 0.0  # passages the writer receives
+    kchars: float = 0.0  # characters the writer receives, thousands (blocks as shown)
     scores: list[float] = field(default_factory=list)  # top-5 rerank scores (calibration)
+
+
+def writer_selection(relevant: list[dict]) -> list[tuple[str, int]]:
+    """(passage id, block chars) the writer sees for one search: the production
+    per-search caps (rerank_k ranked + MAX_LINKED_PER_SEARCH linked, whole list groups,
+    EVIDENCE_CHARS per passage) and the context budget, as build_evidence applies them
+    to a plan with this single search. Multi-search plans share the budget, so this is
+    an upper bound on what each search gets."""
+    remaining, seen, out = writer_evidence.evidence_budget_chars(), set(), []
+    for group in writer_evidence._search_passages(relevant):
+        if any(pid in seen for pid, *_ in group):
+            continue
+        cost = sum(len(block) + 2 for *_, block in group)
+        if cost > remaining:
+            continue
+        remaining -= cost
+        seen.update(pid for pid, *_ in group)
+        out += [(pid, len(block)) for pid, *_, block in group]
+    return out
 
 
 def _hit(gold: list[GoldItem], ids: list[str]) -> float:
@@ -370,14 +393,15 @@ def run_query(store: ArmStore, arm: Arm, question: str, query: str,
     gold_ids = set().union(*(g for item in gold for g in item.groups))
     rr = next((1 / i for i, p in enumerate(ranked, 1) if p.id in gold_ids), 0.0)
     ev = _hit(gold, evidence)
+    shown = writer_selection(graded["relevant"])
     return Outcome(cand=_hit(gold, [p.id for p in cands]), top=_hit(gold, [p.id for p in ranked[:TOP]]),
                    mrr=rr, evidence=ev, complete=float(ev == 1.0),
-                   passages=len(evidence),
-                   kchars=sum(len(p["text"]) for p in graded["relevant"]) / 1000,
+                   writer=_hit(gold, [pid for pid, _ in shown]),
+                   passages=len(shown), kchars=sum(n for _, n in shown) / 1000,
                    scores=[p.rerank_score for p in ranked[:TOP] if p.rerank_score is not None])
 
 
-METRICS = ("cand", "top", "mrr", "evidence", "complete", "passages", "kchars")
+METRICS = ("cand", "top", "mrr", "evidence", "complete", "writer", "passages", "kchars")
 
 
 def evaluate(arm: Arm, chunks, gold, queries, floor: float) -> dict:
@@ -452,7 +476,7 @@ def paired(base: dict[str, dict], other: dict[str, dict], metric: str,
 
 def report(results: dict[str, dict], gold: dict) -> str:
     keys = ["dev/planner", "dev/question", "heldout/question", "external/question"]
-    lines = ["| arm | floor | dev/planner passages / kchars | "
+    lines = ["| arm | floor | dev/planner writer / passages / kchars | "
              + " | ".join(f"{k} top@5 / evid / cand" for k in keys) + " |",
              "|---|---|---|" + "---|" * len(keys)]
     for name, r in results.items():
@@ -460,7 +484,7 @@ def report(results: dict[str, dict], gold: dict) -> str:
         cells = [f"{summ[k]['top']:.3f} / {summ[k]['evidence']:.3f} / {summ[k]['cand']:.3f}"
                  if k in summ else "-" for k in keys]
         dp = summ.get("dev/planner", {})
-        size = f"{dp['passages']:.1f} / {dp['kchars']:.1f}" if dp else "-"
+        size = f"{dp['writer']:.3f} / {dp['passages']:.1f} / {dp['kchars']:.1f}" if dp else "-"
         lines.append(f"| {name} | {r['floor']:.2f} | {size} | " + " | ".join(cells) + " |")
     lines += ["", "Paired vs baseline (mean delta [95% bootstrap CI], wins/losses over questions;",
               "evidence on dev/planner, top@5 elsewhere):", ""]

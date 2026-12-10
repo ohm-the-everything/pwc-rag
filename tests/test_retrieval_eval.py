@@ -129,3 +129,15 @@ def test_calibration_is_weighted_and_tie_aware(reval):
     heavy = [(5.0, 0.1)] * 10 + [(0.0, 1.0)]
     _, t, _ = reval.calibrated_floor(heavy, arm, 1.0)
     assert t == pytest.approx(0.5)
+
+
+def test_writer_selection_applies_caps_and_budget(reval, monkeypatch):
+    def passage(i, linked=False, n=1000):
+        return {"id": f"p{i}", "citation": f"AI Act Article {i}", "title": "", "doc_type": "article",
+                "text": "x" * n, "linked": linked, "rerank_score": 5.0}
+    ranked = [passage(i) for i in range(7)] + [passage(10 + i, linked=True) for i in range(6)]
+    monkeypatch.setattr(reval.writer_evidence, "evidence_budget_chars", lambda: 10**6)
+    ids = [pid for pid, _ in reval.writer_selection(ranked)]
+    assert ids == [f"p{i}" for i in range(5)] + [f"p{10 + i}" for i in range(4)]
+    monkeypatch.setattr(reval.writer_evidence, "evidence_budget_chars", lambda: 3500)
+    assert len(reval.writer_selection(ranked)) == 3  # ~1,030 chars per block
