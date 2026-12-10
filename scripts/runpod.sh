@@ -6,6 +6,7 @@
 #   scripts/runpod.sh ready <pod-id>         wait for Ollama, pull the model, print its digest
 #   scripts/runpod.sh eval <pod-id> <prefix> <grounded|free-text> <first> <last> [concurrency] [questions.yaml]
 #     Arms are environment variables read by the eval, e.g. RERANK_FLOOR=-2 (see docs/AB_PLAN.md);
+#     EVAL_ROOT=<checkout> runs that checkout's eval/run_eval.py (results land in its eval/results);
 #     the run's settings are recorded in each result's meta.
 #                                            repeated eval runs; checks each run used the mode
 #   scripts/runpod.sh watchdog [budget-usd] [max-seconds]
@@ -89,7 +90,8 @@ cmd_eval() {
   local gpu
   gpu=$(gql '{ myself { pods { id machine { gpuDisplayName } } } }' \
         | jget "next((p['machine']['gpuDisplayName'] for p in d['data']['myself']['pods'] if p['id']=='$id'), '?')")
-  cd "$ROOT"
+  # EVAL_ROOT: run another checkout's eval (A/B "before" worktree) with this wrapper
+  cd "${EVAL_ROOT:-$ROOT}"
   export OLLAMA_BASE_URL; OLLAMA_BASE_URL=$(url "$id")
   export EVAL_HARDWARE="RunPod $gpu, Ollama, $MODEL GGUF"
   for r in $(seq "$first" "$last"); do

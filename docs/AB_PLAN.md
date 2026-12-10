@@ -45,8 +45,14 @@ Run E only if the spend after A–D leaves room under the budget.
 - Grounded: 3 runs on the held-out set, for A, B and the chosen floor arm only.
 - Interleave the arms run by run (A1 B1 C1 D1 A2 …), so pod drift and time-of-day load hit
   all arms alike.
-- Command per run: `RERANK_FLOOR=… scripts/runpod.sh eval <pod> ab-c free-text <r> <r> 8 eval/heldout.yaml`
-  (arm A from its worktree).
+- Command per run, always with the **current** `scripts/runpod.sh` (the `ab-before` copy
+  ignores the questions file and would silently run the dev set):
+  - arms B–E: `RERANK_FLOOR=-2 scripts/runpod.sh eval <pod> ab-c free-text <r> <r> 8 eval/heldout.yaml`
+  - arm A: `git worktree add ../pwc-rag-ab-before ab-before`, then
+    `EVAL_ROOT=../pwc-rag-ab-before scripts/runpod.sh eval <pod> ab-a free-text <r> <r> 8 eval/heldout.yaml`
+    (its `run_eval.py` supports `--questions`; results land in the worktree's `eval/results`).
+- Arm A's answers are scored with its own, older rubric: rescore them with the current
+  question files (`run_eval.py rescore`) before any comparison.
 
 ## Decision rule
 
