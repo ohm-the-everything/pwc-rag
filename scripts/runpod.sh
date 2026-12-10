@@ -26,11 +26,11 @@ UA="eval-client/1.0"  # the pod proxy (Cloudflare) rejects Python's default user
 die() { echo "error: $*" >&2; exit 1; }
 [ -r "$KEY_FILE" ] || die "no API key at $KEY_FILE (save it with: pbpaste | tr -d '[:space:]' > $KEY_FILE; chmod 600 $KEY_FILE)"
 
-gql() {  # gql '<graphql>' -> JSON; a query and a mutation cannot be mixed in one call
-  python3 - "$1" <<'PY' | curl -s -m 60 -H "Content-Type: application/json" \
-      -H "Authorization: Bearer $(cat "$KEY_FILE")" "$API" -d @-
-import json, sys; print(json.dumps({"query": sys.argv[1]}))
-PY
+gql() {  # gql '<graphql>' -> JSON; the bearer header travels only over stdin
+  local payload
+  payload=$(python3 -c 'import json,sys; print(json.dumps({"query": sys.argv[1]}))' "$1") || return
+  printf 'Authorization: Bearer %s\n' "$(<"$KEY_FILE")" | \
+    curl -sS --fail-with-body -m 60 -H "Content-Type: application/json" -H @- "$API" -d "$payload"
 }
 jget() { python3 -c "import json,sys; d=json.load(sys.stdin); print(eval(sys.argv[1]))" "$1"; }
 url() { echo "https://$1-11434.proxy.runpod.net"; }
@@ -106,33 +106,84 @@ PY
   done
 }
 
-cmd_watchdog() {  # run in the background; stops everything at the budget or the time limit
+pod_reply() {  # validate GraphQL and payload shape; errors must never mean "no pods"
+  python3 -c '
+import json, math, re, sys
+d = json.load(sys.stdin)
+assert isinstance(d, dict) and not d.get("errors"), "GraphQL error"
+data = d["data"]
+assert isinstance(data, dict), "missing GraphQL data"
+mode = sys.argv[1]
+if mode == "terminated":
+    assert "podTerminate" in data and data["podTerminate"] is not False, "termination failed"
+elif mode == "balance":
+    balance = data["myself"]["clientBalance"]
+    assert type(balance) in (int, float) and math.isfinite(balance), "invalid balance"
+    print(balance)
+else:
+    pods = data["myself"]["pods"]
+    assert isinstance(pods, list), "invalid pod list"
+    ids = [p["id"] for p in pods]
+    assert all(isinstance(i, str) and re.fullmatch(r"[A-Za-z0-9_-]+", i) for i in ids), "invalid pod id"
+    print(" ".join(ids))
+' "$1"
+}
+
+cmd_watchdog() {  # stop conservatively if the initial balance cannot be established
   local budget="${1:-15}" max_s="${2:-10800}" start bal0 floor
   start=$(date +%s)
-  bal0=$(gql '{ myself { clientBalance } }' | jget 'd["data"]["myself"]["clientBalance"]')
-  floor=$(python3 -c "print($bal0 - $budget)")
+  if ! bal0=$(gql '{ myself { clientBalance } }' | pod_reply balance); then
+    echo "cannot establish balance; terminating pods" >&2
+    cmd_down
+    echo "STOPPED: initial balance unavailable"
+    return 0
+  fi
+  floor=$(python3 -c 'import sys; print(float(sys.argv[1]) - float(sys.argv[2]))' "$bal0" "$budget")
   echo "watchdog: balance $bal0, stops at $floor or after ${max_s}s"
   while true; do
     local s bal ids
-    s=$(gql '{ myself { clientBalance pods { id } } }') || { sleep 60; continue; }
-    bal=$(echo "$s" | jget 'd["data"]["myself"]["clientBalance"]' 2>/dev/null || echo "")
-    ids=$(echo "$s" | jget '" ".join(p["id"] for p in d["data"]["myself"]["pods"])' 2>/dev/null || echo "")
-    echo "$(date +%H:%M:%S) balance=$bal pods=[$ids]"
-    if { [ -n "$bal" ] && python3 -c "import sys; sys.exit(0 if $bal <= $floor else 1)"; } \
-        || [ $(( $(date +%s) - start )) -ge "$max_s" ]; then
-      cmd_down; echo "STOPPED: budget or time limit"; return 0
+    # Check time even while polling fails; network errors cannot bypass the time limit.
+    if [ $(( $(date +%s) - start )) -ge "$max_s" ]; then
+      cmd_down; echo "STOPPED: time limit"; return 0
     fi
-    if [ -z "$ids" ] && [ $(( $(date +%s) - start )) -gt 600 ]; then echo "no pods; watchdog exits"; return 0; fi
+    if s=$(gql '{ myself { clientBalance pods { id } } }') \
+        && ids=$(echo "$s" | pod_reply pods) && bal=$(echo "$s" | pod_reply balance); then
+      echo "$(date +%H:%M:%S) balance=$bal pods=[$ids]"
+      if python3 -c 'import sys; sys.exit(0 if float(sys.argv[1]) <= float(sys.argv[2]) else 1)' "$bal" "$floor"; then
+        cmd_down; echo "STOPPED: budget limit"; return 0
+      fi
+      if [ -z "$ids" ] && [ $(( $(date +%s) - start )) -gt 600 ]; then
+        echo "no pods; watchdog exits"; return 0
+      fi
+    else
+      echo "pod polling failed; retrying (time limit still active)" >&2
+    fi
     sleep 60
   done
 }
 
 cmd_down() {
-  local ids
-  ids=$(gql '{ myself { pods { id } } }' | jget '" ".join(p["id"] for p in d["data"]["myself"]["pods"])')
-  for id in $ids; do gql "mutation { podTerminate(input: {podId: \"$id\"}) }" >/dev/null; echo "terminated $id"; done
-  rm -f "$STATE_DIR/current_pod"
-  cmd_status
+  local reply ids id
+  while true; do
+    if reply=$(gql '{ myself { pods { id } } }') && ids=$(echo "$reply" | pod_reply pods); then
+      if [ -z "$ids" ]; then
+        rm -f "$STATE_DIR/current_pod"
+        echo "confirmed no pods"
+        return 0
+      fi
+      for id in $ids; do
+        if reply=$(gql "mutation { podTerminate(input: {podId: \"$id\"}) }") \
+            && echo "$reply" | pod_reply terminated; then
+          echo "terminated $id; awaiting confirmation"
+        else
+          echo "termination of $id failed; retrying" >&2
+        fi
+      done
+    else
+      echo "cannot list pods; retrying shutdown" >&2
+    fi
+    sleep 5
+  done
 }
 
 case "${1:-}" in
