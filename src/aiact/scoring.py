@@ -143,6 +143,7 @@ def score_row(q: dict, answer: str, citations: list[str], trace: list[dict],
         correct = in_scope is False
         tools = None
     return {
+        **({"stratum": q["stratum"]} if "stratum" in q else {}),
         "guard_ok": in_scope == q["in_scope"],
         "facts": fscore, "missed_facts": missed, "contradictions": contra,
         "fully_correct": correct,

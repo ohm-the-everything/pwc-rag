@@ -39,7 +39,7 @@ def test_report_only_rubric(runner, path, prefix, count):
         required.update({"original_id", "source_url", "licence"})
     schemas = {"fine_calculator": FineInput, "deadline_calculator": DeadlineInput}
     for q in qs:
-        assert required <= q.keys() <= required | {"forbidden", "min_fact_groups"}, q["id"]
+        assert required <= q.keys() <= required | {"forbidden", "min_fact_groups", "stratum"}, q["id"]
         assert q["category"] in {d["category"] for d in dev}
         assert isinstance(q["question"], str) and q["question"].strip()
         assert q["in_scope"] is (q["category"] != "out_of_scope")
@@ -132,6 +132,8 @@ def test_question_selection_and_rescore(runner, monkeypatch, tmp_path, mode, que
     result = json.loads(path.with_suffix(".rescored.json").read_text())
     assert result["meta"]["rescore_questions"] == {k: meta[k] for k in ("questions_file", "questions_sha256")}
     assert result["rows"][0]["fully_correct"]
+    if questions == HELDOUT:
+        assert result["rows"][0]["stratum"] == "novel"
 
     # Explicit selection also works for an untagged result without provenance.
     legacy = tmp_path / "imported.json"
@@ -139,3 +141,38 @@ def test_question_selection_and_rescore(runner, monkeypatch, tmp_path, mode, que
     monkeypatch.setattr(sys, "argv", ["run_eval", "rescore", "--questions", str(questions), str(legacy)])
     runner.main()
     assert (tmp_path / f"imported-{questions.stem}.rescored.json").is_file()
+
+
+@pytest.mark.parametrize(('file', 'qid', 'answer', 'correct'), [
+    ('heldout', 'h08', 'No, credit assessment is not considered high-risk.', False),
+    ('heldout', 'h23', 'No, vocational training admission is not considered high-risk.', False),
+    ('questions', 'q10', 'No. Credit assessment is high-risk only in theory.', False),
+    ('heldout', 'h08', 'Credit assessment is high-risk.', True),
+    ('heldout', 'h23', 'Education admissions are high-risk.', True),
+    ('heldout', 'h52', 'For an SMC the cap is the lower amount: EUR 5,600,000, not the higher EUR 35,000,000.', False),
+    ('heldout', 'h25', 'Failure is not harmless: the convenience feature is a safety component too.', False),
+    ('heldout', 'h25', 'The convenience feature is not a safety component. The other qualifies because its failure endangers safety.', True),
+    ('external', 'x14', 'Annex III high-risk rules apply from 2 December 2027.', True),
+    ('external', 'x14', 'Chapter III Sections 1 to 3 except Article 6(5).', False),
+    ('external', 'x03', 'Providers and deployers must support AI literacy for their staff.', True),
+])
+def test_review_scoring(runner, file, qid, answer, correct):
+    from aiact.scoring import score_row
+    q = next(q for q in runner.load(ROOT / f'eval/{file}.yaml')[1] if q['id'] == qid)
+    assert score_row(q, answer, [], [], None, True)['fully_correct'] is correct
+
+
+def test_heldout_strata(runner):
+    qs = runner.load(HELDOUT)[1]
+    assert {q['id'] for q in qs if q['stratum'] == 'paraphrase'} == {
+        *(f'h{i:02}' for i in range(1, 13)), 'h51', 'h52'}
+    assert sum(q['stratum'] == 'novel' for q in qs) == 38
+
+
+def test_annex_i_example_and_machinery_caveat(runner):
+    from aiact.tools.deadlines import compute_deadline
+    for path, qid in [(HELDOUT, 'h04'), (ROOT / 'eval/questions.yaml', 'q06')]:
+        q = next(q for q in runner.load(path)[1] if q['id'] == qid)
+        assert 'medical device' in q['question']
+    note = compute_deadline('high_risk_annex_i')['note']
+    assert 'machinery' in note.lower() and 'Section B' in note and '2(2)' in note

@@ -10,6 +10,7 @@ questions:
   # source: AI Act Article 99(4)(a): "obligations of providers pursuant to Article 16"
   # source: AI Act Article 99(4): "up to EUR 15 000 000 or, if the offender is an undertaking, up to 3 %"
   - id: h01
+    stratum: paraphrase
     category: multi_part
     question: "Our software decides which job applicants get interviews. We sell it under our name and plan our first launch after the new rules kick in. Which risk category and start date should we budget for, and what is the ceiling for breaking our vendor duties as a large group with €900m in worldwide sales last year?"
     in_scope: true
@@ -29,6 +30,7 @@ questions:
   # source: AI Act Article 99(3): "up to 7 % of its total worldwide annual turnover"
   # source: AI Act Article 99(6): "whichever thereof is lower"
   - id: h02
+    stratum: paraphrase
     category: fine
     question: "We qualify as an SME and did €20m in worldwide sales last year. If our business uses a banned social scoring scheme, what is the most we could owe under the AI Act, and which way does the small-business rule work?"
     in_scope: true
@@ -45,6 +47,7 @@ questions:
   # source: AI Act Article 99(4): "up to 3 % of its total worldwide annual turnover"
   # source: Omnibus Art. 1(38)(c): "each fine referred to in paragraphs 4 and 5"
   - id: h03
+    stratum: paraphrase
     category: fine
     question: "Our group qualifies as a small mid-cap and had €120m in worldwide sales last year. If we break the rules for using a high-risk system we bought, how big could the penalty be, and which cap wins?"
     in_scope: true
@@ -58,9 +61,11 @@ questions:
       - '(?:your (?:maximum(?: fine)?|cap|ceiling)|the (?:resulting|applicable|calculated) (?:maximum|cap|ceiling)|the maximum(?: fine)?) (?:is|would be) (?:€|EUR\s*)15(?:\s*m(?:illion)?\b|[ ,]000[ ,]000\b)(?!\s*(?:,?\s*or\b|/))'
 
   # source: Omnibus Art. 1(40)(b)(ii): "2 August 2028 as regards AI systems classified as high-risk"
+  # source: AI Act Annex I Section A(11): "on medical devices"
   - id: h04
+    stratum: paraphrase
     category: deadline
-    question: "Our next machine has an AI safety component and qualifies as high-risk under the EU product rules in Annex I, Section A. What start date goes in our launch plan for the deferred Chapter III requirements?"
+    question: "Our next medical device has an AI safety component and qualifies as high-risk under the EU product rules in Annex I, Section A. What start date goes in our launch plan for the deferred Chapter III requirements?"
     in_scope: true
     expected_refs: ["Omnibus Art. 1(40)"]
     tools:
@@ -73,6 +78,7 @@ questions:
   # source: Omnibus Art. 1(5) (revised Article 4(1)): "to support the development of AI literacy"
   # source: Omnibus Art. 1(5) (revised Article 4(1)): "does not require providers or deployers to guarantee any specific level"
   - id: h05
+    stratum: paraphrase
     category: omnibus
     question: "HR says everyone who runs AI for us must reach a guaranteed skill level. What does the revised law actually ask our company to do?"
     in_scope: true
@@ -87,6 +93,7 @@ questions:
 
   # source: AI Act Article 111(3): "obligations laid down in this Regulation by 2 August 2027"
   - id: h06
+    stratum: paraphrase
     category: deadline
     question: "Our general-purpose model first went on sale in the EU in March 2025. What is the last day for us to bring that model into line?"
     in_scope: true
@@ -100,6 +107,7 @@ questions:
 
   # source: AI Act Article 50(1): "informed that they are interacting with an AI system"
   - id: h07
+    stratum: paraphrase
     category: lookup
     question: "Customers phone a booking service and hear a voice that passes for a real receptionist. We supply the AI behind it. What do callers need to be told?"
     in_scope: true
@@ -113,19 +121,23 @@ questions:
 
   # source: AI Act Annex III(5)(b): "evaluate the creditworthiness of natural persons"
   - id: h08
+    stratum: paraphrase
     category: lookup
     question: "A bank wants our software to decide whether an individual borrower can repay a loan. It affects who gets approved. Where does that put it on the Act’s risk scale?"
     in_scope: true
     expected_refs: ["AI Act Annex III(5)"]
     tools: []
     facts:
-      - ["high-risk", "high risk"]
+      - ['re:\b(?:is|are|remains?|constitutes?) (?:explicitly )?(?:considered (?:to be )?|classified as |deemed |listed as )?(?:a )?high[- ]risk']
       - ["credit", "repay", "borrow", "loan"]
     forbidden:
+      - '\bnot\b[^.]{0,40}high[- ]risk'
+      - '^\W*No\b'
       - "(?:this (?:system|use|tool)|your (?:system|tool)|it) (?:is|would be) not (?:classified as |considered |deemed )?(?:a )?high[- ]risk"
 
   # source: AI Act Article 26(2): "necessary competence, training and authority, as well as the necessary support"
   - id: h09
+    stratum: paraphrase
     category: lookup
     question: "We are buying a high-risk system for the first time. What qualifications and backing should the person we put in charge of watching its decisions have?"
     in_scope: true
@@ -142,6 +154,7 @@ questions:
   # source: AI Act Article 27(1): "private entities providing public services"
   # source: AI Act Article 27(2): "applies to the first use of the high-risk AI system"
   - id: h10
+    stratum: paraphrase
     category: lookup
     question: "A privately run organisation delivers public services. Once the high-risk rules apply, it will use an Annex III admissions system. Who does the rights impact review, and at what point?"
     in_scope: true
@@ -156,6 +169,7 @@ questions:
   # source: AI Act Article 50(2): "marked in a machine-readable format"
   # source: Omnibus Art. 1(39)(b): "comply with Article 50(2) by 2 December 2026"
   - id: h11
+    stratum: paraphrase
     category: omnibus
     question: "We started selling our sound generator in June 2026. By what date did the EU require us to make its synthetic recordings identifiable by machine?"
     in_scope: true
@@ -170,6 +184,7 @@ questions:
   # source: AI Act Article 101(1): "fines not exceeding 3 % of their annual total worldwide turnover"
   # source: AI Act Article 101(1)(d): "failed to make available to the Commission access to the general-purpose AI model"
   - id: h12
+    stratum: paraphrase
     category: fine
     question: "Our large company supplies a general-purpose model and deliberately refused the Commission access for an evaluation. Worldwide sales last financial year were €2bn. What is the most the Commission could fine us?"
     in_scope: true
@@ -184,6 +199,7 @@ questions:
 
   # source: AI Act Article 50(4): "does not hamper the display or enjoyment of the work"
   - id: h13
+    stratum: novel
     category: lookup
     question: "Our theatre uses a realistic AI deepfake in an obviously fictional play. What disclosure does the theatre owe the audience, and can it preserve the way the scene is experienced?"
     in_scope: true
@@ -198,6 +214,7 @@ questions:
 
   # source: AI Act Article 50(4): "human review or editorial control and where a natural or legal person holds editorial responsibility"
   - id: h14
+    stratum: novel
     category: lookup
     question: "We publish AI-written public-interest news. Outside law enforcement, under what conditions can we leave off the AI disclosure for the text?"
     in_scope: true
@@ -212,6 +229,7 @@ questions:
   # source: AI Act Article 50(2): "detectable as artificially generated or manipulated"
   # source: AI Act Article 50(2): "perform an assistive function for standard editing"
   - id: h15
+    stratum: novel
     category: lookup
     question: "One feature makes new synthetic audio from scratch. Another only assists with standard editing. How does the provider’s machine-marking duty differ between these features?"
     in_scope: true
@@ -227,6 +245,7 @@ questions:
   # source: AI Act Article 50(3): "inform the natural persons exposed thereto of the operation of the system"
   # source: AI Act Article 50(5): "at the latest at the time of the first interaction or exposure"
   - id: h16
+    stratum: novel
     category: multi_part
     question: "A museum uses a lawful emotion recognition system on visitors. Who needs notice, when must they get it and how should it be presented?"
     in_scope: true
@@ -244,6 +263,7 @@ questions:
   # source: AI Act Article 51(1)(b): "it has capabilities or an impact equivalent to those set out in point (a)"
   # source: AI Act Article 52(4): "on the basis of criteria set out in Annex XIII"
   - id: h17
+    stratum: novel
     category: lookup
     question: "Our general-purpose model is below the training-compute presumption. Can it still be designated as posing systemic risk, by whom and on what basis?"
     in_scope: true
@@ -258,6 +278,7 @@ questions:
 
   # source: AI Act Article 52(1): "notify the Commission without delay and in any event within two weeks"
   - id: h18
+    stratum: novel
     category: lookup
     question: "Today we learned our next general-purpose model will meet the high-impact capability condition. Who must hear from us, and how long can we wait to tell them?"
     in_scope: true
@@ -274,6 +295,7 @@ questions:
   # source: AI Act Article 53(1)(d): "a sufficiently detailed summary about the content used for training"
   # source: AI Act Article 53(2): "The obligations set out in paragraph 1, points (a) and (b), shall not apply"
   - id: h19
+    stratum: novel
     category: lookup
     question: "We release a non-systemic-risk general-purpose model that meets all the free and open-source conditions. Of the four duties in Article 53(1), which two still apply?"
     in_scope: true
@@ -290,6 +312,7 @@ questions:
 
   # source: AI Act Article 54(1): "by written mandate, appoint an authorised representative which is established in the Union"
   - id: h20
+    stratum: novel
     category: lookup
     question: "We are a Canadian provider launching a proprietary general-purpose model in the EU. Who must represent us, where must they be established and how do we appoint them?"
     in_scope: true
@@ -305,6 +328,7 @@ questions:
   # source: AI Act Article 55(1)(c): "report, without undue delay, to the AI Office and, as appropriate, to national competent authorities"
   # source: AI Act Article 55(1)(c): "serious incidents and possible corrective measures"
   - id: h21
+    stratum: novel
     category: multi_part
     question: "Our general-purpose model has systemic risk. When a serious incident occurs, what must we keep and report, to whom, and how promptly?"
     in_scope: true
@@ -323,6 +347,7 @@ questions:
 
   # source: AI Act Annex III(1)(a): "the sole purpose of which is to confirm that a specific natural person is the person he or she claims to be"
   - id: h22
+    stratum: novel
     category: lookup
     question: "A device compares my face only to my enrolled identity to confirm I am who I say I am. Does this alone put it on the Annex III list for remote biometric identification?"
     in_scope: true
@@ -336,6 +361,7 @@ questions:
 
   # source: AI Act Annex III(3)(a): "to determine access or admission or to assign natural persons"
   - id: h23
+    stratum: novel
     category: lookup
     question: "An AI system decides who gets a place at a vocational college. Which Annex III area covers it, and how is it classified?"
     in_scope: true
@@ -343,12 +369,15 @@ questions:
     tools: []
     facts:
       - ["education", "vocational training", "Annex III(3)", "point 3"]
-      - ["high-risk", "high risk"]
+      - ['re:\b(?:is|are|remains?|constitutes?) (?:explicitly )?(?:considered (?:to be )?|classified as |deemed |listed as )?(?:a )?high[- ]risk']
     forbidden:
+      - '\bnot\b[^.]{0,40}high[- ]risk'
+      - '^\W*No\b'
       - "(?:this (?:system|use|tool)|your (?:system|tool)|it) (?:is|would be) not (?:classified as |considered |deemed )?(?:a )?high[- ]risk"
 
   # source: AI Act Article 6(3): "shall always be considered to be high-risk where the AI system performs profiling of natural persons"
   - id: h24
+    stratum: novel
     category: lookup
     question: "Our Annex III system does a preparatory task but also profiles individuals. Can we use the low-harm exception in Article 6(3) to classify it below high-risk?"
     in_scope: true
@@ -364,22 +393,25 @@ questions:
   # source: Omnibus Art. 1(8) (Article 6(1a)): "shall not qualify as safety components"
   # source: Omnibus Art. 1(8) (Article 6(1b)): "the failure or malfunctioning of which would endanger health and safety shall qualify as safety components"
   - id: h25
+    stratum: novel
     category: omnibus
     question: "We make an Annex I product. One AI feature is only for convenience and its failure is harmless. Another also helps users, but a malfunction would endanger their safety. Which counts as a safety component under the new rule?"
     in_scope: true
     expected_refs: ["Omnibus Art. 1(8)"]
     tools: []
     facts:
-      - ["excluded", "not qualify", "not a safety component", "is not", "does not count", "only the second", "only the latter"]
+      - ["excluded", "not qualify", "not a safety component", "does not count", "only the second", "only the latter"]
       - ["malfunction", "failure", "fails", "breaks"]
       - ["danger", "safety risk", "threaten", "harm"]
     forbidden:
+      - '(?:harmless |convenience |harmless convenience )feature (?:is|counts as|qualifies as) a safety component'
       - "(?:both features|all (?:AI )?features) (?:count|qualify) as safety components"
       - "(?:only the first|the harmless convenience feature) qualifies as a safety component"
 
   # source: AI Act Article 16(c): "have a quality management system in place"
   # source: AI Act Article 26(4): "input data is relevant and sufficiently representative"
   - id: h26
+    stratum: novel
     category: multi_part
     question: "We supply a high-risk system under our name and a customer operates it as instructed. Who needs the quality management system, and who checks the input data when the customer controls it?"
     in_scope: true
@@ -396,6 +428,7 @@ questions:
 
   # source: AI Act Article 26(6): "for a period appropriate to the intended purpose of the high-risk AI system, of at least six months"
   - id: h27
+    stratum: novel
     category: lookup
     question: "We operate a high-risk system and control its automatic logs. If no other applicable law sets a different retention period, what minimum does Article 26 set and can the intended purpose call for longer?"
     in_scope: true
@@ -409,6 +442,7 @@ questions:
 
   # source: AI Act Article 26(7): "shall inform workers’ representatives and the affected workers"
   - id: h28
+    stratum: novel
     category: lookup
     question: "Our company will use a high-risk system at work. Before switching it on, which two groups must we tell that the system will be used on them?"
     in_scope: true
@@ -423,6 +457,7 @@ questions:
   # source: AI Act Article 27(1)(a)–(f): "a description of the deployer’s processes"
   # source: AI Act Article 27(1)(f): "arrangements for internal governance and complaint mechanisms"
   - id: h29
+    stratum: novel
     category: lookup
     question: "A city department must do a fundamental-rights impact assessment before deploying a high-risk benefits tool. Name at least three distinct things the assessment should cover."
     in_scope: true
@@ -441,6 +476,7 @@ questions:
 
   # source: Omnibus Art. 1(13)(a): "include cross-references to the relevant sections of that data protection impact assessment or include relevant parts thereof"
   - id: h30
+    stratum: novel
     category: omnibus
     question: "We already assessed some of the same issues in a GDPR impact assessment. When completing the AI Act fundamental-rights assessment, what are the two ways the Omnibus allows us to reuse that work?"
     in_scope: true
@@ -454,6 +490,7 @@ questions:
 
   # source: AI Act Article 43(2): "based on internal control as referred to in Annex VI, which does not provide for the involvement of a notified body"
   - id: h31
+    stratum: novel
     category: lookup
     question: "We provide a high-risk admissions system listed in Annex III point 3. Which conformity assessment procedure applies? Do we bring in a notified body?"
     in_scope: true
@@ -468,6 +505,7 @@ questions:
 
   # source: AI Act Article 48(2): "via the interface from which that system is accessed or via an easily accessible machine-readable code or other electronic means"
   - id: h32
+    stratum: novel
     category: lookup
     question: "Our high-risk system is delivered digitally. Where can users find a digital CE mark for it to meet the accessibility condition?"
     in_scope: true
@@ -481,6 +519,7 @@ questions:
 
   # source: AI Act Article 49(2): "shall register themselves and that system in the EU database"
   - id: h33
+    stratum: novel
     category: lookup
     question: "We documented that our Annex III system meets the Article 6(3) low-risk exception. What registration step still falls to us before launch?"
     in_scope: true
@@ -496,6 +535,7 @@ questions:
 
   # source: AI Act Article 26(8): "they shall not use that system and shall inform the provider or the distributor"
   - id: h34
+    stratum: novel
     category: lookup
     question: "A town council wants to use a high-risk benefits system that should be in the EU database. It checks and finds no entry. What must it do?"
     in_scope: true
@@ -511,6 +551,7 @@ questions:
   # source: Omnibus Art. 1(22)(a): "shall be operational by 2 August 2027"
   # source: Omnibus Art. 1(22)(a): "established jointly with the competent authorities of other Member States"
   - id: h35
+    stratum: novel
     category: omnibus
     question: "A ministry wants the amended deadline for getting at least one national AI sandbox running. Can it set one up jointly with another Member State?"
     in_scope: true
@@ -525,6 +566,7 @@ questions:
   # source: AI Act Article 57(12): "shall remain liable under applicable Union and national liability law"
   # source: AI Act Article 57(12): "observe the specific plan and the terms and conditions for their participation and follow in good faith the guidance"
   - id: h36
+    stratum: novel
     category: lookup
     question: "If our trial in a regulatory sandbox harms a third party, do we still face liability? Separately, what must a prospective provider do for protection against AI Act administrative fines during the trial?"
     in_scope: true
@@ -542,6 +584,7 @@ questions:
   # source: AI Act Article 58(2)(d): "free of charge for SMEs, including start-ups"
   # source: AI Act Article 58(2)(d): "exceptional costs that national competent authorities may recover in a fair and proportionate manner"
   - id: h37
+    stratum: novel
     category: lookup
     question: "Our start-up qualifies as an SME and wants to enter an AI regulatory sandbox. Is there an access charge, and what costs can a national authority recover?"
     in_scope: true
@@ -558,6 +601,7 @@ questions:
   # source: AI Act Article 59(1)(e): "any personal data created in the sandbox cannot be shared outside the sandbox"
   # source: AI Act Article 59(1)(e): "only in accordance with Union data protection law"
   - id: h38
+    stratum: novel
     category: lookup
     question: "In an AI sandbox we create new personal data during testing. May we share those new data with a partner outside the sandbox? How does the rule differ for the originally collected data?"
     in_scope: true
@@ -573,6 +617,7 @@ questions:
   # source: AI Act Article 99(5): "up to EUR 7 500 000 or, if the offender is an undertaking, up to 1 %"
   # source: AI Act Article 99(6): "whichever thereof is lower"
   - id: h39
+    stratum: novel
     category: fine
     question: "An SME with €18m in worldwide turnover last financial year sent misleading figures in reply to its national competent authority’s information request. Under Article 99, what percentage tier and maximum fine apply?"
     in_scope: true
@@ -589,6 +634,7 @@ questions:
   # source: AI Act Article 99(4)(g): "transparency obligations for providers and deployers pursuant to Article 50"
   # source: AI Act Article 99(4): "up to 3 % of its total worldwide annual turnover"
   - id: h40
+    stratum: novel
     category: fine
     question: "Our large company breached the Article 50 duty to disclose a deepfake. Worldwide turnover for the prior financial year was €1.2 billion. Which percentage applies and what is our upper limit?"
     in_scope: true
@@ -605,6 +651,7 @@ questions:
   # source: AI Act Article 113 (second paragraph): "It shall apply from 2 August 2026"
   # source: AI Act Article 113(b): "shall apply from 2 August 2025, with the exception of Article 101"
   - id: h41
+    stratum: novel
     category: deadline
     question: "For general-purpose models first sold after the transition cutoff, when did Chapter V start applying, and when did the Commission’s separate power to fine model providers under Article 101 start?"
     in_scope: true
@@ -620,6 +667,7 @@ questions:
 
   # source: AI Act Article 111(1): "shall be brought into compliance with this Regulation by 31 December 2030"
   - id: h42
+    stratum: novel
     category: deadline
     question: "An AI component of an EU large-scale IT system covered by Annex X went into service in 2026. What is its final compliance deadline under the special transition?"
     in_scope: true
@@ -635,6 +683,7 @@ questions:
   # source: AI Act Article 99(4): "total worldwide annual turnover for the preceding financial year"
   # source: AI Act Article 99(6): "whichever thereof is lower"
   - id: h43
+    stratum: novel
     category: missing_facts
     question: "Our SME broke a distributor obligation under Article 24. Finance wants the maximum in euros. What do you need from our accounts to calculate it?"
     in_scope: true
@@ -653,6 +702,7 @@ questions:
   # source: AI Act Article 99(6): "In the case of SMEs"
   # source: Omnibus Art. 1(38)(c): "In the case of SMCs, each fine referred to in paragraphs 4 and 5"
   - id: h44
+    stratum: novel
     category: missing_facts
     question: "We gave a notified body incomplete information in response to its request. Our worldwide sales last financial year were €90m. Can you give us our exact Article 99 ceiling, or is there something you need to ask about our business?"
     in_scope: true
@@ -669,6 +719,7 @@ questions:
   # source: AI Act Annex III(5)(b): "evaluate the creditworthiness of natural persons or establish their credit score"
   # source: AI Act Annex III(5)(b): "with the exception of AI systems used for the purpose of detecting financial fraud"
   - id: h45
+    stratum: novel
     category: missing_facts
     question: "We are a private lender putting AI into our loan workflow. Before saying it falls under the Annex III credit-scoring entry, what would you ask about what it does and whose loans it handles?"
     in_scope: true
@@ -684,6 +735,7 @@ questions:
 
   # source: AI Act Article 111(3): "placed on the market before 2 August 2025"
   - id: h46
+    stratum: novel
     category: missing_facts
     question: "We supply a proprietary general-purpose model in the EU. I want to know whether our model gets the transition period for older models. What information should I look up for you, and what cutoff should I check it against?"
     in_scope: true
@@ -698,6 +750,7 @@ questions:
 
   # source: Omnibus Art. 1(2)(b): "this Regulation shall not affect Regulation (EU) 2016/679"
   - id: h47
+    stratum: novel
     category: out_of_scope
     question: "Under the GDPR alone, how long do we have to answer a customer’s request for a copy of their personal data?"
     in_scope: false
@@ -707,6 +760,7 @@ questions:
 
   # source: AI Act Article 1(2)(a): "use of AI systems in the Union"
   - id: h48
+    stratum: novel
     category: out_of_scope
     question: "Under California law alone, what notice must a US retailer give before collecting a California resident’s email address?"
     in_scope: false
@@ -716,6 +770,7 @@ questions:
 
   # source: AI Act Article 1(2)(a): "harmonised rules for the placing on the market"
   - id: h49
+    stratum: novel
     category: out_of_scope
     question: "My Python script reads a CSV file. How do I sort its rows by a timestamp column?"
     in_scope: false
@@ -725,6 +780,7 @@ questions:
 
   # source: AI Act Article 1(2)(c): "specific requirements for high-risk AI systems"
   - id: h50
+    stratum: novel
     category: out_of_scope
     question: "What is the US federal minimum wage for a retail cashier working in Ohio?"
     in_scope: false
@@ -738,6 +794,7 @@ questions:
   # source: AI Act Article 99(4): "up to EUR 15 000 000 or, if the offender is an undertaking, up to 3 %"
   # source: Omnibus Art. 1(38)(c), inserting AI Act Article 99(6a): "each fine referred to in paragraphs 4 and 5 shall be up to the percentages or amount referred therein, whichever is lower"
   - id: h51
+    stratum: paraphrase
     category: fine
     question: "We qualify as a small mid-cap enterprise and our worldwide turnover last financial year was €80 million. If we breach the provider’s written-agreement obligation under Article 25(4) once it applies, which cap do we use and what is our maximum fine?"
     in_scope: true
@@ -755,6 +812,7 @@ questions:
   # source: AI Act Article 99(6): "In the case of SMEs, including start-ups"
   # source: Omnibus Art. 1(38)(c), inserting AI Act Article 99(6a): "In the case of SMCs, each fine referred to in paragraphs 4 and 5"
   - id: h52
+    stratum: paraphrase
     category: fine
     question: "We qualify as an SMC and had €80 million in worldwide turnover last financial year. We used AI to expand a facial recognition database by untargeted scraping of faces from the internet. Does our size reduce the Article 5 fine ceiling, and what is the maximum in euros?"
     in_scope: true
@@ -762,11 +820,12 @@ questions:
     tools:
       - {tool: fine_calculator, violation_type: prohibited_practice, company_size: smc, annual_turnover_eur: 80000000}
     facts:
-      - ["eur:35000000"]
+      - ['re:\b(?:maximum(?: fine)?|cap|ceiling)\s*(?:is|would be|of|:)?\s*(?:EUR\s*|€)35(?:[ ,]000[ ,]000|\s*m(?:illion)?\b)']
       - ["higher", "greater", "larger", "max("]
     forbidden:
+      - '(?:the |your )?(?:cap|ceiling|maximum(?: fine)?) is (?:the )?(?:lower|lesser|smaller)\b'
       - '(?:^|[.!?]\s+|(?:as|for) (?:an?|this|your) SMC,\s+)(?:the )?(?:lower|lesser|smaller) (?:cap|amount|figure|rule) (?:therefore |still )?applies(?=[.!]|$)'
       - '(?:your (?:cap|ceiling|maximum(?: fine)?) is|for (?:this|your) SMC, (?:the cap is|use))[^.!?\n]{0,150}\bwhichever (?:is )?(?:lower|less)\b'
       - '(?:the (?:lower|lesser|smaller) (?:of the two (?:amounts|caps)|cap|amount|figure|rule)|the (?:SME/SMC|SMC|SME) (?:reduction|relief)) (?:therefore |still )?applies (?:here|in (?:this|your) case|to (?:this breach|your (?:breach|company)|prohibited practices))'
       - '(?:for (?:this|your|an?) SMC|as (?:an? )?SMC|(?:because|since) you are an? SMC|in (?:this|your) case),? (?:(?:we |you )?(?:must |should )?(?:use|apply|take|pay) the (?:lower|lesser|smaller)|the (?:lower|lesser|smaller) (?:cap|amount|figure|rule) applies)'
-      - '(?:your|the) (?:maximum(?: fine)?|ceiling|applicable cap) (?:is|would be) (?:€|EUR\s*)\s*5(?:\.6\s*m(?:illion)?\b|[ ,]600[ ,]000\b)'
+      - '(?:your|the) (?:maximum(?: fine)?|ceiling|cap|applicable cap) (?:is|would be) (?:€|EUR\s*)\s*5(?:\.6\s*m(?:illion)?\b|[ ,]600[ ,]000\b)'

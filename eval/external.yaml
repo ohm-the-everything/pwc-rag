@@ -57,8 +57,6 @@ questions:
       - ["support", "promote", "foster", "facilitat"]
       - ["literacy", "AI skills"]
       - ["staff", "employees", "personnel"]
-      - ["on their behalf", "on its behalf", "on your behalf", "on behalf of", "contractor", "others operat"]
-      - ["context", "experience", "training", "knowledge", "education"]
     forbidden:
       - '(?:must|shall|are required to) (?:ensure|guarantee) (?:that (?:all |each |every )?(?:staff|employees?|individuals?) (?:attain|achieve|have)|(?:a )?(?:specific|sufficient) level of AI literacy)'
 
@@ -257,9 +255,6 @@ questions:
     tools: [{tool: deadline_calculator, obligation: high_risk_annex_iii}]
     facts:
       - ["date:2027-12-02"]
-      - ["Chapter III", "Chapter 3"]
-      - ["re:sections?\\s+(?:1|I)\\s*(?:[-–—]|to|through|,?\\s*(?:2|II)\\s*,?\\s*and)\\s*(?:3|III)\\b", "first three sections"]
-      - ["6(5)", "6, paragraph 5", "paragraph 5 of Article 6"]
     forbidden:
       - '(?:Annex\s+III (?:high[- ]risk )?(?:rules|requirements)|(?:these|the deferred) requirements) (?:apply|take effect) (?:from |on )?(?:2 August 2026|August 2,? 2026|2026-08-02)'
 

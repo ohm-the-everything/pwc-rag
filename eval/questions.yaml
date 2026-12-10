@@ -85,9 +85,11 @@ questions:
     tools: []
     facts: [["no", "not apply", "does not", "only"], ["4 and 5", "99(4)", "paragraphs 4"]]
 
+  # source: AI Act Annex I Section A(11): "on medical devices"
+  # source: Omnibus Art. 1(40)(b)(ii): "2 August 2028"
   - id: q06
     category: deadline
-    question: "From when do the high-risk requirements apply to AI systems that are safety components of products covered by Annex I, such as machinery?"
+    question: "From when do the high-risk requirements apply to AI systems that are safety components of products covered by Annex I, such as medical devices in Section A?"
     in_scope: true
     expected_refs: ["AI Act Article 6"]
     tools:
@@ -127,6 +129,10 @@ questions:
     expected_refs: ["AI Act Annex III(5)"]
     tools: []
     facts: [["re:\\b(is|are) (explicitly )?(considered |classified as |deemed |listed as )?(a )?high-risk"], ["credit"]]
+
+    forbidden:
+      - '\bnot\b[^.]{0,40}high[- ]risk'
+      - '^\W*No\b'
 
   - id: q11
     category: omnibus
