@@ -8,7 +8,7 @@
 <header class="top"><button id="menu" aria-label="Menu">☰</button>
 <a class="brand" href="index.html">⚖️ EU AI Act <span>assistant</span></a>
 <span class="tag">LangGraph · local LLM · docs</span><span class="spacer"></span>
-<span class="meta">built 2026-12-09 11:41</span></header>
+<span class="meta">built 2026-12-10 18:11</span></header>
 <div class="layout">
 <nav class="side" id="side"><div class="group">Start</div><a href="index.html">Start here</a><div class="group">Use</div><a href="overview.html" class="active">Overview & results</a><a href="user-guide.html">User guide</a><div class="group">Understand</div><a href="technical-spec.html">Technical specification</a><a href="design.html">Design</a><a href="technologies.html">Technologies & trade-offs</a><div class="group">Evidence</div><a href="eval-journal.html">Eval journal</a><a href="loadtest.html">Load test</a><a href="review.html">External review</a></nav>
 <main><article><h1>EU AI Act compliance assistant: an agentic RAG prototype</h1>
@@ -67,6 +67,75 @@ mental model to start from: run the API and open http://localhost:8000/guide/, o
 </tbody>
 </table></div>
 <hr />
+<h2 id="for-graders-a-15-minute-path">For graders: a 15-minute path <a class="header-anchor" href="#for-graders-a-15-minute-path">#</a></h2>
+<p>Read in this order:</p>
+<ol>
+<li><strong>This README, sections 1–3:</strong> the problem, the graph, and the results in brief.</li>
+<li><strong><a href="eval-journal.html">docs/EVAL_JOURNAL.md</a>:</strong> every evaluation run with a time
+stamp, what it showed and what changed because of it. The last two sections cover the
+passage-level retrieval eval and the deterministic evidence-completion step.</li>
+<li><strong><a href="loadtest.html">docs/LOADTEST.md</a>:</strong> the load-test method, the bottleneck
+analysis, and the sweep over the number of parallel model slots.</li>
+<li><strong>The code:</strong> <code>src/aiact/graph/main_graph.py</code> (the main graph),
+<code>src/aiact/graph/rag_subgraph.py</code> (the RAG subgraph), <code>src/aiact/graph/completion.py</code>
+(deterministic evidence completion) and <code>src/aiact/tools/</code> (fines and deadlines).</li>
+</ol>
+<p>These checks need no GPU and no LLM; all but the first need the index
+(<code>uv run python -m aiact.ingest.build_index</code>: about 35 s on the M6 mini, plus a one-time
+model download):</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>check</th>
+<th>command</th>
+<th>what it shows</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>unit and graph tests</td>
+<td><code>uv sync --all-extras &amp;&amp; uv run pytest</code></td>
+<td>parser, tools, every graph route (dummy LLM, fake store), API, UI views</td>
+</tr>
+<tr>
+<td>the whole app without a model</td>
+<td><code>LLM_BACKEND=dummy docker compose up --build</code></td>
+<td>UI at http://localhost:8501 with the agent's steps; the dummy LLM answers from rules</td>
+</tr>
+<tr>
+<td>retrieval, per passage</td>
+<td><code>uv run python eval/retrieval_eval.py</code></td>
+<td>whether the gold passages reach the writer, for the dev, held-out and external sets</td>
+</tr>
+<tr>
+<td>evidence per plan</td>
+<td><code>uv run python eval/plan_replay.py</code></td>
+<td>the saved planner outputs replayed through the real subtask code, with and without evidence completion</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Clean-clone check (2026-12-10, commit bd98955).</strong> A fresh <code>git clone</code> built with
+<code>docker compose build --no-cache --pull</code> in about 60 s on the M6 mini (image 2.5 GB,
+retrieval models included). <code>LLM_BACKEND=dummy docker compose up</code> then built the index
+in the Qdrant container. <code>/health</code> reported 798 chunks; a multi-part question ran through
+search, the fine calculator and evidence completion; the UI and <code>/guide/</code> answered;
+and the API container reached the host's Ollama at <code>host.docker.internal:11434</code>.</p>
+<p>The answer-quality evaluation needs the model (Ollama with <code>qwen3.5:9b</code>):
+<code>uv run python eval/run_eval.py agent</code> scores the 18 development questions; add
+<code>--questions eval/heldout.yaml</code> (52) or <code>--questions eval/external.yaml</code> (20) for the
+report-only sets, and compare runs with <code>eval/compare.py</code>, which gives per-question
+paired differences with bootstrap confidence intervals.</p>
+<p><strong>What to keep in mind when reading the numbers.</strong></p>
+<ul>
+<li>The 18 development questions were used throughout development, so scores on them are
+optimistic. The held-out (52) and external (20) sets were written later and are
+reported only; nothing was tuned on them.</li>
+<li>One run of 16 questions moves by ±1 from run to run. Repeated runs (5–10 per
+configuration, on a rented GPU) are in the journal, with mean, spread and range.</li>
+<li>Each number in this README has its result file in <code>eval/results/</code> or
+<code>loadtest/results/</code>. Each run records its commit, the hash of its question set and its
+settings.</li>
+</ul>
 <h2 id="1-problem-and-goal">1. Problem and goal <a class="header-anchor" href="#1-problem-and-goal">#</a></h2>
 <p><strong>Why it matters.</strong> The AI Act is now being applied in stages. Prohibitions and AI
 literacy apply from Feb 2025, GPAI rules from Aug 2025, and most other obligations from
@@ -115,6 +184,10 @@ sends it back for repair.</li>
    subgraph             (Art. 99/101)         (Art. 113/111 as amended)           │
          └────────────────────┼─────────────────────┘                             │
                               ▼                                                   │
+                     ┌──────────────────┐  named provisions, tool legal bases,    │
+                     │ complete_evidence│  whole lists (no LLM)                   │
+                     └────────┬─────────┘                                         │
+                              ▼                                                   │
                        ┌─────────────┐ ◀──── repair: claims unsupported ────┐     │
                        │ synthesizer │                                      │     │
                        └──────┬──────┘                                      │     │
@@ -138,7 +211,7 @@ sends it back for repair.</li>
 <tbody>
 <tr>
 <td>≥5 nodes in the main workflow</td>
-<td><code>guard</code>, <code>refuse</code>, <code>planner</code>, <code>run_subtask</code>, <code>synthesizer</code>, <code>verifier</code> (<code>src/aiact/graph/main_graph.py</code>)</td>
+<td><code>guard</code>, <code>refuse</code>, <code>planner</code>, <code>run_subtask</code>, <code>complete_evidence</code>, <code>synthesizer</code>, <code>verifier</code> (<code>src/aiact/graph/main_graph.py</code>)</td>
 </tr>
 <tr>
 <td>Autonomous decisions (conditional routing)</td>
@@ -201,6 +274,19 @@ synthesizer then sees the amending text next to the 2024 text, within a budget: 
 Retrieval also still has to find one of the two (see the remaining failures).</p>
 </li>
 <li>
+<p><strong>Evidence completion by code, before the writer.</strong> A search can return part of a
+list or miss the provision the question names. The <code>complete_evidence</code> node fixes
+both without an LLM. It fetches provisions named in the question and the legal basis
+each tool cites, if the writer would not otherwise see them. For list questions
+(&quot;which practices are prohibited&quot;) it adds the rest of the list in document order,
+for example every point of Art. 5(1) or of one annex section. It attaches their
+Omnibus amendments too. On replayed plans the writer then sees more of the needed
+passages: on the dev questions 0.745 → 0.883 (7 better, 0 worse), on held-out 0.552 →
+0.682 (10 better, 0 worse), for about 0.3 (dev) and 0.6 (held-out) extra passages per
+plan.
+<code>COMPLETE_EVIDENCE=false</code> turns it off.</p>
+</li>
+<li>
 <p><strong>Relevance gate = cross-encoder, not LLM.</strong> The RAG <code>grade</code> node keeps passages
 above a reranker threshold and only calls the LLM to <em>rewrite</em> the query when
 retrieval is weak. The evaluation showed that LLM grading cost 1.5 extra calls per
@@ -247,7 +333,7 @@ The UI and the load-test analysis read the same trace.</p>
 <tbody>
 <tr>
 <td>qwen3.5:4b / 2b</td>
-<td>Faster (smaller decode cost per token), but expected to plan and grade multi-part legal questions less reliably; not measured here (a next step)</td>
+<td>Faster (smaller decode cost per token), but expected to plan and grade multi-part legal questions less reliably; not measured</td>
 </tr>
 <tr>
 <td>qwen3.5:27b, gemma4 27b</td>
@@ -271,8 +357,14 @@ for structured calls, 700 for the answer).</p>
 <p><code>eval/questions.yaml</code> has 16 in-scope questions (lookups, multi-part, fines, deadlines,
 Omnibus-specific, one with missing facts) and 2 out-of-scope traps. Each has gold
 provisions, expected tool calls with arguments, required facts, and checks for known
-wrong statements, such as a fine cap paired with the wrong percentage (rubric v3).
-Metrics are computed per node and end to end (<code>eval/run_eval.py</code>). Run 15 used the
+wrong statements, such as a fine cap paired with the wrong percentage (rubric v3).</p>
+<p>For report-only evaluation, pass <code>--questions eval/heldout.yaml</code> (52 questions)
+or <code>--questions eval/external.yaml</code> (20 published benchmark questions) to the agent
+or baseline. Result filenames include <code>-heldout</code> or <code>-external</code>. Rescoring uses
+the recorded question file unless overridden with <code>--questions</code>. Never use either set
+to tune prompts or retrieval. After a rubric fix, rescore all runs on that set.
+<code>Held-out review sheet</code> · <code>External review sheet</code></p>
+<p>Metrics are computed per node and end to end (<code>eval/run_eval.py</code>). Run 15 used the
 quote-backed writer. The table compares it with two controls on the same questions,
 scored with rubric v3:</p>
 <div class="table-wrap"><table>
@@ -451,7 +543,8 @@ quote-backed claims to Run 15. The full timed record is in
 BM25 0.75 / 0.53; hybrid RRF 0.72 / <strong>0.61</strong>; hybrid + cross-encoder <strong>0.78</strong> / 0.58.</p>
 <h3 id="load-test-and-bottleneck">Load test and bottleneck <a class="header-anchor" href="#load-test-and-bottleneck">#</a></h3>
 <p>See <a href="loadtest.html">docs/LOADTEST.md</a> for the full method, tables and charts.</p>
-<p>350 requests in 4 runs (1 and 4 concurrent users, closed loop), 0 errors:</p>
+<p>Two rounds, 850 requests, 0 errors. Closed loop, the same seeded workload, Mac mini M6.
+First round (2026-12-08), one model slot unless noted:</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -482,22 +575,70 @@ BM25 0.75 / 0.53; hybrid RRF 0.72 / <strong>0.61</strong>; hybrid + cross-encode
 </tr>
 <tr>
 <td>4 users, 2 Ollama slots</td>
-<td><strong>52.5 s</strong></td>
+<td>52.5 s</td>
 <td>169.8 s</td>
-<td><strong>3.97 q/min</strong></td>
+<td>3.97 q/min</td>
+</tr>
+</tbody>
+</table></div>
+<p>Second round (2026-12-10, current code), number of parallel slots in Ollama:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>run</th>
+<th>1 slot</th>
+<th>2 slots</th>
+<th>3 slots</th>
+<th>4 slots</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 user, p50</td>
+<td>19.3 s</td>
+<td>16.4 s</td>
+<td>–</td>
+<td>–</td>
+</tr>
+<tr>
+<td>4 users, p50</td>
+<td>66.0 s</td>
+<td>55.3 s</td>
+<td>52.9 s</td>
+<td><strong>47.4 s</strong></td>
+</tr>
+<tr>
+<td>4 users, p99</td>
+<td>139.6 s</td>
+<td>133.4 s</td>
+<td>138.8 s</td>
+<td>138.0 s</td>
+</tr>
+<tr>
+<td>4 users, throughput</td>
+<td>3.44 q/min</td>
+<td>3.96</td>
+<td>4.10</td>
+<td><strong>4.46</strong></td>
 </tr>
 </tbody>
 </table></div>
 <ul>
-<li><strong>Bottleneck: the model server.</strong> 97.5% of request time has an LLM call in flight;
-the median time outside LLM calls is 0.37 s. Decode (about 37 tok/s) is
-70% of the LLM time, and the synthesizer's ~310 output tokens are the largest item.</li>
+<li><strong>Bottleneck: the model server.</strong> 97–99% of request time has an LLM call in flight;
+the median time outside LLM calls is under 1 s. Decode is about 70% of the LLM
+time, and the synthesizer's ~340 output tokens are the largest item.</li>
 <li><strong>Under load it is queueing:</strong> one Ollama slot is saturated by one user, so 4 users add
-only 6% throughput, and the time each request's LLM calls spend outside the model
-(queue + HTTP) rises from 0 to 53 call-seconds.</li>
+only 6–18% throughput (first and second round), and the time each request's LLM calls spend outside the model
+(queue + HTTP) rises from 0 to about 50 call-seconds.</li>
 <li><strong>Optimisations measured:</strong> cross-encoder grading instead of LLM grading keeps 2 LLM
-calls per request out of the queue (+16% throughput vs LLM grading, and better answers).
-Two Ollama slots give +21% throughput and −21% p50, at the cost of a longer tail.</li>
+calls per request out of the queue (+16% throughput vs LLM grading, and better
+answers). Parallel slots turn queueing into shared decoding: with 4 slots the machine
+decodes 38% more tokens per second in total, throughput rises 30% and p50 falls 28%,
+and the first visible step comes after 1.1 s instead of 9.2 s. The tail stays where it
+was. A second slot also makes a single user 1.6 s faster per request (paired, 95% CI
+0.5–2.8 s), because a request's parallel subtasks can overlap. Recommended:
+<code>OLLAMA_NUM_PARALLEL=4</code> (best of those measured at 4 users; one user was measured
+at 1 and 2 slots only).</li>
 </ul>
 <h2 id="4-quick-start">4. Quick start <a class="header-anchor" href="#4-quick-start">#</a></h2>
 <pre><code class="language-bash"># native (macOS, Apple Silicon): best performance
@@ -529,6 +670,7 @@ uv run pytest
   graph/state.py          state + LLM output schemas
   graph/main_graph.py     main agent graph
   graph/rag_subgraph.py   corrective-RAG subgraph
+  graph/completion.py     deterministic evidence completion (named provisions, lists)
   graph/prompts.py, tracing.py, dummy_rules.py
   api/server.py           FastAPI, NDJSON streaming of node events
   evidence.py             evidence rendering and citation validation
@@ -536,8 +678,9 @@ uv run pytest
   runtime_config.py       prompts + settings at runtime (GET/PUT /config)
 ui/app.py, views/         Streamlit UI: Ask, Test bench, Configuration, Docs
 ui/scenarios.yaml         exploratory test scenarios with expected answers
-eval/                     questions.yaml, run_eval.py, compare.py, calibrate_grading.py, results/
-loadtest/                 run_load.py, analyze.py, run_all.sh, results/
+eval/                     questions.yaml (dev), heldout.yaml, external.yaml, run_eval.py, compare.py,
+                          retrieval_eval.py + gold_passages.yaml, plan_replay.py, results/
+loadtest/                 run_load.py, analyze.py, run_all.sh, sweep.sh, results/
 tests/                    parser, tools, graph paths (dummy LLM, fake store)
 data/raw/                 the two regulations as fetched from EUR-Lex (Markdown)
 docs/                     user guide, technical spec, technologies, eval journal, load test, design, review
@@ -545,22 +688,26 @@ docs/build_site.py        → docs/site/: the same docs as an HTML site (served 
 </code></pre>
 <h2 id="6-limitations-and-next-steps">6. Limitations and next steps <a class="header-anchor" href="#6-limitations-and-next-steps">#</a></h2>
 <ul>
-<li><strong>Evaluation size:</strong> 16 in-scope questions written by one person. Differences between
-variants are directional, not statistically significant. Next: an independently
-written set of 50+ questions, and LLM-as-judge plus human scoring of claim support.</li>
-<li><strong>Long enumerations:</strong> Art. 5 spans 4 chunks, and lists can come back incomplete
-(eval q02). Next: neighbour-chunk expansion.</li>
-<li><strong>Throughput:</strong> with one Ollama slot, requests queue at the model. See the load-test
-recommendations.</li>
+<li><strong>Evaluation size and authorship:</strong> the 16 in-scope development questions and the 52
+held-out questions were written by one person, the held-out set after development.
+The 20 external questions come verbatim from a published benchmark (arXiv 2603.09435,
+CC BY 4.0). Scores are keyword rubrics checked by human reads, not an LLM judge. Next:
+a second author for the held-out set, and human or LLM-judge scoring of claim support.</li>
+<li><strong>The rerank floor drops some needed passages:</strong> the passage-level eval shows that the
+reranker's score floor (1.0) removes gold passages more often than it removes noise.
+Lower floors (−2, and none) are the arms of the planned A/B in
+<code>docs/AB_PLAN.md</code>; the default stays until answer quality decides.</li>
+<li><strong>Context budget:</strong> evidence is capped at about 7,700 characters for the 8k context.
+When a plan already fills it, completed provisions can push out lower-ranked
+passages (held-out h51 in the replay, with no rerank floor only).</li>
+<li><strong>Throughput:</strong> requests queue at the model. See the load-test recommendations.</li>
 <li><strong>Law as code:</strong> fine and date rules are hand-encoded and need review when the law
 changes. Next: generate the tool tables from the consolidated text, with tests.</li>
 <li><strong>No multi-turn memory or authentication.</strong> The graph accepts a checkpointer for
 conversation state, but it is not wired in.</li>
-<li><strong>Smaller model for cheap steps:</strong> route the guard (and the rewriter) to <code>qwen3.5:4b</code> and
-measure the effect on quality and latency.</li>
 </ul>
 <div class="pager"><a class="prev" href="index.html"><small>← Previous</small>Start here</a><a class="next" href="user-guide.html"><small>Next →</small>User guide</a></div></article></main>
-<aside class="toc"><div class="title">On this page</div><a class="h2" href="#1-problem-and-goal">1. Problem and goal #</a><a class="h2" href="#2-architecture">2. Architecture #</a><a class="h3" href="#design-decisions">Design decisions #</a><a class="h3" href="#model-choice">Model choice #</a><a class="h2" href="#3-results">3. Results #</a><a class="h3" href="#functional-evaluation-18-questions-gold-labelled">Functional evaluation (18 questions, gold-labelled) #</a><a class="h3" href="#load-test-and-bottleneck">Load test and bottleneck #</a><a class="h2" href="#4-quick-start">4. Quick start #</a><a class="h2" href="#5-repository-layout">5. Repository layout #</a><a class="h2" href="#6-limitations-and-next-steps">6. Limitations and next steps #</a></aside>
+<aside class="toc"><div class="title">On this page</div><a class="h2" href="#for-graders-a-15-minute-path">For graders: a 15-minute path #</a><a class="h2" href="#1-problem-and-goal">1. Problem and goal #</a><a class="h2" href="#2-architecture">2. Architecture #</a><a class="h3" href="#design-decisions">Design decisions #</a><a class="h3" href="#model-choice">Model choice #</a><a class="h2" href="#3-results">3. Results #</a><a class="h3" href="#functional-evaluation-18-questions-gold-labelled">Functional evaluation (18 questions, gold-labelled) #</a><a class="h3" href="#load-test-and-bottleneck">Load test and bottleneck #</a><a class="h2" href="#4-quick-start">4. Quick start #</a><a class="h2" href="#5-repository-layout">5. Repository layout #</a><a class="h2" href="#6-limitations-and-next-steps">6. Limitations and next steps #</a></aside>
 </div>
 <script>document.getElementById('menu').onclick=()=>document.getElementById('side').classList.toggle('open');</script>
 </body></html>

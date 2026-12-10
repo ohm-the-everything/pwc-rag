@@ -8,7 +8,7 @@
 <header class="top"><button id="menu" aria-label="Menu">☰</button>
 <a class="brand" href="index.html">⚖️ EU AI Act <span>assistant</span></a>
 <span class="tag">LangGraph · local LLM · docs</span><span class="spacer"></span>
-<span class="meta">built 2026-12-09 11:41</span></header>
+<span class="meta">built 2026-12-10 18:11</span></header>
 <div class="layout">
 <nav class="side" id="side"><div class="group">Start</div><a href="index.html">Start here</a><div class="group">Use</div><a href="overview.html">Overview & results</a><a href="user-guide.html" class="active">User guide</a><div class="group">Understand</div><a href="technical-spec.html">Technical specification</a><a href="design.html">Design</a><a href="technologies.html">Technologies & trade-offs</a><div class="group">Evidence</div><a href="eval-journal.html">Eval journal</a><a href="loadtest.html">Load test</a><a href="review.html">External review</a></nav>
 <main><article><h1>User guide</h1>
@@ -459,10 +459,12 @@ likely to change:</p>
 </tbody>
 </table></div>
 <p>The full list is in <code>docs/TECHNICAL_SPEC.md</code> §8.</p>
-<p>For better throughput under concurrent load, let Ollama serve requests in parallel
-(see <code>docs/LOADTEST.md</code>):</p>
+<p>For lower latency, let Ollama serve requests in parallel. On the 16 GB Mac mini, 4
+slots measured best at 4 users (<code>docs/LOADTEST.md</code> section 3: +30% throughput, −28%
+median latency), and a second slot already helped a single user; each slot reserves its own KV cache, so
+use fewer on a machine with less memory:</p>
 <pre><code class="language-bash">brew services stop ollama
-OLLAMA_NUM_PARALLEL=2 OLLAMA_FLASH_ATTENTION=1 OLLAMA_KV_CACHE_TYPE=q8_0 ollama serve
+OLLAMA_NUM_PARALLEL=4 OLLAMA_FLASH_ATTENTION=1 OLLAMA_KV_CACHE_TYPE=q8_0 ollama serve
 </code></pre>
 <h2 id="9-updating-the-legal-texts">9. Updating the legal texts <a class="header-anchor" href="#9-updating-the-legal-texts">#</a></h2>
 <p><code>data/raw/*.md</code> are Markdown conversions of the EUR-Lex HTML pages (CELEX

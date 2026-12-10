@@ -22,7 +22,7 @@ from pathlib import Path
 
 import httpx
 
-OUT = Path(__file__).parent / "results"
+OUT = Path(os.environ.get("LOADTEST_RESULTS", Path(__file__).parent / "results"))
 
 SYSTEMS = [
     "a CV-screening tool for recruiters",
@@ -192,7 +192,7 @@ def main() -> None:
     a = ap.parse_args()
     if a.concurrency < 1 or a.n < 1:
         ap.error("--concurrency and --n must be positive")
-    OUT.mkdir(exist_ok=True)
+    OUT.mkdir(parents=True, exist_ok=True)
     queries = make_queries(a.n, a.seed)
     asyncio.run(run(a.url, queries, a.concurrency, a.today, OUT / f"{a.tag}.jsonl",
                     {"seed": a.seed, "today": a.today, "mix": MIX, "note": a.note,

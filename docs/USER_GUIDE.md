@@ -311,12 +311,14 @@ likely to change:
 
 The full list is in `docs/TECHNICAL_SPEC.md` §8.
 
-For better throughput under concurrent load, let Ollama serve requests in parallel
-(see `docs/LOADTEST.md`):
+For lower latency, let Ollama serve requests in parallel. On the 16 GB Mac mini, 4
+slots measured best at 4 users (`docs/LOADTEST.md` section 3: +30% throughput, −28%
+median latency), and a second slot already helped a single user; each slot reserves its own KV cache, so
+use fewer on a machine with less memory:
 
 ```bash
 brew services stop ollama
-OLLAMA_NUM_PARALLEL=2 OLLAMA_FLASH_ATTENTION=1 OLLAMA_KV_CACHE_TYPE=q8_0 ollama serve
+OLLAMA_NUM_PARALLEL=4 OLLAMA_FLASH_ATTENTION=1 OLLAMA_KV_CACHE_TYPE=q8_0 ollama serve
 ```
 
 ## 9. Updating the legal texts

@@ -11,3 +11,6 @@ data/models/
 data/feedback/
 loadtest/results/*.log
 data/bakeoff/
+data/loadtest-qdrant/
+data/ab-qdrant/
+loadtest/results/**/*.log

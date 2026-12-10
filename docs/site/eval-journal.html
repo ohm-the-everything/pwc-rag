@@ -8,7 +8,7 @@
 <header class="top"><button id="menu" aria-label="Menu">☰</button>
 <a class="brand" href="index.html">⚖️ EU AI Act <span>assistant</span></a>
 <span class="tag">LangGraph · local LLM · docs</span><span class="spacer"></span>
-<span class="meta">built 2026-12-09 10:07</span></header>
+<span class="meta">built 2026-12-10 18:11</span></header>
 <div class="layout">
 <nav class="side" id="side"><div class="group">Start</div><a href="index.html">Start here</a><div class="group">Use</div><a href="overview.html">Overview & results</a><a href="user-guide.html">User guide</a><div class="group">Understand</div><a href="technical-spec.html">Technical specification</a><a href="design.html">Design</a><a href="technologies.html">Technologies & trade-offs</a><div class="group">Evidence</div><a href="eval-journal.html" class="active">Eval journal</a><a href="loadtest.html">Load test</a><a href="review.html">External review</a></nav>
 <main><article><h1>Evaluation journal: how the eval drove the design</h1>
@@ -1093,6 +1093,720 @@ a load test.</li>
 in the Configuration page or the environment for speed.</li>
 </ul>
 <hr />
+<h2 id="repeated-runs-on-a-rented-gpu-2026-12-09-10051031">Repeated runs on a rented GPU (2026-12-09, 10:05–10:31) <a class="header-anchor" href="#repeated-runs-on-a-rented-gpu-2026-12-09-10051031">#</a></h2>
+<p><strong>Why.</strong> Every comparison so far rested on one run of 16 questions, where one question
+is 6 points. We rented one RTX 4090 on RunPod (USD 0.89/h, budget cap USD 15 enforced by
+<code>scripts/runpod_watchdog.sh</code>; actual spend <strong>USD 0.25</strong>) and ran 15 full evals there.</p>
+<p><strong>Setup.</strong> Same code and prompts; the LLM URL pointed at the pod (<code>OLLAMA_BASE_URL</code>);
+retrieval and reranking stayed on the Mac mini. New <code>--concurrency 8</code> runs 8 questions
+at once, and a warm-up call keeps the pod's ~100 s model load out of the timings.</p>
+<ul>
+<li><strong>Not the same model build as the mini.</strong> Ollama serves <code>qwen3.5:9b</code> as MLX NVFP4 on
+Apple silicon and as GGUF Q4_K_M on NVIDIA, so pod and mini results are not directly
+comparable. Comparisons below are pod against pod; the hardware is in each file's
+<code>meta.hardware</code>.</li>
+<li><strong>Speed.</strong> One request: 125 output tokens/s on the pod against 31 on the mini; 8 at
+once: about 390 tokens/s in total. A full eval took about 1 min (5–6 on the mini).</li>
+</ul>
+<p><strong>A mistake on the way (10:16).</strong> The first batch was meant to alternate grounded and
+free-text runs, but zsh passed &quot;mode run-number&quot; as one argument, so the eval never got
+the mode flag and all nine runs used the default (grounded). Each result records the
+mode it ran with (<code>meta.grounded</code>, <code>claims_mode_rate</code>), which is how it was caught; the
+nine runs were renamed grounded r2–r10 and the free-text runs redone with a check.</p>
+<p><strong>Results: 10 grounded runs, 5 free-text runs</strong> (<code>eval/aggregate_runs.py</code>, mean ± SD
+[min–max]):</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>metric</th>
+<th>grounded (n=10)</th>
+<th>free-text (n=5)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>fully correct (of 16)</td>
+<td>13.5 ± 0.7 [13.0–15.0]</td>
+<td>15.4 ± 0.5 [15.0–16.0]</td>
+</tr>
+<tr>
+<td>facts coverage</td>
+<td>0.917 ± 0.027 [0.896–0.969]</td>
+<td>0.983 ± 0.016 [0.969–1.000]</td>
+</tr>
+<tr>
+<td>contradictions</td>
+<td>0.000 ± 0.000 [0.000–0.000]</td>
+<td>0.000 ± 0.000 [0.000–0.000]</td>
+</tr>
+<tr>
+<td>invalid citations</td>
+<td>0.000 ± 0.000 [0.000–0.000]</td>
+<td>0.025 ± 0.034 [0.000–0.062]</td>
+</tr>
+<tr>
+<td>answers with unsourced figures</td>
+<td>0.000 ± 0.000 [0.000–0.000]</td>
+<td>0.000 ± 0.000 [0.000–0.000]</td>
+</tr>
+<tr>
+<td>verifier give-ups</td>
+<td>0.050 ± 0.049 [0.000–0.125]</td>
+<td>0.037 ± 0.034 [0.000–0.062]</td>
+</tr>
+<tr>
+<td>answers with removed claims</td>
+<td>0.20 ± 0.42 [0.00–1.00]</td>
+<td>0.00 ± 0.00 [0.00–0.00]</td>
+</tr>
+<tr>
+<td>p50 latency s (8 at once)</td>
+<td>25.6 ± 1.6 [24.0–29.3]</td>
+<td>17.3 ± 0.7 [16.4–18.2]</td>
+</tr>
+<tr>
+<td>output tokens / question</td>
+<td>666 ± 41 [613–726]</td>
+<td>422 ± 11 [413–440]</td>
+</tr>
+<tr>
+<td>LLM calls / question</td>
+<td>3.96 ± 0.11 [3.83–4.11]</td>
+<td>4.16 ± 0.11 [4.06–4.33]</td>
+</tr>
+</tbody>
+</table></div>
+<p>Fully correct, per question (runs passed / runs):</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>question</th>
+<th>grounded</th>
+<th>free-text</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>q01</td>
+<td>9/10 ⚠</td>
+<td>4/5 ⚠</td>
+</tr>
+<tr>
+<td>q02</td>
+<td>2/10 ⚠</td>
+<td>5/5</td>
+</tr>
+<tr>
+<td>q03</td>
+<td>10/10</td>
+<td>5/5</td>
+</tr>
+<tr>
+<td>q04</td>
+<td>10/10</td>
+<td>5/5</td>
+</tr>
+<tr>
+<td>q05</td>
+<td>4/10 ⚠</td>
+<td>3/5 ⚠</td>
+</tr>
+<tr>
+<td>q06</td>
+<td>10/10</td>
+<td>5/5</td>
+</tr>
+<tr>
+<td>q07</td>
+<td>10/10</td>
+<td>5/5</td>
+</tr>
+<tr>
+<td>q08</td>
+<td>10/10</td>
+<td>5/5</td>
+</tr>
+<tr>
+<td>q09</td>
+<td>10/10</td>
+<td>5/5</td>
+</tr>
+<tr>
+<td>q10</td>
+<td>10/10</td>
+<td>5/5</td>
+</tr>
+<tr>
+<td>q11</td>
+<td>10/10</td>
+<td>5/5</td>
+</tr>
+<tr>
+<td>q12</td>
+<td>10/10</td>
+<td>5/5</td>
+</tr>
+<tr>
+<td>q13</td>
+<td>0/10 ⚠</td>
+<td>5/5</td>
+</tr>
+<tr>
+<td>q14</td>
+<td>10/10</td>
+<td>5/5</td>
+</tr>
+<tr>
+<td>q15</td>
+<td>10/10</td>
+<td>5/5</td>
+</tr>
+<tr>
+<td>q16</td>
+<td>10/10</td>
+<td>5/5</td>
+</tr>
+<tr>
+<td>q17</td>
+<td>10/10</td>
+<td>5/5</td>
+</tr>
+<tr>
+<td>q18</td>
+<td>10/10</td>
+<td>5/5</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>What this shows.</strong></p>
+<ul>
+<li><strong>The spread is real but small:</strong> ±0.5–0.7 questions between repeats. The
+14 → 15 → 13 moves between single runs earlier in this journal were mostly noise.</li>
+<li><strong>On this model build, quote-backed claims cost accuracy:</strong> 13.5 against 15.4 of 16,
+far outside the spread. The losses are systematic, not noise:
+<ul>
+<li><strong>q13 fails 10/10.</strong> The quote is the full, correct Art. 27(1) sentence, but the
+claim written from it says <em>every</em> deployer must do the assessment, dropping &quot;bodies
+governed by public law, private entities providing public services, Annex III 5(b)/(c)&quot;.
+The code checks that the quote exists, not that the claim keeps its qualifiers, and
+the LLM verifier accepted it every time. The free-text writer, given the same
+evidence, names the right deployers in 5/5.</li>
+<li><strong>q02 fails 8/10:</strong> the short claims list an exception (locating crime suspects) as a
+prohibition and leave out social scoring; free-text lists the practices correctly 5/5.</li>
+</ul>
+</li>
+<li><strong>What grounded mode still buys:</strong> 0 invalid citations in 10 runs against 2.5% in
+free text. Unsourced figures are 0 in both modes, because the figure check runs in
+both.</li>
+<li><strong>Cost:</strong> grounded answers use 58% more output tokens and are 48% slower at p50.</li>
+</ul>
+<p><strong>Decision pending.</strong> Grounded facts stays available as a per-question option (Ask and
+Test bench toggle, API <code>grounded</code>). Whether it should remain the default is open: on
+this build it is less accurate. These results do not yet cover the mini's MLX build,
+where Run 15 (one run) scored 15/16 grounded.</p>
+<h2 id="free-text-becomes-the-default-condition-checks-for-grounded-facts-10351125">Free text becomes the default; condition checks for grounded facts (10:35–11:25) <a class="header-anchor" href="#free-text-becomes-the-default-condition-checks-for-grounded-facts-10351125">#</a></h2>
+<p><strong>Decision (user, 10:35).</strong> Free text is the default (<code>QUOTE_CLAIMS=false</code>); grounded facts
+stays a per-question option, and gets a fix for the two systematic failures above.</p>
+<p><strong>What was built.</strong> Two code checks in <code>aiact.grounding</code>, run on every claim whose quote
+was found:</p>
+<ul>
+<li><strong>Dropped condition</strong> (<code>dropped_conditions</code>): if the quote carries a condition (&quot;that
+are …&quot;, &quot;except …&quot;, &quot;unless …&quot;, &quot;only where …&quot;), at least a third of that condition's
+content words must be in the claim (q13).</li>
+<li><strong>Exception context</strong> (<code>exception_context</code>): find the quote in the <em>whole</em> article
+(<code>Store.article_text</code>, chunks joined in order, because Art. 5(1)(h)'s lead-in is in the
+chunk before item (iii)); if the list's lead-in says &quot;unless/except/shall not apply&quot;, the
+claim must call it an exception (q02).</li>
+<li>A flag triggers one repair; at give-up a too-broad claim is kept with the law's words
+next to it, an exception stated as a rule is removed. The writer and verifier prompts
+ask for the same.</li>
+<li><strong>False-alarm test before use</strong> (as for the figure check): run over all 837 saved
+claims. First version: word forms (&quot;verified&quot;/&quot;verify&quot;), &quot;exceptionally&quot;, and the Art.
+113 date list (&quot;with the exception of Article 6(5), shall apply from:&quot;) gave false
+alarms; fixed (5-letter word prefixes, whole-word &quot;exception&quot;, carve-outs followed by
+&quot;shall apply&quot; ignored). After that the exception check flagged only the 12 real q02
+misreadings. One mistake of mine: <code>get_store</code> was not imported, and a broad <code>except</code>
+hid it; the check then silently used the chunk. Found by testing the real index, fixed,
+and the fallback now logs.</li>
+</ul>
+<p><strong>Pod trouble (10:40–10:47).</strong> No secure RTX 4090 was free; a community 4090 came up but
+Ollama ran the model on CPU (<code>size_vram: 0</code>), and the first eval crawled. Stopped,
+terminated, redeployed on a secure 4090. <code>scripts/runpod.sh ready</code> now refuses a pod
+whose model is not in GPU memory (the <code>runpod-eval</code> skill records all such pitfalls).</p>
+<p><strong>Results: 10 grounded + 5 free-text runs with the fix</strong> (same pod build, digest
+56671c2ab938; RunPod spend for the whole day USD 0.67):</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>metric</th>
+<th>before-fix grounded (n=10)</th>
+<th>fixed grounded (n=10)</th>
+<th>free-text (new verifier) (n=5)</th>
+<th>free-text (before) (n=5)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>fully correct (of 16)</td>
+<td>13.5 ± 0.7 [13.0–15.0]</td>
+<td>15.4 ± 0.7 [14.0–16.0]</td>
+<td>15.6 ± 0.5 [15.0–16.0]</td>
+<td>15.4 ± 0.5 [15.0–16.0]</td>
+</tr>
+<tr>
+<td>facts coverage</td>
+<td>0.917 ± 0.027 [0.896–0.969]</td>
+<td>0.982 ± 0.020 [0.948–1.000]</td>
+<td>0.983 ± 0.027 [0.938–1.000]</td>
+<td>0.983 ± 0.016 [0.969–1.000]</td>
+</tr>
+<tr>
+<td>contradictions</td>
+<td>0.000 ± 0.000 [0.000–0.000]</td>
+<td>0.000 ± 0.000 [0.000–0.000]</td>
+<td>0.000 ± 0.000 [0.000–0.000]</td>
+<td>0.000 ± 0.000 [0.000–0.000]</td>
+</tr>
+<tr>
+<td>invalid citations</td>
+<td>0.000 ± 0.000 [0.000–0.000]</td>
+<td>0.000 ± 0.000 [0.000–0.000]</td>
+<td>0.062 ± 0.044 [0.000–0.125]</td>
+<td>0.025 ± 0.034 [0.000–0.062]</td>
+</tr>
+<tr>
+<td>answers with unsourced figures</td>
+<td>0.000 ± 0.000 [0.000–0.000]</td>
+<td>0.000 ± 0.000 [0.000–0.000]</td>
+<td>0.000 ± 0.000 [0.000–0.000]</td>
+<td>0.000 ± 0.000 [0.000–0.000]</td>
+</tr>
+<tr>
+<td>verifier give-ups</td>
+<td>0.050 ± 0.049 [0.000–0.125]</td>
+<td>0.075 ± 0.040 [0.000–0.125]</td>
+<td>0.075 ± 0.052 [0.000–0.125]</td>
+<td>0.037 ± 0.034 [0.000–0.062]</td>
+</tr>
+<tr>
+<td>answers with removed claims</td>
+<td>0.20 ± 0.42 [0.00–1.00]</td>
+<td>1.00 ± 0.67 [0.00–2.00]</td>
+<td>0.00 ± 0.00 [0.00–0.00]</td>
+<td>0.00 ± 0.00 [0.00–0.00]</td>
+</tr>
+<tr>
+<td>p50 latency s (8 at once)</td>
+<td>25.6 ± 1.6 [24.0–29.3]</td>
+<td>29.4 ± 7.5 [22.4–48.6]</td>
+<td>20.1 ± 1.2 [19.0–21.7]</td>
+<td>17.3 ± 0.7 [16.4–18.2]</td>
+</tr>
+<tr>
+<td>output tokens / question</td>
+<td>666 ± 41 [613–726]</td>
+<td>853 ± 95 [697–991]</td>
+<td>417 ± 34 [381–463]</td>
+<td>422 ± 11 [413–440]</td>
+</tr>
+<tr>
+<td>LLM calls / question</td>
+<td>3.96 ± 0.11 [3.83–4.11]</td>
+<td>4.20 ± 0.17 [3.94–4.44]</td>
+<td>4.12 ± 0.13 [3.94–4.28]</td>
+<td>4.16 ± 0.11 [4.06–4.33]</td>
+</tr>
+</tbody>
+</table></div>
+<p>Fully correct, per question (runs passed / runs):</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>question</th>
+<th>before-fix grounded</th>
+<th>fixed grounded</th>
+<th>free-text (new verifier)</th>
+<th>free-text (before)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>q01</td>
+<td>9/10 ⚠</td>
+<td>9/10 ⚠</td>
+<td>4/5 ⚠</td>
+<td>4/5 ⚠</td>
+</tr>
+<tr>
+<td>q02</td>
+<td>2/10 ⚠</td>
+<td>10/10</td>
+<td>5/5</td>
+<td>5/5</td>
+</tr>
+<tr>
+<td>q03</td>
+<td>10/10</td>
+<td>10/10</td>
+<td>4/5 ⚠</td>
+<td>5/5</td>
+</tr>
+<tr>
+<td>q04</td>
+<td>10/10</td>
+<td>10/10</td>
+<td>5/5</td>
+<td>5/5</td>
+</tr>
+<tr>
+<td>q05</td>
+<td>4/10 ⚠</td>
+<td>5/10 ⚠</td>
+<td>5/5</td>
+<td>3/5 ⚠</td>
+</tr>
+<tr>
+<td>q06</td>
+<td>10/10</td>
+<td>10/10</td>
+<td>5/5</td>
+<td>5/5</td>
+</tr>
+<tr>
+<td>q07</td>
+<td>10/10</td>
+<td>10/10</td>
+<td>5/5</td>
+<td>5/5</td>
+</tr>
+<tr>
+<td>q08</td>
+<td>10/10</td>
+<td>10/10</td>
+<td>5/5</td>
+<td>5/5</td>
+</tr>
+<tr>
+<td>q09</td>
+<td>10/10</td>
+<td>10/10</td>
+<td>5/5</td>
+<td>5/5</td>
+</tr>
+<tr>
+<td>q10</td>
+<td>10/10</td>
+<td>10/10</td>
+<td>5/5</td>
+<td>5/5</td>
+</tr>
+<tr>
+<td>q11</td>
+<td>10/10</td>
+<td>10/10</td>
+<td>5/5</td>
+<td>5/5</td>
+</tr>
+<tr>
+<td>q12</td>
+<td>10/10</td>
+<td>10/10</td>
+<td>5/5</td>
+<td>5/5</td>
+</tr>
+<tr>
+<td>q13</td>
+<td>0/10 ⚠</td>
+<td>10/10</td>
+<td>5/5</td>
+<td>5/5</td>
+</tr>
+<tr>
+<td>q14</td>
+<td>10/10</td>
+<td>10/10</td>
+<td>5/5</td>
+<td>5/5</td>
+</tr>
+<tr>
+<td>q15</td>
+<td>10/10</td>
+<td>10/10</td>
+<td>5/5</td>
+<td>5/5</td>
+</tr>
+<tr>
+<td>q16</td>
+<td>10/10</td>
+<td>10/10</td>
+<td>5/5</td>
+<td>5/5</td>
+</tr>
+<tr>
+<td>q17</td>
+<td>10/10</td>
+<td>10/10</td>
+<td>5/5</td>
+<td>5/5</td>
+</tr>
+<tr>
+<td>q18</td>
+<td>10/10</td>
+<td>10/10</td>
+<td>5/5</td>
+<td>5/5</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>What this shows, read answer by answer, not just by the rubric:</strong></p>
+<ul>
+<li><strong>Rubric:</strong> grounded 13.5 → <strong>15.4 ± 0.7</strong>, level with free text (15.6 ± 0.5).</li>
+<li><strong>q13 10/10, but not by the new check.</strong> In all 10 runs the claims output hit the
+1,024-token cap for structured output (<code>stop_reason: length</code>) and the writer fell back
+to free text, which answers q13 correctly. Asking claims to keep their conditions makes
+them longer, and Art. 27's quotes are long. The fallback did its job; the check itself
+was not tested on q13 in these runs.</li>
+<li><strong>q02 10/10 by the rubric, about 3/10 fully right by reading.</strong> Social scoring is now
+listed, but 7 of 10 answers still list &quot;localising suspects&quot; as a prohibition, phrased
+&quot;… unless authorized under specific law-enforcement conditions&quot;. The word &quot;unless&quot; in
+the claim satisfies the check, although the claim still frames an exception as a ban.</li>
+<li><strong>Cost of grounded mode:</strong> 853 output tokens per answer (free text 417), p50 29 s
+against 20 s; about one answer per run has a removed claim.</li>
+<li><strong>Free text with the stricter verifier prompt:</strong> unchanged within noise (15.6 vs 15.4).</li>
+</ul>
+<p><strong>Next for grounded mode:</strong> raise the structured-output cap for the claims writer (1,024 →
+2,048 tokens) so q13 actually exercises the condition check; count a claim as calling
+something an exception only if it does not also call it prohibited. Then 10 more pod runs
+(about USD 0.30).</p>
+<h2 id="grounded-claims-cap-and-exception-check-pod3-11171129">Grounded claims cap and exception check (pod3, 11:17–11:29) <a class="header-anchor" href="#grounded-claims-cap-and-exception-check-pod3-11171129">#</a></h2>
+<p><strong>Setup.</strong> Ten grounded runs at <code>64440f9</code> on a secure RunPod RTX 4090
+(USD 0.89/h, ~15 min of pod time, about USD 0.17), with Ollama <code>qwen3.5:9b</code>
+(digest <code>56671c2ab938</code>). The claims writer has a 2,048-token cap and records
+truncation when it falls back to free text. The exception check rejects a claim
+that calls an exception prohibited, even if it also calls it an exception.
+Both batches used the old retrieval pipeline. Pod3 ran before <code>43e4390</code>.</p>
+<p><strong>Results against pod2.</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>metric</th>
+<th>grounded-pod3 (n=10)</th>
+<th>grounded-pod2 (n=10)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>fully correct (of 16)</td>
+<td>15.0 ± 0.7 [14.0–16.0]</td>
+<td>15.4 ± 0.7 [14.0–16.0]</td>
+</tr>
+<tr>
+<td>facts coverage</td>
+<td>0.970 ± 0.019 [0.938–1.000]</td>
+<td>0.982 ± 0.020 [0.948–1.000]</td>
+</tr>
+<tr>
+<td>contradictions</td>
+<td>0.006 ± 0.020 [0.000–0.062]</td>
+<td>0.000 ± 0.000 [0.000–0.000]</td>
+</tr>
+<tr>
+<td>invalid citations</td>
+<td>0.000 ± 0.000 [0.000–0.000]</td>
+<td>0.000 ± 0.000 [0.000–0.000]</td>
+</tr>
+<tr>
+<td>answers with unsourced figures</td>
+<td>0.000 ± 0.000 [0.000–0.000]</td>
+<td>0.000 ± 0.000 [0.000–0.000]</td>
+</tr>
+<tr>
+<td>verifier give-ups</td>
+<td>0.119 ± 0.046 [0.062–0.188]</td>
+<td>0.075 ± 0.040 [0.000–0.125]</td>
+</tr>
+<tr>
+<td>answers with removed claims</td>
+<td>1.10 ± 0.74 [0.00–2.00]</td>
+<td>1.00 ± 0.67 [0.00–2.00]</td>
+</tr>
+<tr>
+<td>p50 latency s (8 at once)</td>
+<td>20.1 ± 2.8 [18.1–27.6]</td>
+<td>29.4 ± 7.5 [22.4–48.6]</td>
+</tr>
+<tr>
+<td>output tokens / question</td>
+<td>781 ± 62 [728–929]</td>
+<td>853 ± 95 [697–991]</td>
+</tr>
+<tr>
+<td>LLM calls / question</td>
+<td>4.10 ± 0.09 [4.00–4.28]</td>
+<td>4.20 ± 0.17 [3.94–4.44]</td>
+</tr>
+</tbody>
+</table></div>
+<p>Fully correct, per question (runs passed / runs):</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>question</th>
+<th>grounded-pod3</th>
+<th>grounded-pod2</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>q01</td>
+<td>9/10 ⚠</td>
+<td>9/10 ⚠</td>
+</tr>
+<tr>
+<td>q02</td>
+<td>10/10</td>
+<td>10/10</td>
+</tr>
+<tr>
+<td>q03</td>
+<td>10/10</td>
+<td>10/10</td>
+</tr>
+<tr>
+<td>q04</td>
+<td>9/10 ⚠</td>
+<td>10/10</td>
+</tr>
+<tr>
+<td>q05</td>
+<td>2/10 ⚠</td>
+<td>5/10 ⚠</td>
+</tr>
+<tr>
+<td>q06</td>
+<td>10/10</td>
+<td>10/10</td>
+</tr>
+<tr>
+<td>q07</td>
+<td>10/10</td>
+<td>10/10</td>
+</tr>
+<tr>
+<td>q08</td>
+<td>10/10</td>
+<td>10/10</td>
+</tr>
+<tr>
+<td>q09</td>
+<td>10/10</td>
+<td>10/10</td>
+</tr>
+<tr>
+<td>q10</td>
+<td>10/10</td>
+<td>10/10</td>
+</tr>
+<tr>
+<td>q11</td>
+<td>10/10</td>
+<td>10/10</td>
+</tr>
+<tr>
+<td>q12</td>
+<td>10/10</td>
+<td>10/10</td>
+</tr>
+<tr>
+<td>q13</td>
+<td>10/10</td>
+<td>10/10</td>
+</tr>
+<tr>
+<td>q14</td>
+<td>10/10</td>
+<td>10/10</td>
+</tr>
+<tr>
+<td>q15</td>
+<td>10/10</td>
+<td>10/10</td>
+</tr>
+<tr>
+<td>q16</td>
+<td>10/10</td>
+<td>10/10</td>
+</tr>
+<tr>
+<td>q17</td>
+<td>10/10</td>
+<td>10/10</td>
+</tr>
+<tr>
+<td>q18</td>
+<td>10/10</td>
+<td>10/10</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>What the saved answers and traces show:</strong></p>
+<ul>
+<li><strong>Fallback fell from 13/160 to 1/160 in-scope answers.</strong> The only pod3
+fallback was q05 in r2. Both structured <code>Draft</code> attempts stopped at length
+(2,048 tokens each), and the trace records <code>claims_fallback: true</code>,
+<code>claims_fallback_reason: truncated</code> and <code>mode: text</code>. That answer passed
+and explicitly says the reduction “does not extend … to paragraph 3.”
+Pod2 fell back on all ten q13 answers, one q05 and two q16 answers.</li>
+<li><strong>q13 passed 10/10 with grounded claims.</strong> Each first draft used 1,061–1,079
+tokens and the verifier accepted all eight claims with their quotes. The
+answers name “bodies governed by public law” and “private entities providing
+public services,” include Annex III points 5(b) and (c), and retain the
+point 2 exception. The writer kept these qualifiers on the first pass in
+every run.</li>
+<li><strong>q02 passed 10/10, and none of the final answers lists localisation of
+suspects as prohibited.</strong> The check flagged an exception item in every first
+draft. Nine repairs replaced it with other prohibited practices. In r7 the
+repair still said “Prohibited practice 5 (Exception)” and “is prohibited.”
+The check rejected it again, and the final answer showed the removal notice.</li>
+<li><strong>q05 (5/10 → 2/10) was a retrieval miss.</strong> The amendment
+<code>Omnibus Art. 1(38) → Article 99</code> reached the writer in both pod3 passes
+and in none of the eight failures. Pod2 had the same split (five with
+the amendment, five without). In pod3 r1 the amendment appeared in
+the reranker candidates but never reached the writer. All eight failures
+missed the rubric's paragraphs 4 and 5 fact, and r10 also missed the “no”
+to prohibited practices. The answers fell back on Recital 6's “where
+appropriate” or quoted the €1.5m cap “for Union institutions” from Art. 100.
+With the amendment, r2 gave a clear answer in free text. R9 passed with
+claims by saying “applies only to fines under Article 99(4) and (5),” but
+then hedged that “the evidence does not cover whether” the reduction
+applies. The retrieval split accounts for the score drop.</li>
+<li><strong>q04 (10/10 → 9/10) was a model and scoring issue.</strong> R8 had the amendment
+and the calculator, and gave the correct €15m result for €800m turnover.
+It also put two tiers in one sentence, “3% of turnover or EUR 15M” and
+“1% of turnover or EUR 7.5M.” The cap check paired the adjacent €15m
+and 1% across the two tiers, the repair kept that wording, and the
+verifier warning reported “EUR 15,000,000 or 1%.” The rubric recorded
+that pair as a contradiction even though the answer pairs €15m with 3%.
+The wording also blurs the distinction between applying the lower cap
+within each tier and comparing the tiers. Both drafts had zero exception
+flags and neither used fallback.</li>
+<li><strong>Verifier give-ups rose from 12/160 to 19/160 (0.075 → 0.119).</strong> q05
+accounted for five of the seven extra give-ups (2 → 7). Six pod3 give-ups
+lacked the amendment. The verifier repeatedly challenged Recital 6's
+general extension language or an inference drawn from it, sometimes
+alongside non-verbatim quotes. In the seventh (r9), it challenged the
+correct exclusion even with the amendment present. q04 gave up eight
+times in each batch, usually over quotes that could not be found “word
+for word” in Art. 99, with the cap warning in pod3 r8. The rest of the
+change was q12 (1 → 2, dropped conditions), q16 (0 → 1, non-verbatim
+quote), q02 (0 → 1, the removed exception) and q03 (1 → 0). All 19
+pod3 give-ups followed a repair attempt.</li>
+</ul>
+<p><strong>Next for grounded mode:</strong> repeat the ten runs with <code>43e4390</code> retrieval and
+track how often q05's amendment reaches the writer, along with q05 correctness
+and verifier give-ups. Use q04 r8 to test that the cap check keeps adjacent
+paragraphs' amounts and percentages paired correctly. Recheck q02 and q13
+from the answers and keep counting truncation fallbacks.</p>
 <h2 id="summary">Summary <a class="header-anchor" href="#summary">#</a></h2>
 <div class="table-wrap"><table>
 <thead>
@@ -1299,6 +2013,12 @@ checks ids against the gold set, and a test checks the scenario file.</li>
 <h2 id="known-remaining-failures-and-next-steps">Known remaining failures and next steps <a class="header-anchor" href="#known-remaining-failures-and-next-steps">#</a></h2>
 <ul>
 <li>
+<p><strong>Quote-backed claims drop qualifiers</strong> (pod repeats: q13 10/10, q02 8/10). The quote
+is checked, the paraphrase is not. Next: require the claim to keep the quote's scope
+words (who, unless, except, only), or show the verifier the quote with the claim side
+by side and ask specifically about lost conditions.</p>
+</li>
+<li>
 <p><strong>Genuine quotes read out of context</strong> (Run 15: q02 lists an exception as a
 prohibition; q05 omits that Art. 100 covers only Union institutions). Next: show the
 checker the sentence around each quote.</p>
@@ -1332,8 +2052,514 @@ with an explicit note rather than silently, but the note can mislead.</p>
 incomplete. Next: neighbour-chunk expansion.</p>
 </li>
 </ul>
+<h2 id="pod4-regression-diagnosis-9-december-2026-11581224">Pod4 regression diagnosis (9 December 2026, 11:58–12:24) <a class="header-anchor" href="#pod4-regression-diagnosis-9-december-2026-11581224">#</a></h2>
+<p>Pod4 ran <code>b335501</code> on a secure RunPod RTX 4090 at USD 0.89/h, approximately USD 0.39
+for the pod. Ollama served <code>qwen3.5:9b</code>, GGUF Q4_K_M, digest <code>56671c2ab938</code>.
+All four groups used concurrency 8 and question-set hash <code>9be848555f40</code>. The table
+uses the scores recorded at run time, with mean ± sample standard deviation and range
+across runs. Each run had 16 in-scope questions and two refusal questions.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>metric</th>
+<th>grounded-pod4 (n=10)</th>
+<th>grounded-pod3 (n=10)</th>
+<th>free-text-pod4 (n=5)</th>
+<th>free-text-pod2 (n=5)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>fully correct (in scope)</td>
+<td>13.9 ± 0.6 [13.0–15.0]</td>
+<td>15.0 ± 0.7 [14.0–16.0]</td>
+<td>14.2 ± 0.4 [14.0–15.0]</td>
+<td>15.6 ± 0.5 [15.0–16.0]</td>
+</tr>
+<tr>
+<td>facts coverage</td>
+<td>0.952 ± 0.027 [0.885–0.979]</td>
+<td>0.970 ± 0.019 [0.938–1.000]</td>
+<td>0.929 ± 0.028 [0.917–0.979]</td>
+<td>0.983 ± 0.027 [0.938–1.000]</td>
+</tr>
+<tr>
+<td>contradictions</td>
+<td>0.006 ± 0.020 [0.000–0.062]</td>
+<td>0.006 ± 0.020 [0.000–0.062]</td>
+<td>0.000 ± 0.000 [0.000–0.000]</td>
+<td>0.000 ± 0.000 [0.000–0.000]</td>
+</tr>
+<tr>
+<td>invalid citations</td>
+<td>0.000 ± 0.000 [0.000–0.000]</td>
+<td>0.000 ± 0.000 [0.000–0.000]</td>
+<td>0.062 ± 0.044 [0.000–0.125]</td>
+<td>0.062 ± 0.044 [0.000–0.125]</td>
+</tr>
+<tr>
+<td>answers with unsourced figures</td>
+<td>0.000 ± 0.000 [0.000–0.000]</td>
+<td>0.000 ± 0.000 [0.000–0.000]</td>
+<td>0.013 ± 0.028 [0.000–0.062]</td>
+<td>0.000 ± 0.000 [0.000–0.000]</td>
+</tr>
+<tr>
+<td>verifier give-ups</td>
+<td>0.075 ± 0.040 [0.000–0.125]</td>
+<td>0.119 ± 0.046 [0.062–0.188]</td>
+<td>0.100 ± 0.034 [0.062–0.125]</td>
+<td>0.075 ± 0.052 [0.000–0.125]</td>
+</tr>
+<tr>
+<td>answers with removed claims</td>
+<td>1.00 ± 0.82 [0.00–2.00]</td>
+<td>1.10 ± 0.74 [0.00–2.00]</td>
+<td>0.00 ± 0.00 [0.00–0.00]</td>
+<td>0.00 ± 0.00 [0.00–0.00]</td>
+</tr>
+<tr>
+<td>p50 latency (s)</td>
+<td>35.5 ± 4.3 [29.0–43.5]</td>
+<td>20.1 ± 2.8 [18.1–27.6]</td>
+<td>22.9 ± 2.4 [20.6–26.2]</td>
+<td>20.1 ± 1.2 [19.0–21.7]</td>
+</tr>
+<tr>
+<td>output tokens / question</td>
+<td>862 ± 88 [741–1016]</td>
+<td>781 ± 62 [728–929]</td>
+<td>493 ± 42 [441–532]</td>
+<td>417 ± 34 [381–463]</td>
+</tr>
+<tr>
+<td>LLM calls / question</td>
+<td>4.26 ± 0.14 [4.11–4.50]</td>
+<td>4.10 ± 0.09 [4.00–4.28]</td>
+<td>4.47 ± 0.14 [4.33–4.67]</td>
+<td>4.12 ± 0.13 [3.94–4.28]</td>
+</tr>
+</tbody>
+</table></div>
+<p>Per question (passed / scored runs, correct refusal for out-of-scope questions):</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>question</th>
+<th>grounded-pod4</th>
+<th>grounded-pod3</th>
+<th>free-text-pod4</th>
+<th>free-text-pod2</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>q01</td>
+<td>8/10 ⚠</td>
+<td>9/10 ⚠</td>
+<td>5/5</td>
+<td>4/5 ⚠</td>
+</tr>
+<tr>
+<td>q02</td>
+<td>0/10 ⚠</td>
+<td>10/10</td>
+<td>0/5 ⚠</td>
+<td>5/5</td>
+</tr>
+<tr>
+<td>q03</td>
+<td>8/10 ⚠</td>
+<td>10/10</td>
+<td>1/5 ⚠</td>
+<td>4/5 ⚠</td>
+</tr>
+<tr>
+<td>q04</td>
+<td>10/10</td>
+<td>9/10 ⚠</td>
+<td>5/5</td>
+<td>5/5</td>
+</tr>
+<tr>
+<td>q05</td>
+<td>6/10 ⚠</td>
+<td>2/10 ⚠</td>
+<td>5/5</td>
+<td>5/5</td>
+</tr>
+<tr>
+<td>q06</td>
+<td>10/10</td>
+<td>10/10</td>
+<td>5/5</td>
+<td>5/5</td>
+</tr>
+<tr>
+<td>q07</td>
+<td>10/10</td>
+<td>10/10</td>
+<td>5/5</td>
+<td>5/5</td>
+</tr>
+<tr>
+<td>q08</td>
+<td>10/10</td>
+<td>10/10</td>
+<td>5/5</td>
+<td>5/5</td>
+</tr>
+<tr>
+<td>q09</td>
+<td>10/10</td>
+<td>10/10</td>
+<td>5/5</td>
+<td>5/5</td>
+</tr>
+<tr>
+<td>q10</td>
+<td>10/10</td>
+<td>10/10</td>
+<td>5/5</td>
+<td>5/5</td>
+</tr>
+<tr>
+<td>q11</td>
+<td>10/10</td>
+<td>10/10</td>
+<td>5/5</td>
+<td>5/5</td>
+</tr>
+<tr>
+<td>q12</td>
+<td>10/10</td>
+<td>10/10</td>
+<td>5/5</td>
+<td>5/5</td>
+</tr>
+<tr>
+<td>q13</td>
+<td>10/10</td>
+<td>10/10</td>
+<td>5/5</td>
+<td>5/5</td>
+</tr>
+<tr>
+<td>q14</td>
+<td>10/10</td>
+<td>10/10</td>
+<td>5/5</td>
+<td>5/5</td>
+</tr>
+<tr>
+<td>q15</td>
+<td>10/10</td>
+<td>10/10</td>
+<td>5/5</td>
+<td>5/5</td>
+</tr>
+<tr>
+<td>q16</td>
+<td>7/10 ⚠</td>
+<td>10/10</td>
+<td>5/5</td>
+<td>5/5</td>
+</tr>
+<tr>
+<td>q17</td>
+<td>10/10</td>
+<td>10/10</td>
+<td>5/5</td>
+<td>5/5</td>
+</tr>
+<tr>
+<td>q18</td>
+<td>10/10</td>
+<td>10/10</td>
+<td>5/5</td>
+<td>5/5</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="scoring-and-evidence">Scoring and evidence <a class="header-anchor" href="#scoring-and-evidence">#</a></h3>
+<p>Before editing, we rescored temporary copies of all 15 pod3/pod2 comparison runs
+with the pod4 scorer, then all 15 pod4 files with the <code>64440f9</code> scoring module and
+its matching dependencies. <strong>Zero of 540 pass/fail decisions changed.</strong> All 60
+out-of-scope rows were correct refusals. The scorer refactor's refusal handling
+does not explain any of the three drops. The deterministic development rubric and
+the graph verifier are distinct: a verifier acceptance can still contain a wrong answer.</p>
+<p>Retrieval-only evaluation used a detached <code>64440f9</code> worktree with its own copy of
+the old index (<code>684104b0f0e8</code>) and HEAD (<code>f6dd9f5</code>) with a separately rebuilt index
+(<code>a49e1a1ed8b9</code>), from the same raw corpus and cached models. On the raw questions,
+top-five reranked article recall was 1 at both revisions for q02, q03 and q16.
+Replaying the actual planner and rewrite strings through retrieval, reranking, linking
+and grading exposed differences within those articles.</p>
+<ul>
+<li><strong>q02 — retrieval order plus a longstanding rubric defect.</strong> Every run searched
+“Article 5 prohibited practices list”. The old top four were Art. 5 parts 3, 0,
+9 and Omnibus Recital 10. Pod4 showed Art. 5 parts 0, 3, 6 and 8. Part 0 ends
+with “the social score leading to either or both of the following”. Part 1 supplies
+those outcomes. Part 3 opens with an exception to the remote biometric identification
+ban. All five pod4 free-text answers joined the fragments into “social scoring
+leading to the localisation or identification of a person suspected” of a crime.
+The verifier accepted the repaired answers. Grounded r1 instead named manipulation,
+exploiting vulnerabilities, and social scoring “that leads to specific adverse
+outcomes”, plus two amended practices. All ten grounded answers missed the old
+third keyword group. All ten pod3 grounded passes got that keyword from “predicted
+characteristics” <em>within social scoring</em>. The apparent ten-answer loss conflates
+a paraphrase with the real free-text error.</li>
+<li><strong>q03 — the combined rerank query removed the applicable fine tier.</strong> For the shared
+query “Article 99 fines calculation method SME turnover”, Art. 99 part 0, containing
+paragraph 3, scored 2.02 at <code>64440f9</code>. It was still a HEAD candidate, but scoring
+the query plus the full SME scenario gave it −0.92, below the 1.0 floor. Part 1,
+containing paragraphs 4–6, survived at 1.43. With the same HEAD candidates and
+the focused query alone, part 0 scored 2.02 again. Pod3 retrieved part 0 in 10/10
+runs, pod4 in 1/10 grounded and 0/5 free-text. All four free-text failures had the
+correct €2.8m tool output. R1 instead chose “the 3% rate (€1,200,000)” and called
+the tool result “a hypothetical or amended scenario”. Its final verifier warning
+says “fine amount EUR 2,800,000 not stated”.</li>
+<li><strong>The two grounded q03 misses had different immediate causes.</strong> In r1 the planner
+supplied <code>operator_obligation</code> and the calculator correctly returned €1.2m for
+those arguments. Pod2 free-text also made this mistake once. The refactor made the
+plan's violation type optional, but the logged r1 type was explicitly wrong, and the
+traces do not establish that the schema change caused it. In r5 the answer gave
+€2.8m. Both versions of the cap checker misread “(EUR 15M/EUR 7.5M) … (3%/1%)”
+as €7.5m or 3%, triggering a repair and a scored contradiction. Several other
+nominal passes hedged about whether Art. 5 was covered.</li>
+<li><strong>q16 — a wording miss, with additional distraction from retrieval.</strong> Grounded r2,
+r7 and r8 gave both required tiers and said “one must know the specific breach
+committed, the company size … and the worldwide annual turnover”. The verifier
+accepted each after repairing a non-verbatim quote. Their only missed fact was the
+dependency keyword group. In the saved search for “Article 99 administrative fines
+amounts”, Art. 100 moved into ranks 2 and 5, and the writer added Union-institution
+fines. The tier tool and its figures were present throughout.</li>
+<li><strong>q05 and q01.</strong> The operative Art. 99(6a) text reached the writer in the two pod3
+grounded passes and the six pod4 grounded passes. In those six pod4 traces the first
+Art. 99(2) search retained only Recital 6. The rewrite recovered Art. 99 and pulled
+in its amendment. In a pod4 miss, r1 says the
+Omnibus extends support “where appropriate” from Recital 6 and cannot establish
+which penalties qualify. Free-text stayed at 5/5, although r1 treated Art. 100 as
+a general prohibited-practice fine. The smaller q01 grounded change (9/10 to 8/10)
+also has a precedent in pod3. Pod4 r3 and r10 used the tier overview, giving
+“EUR 15,000,000 or 3%” without a computed €60m. The saved plan lacks a specific
+fine type. A batch this size does not establish a new q01 failure mechanism.</li>
+</ul>
+<h3 id="latency">Latency <a class="header-anchor" href="#latency">#</a></h3>
+<p>Grounded p50 rose from 20.1 to 35.5 s. The table below sums trace events per question
+over the 180 questions in each grounded group. Parallel subtasks overlap, so the node
+means describe workload and cannot be added to reproduce the median.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Node</th>
+<th style="text-align:right">Calls, pod3 → pod4</th>
+<th style="text-align:right">Mean wall s/question, pod3 → pod4</th>
+<th style="text-align:right">Output tokens/question, pod3 → pod4</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Guard</td>
+<td style="text-align:right">180 → 180</td>
+<td style="text-align:right">1.54 → 3.64</td>
+<td style="text-align:right">11 → 11</td>
+</tr>
+<tr>
+<td>Planner</td>
+<td style="text-align:right">160 → 161</td>
+<td style="text-align:right">2.22 → 3.67</td>
+<td style="text-align:right">55 → 56</td>
+</tr>
+<tr>
+<td>RAG rewrite</td>
+<td style="text-align:right">6 → 41</td>
+<td style="text-align:right">0.04 → 0.72</td>
+<td style="text-align:right">1 → 9</td>
+</tr>
+<tr>
+<td>Synthesizer</td>
+<td style="text-align:right">197 → 194</td>
+<td style="text-align:right">16.93 → 28.83</td>
+<td style="text-align:right">682 → 757</td>
+</tr>
+<tr>
+<td>Verifier</td>
+<td style="text-align:right">195 → 191</td>
+<td style="text-align:right">1.39 → 2.37</td>
+<td style="text-align:right">32 → 30</td>
+</tr>
+</tbody>
+</table></div>
+<p>The writer accounted for about 75 of the 81 extra output tokens per question and
+11.9 s of additional mean node time. Across all nodes q03 grew from 576 to 1,950
+tokens and q16 from 1,010 to 1,663 per answer. Pod4 had fewer writer calls overall,
+but its non-repair writer calls averaged 698 tokens versus 618. Writer decode time
+per question rose from 16.34 to 27.54 s. Observed per-call decode throughput
+(total tokens divided by summed Ollama decode seconds) fell from about 42 to 27
+tokens/s. The traces establish slower service at concurrency 8, including for the
+unchanged guard. They do not identify a unique hardware or scheduling cause.</p>
+<p>RAG rewrites accounted for the net increase in grounded call count. Pod4 made 20
+on q05, 11 on q03 and 10 on q04 after the reranker found too few qualifying hits.
+Pod3 made six, all on q08. CPU reranking itself fell from 0.72 to 0.41 s per
+question. In free text, rewrites rose from 5 to 21, writer calls from 97 to 105
+and writer output from 316 to 383 tokens/question. Mean writer time rose from
+13.60 to 17.88 s.</p>
+<h3 id="changes-and-offline-verification">Changes and offline verification <a class="header-anchor" href="#changes-and-offline-verification">#</a></h3>
+<ul>
+<li>The original question, explicit provisions and headings still feed candidate fusion.
+The cross-encoder now grades the focused subtask. If the user names the Omnibus
+and the planner drops it, the rerank query retains the amendment name. When a
+selected chunk ends in a list opener, its consecutive candidate can take the next
+evidence slot using its own relevance score. This puts the social-scoring outcomes
+and the untargeted-scraping prohibition directly after Art. 5 part 0.</li>
+<li>The planner instructions distinguish operating a prohibited system from breaching
+operator duties. The cap checker respects parentheses separating lists of amounts
+and rates. q02 now counts any three distinct practice groups and flags the observed
+social-scoring/biometric-exception contradiction. q16 accepts a request for the
+breach to determine the applicable tier. Both required amounts remain mandatory.</li>
+<li>Replaying the <strong>initial pod4 plans</strong> through the patched RAG graph and evidence
+builder put Art. 5 part 1 in the writer's q02 evidence, Art. 99(3) in q03, and
+the operative Omnibus “paragraphs 4 and 5” in q05, each in <strong>15/15</strong> plans.
+Art. 100 dropped out of the q16 writer evidence in all 15. Across q02, q03, q04,
+q05 and q16 none of the initial plans needed a rewrite.</li>
+<li><strong>Rescoring the existing answers with the amended development rubric</strong> yields
+grounded q02 10/10, q03 9/10 and q16 10/10. Free-text q02 stays 0/5 on the actual
+contradiction and q03 stays 1/5. These are the same saved answers. The historical
+tables above use the original rubric. Only retrieval and scoring were replayed;
+post-fix generation accuracy and pod latency remain unmeasured. The Mac mini's MLX
+NVFP4 quantization differs from the pod's GGUF Q4_K_M.</li>
+<li>Six new regression cases cover list continuation, focused and amendment-aware
+reranking, separated fine tiers, and the two rubric corrections. All 92 tests and
+the Ruff check passed.</li>
+</ul>
+<h2 id="passage-level-retrieval-eval-and-model-bake-off-10-december-2026">Passage-level retrieval eval and model bake-off (10 December 2026) <a class="header-anchor" href="#passage-level-retrieval-eval-and-model-bake-off-10-december-2026">#</a></h2>
+<p><code>eval/retrieval_eval.py</code> runs the agent's retrieval path without the LLM and scores
+gold <em>chunks</em>, not articles. The dev gold sits in <code>eval/gold_passages.yaml</code> (paragraph
+level, with quotes; &quot;any three of the Article 5(1) practices&quot; for q02). The held-out and
+external gold comes from their <code># source:</code> comments. Dev questions replay the 157 distinct
+search queries the planner wrote in the saved runs, weighted by frequency. The final
+metric, <strong>writer</strong>, is gold among the passages the writer is actually shown, after the
+per-search caps and the context budget of <code>src/aiact/evidence.py</code>. The selection rule was
+fixed before the run: arms are chosen on dev planner queries; held-out and external are
+reported only. Codex (gpt-6-astra) reviewed the harness twice. Its fixes corrected three
+dev gold labels, made the floor calibration weighted and tie-aware, and moved the context
+metrics to what the writer receives.</p>
+<p>Results on dev planner queries (baseline: bge-small, MiniLM-L6, floor 1.0):</p>
+<ul>
+<li>
+<p><strong>Embeddings do not matter here.</strong> None of nine models (bge-base and bge-large with
+instructions, arctic-m, nomic-v1.5, granite-small-r2, gte-base, mxbai-large,
+Qwen3-Embedding-0.6B) moved evidence by more than ±0.01; candidate recall@20 is
+0.89–0.92 for all of them. The deterministic query layer (BM25 with breadcrumbs,
+explicit references, headings) carries first-stage recall.</p>
+</li>
+<li>
+<p><strong>Reranker swaps give small gains.</strong> MiniLM-L12: +0.04 evidence (CI above zero).
+bge-reranker-v2-m3 is best on held-out top@5 (+0.07, 7 wins / 2 losses), but its dev CI
+includes zero and it is ~30x slower. With no reranker, ranking is worse (external top@5
+−0.20).</p>
+</li>
+<li>
+<p><strong>The floor is the main loss.</strong> The 1.0 floor drops gold passages the reranker already
+ranked in its top 5:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Floor</th>
+<th>gold to writer</th>
+<th>passages / search</th>
+<th>characters / search</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1.0</td>
+<td>0.660</td>
+<td>5.0</td>
+<td>5.3k</td>
+</tr>
+<tr>
+<td>0.5 / 0</td>
+<td>0.724</td>
+<td>5.2 / 5.4</td>
+<td>5.5k / 5.7k</td>
+</tr>
+<tr>
+<td>−2</td>
+<td>0.747</td>
+<td>5.8</td>
+<td>6.2k</td>
+</tr>
+<tr>
+<td>none (−10 equivalent)</td>
+<td>0.765 (8 wins / 0 losses)</td>
+<td>5.9</td>
+<td>6.3k</td>
+</tr>
+</tbody>
+</table></div>
+<p>On raw held-out questions the 1.0 floor is harsher still (writer 0.333 vs 0.708 with
+no floor): a whole case description scores below it even when the right passage ranks
+first. The graph never reranks on the raw question, so this overstates the production
+effect.</p>
+</li>
+</ul>
+<p>Retrieval cannot price what the floor also does: it triggers the retry loop, and it keeps
+weak passages from the writer. Floors −2 and none therefore go into the end-to-end A/B
+(<code>docs/AB_PLAN.md</code>) next to 1.0, decided on held-out novel fully correct answers, with
+refusals checked.</p>
+<h2 id="deterministic-evidence-completion-step-5-10-december-2026">Deterministic evidence completion (step 5, 10 December 2026) <a class="header-anchor" href="#deterministic-evidence-completion-step-5-10-december-2026">#</a></h2>
+<p>A new graph node, <code>complete_evidence</code> (<code>src/aiact/graph/completion.py</code>), runs between the
+subtasks and the writer without an LLM. It adds provisions the question names and the
+legal bases the fine and deadline tools cite, when the writer would not see them. For
+list questions (&quot;Which practices are prohibited? Name at least three&quot;) it adds the rest
+of the list paragraph in document order. Completed AI Act provisions bring the Omnibus
+points that amend them, just as retrieval does. <code>COMPLETE_EVIDENCE=false</code> turns it off.</p>
+<p><code>eval/plan_replay.py</code> replays the planner's saved first-round plans (dev) through the
+real <code>run_subtask</code> with RAG retries off, so no LLM is called. For held-out questions it
+uses a synthetic plan: the raw question as one search plus the rubric's tool calls. It
+measures gold among the passages the writer is shown, with the whole plan sharing the
+context budget:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Floor</th>
+<th>dev: off -&gt; on (paired, wins/losses)</th>
+<th>held-out: off -&gt; on</th>
+<th>passages per plan</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1.0</td>
+<td>0.745 -&gt; 0.883 (+0.137 [+0.051, +0.231], 7/0)</td>
+<td>0.552 -&gt; 0.682 (10/0)</td>
+<td>5.2 -&gt; 5.4</td>
+</tr>
+<tr>
+<td>-2</td>
+<td>0.774 -&gt; 0.901 (+0.126, 7/0)</td>
+<td>0.635 -&gt; 0.766 (10/0)</td>
+<td>5.8 -&gt; 6.0</td>
+</tr>
+<tr>
+<td>-10</td>
+<td>0.786 -&gt; 0.904 (+0.118, 7/0)</td>
+<td>0.708 -&gt; 0.781 (7/1)</td>
+<td>5.8 -&gt; 6.1</td>
+</tr>
+</tbody>
+</table></div>
+<p>Most of the gain comes from the tools' legal bases: Art. 99 paragraphs for fine
+questions, and Art. 113 or Omnibus Art. 1(40) for deadlines. The one loss is h51 at
+floor -10. Its plan already filled the context budget (7.2k of 7.7k characters), and the
+completed provisions, which rank with each search's second passage, pushed out
+lower-ranked passages that held gold. Codex (gpt-6-astra) reviewed the branch. All 13
+findings held and are fixed, among them amendment links for completed provisions, a list
+allowance above the search top-k, annex sections, fine-tier bases, and a node that
+cannot fail the answer.</p>
 <div class="pager"><a class="prev" href="technologies.html"><small>← Previous</small>Technologies & trade-offs</a><a class="next" href="loadtest.html"><small>Next →</small>Load test</a></div></article></main>
-<aside class="toc"><div class="title">On this page</div><a class="h2" href="#set-up-and-method">Set-up and method #</a><a class="h2" href="#run-0-retrieval-ablation-node-level-no-llm">Run 0: retrieval ablation (node level, no LLM) #</a><a class="h2" href="#run-1-first-end-to-end-agent-run">Run 1: first end-to-end agent run #</a><a class="h2" href="#run-2-after-the-planner-and-robustness-fixes">Run 2: after the planner and robustness fixes #</a><a class="h2" href="#run-3-after-the-verifier-fixes">Run 3: after the verifier fixes #</a><a class="h2" href="#run-4-ablation-with-llm-grading-turned-off">Run 4: ablation with LLM grading turned off #</a><a class="h2" href="#run-5-final-configuration-before-the-review">Run 5: &quot;final&quot; configuration (before the review) #</a><a class="h2" href="#runs-6-and-7-controls">Runs 6 and 7: controls #</a><a class="h2" href="#independent-review-11061110-and-fixes-11101119">Independent review (11:06–11:10) and fixes (11:10–11:19) #</a><a class="h2" href="#run-8-review-fixes-first-try-regression">Run 8: review fixes, first try (regression) #</a><a class="h2" href="#run-9-review-fixes-corrected">Run 9: review fixes, corrected #</a><a class="h2" href="#load-test-11371358">Load test (11:37–13:58) #</a><a class="h2" href="#a-bug-found-while-writing-the-docs-1500">A bug found while writing the docs (15:00) #</a><a class="h2" href="#run-10-verifier-none--fix">Run 10: verifier &quot;None. …&quot; fix #</a><a class="h2" href="#second-independent-review-15131518-and-fixes-15181524">Second independent review (15:13–15:18) and fixes (15:18–15:24) #</a><a class="h2" href="#run-11-after-the-second-review">Run 11: after the second review #</a><a class="h2" href="#grounded-figures-15451620">Grounded figures (15:45–16:20) #</a><a class="h2" href="#run-13-grounded-figures">Run 13: grounded figures #</a><a class="h2" href="#quote-backed-claims-16201650">Quote-backed claims (16:20–16:50) #</a><a class="h2" href="#run-15-quote-backed-claims-current-system">Run 15: quote-backed claims (current system) #</a><a class="h2" href="#summary">Summary #</a><a class="h2" href="#lessons">Lessons #</a><a class="h2" href="#known-remaining-failures-and-next-steps">Known remaining failures and next steps #</a></aside>
+<aside class="toc"><div class="title">On this page</div><a class="h2" href="#set-up-and-method">Set-up and method #</a><a class="h2" href="#run-0-retrieval-ablation-node-level-no-llm">Run 0: retrieval ablation (node level, no LLM) #</a><a class="h2" href="#run-1-first-end-to-end-agent-run">Run 1: first end-to-end agent run #</a><a class="h2" href="#run-2-after-the-planner-and-robustness-fixes">Run 2: after the planner and robustness fixes #</a><a class="h2" href="#run-3-after-the-verifier-fixes">Run 3: after the verifier fixes #</a><a class="h2" href="#run-4-ablation-with-llm-grading-turned-off">Run 4: ablation with LLM grading turned off #</a><a class="h2" href="#run-5-final-configuration-before-the-review">Run 5: &quot;final&quot; configuration (before the review) #</a><a class="h2" href="#runs-6-and-7-controls">Runs 6 and 7: controls #</a><a class="h2" href="#independent-review-11061110-and-fixes-11101119">Independent review (11:06–11:10) and fixes (11:10–11:19) #</a><a class="h2" href="#run-8-review-fixes-first-try-regression">Run 8: review fixes, first try (regression) #</a><a class="h2" href="#run-9-review-fixes-corrected">Run 9: review fixes, corrected #</a><a class="h2" href="#load-test-11371358">Load test (11:37–13:58) #</a><a class="h2" href="#a-bug-found-while-writing-the-docs-1500">A bug found while writing the docs (15:00) #</a><a class="h2" href="#run-10-verifier-none--fix">Run 10: verifier &quot;None. …&quot; fix #</a><a class="h2" href="#second-independent-review-15131518-and-fixes-15181524">Second independent review (15:13–15:18) and fixes (15:18–15:24) #</a><a class="h2" href="#run-11-after-the-second-review">Run 11: after the second review #</a><a class="h2" href="#grounded-figures-15451620">Grounded figures (15:45–16:20) #</a><a class="h2" href="#run-13-grounded-figures">Run 13: grounded figures #</a><a class="h2" href="#quote-backed-claims-16201650">Quote-backed claims (16:20–16:50) #</a><a class="h2" href="#run-15-quote-backed-claims-current-system">Run 15: quote-backed claims (current system) #</a><a class="h2" href="#repeated-runs-on-a-rented-gpu-2026-12-09-10051031">Repeated runs on a rented GPU (2026-12-09, 10:05–10:31) #</a><a class="h2" href="#free-text-becomes-the-default-condition-checks-for-grounded-facts-10351125">Free text becomes the default; condition checks for grounded facts (10:35–11:25) #</a><a class="h2" href="#grounded-claims-cap-and-exception-check-pod3-11171129">Grounded claims cap and exception check (pod3, 11:17–11:29) #</a><a class="h2" href="#summary">Summary #</a><a class="h2" href="#lessons">Lessons #</a><a class="h2" href="#known-remaining-failures-and-next-steps">Known remaining failures and next steps #</a><a class="h2" href="#pod4-regression-diagnosis-9-december-2026-11581224">Pod4 regression diagnosis (9 December 2026, 11:58–12:24) #</a><a class="h3" href="#scoring-and-evidence">Scoring and evidence #</a><a class="h3" href="#latency">Latency #</a><a class="h3" href="#changes-and-offline-verification">Changes and offline verification #</a><a class="h2" href="#passage-level-retrieval-eval-and-model-bake-off-10-december-2026">Passage-level retrieval eval and model bake-off (10 December 2026) #</a><a class="h2" href="#deterministic-evidence-completion-step-5-10-december-2026">Deterministic evidence completion (step 5, 10 December 2026) #</a></aside>
 </div>
 <script>document.getElementById('menu').onclick=()=>document.getElementById('side').classList.toggle('open');</script>
 </body></html>

@@ -26,6 +26,54 @@ mental model to start from: run the API and open http://localhost:8000/guide/, o
 
 ---
 
+## For graders: a 15-minute path
+
+Read in this order:
+
+1. **This README, sections 1–3:** the problem, the graph, and the results in brief.
+2. **[docs/EVAL_JOURNAL.md](docs/EVAL_JOURNAL.md):** every evaluation run with a time
+   stamp, what it showed and what changed because of it. The last two sections cover the
+   passage-level retrieval eval and the deterministic evidence-completion step.
+3. **[docs/LOADTEST.md](docs/LOADTEST.md):** the load-test method, the bottleneck
+   analysis, and the sweep over the number of parallel model slots.
+4. **The code:** `src/aiact/graph/main_graph.py` (the main graph),
+   `src/aiact/graph/rag_subgraph.py` (the RAG subgraph), `src/aiact/graph/completion.py`
+   (deterministic evidence completion) and `src/aiact/tools/` (fines and deadlines).
+
+These checks need no GPU and no LLM; all but the first need the index
+(`uv run python -m aiact.ingest.build_index`: about 35 s on the M6 mini, plus a one-time
+model download):
+
+| check | command | what it shows |
+|---|---|---|
+| unit and graph tests | `uv sync --all-extras && uv run pytest` | parser, tools, every graph route (dummy LLM, fake store), API, UI views |
+| the whole app without a model | `LLM_BACKEND=dummy docker compose up --build` | UI at http://localhost:8501 with the agent's steps; the dummy LLM answers from rules |
+| retrieval, per passage | `uv run python eval/retrieval_eval.py` | whether the gold passages reach the writer, for the dev, held-out and external sets |
+| evidence per plan | `uv run python eval/plan_replay.py` | the saved planner outputs replayed through the real subtask code, with and without evidence completion |
+
+**Clean-clone check (2026-12-10, commit bd98955).** A fresh `git clone` built with
+`docker compose build --no-cache --pull` in about 60 s on the M6 mini (image 2.5 GB,
+retrieval models included). `LLM_BACKEND=dummy docker compose up` then built the index
+in the Qdrant container. `/health` reported 798 chunks; a multi-part question ran through
+search, the fine calculator and evidence completion; the UI and `/guide/` answered;
+and the API container reached the host's Ollama at `host.docker.internal:11434`.
+
+The answer-quality evaluation needs the model (Ollama with `qwen3.5:9b`):
+`uv run python eval/run_eval.py agent` scores the 18 development questions; add
+`--questions eval/heldout.yaml` (52) or `--questions eval/external.yaml` (20) for the
+report-only sets, and compare runs with `eval/compare.py`, which gives per-question
+paired differences with bootstrap confidence intervals.
+
+**What to keep in mind when reading the numbers.**
+* The 18 development questions were used throughout development, so scores on them are
+  optimistic. The held-out (52) and external (20) sets were written later and are
+  reported only; nothing was tuned on them.
+* One run of 16 questions moves by ±1 from run to run. Repeated runs (5–10 per
+  configuration, on a rented GPU) are in the journal, with mean, spread and range.
+* Each number in this README has its result file in `eval/results/` or
+  `loadtest/results/`. Each run records its commit, the hash of its question set and its
+  settings.
+
 ## 1. Problem and goal
 
 **Why it matters.** The AI Act is now being applied in stages. Prohibitions and AI
@@ -78,6 +126,10 @@ prohibited practices"). People need a fast first answer that is **cited and chec
    subgraph             (Art. 99/101)         (Art. 113/111 as amended)           │
          └────────────────────┼─────────────────────┘                             │
                               ▼                                                   │
+                     ┌──────────────────┐  named provisions, tool legal bases,    │
+                     │ complete_evidence│  whole lists (no LLM)                   │
+                     └────────┬─────────┘                                         │
+                              ▼                                                   │
                        ┌─────────────┐ ◀──── repair: claims unsupported ────┐     │
                        │ synthesizer │                                      │     │
                        └──────┬──────┘                                      │     │
@@ -94,7 +146,7 @@ prohibited practices"). People need a fast first answer that is **cited and chec
 
 | Requirement | Where |
 |---|---|
-| ≥5 nodes in the main workflow | `guard`, `refuse`, `planner`, `run_subtask`, `synthesizer`, `verifier` (`src/aiact/graph/main_graph.py`) |
+| ≥5 nodes in the main workflow | `guard`, `refuse`, `planner`, `run_subtask`, `complete_evidence`, `synthesizer`, `verifier` (`src/aiact/graph/main_graph.py`) |
 | Autonomous decisions (conditional routing) | guard → planner/refuse; verifier → accept/replan/repair; RAG grade → rewrite/END; planner chooses tools and arguments |
 | Decomposition, independent execution | planner emits 1–4 typed subtasks; `Send` fans them out to parallel `run_subtask` runs |
 | State for intermediate results | `AgentState`: `plan`, `results` (reducer-merged, re-sorted by id), `verdict`, `round`, `trace` with per-node timings and LLM token stats |
@@ -124,6 +176,17 @@ prohibited practices"). People need a fast first answer that is **cited and chec
   synthesizer then sees the amending text next to the 2024 text, within a budget: at most
   4 linked passages per search, so a long amendment point can still lose a part.
   Retrieval also still has to find one of the two (see the remaining failures).
+* **Evidence completion by code, before the writer.** A search can return part of a
+  list or miss the provision the question names. The `complete_evidence` node fixes
+  both without an LLM. It fetches provisions named in the question and the legal basis
+  each tool cites, if the writer would not otherwise see them. For list questions
+  ("which practices are prohibited") it adds the rest of the list in document order,
+  for example every point of Art. 5(1) or of one annex section. It attaches their
+  Omnibus amendments too. On replayed plans the writer then sees more of the needed
+  passages: on the dev questions 0.745 → 0.883 (7 better, 0 worse), on held-out 0.552 →
+  0.682 (10 better, 0 worse), for about 0.3 (dev) and 0.6 (held-out) extra passages per
+  plan.
+  `COMPLETE_EVIDENCE=false` turns it off.
 * **Relevance gate = cross-encoder, not LLM.** The RAG `grade` node keeps passages
   above a reranker threshold and only calls the LLM to *rewrite* the query when
   retrieval is weak. The evaluation showed that LLM grading cost 1.5 extra calls per
@@ -154,7 +217,7 @@ prohibited practices"). People need a fast first answer that is **cited and chec
 
 | Option | Why not / trade-off |
 |---|---|
-| qwen3.5:4b / 2b | Faster (smaller decode cost per token), but expected to plan and grade multi-part legal questions less reliably; not measured here (a next step) |
+| qwen3.5:4b / 2b | Faster (smaller decode cost per token), but expected to plan and grade multi-part legal questions less reliably; not measured |
 | qwen3.5:27b, gemma4 27b | Better reasoning, but needs 17–20 GB, which doesn't fit next to Docker in 16 GB |
 | Paid API models | Not allowed by the brief |
 | LLM inside Docker | Docker on macOS has no GPU access, so the model would run on the VM's CPU (not benchmarked here; CPU decode of a 9B model is typically several times slower than Metal) |
@@ -270,24 +333,40 @@ BM25 0.75 / 0.53; hybrid RRF 0.72 / **0.61**; hybrid + cross-encoder **0.78** / 
 
 See [docs/LOADTEST.md](docs/LOADTEST.md) for the full method, tables and charts.
 
-350 requests in 4 runs (1 and 4 concurrent users, closed loop), 0 errors:
+Two rounds, 850 requests, 0 errors. Closed loop, the same seeded workload, Mac mini M6.
+First round (2026-12-08), one model slot unless noted:
 
 | run | p50 | p99 | throughput |
 |---|---|---|---|
 | 1 user | 15.2 s | 45.3 s | 3.09 q/min |
 | 4 users | 66.2 s | 153.8 s | 3.28 q/min |
 | 4 users, LLM grading | 76.3 s | 197.2 s | 2.83 q/min |
-| 4 users, 2 Ollama slots | **52.5 s** | 169.8 s | **3.97 q/min** |
+| 4 users, 2 Ollama slots | 52.5 s | 169.8 s | 3.97 q/min |
 
-* **Bottleneck: the model server.** 97.5% of request time has an LLM call in flight;
-  the median time outside LLM calls is 0.37 s. Decode (about 37 tok/s) is
-  70% of the LLM time, and the synthesizer's ~310 output tokens are the largest item.
+Second round (2026-12-10, current code), number of parallel slots in Ollama:
+
+| run | 1 slot | 2 slots | 3 slots | 4 slots |
+|---|---|---|---|---|
+| 1 user, p50 | 19.3 s | 16.4 s | – | – |
+| 4 users, p50 | 66.0 s | 55.3 s | 52.9 s | **47.4 s** |
+| 4 users, p99 | 139.6 s | 133.4 s | 138.8 s | 138.0 s |
+| 4 users, throughput | 3.44 q/min | 3.96 | 4.10 | **4.46** |
+
+* **Bottleneck: the model server.** 97–99% of request time has an LLM call in flight;
+  the median time outside LLM calls is under 1 s. Decode is about 70% of the LLM
+  time, and the synthesizer's ~340 output tokens are the largest item.
 * **Under load it is queueing:** one Ollama slot is saturated by one user, so 4 users add
-  only 6% throughput, and the time each request's LLM calls spend outside the model
-  (queue + HTTP) rises from 0 to 53 call-seconds.
+  only 6–18% throughput (first and second round), and the time each request's LLM calls spend outside the model
+  (queue + HTTP) rises from 0 to about 50 call-seconds.
 * **Optimisations measured:** cross-encoder grading instead of LLM grading keeps 2 LLM
-  calls per request out of the queue (+16% throughput vs LLM grading, and better answers).
-  Two Ollama slots give +21% throughput and −21% p50, at the cost of a longer tail.
+  calls per request out of the queue (+16% throughput vs LLM grading, and better
+  answers). Parallel slots turn queueing into shared decoding: with 4 slots the machine
+  decodes 38% more tokens per second in total, throughput rises 30% and p50 falls 28%,
+  and the first visible step comes after 1.1 s instead of 9.2 s. The tail stays where it
+  was. A second slot also makes a single user 1.6 s faster per request (paired, 95% CI
+  0.5–2.8 s), because a request's parallel subtasks can overlap. Recommended:
+  `OLLAMA_NUM_PARALLEL=4` (best of those measured at 4 users; one user was measured
+  at 1 and 2 slots only).
 
 ## 4. Quick start
 
@@ -325,6 +404,7 @@ src/aiact/
   graph/state.py          state + LLM output schemas
   graph/main_graph.py     main agent graph
   graph/rag_subgraph.py   corrective-RAG subgraph
+  graph/completion.py     deterministic evidence completion (named provisions, lists)
   graph/prompts.py, tracing.py, dummy_rules.py
   api/server.py           FastAPI, NDJSON streaming of node events
   evidence.py             evidence rendering and citation validation
@@ -332,8 +412,9 @@ src/aiact/
   runtime_config.py       prompts + settings at runtime (GET/PUT /config)
 ui/app.py, views/         Streamlit UI: Ask, Test bench, Configuration, Docs
 ui/scenarios.yaml         exploratory test scenarios with expected answers
-eval/                     questions.yaml, run_eval.py, compare.py, calibrate_grading.py, results/
-loadtest/                 run_load.py, analyze.py, run_all.sh, results/
+eval/                     questions.yaml (dev), heldout.yaml, external.yaml, run_eval.py, compare.py,
+                          retrieval_eval.py + gold_passages.yaml, plan_replay.py, results/
+loadtest/                 run_load.py, analyze.py, run_all.sh, sweep.sh, results/
 tests/                    parser, tools, graph paths (dummy LLM, fake store)
 data/raw/                 the two regulations as fetched from EUR-Lex (Markdown)
 docs/                     user guide, technical spec, technologies, eval journal, load test, design, review
@@ -342,16 +423,20 @@ docs/build_site.py        → docs/site/: the same docs as an HTML site (served 
 
 ## 6. Limitations and next steps
 
-* **Evaluation size:** 16 in-scope questions written by one person. Differences between
-  variants are directional, not statistically significant. Next: an independently
-  written set of 50+ questions, and LLM-as-judge plus human scoring of claim support.
-* **Long enumerations:** Art. 5 spans 4 chunks, and lists can come back incomplete
-  (eval q02). Next: neighbour-chunk expansion.
-* **Throughput:** with one Ollama slot, requests queue at the model. See the load-test
-  recommendations.
+* **Evaluation size and authorship:** the 16 in-scope development questions and the 52
+  held-out questions were written by one person, the held-out set after development.
+  The 20 external questions come verbatim from a published benchmark (arXiv 2603.09435,
+  CC BY 4.0). Scores are keyword rubrics checked by human reads, not an LLM judge. Next:
+  a second author for the held-out set, and human or LLM-judge scoring of claim support.
+* **The rerank floor drops some needed passages:** the passage-level eval shows that the
+  reranker's score floor (1.0) removes gold passages more often than it removes noise.
+  Lower floors (−2, and none) are the arms of the planned A/B in
+  [docs/AB_PLAN.md](docs/AB_PLAN.md); the default stays until answer quality decides.
+* **Context budget:** evidence is capped at about 7,700 characters for the 8k context.
+  When a plan already fills it, completed provisions can push out lower-ranked
+  passages (held-out h51 in the replay, with no rerank floor only).
+* **Throughput:** requests queue at the model. See the load-test recommendations.
 * **Law as code:** fine and date rules are hand-encoded and need review when the law
   changes. Next: generate the tool tables from the consolidated text, with tests.
 * **No multi-turn memory or authentication.** The graph accepts a checkpointer for
   conversation state, but it is not wired in.
-* **Smaller model for cheap steps:** route the guard (and the rewriter) to `qwen3.5:4b` and
-  measure the effect on quality and latency.

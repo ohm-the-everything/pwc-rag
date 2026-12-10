@@ -8,17 +8,17 @@
 <header class="top"><button id="menu" aria-label="Menu">☰</button>
 <a class="brand" href="index.html">⚖️ EU AI Act <span>assistant</span></a>
 <span class="tag">LangGraph · local LLM · docs</span><span class="spacer"></span>
-<span class="meta">built 2026-12-09 11:41</span></header>
+<span class="meta">built 2026-12-10 18:11</span></header>
 <div class="layout">
 <nav class="side" id="side"><div class="group">Start</div><a href="index.html">Start here</a><div class="group">Use</div><a href="overview.html">Overview & results</a><a href="user-guide.html">User guide</a><div class="group">Understand</div><a href="technical-spec.html">Technical specification</a><a href="design.html">Design</a><a href="technologies.html">Technologies & trade-offs</a><div class="group">Evidence</div><a href="eval-journal.html">Eval journal</a><a href="loadtest.html" class="active">Load test</a><a href="review.html">External review</a></nav>
 <main><article><h1>Load test: method, results, bottleneck analysis</h1>
 <blockquote>
-<p><strong>Measured before quote-backed claims.</strong> These runs used the free-text writer (Run 10
-code). Quote-backed claims (enabled for Run 15) raise output tokens per
-question from about 400 to about 700 and the sequential median from 14 s to 19 s.
-Decode is the bottleneck (§3), so expect throughput under load to fall by a similar
-share; this has not been re-measured. Set <code>QUOTE_CLAIMS=false</code> to reproduce these
-numbers.</p>
+<p><strong>Two measurement rounds.</strong> Section 2 is the first round (2026-12-08, commit
+2b00098): service time, queueing, and two optimisations. Section 3 is the second round
+(2026-12-10, commit bd98955, which adds evidence completion and the review fixes): the
+same workload with 1 to 4 parallel decode slots at the model server. Both use the
+free-text writer, the default. Quote-backed claims (<code>QUOTE_CLAIMS=true</code>) raise output
+tokens per question from about 400 to about 700; they were not load-tested.</p>
 </blockquote>
 <h2 id="1-method">1. Method <a class="header-anchor" href="#1-method">#</a></h2>
 <p><strong>System under test.</strong> The FastAPI service (<code>POST /chat</code>) running natively on the Mac
@@ -347,9 +347,9 @@ long synthesizer decode is in progress, instead of waiting behind it.</li>
 <li>The worse tail is consistent with long answers decoding at about half speed.</li>
 <li>Each slot also reserves its own KV cache, which costs memory (not measured here).</li>
 </ul>
-<p><strong>Recommendation:</strong> 2 slots on this hardware when several users share it. For a single
-user, 1 slot is the expected better choice (no sharing of decode speed); this was not
-measured (no 1-user, 2-slot run).</p>
+<p><strong>Recommendation (first round):</strong> 2 slots when several users share the machine. The
+second round (section 3) measured 1 to 4 slots and also a single user with 2 slots; its
+recommendation replaces this one.</p>
 <h3 id="24-capacity-and-what-would-change-it">2.4 Capacity and what would change it <a class="header-anchor" href="#24-capacity-and-what-would-change-it">#</a></h3>
 <p>One Mac mini serves about <strong>3–4 questions per minute</strong> (about 200 per hour). At 1 user the
 p50 is 15 s; at 4 concurrent users it is 52–66 s. In order of expected effect:</p>
@@ -404,8 +404,223 @@ p50 is 15 s; at 4 concurrent users it is 52–66 s. In order of expected effect:
 <pre><code class="language-bash">bash loadtest/run_all.sh          # about 2 hours on the M6 mini; writes loadtest/results/
 uv run python loadtest/analyze.py c1 c4 c4-llmgrade c4-par2
 </code></pre>
+<h2 id="3-parallel-slot-sweep-2026-12-10-commit-bd98955">3. Parallel-slot sweep (2026-12-10, commit bd98955) <a class="header-anchor" href="#3-parallel-slot-sweep-2026-12-10-commit-bd98955">#</a></h2>
+<p><strong>Question.</strong> Section 2 measured 1 and 2 slots (<code>OLLAMA_NUM_PARALLEL</code>). How far does the
+gain go with more slots, and does a second slot cost a lone user anything?</p>
+<p><strong>Set-up.</strong> The same machine, model and seeded workload as section 2, against the
+current code (evidence completion on, reranker grading, free text).
+<code>loadtest/sweep.sh</code> starts its own Ollama on port 11435 and its own API on port 8010,
+with a freshly built index. The six runs ran one after another, 15:47–18:02.
+Model digest <code>d63f830f28d5</code> (the MLX build, as in section 2). All 500 requests succeeded.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>run</th>
+<th>users</th>
+<th>slots</th>
+<th>n</th>
+<th>p50</th>
+<th>p90</th>
+<th>p99</th>
+<th>max</th>
+<th>first step p50</th>
+<th>throughput (q/min)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>c1-par1</code></td>
+<td>1</td>
+<td>1</td>
+<td>50</td>
+<td>19.3 s</td>
+<td>33.9 s</td>
+<td>45.3 s</td>
+<td>48.5 s</td>
+<td>0.6 s</td>
+<td>2.91</td>
+</tr>
+<tr>
+<td><code>c1-par2</code></td>
+<td>1</td>
+<td>2</td>
+<td>50</td>
+<td>16.4 s</td>
+<td>32.7 s</td>
+<td>38.6 s</td>
+<td>38.8 s</td>
+<td>0.5 s</td>
+<td>3.16</td>
+</tr>
+<tr>
+<td><code>c4-par1</code></td>
+<td>4</td>
+<td>1</td>
+<td>100</td>
+<td>66.0 s</td>
+<td>114.2 s</td>
+<td>139.6 s</td>
+<td>147.4 s</td>
+<td>9.2 s</td>
+<td>3.44</td>
+</tr>
+<tr>
+<td><code>c4-par2</code></td>
+<td>4</td>
+<td>2</td>
+<td>100</td>
+<td>55.3 s</td>
+<td>106.4 s</td>
+<td>133.4 s</td>
+<td>142.1 s</td>
+<td>5.7 s</td>
+<td>3.96</td>
+</tr>
+<tr>
+<td><code>c4-par3</code></td>
+<td>4</td>
+<td>3</td>
+<td>100</td>
+<td>52.9 s</td>
+<td>103.1 s</td>
+<td>138.8 s</td>
+<td>140.3 s</td>
+<td>3.8 s</td>
+<td>4.10</td>
+</tr>
+<tr>
+<td><code>c4-par4</code></td>
+<td>4</td>
+<td>4</td>
+<td>100</td>
+<td><strong>47.4 s</strong></td>
+<td>111.4 s</td>
+<td>138.0 s</td>
+<td>146.7 s</td>
+<td><strong>1.1 s</strong></td>
+<td><strong>4.46</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>Where the time goes, per request (summed call-seconds for the LLM columns):</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>run</th>
+<th>decode</th>
+<th>prefill</th>
+<th>queue + HTTP</th>
+<th>outside LLM calls, p50</th>
+<th>decode speed per call</th>
+<th>output delivered (all calls)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>c1-par1</code></td>
+<td>13.6 s</td>
+<td>6.4 s</td>
+<td>0.0 s</td>
+<td>0.53 s</td>
+<td>40 tok/s</td>
+<td>26.4 tok/s</td>
+</tr>
+<tr>
+<td><code>c1-par2</code></td>
+<td>12.6 s</td>
+<td>5.9 s</td>
+<td>0.0 s</td>
+<td>0.42 s</td>
+<td>41 tok/s</td>
+<td>26.8 tok/s</td>
+</tr>
+<tr>
+<td><code>c4-par1</code></td>
+<td>12.0 s</td>
+<td>5.5 s</td>
+<td>50.6 s</td>
+<td>0.71 s</td>
+<td>39 tok/s</td>
+<td>26.7 tok/s</td>
+</tr>
+<tr>
+<td><code>c4-par2</code></td>
+<td>24.0 s</td>
+<td>5.6 s</td>
+<td>28.4 s</td>
+<td>0.87 s</td>
+<td>21 tok/s</td>
+<td>32.8 tok/s</td>
+</tr>
+<tr>
+<td><code>c4-par3</code></td>
+<td>36.8 s</td>
+<td>6.0 s</td>
+<td>13.6 s</td>
+<td>0.92 s</td>
+<td>14 tok/s</td>
+<td>34.2 tok/s</td>
+</tr>
+<tr>
+<td><code>c4-par4</code></td>
+<td>44.0 s</td>
+<td>6.5 s</td>
+<td>1.2 s</td>
+<td>0.87 s</td>
+<td>11 tok/s</td>
+<td>36.9 tok/s</td>
+</tr>
+</tbody>
+</table></div>
+<p>&quot;Output delivered&quot; is all completion tokens of the run divided by its wall time: the
+machine's total decode rate. Full tables per LLM step: <code>loadtest/results/sweep/report.md</code>.</p>
+<p><strong>Findings.</strong></p>
+<ol>
+<li><strong>More slots move waiting time into decoding, and the total decode rate rises a
+little.</strong> At 4 users, going from 1 to 4 slots cuts the queue time from 50.6 to 1.2
+call-seconds per request. Each call then decodes more slowly (39 → 11 tok/s), because
+the parallel streams share the machine's decode capacity. The total decode rate still
+rises 38% (26.7 → 36.9 tok/s): decoding several streams at once uses the hardware
+better than one stream. That is the whole gain: throughput +30% (3.44 → 4.46 q/min),
+p50 −28% (66.0 → 47.4 s).</li>
+<li><strong>Diminishing returns.</strong> The steps are +15%, +4% and +9% in throughput for the 2nd,
+3rd and 4th slot. One run per setting cannot separate the 3rd from the 4th slot; both
+beat 1 and 2 slots.</li>
+<li><strong>Short calls profit most.</strong> Under one slot the guard (a 0.6 s call) waited 11.8 s on
+average behind long answers; with 4 slots it takes 1.7 s. That is why the first
+visible step comes after 1.1 s instead of 9.2 s.</li>
+<li><strong>The tail does not improve.</strong> p99 stays at 133–140 s for every slot count. The
+slowest requests are long multi-part answers whose own decoding slows down when it is
+shared: the synthesizer call takes 24 s with 1 slot and 34 s with 4.</li>
+<li><strong>A second slot also helps a single user.</strong> One user's request runs its subtasks in
+parallel, and their calls can overlap. Paired by question (the same 50 questions in
+the same order), 2 slots are 1.6 s faster per request on average, 95% CI [−2.8 s,
+−0.5 s], faster for 33 of 50 questions; p50 19.3 → 16.4 s. Section 2 expected the
+opposite but had not measured it.</li>
+<li><strong>Nothing outside the model moved.</strong> Time outside LLM calls stays below 1 s per
+request at the median in all runs (0.4–0.9 s). The bottleneck is still the model
+server: 97–99% of request time has an LLM call in flight.</li>
+</ol>
+<p><strong>Recommendation.</strong> Run Ollama with 4 slots on this machine (<code>OLLAMA_NUM_PARALLEL=4</code>):
+the best of the settings measured at 4 users, with no worse tail. One user was measured
+at 1 and 2 slots only; the second slot helped (finding 5), and 4 slots are expected to
+help a lone user no less, since its parallel subtasks then never wait for a slot. The cost is memory: each slot
+reserves its own KV cache (8k tokens, q8_0), which was not measured here. The 16 GB
+machine ran all four settings without errors.</p>
+<p><strong>Comparison with the first round.</strong> At 1 slot the current code is slower for one user
+(p50 19.3 s against 15.2 s) and about as fast under load (66.0 s against 66.2 s). Its
+answer prompts are longer (1,926 against 1,693 tokens, mostly from evidence
+completion) and so is its output (342 against 312 tokens). These are different runs on
+different days, not a controlled comparison.</p>
+<p><strong>Caveat.</strong> Between 16:15 and 16:21, during <code>c4-par1</code>, the pod A/B evaluation started on
+the same Mac (retrieval for 8 parallel questions, two index builds), then was stopped
+until the sweep ended. Its LLM calls went to a rented GPU, not to this machine. The time
+outside LLM calls in <code>c4-par1</code> (0.71 s at the median) is no higher than in the other
+4-user runs, so the overlap did not visibly change the result.</p>
+<p><strong>Reproduce:</strong> <code>bash loadtest/sweep.sh</code> (about 2.3 hours), then
+<code>LOADTEST_RESULTS=loadtest/results/sweep uv run python loadtest/analyze.py c1-par1 c1-par2 c4-par1 c4-par2 c4-par3 c4-par4</code>.</p>
 <div class="pager"><a class="prev" href="eval-journal.html"><small>← Previous</small>Eval journal</a><a class="next" href="review.html"><small>Next →</small>External review</a></div></article></main>
-<aside class="toc"><div class="title">On this page</div><a class="h2" href="#1-method">1. Method #</a><a class="h2" href="#2-results-2026-12-08-mac-mini-m6-16-gb-qwen359b-nvfp4-via-ollama-04021-commit-2b00098">2. Results (2026-12-08, Mac mini M6 16 GB, qwen3.5:9b nvfp4 via Ollama 0.40.21, commit 2b00098) #</a><a class="h3" href="#21-where-the-time-goes-no-queueing-c1">2.1 Where the time goes (no queueing, c1) #</a><a class="h3" href="#22-the-bottleneck">2.2 The bottleneck #</a><a class="h3" href="#23-optimisations-measured">2.3 Optimisations measured #</a><a class="h3" href="#24-capacity-and-what-would-change-it">2.4 Capacity and what would change it #</a><a class="h3" href="#25-reproduce">2.5 Reproduce #</a></aside>
+<aside class="toc"><div class="title">On this page</div><a class="h2" href="#1-method">1. Method #</a><a class="h2" href="#2-results-2026-12-08-mac-mini-m6-16-gb-qwen359b-nvfp4-via-ollama-04021-commit-2b00098">2. Results (2026-12-08, Mac mini M6 16 GB, qwen3.5:9b nvfp4 via Ollama 0.40.21, commit 2b00098) #</a><a class="h3" href="#21-where-the-time-goes-no-queueing-c1">2.1 Where the time goes (no queueing, c1) #</a><a class="h3" href="#22-the-bottleneck">2.2 The bottleneck #</a><a class="h3" href="#23-optimisations-measured">2.3 Optimisations measured #</a><a class="h3" href="#24-capacity-and-what-would-change-it">2.4 Capacity and what would change it #</a><a class="h3" href="#25-reproduce">2.5 Reproduce #</a><a class="h2" href="#3-parallel-slot-sweep-2026-12-10-commit-bd98955">3. Parallel-slot sweep (2026-12-10, commit bd98955) #</a></aside>
 </div>
 <script>document.getElementById('menu').onclick=()=>document.getElementById('side').classList.toggle('open');</script>
 </body></html>

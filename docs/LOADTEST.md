@@ -1,11 +1,11 @@
 # Load test: method, results, bottleneck analysis
 
-> **Measured before quote-backed claims.** These runs used the free-text writer (Run 10
-> code). Quote-backed claims (enabled for Run 15) raise output tokens per
-> question from about 400 to about 700 and the sequential median from 14 s to 19 s.
-> Decode is the bottleneck (§3), so expect throughput under load to fall by a similar
-> share; this has not been re-measured. Set `QUOTE_CLAIMS=false` to reproduce these
-> numbers.
+> **Two measurement rounds.** Section 2 is the first round (2026-12-08, commit
+> 2b00098): service time, queueing, and two optimisations. Section 3 is the second round
+> (2026-12-10, commit bd98955, which adds evidence completion and the review fixes): the
+> same workload with 1 to 4 parallel decode slots at the model server. Both use the
+> free-text writer, the default. Quote-backed claims (`QUOTE_CLAIMS=true`) raise output
+> tokens per question from about 400 to about 700; they were not load-tested.
 
 ## 1. Method
 
@@ -165,9 +165,9 @@ worth one queue slot under load.
 * The worse tail is consistent with long answers decoding at about half speed.
 * Each slot also reserves its own KV cache, which costs memory (not measured here).
 
-**Recommendation:** 2 slots on this hardware when several users share it. For a single
-user, 1 slot is the expected better choice (no sharing of decode speed); this was not
-measured (no 1-user, 2-slot run).
+**Recommendation (first round):** 2 slots when several users share the machine. The
+second round (section 3) measured 1 to 4 slots and also a single user with 2 slots; its
+recommendation replaces this one.
 
 ### 2.4 Capacity and what would change it
 
@@ -192,4 +192,86 @@ Retrieval is not on this list: it is under 2% of request time.
 bash loadtest/run_all.sh          # about 2 hours on the M6 mini; writes loadtest/results/
 uv run python loadtest/analyze.py c1 c4 c4-llmgrade c4-par2
 ```
+
+## 3. Parallel-slot sweep (2026-12-10, commit bd98955)
+
+**Question.** Section 2 measured 1 and 2 slots (`OLLAMA_NUM_PARALLEL`). How far does the
+gain go with more slots, and does a second slot cost a lone user anything?
+
+**Set-up.** The same machine, model and seeded workload as section 2, against the
+current code (evidence completion on, reranker grading, free text).
+`loadtest/sweep.sh` starts its own Ollama on port 11435 and its own API on port 8010,
+with a freshly built index. The six runs ran one after another, 15:47–18:02.
+Model digest `d63f830f28d5` (the MLX build, as in section 2). All 500 requests succeeded.
+
+| run | users | slots | n | p50 | p90 | p99 | max | first step p50 | throughput (q/min) |
+|---|---|---|---|---|---|---|---|---|---|
+| `c1-par1` | 1 | 1 | 50 | 19.3 s | 33.9 s | 45.3 s | 48.5 s | 0.6 s | 2.91 |
+| `c1-par2` | 1 | 2 | 50 | 16.4 s | 32.7 s | 38.6 s | 38.8 s | 0.5 s | 3.16 |
+| `c4-par1` | 4 | 1 | 100 | 66.0 s | 114.2 s | 139.6 s | 147.4 s | 9.2 s | 3.44 |
+| `c4-par2` | 4 | 2 | 100 | 55.3 s | 106.4 s | 133.4 s | 142.1 s | 5.7 s | 3.96 |
+| `c4-par3` | 4 | 3 | 100 | 52.9 s | 103.1 s | 138.8 s | 140.3 s | 3.8 s | 4.10 |
+| `c4-par4` | 4 | 4 | 100 | **47.4 s** | 111.4 s | 138.0 s | 146.7 s | **1.1 s** | **4.46** |
+
+Where the time goes, per request (summed call-seconds for the LLM columns):
+
+| run | decode | prefill | queue + HTTP | outside LLM calls, p50 | decode speed per call | output delivered (all calls) |
+|---|---|---|---|---|---|---|
+| `c1-par1` | 13.6 s | 6.4 s | 0.0 s | 0.53 s | 40 tok/s | 26.4 tok/s |
+| `c1-par2` | 12.6 s | 5.9 s | 0.0 s | 0.42 s | 41 tok/s | 26.8 tok/s |
+| `c4-par1` | 12.0 s | 5.5 s | 50.6 s | 0.71 s | 39 tok/s | 26.7 tok/s |
+| `c4-par2` | 24.0 s | 5.6 s | 28.4 s | 0.87 s | 21 tok/s | 32.8 tok/s |
+| `c4-par3` | 36.8 s | 6.0 s | 13.6 s | 0.92 s | 14 tok/s | 34.2 tok/s |
+| `c4-par4` | 44.0 s | 6.5 s | 1.2 s | 0.87 s | 11 tok/s | 36.9 tok/s |
+
+"Output delivered" is all completion tokens of the run divided by its wall time: the
+machine's total decode rate. Full tables per LLM step: `loadtest/results/sweep/report.md`.
+
+**Findings.**
+1. **More slots move waiting time into decoding, and the total decode rate rises a
+   little.** At 4 users, going from 1 to 4 slots cuts the queue time from 50.6 to 1.2
+   call-seconds per request. Each call then decodes more slowly (39 → 11 tok/s), because
+   the parallel streams share the machine's decode capacity. The total decode rate still
+   rises 38% (26.7 → 36.9 tok/s): decoding several streams at once uses the hardware
+   better than one stream. That is the whole gain: throughput +30% (3.44 → 4.46 q/min),
+   p50 −28% (66.0 → 47.4 s).
+2. **Diminishing returns.** The steps are +15%, +4% and +9% in throughput for the 2nd,
+   3rd and 4th slot. One run per setting cannot separate the 3rd from the 4th slot; both
+   beat 1 and 2 slots.
+3. **Short calls profit most.** Under one slot the guard (a 0.6 s call) waited 11.8 s on
+   average behind long answers; with 4 slots it takes 1.7 s. That is why the first
+   visible step comes after 1.1 s instead of 9.2 s.
+4. **The tail does not improve.** p99 stays at 133–140 s for every slot count. The
+   slowest requests are long multi-part answers whose own decoding slows down when it is
+   shared: the synthesizer call takes 24 s with 1 slot and 34 s with 4.
+5. **A second slot also helps a single user.** One user's request runs its subtasks in
+   parallel, and their calls can overlap. Paired by question (the same 50 questions in
+   the same order), 2 slots are 1.6 s faster per request on average, 95% CI [−2.8 s,
+   −0.5 s], faster for 33 of 50 questions; p50 19.3 → 16.4 s. Section 2 expected the
+   opposite but had not measured it.
+6. **Nothing outside the model moved.** Time outside LLM calls stays below 1 s per
+   request at the median in all runs (0.4–0.9 s). The bottleneck is still the model
+   server: 97–99% of request time has an LLM call in flight.
+
+**Recommendation.** Run Ollama with 4 slots on this machine (`OLLAMA_NUM_PARALLEL=4`):
+the best of the settings measured at 4 users, with no worse tail. One user was measured
+at 1 and 2 slots only; the second slot helped (finding 5), and 4 slots are expected to
+help a lone user no less, since its parallel subtasks then never wait for a slot. The cost is memory: each slot
+reserves its own KV cache (8k tokens, q8_0), which was not measured here. The 16 GB
+machine ran all four settings without errors.
+
+**Comparison with the first round.** At 1 slot the current code is slower for one user
+(p50 19.3 s against 15.2 s) and about as fast under load (66.0 s against 66.2 s). Its
+answer prompts are longer (1,926 against 1,693 tokens, mostly from evidence
+completion) and so is its output (342 against 312 tokens). These are different runs on
+different days, not a controlled comparison.
+
+**Caveat.** Between 16:15 and 16:21, during `c4-par1`, the pod A/B evaluation started on
+the same Mac (retrieval for 8 parallel questions, two index builds), then was stopped
+until the sweep ended. Its LLM calls went to a rented GPU, not to this machine. The time
+outside LLM calls in `c4-par1` (0.71 s at the median) is no higher than in the other
+4-user runs, so the overlap did not visibly change the result.
+
+**Reproduce:** `bash loadtest/sweep.sh` (about 2.3 hours), then
+`LOADTEST_RESULTS=loadtest/results/sweep uv run python loadtest/analyze.py c1-par1 c1-par2 c4-par1 c4-par2 c4-par3 c4-par4`.
 

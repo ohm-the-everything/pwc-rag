@@ -2,12 +2,14 @@
 
   uv run python loadtest/analyze.py c1 c4 c4-llmgrade
 
-Writes loadtest/results/report.md and PNG charts next to it.
+Writes loadtest/results/report.md and PNG charts next to it (LOADTEST_RESULTS=<dir>
+reads and writes another results directory).
 """
 
 from __future__ import annotations
 
 import json
+import os
 import sys
 from collections import defaultdict
 from pathlib import Path
@@ -18,7 +20,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 
-RES = Path(__file__).parent / "results"
+RES = Path(os.environ.get("LOADTEST_RESULTS", Path(__file__).parent / "results"))
 
 
 def load(tag: str) -> tuple[list[dict], dict]:
