@@ -1,0 +1,65 @@
+# Passage-level gold for the retrieval eval (eval/retrieval_eval.py).
+#
+# Each entry names a provision the answer depends on, at the finest level the corpus
+# chunks resolve ("AI Act Article 99(4)", "Omnibus Art. 1(38)"), optionally with a
+# verbatim quote that must occur in the gold chunk. A gold item counts as retrieved when
+# any chunk holding it is retrieved. {min: N, of: [...]} needs chunks for N of the listed
+# provisions (scored N-ths), e.g. "name at least three" prohibited practices.
+#
+# questions.yaml (dev) has its gold here, so the questions file and its hash stay as they
+# are. heldout.yaml and external.yaml take their gold from their "# source:" comments;
+# an entry here for one of their ids replaces those comments.
+#
+# Written from the statute text, not from retrieval output.
+questions:
+  q01:
+    - ["AI Act Annex III(4)", "to analyse and filter job applications"]
+    - ["AI Act Article 6(2)"]
+    - ["Omnibus Art. 1(40)", "2 December 2027 as regards AI systems classified as high-risk"]
+    - ["AI Act Article 99(4)"]
+  q02:  # "name at least three": any three of the prohibited practices
+    - min: 3
+      of:
+        - ["AI Act Article 5(1)(a)", "subliminal techniques"]
+        - ["AI Act Article 5(1)(b)", "exploits any of the vulnerabilities"]
+        - ["AI Act Article 5(1)(c)", "evaluation or classification of natural persons"]
+        - ["AI Act Article 5(1)(d)", "risk assessments of natural persons"]
+        - ["AI Act Article 5(1)(e)", "untargeted scraping of facial images"]
+        - ["AI Act Article 5(1)(f)", "infer emotions"]
+        - ["AI Act Article 5(1)(g)", "biometric categorisation systems"]
+        - ["AI Act Article 5(1)(h)", "real-time"]
+  q03:
+    - ["AI Act Article 99(3)"]
+    - ["AI Act Article 99(6)"]
+  q04:
+    - ["AI Act Article 99(4)"]
+    - ["Omnibus Art. 1(38)"]
+  q05:
+    - ["Omnibus Art. 1(38)"]
+  q06:
+    - ["AI Act Article 6(1)"]
+    - ["Omnibus Art. 1(40)", "2 August 2028"]
+  q07:
+    - ["AI Act Article 4"]
+    - ["Omnibus Art. 1(5)"]
+  q08:
+    - ["AI Act Article 111(3)"]
+  q09:
+    - ["AI Act Article 50(1)"]
+  q10:
+    - ["AI Act Annex III(5)(b)"]
+  q11:
+    - ["Omnibus Art. 1(7)", "generates or manipulates realistic images"]
+    - ["Omnibus Art. 1(40)", "points (ba) and (bb)"]
+  q12:
+    - ["AI Act Article 26(2)"]
+  q13:
+    - ["AI Act Article 27(1)"]
+  q14:
+    - ["AI Act Article 50(2)"]
+    - ["Omnibus Art. 1(39)"]
+  q15:
+    - ["AI Act Article 101(1)"]
+  q16:
+    - ["AI Act Article 99(3)"]
+    - ["AI Act Article 99(4)"]

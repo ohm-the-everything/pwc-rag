@@ -10,3 +10,4 @@ data/qdrant/
 data/models/
 data/feedback/
 loadtest/results/*.log
+data/bakeoff/
