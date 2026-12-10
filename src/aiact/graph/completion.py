@@ -8,8 +8,12 @@ Two gaps the planner's searches leave and code can close:
   reference; when it spans several chunks, the reranker picks the one that fits the
   question.
 * Enumerations: a question asking to list or name items gets the whole list paragraph
-  its best-ranked passage belongs to (every chunk of Art. 5(1), every point of Annex III),
-  in document order, instead of the parts the searches happened to rank.
+  its best-ranked passage belongs to (every chunk of Art. 5(1), every point of Annex III
+  or of one annex section), in document order, instead of the parts the searches
+  happened to rank.
+
+Like retrieved passages, completed AI Act provisions bring the Omnibus points that
+amend them (Art. 4 without Omnibus Art. 1(5) would state the replaced obligation).
 
 Added passages go into one extra search result per kind, ranked with offset 1: under
 the shared context budget they come after each planner search's best and second passage
@@ -21,21 +25,25 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 
-from aiact.evidence import TOOL_LABELS, select_evidence
+from aiact.config import get_settings
+from aiact.evidence import MAX_LINKED_PER_SEARCH, TOOL_LABELS, select_evidence
 from aiact.ingest.parse import AI_ACT, OMNIBUS
 from aiact.retrieval.query import extract_references
 from aiact.retrieval.store import Passage, Store
 
 MAX_REQUIRED = 4  # passages fetched for named provisions and tool bases
-MAX_LIST = 6  # chunks of one enumerated list
+MAX_LIST = 6  # chunks of one enumerated list (its own allowance in the evidence caps)
 
+_MOD = r"(?:[\w-]+ )"  # one modifier word, hyphenated ones included ("high-risk")
+_ITEMS = r"(?:practices|elements|obligations|areas|categories|items|systems|cases|uses|requirements)"
 _ENUMERATION = re.compile(
-    r"\b(?:list|enumerate|name (?:at least |all |the |any )?(?:\w+ )?(?:of )?(?:the )?"
-    r"(?:\w+ )?(?:practices|elements|obligations|areas|categories|items|systems|cases|uses)"
-    r"|which (?:\w+ ){0,3}(?:practices|areas|categories|uses|systems|obligations) (?:are|does|do)"
-    r"|what (?:\w+ ){0,2}(?:practices|areas|categories|types|kinds|elements) (?:are|does|do|must)"
-    r"|(?:all|every) (?:\w+ ){0,2}(?:prohibited|listed|high-risk) (?:\w+ ){0,2}"
-    r"(?:practices|areas|categories|uses|systems))\b", re.I)
+    rf"(?:^|[.?!;:]\s+|\b(?:please|can you|could you|to)\s+)(?:list|enumerate)\b"
+    rf"|\b(?:list|enumerate) (?:all|every|each|the|which)\b"
+    rf"|\bname (?:at least |all |the |any )?{_MOD}?(?:of )?(?:the )?{_MOD}?{_ITEMS}"
+    rf"|\bwhich {_MOD}{{0,3}}{_ITEMS} (?:are|does|do)\b"
+    rf"|\bwhat {_MOD}{{0,2}}(?:practices|areas|categories|types|kinds|elements|requirements) (?:are|does|do|must)\b"
+    rf"|\b(?:all|every) {_MOD}{{0,2}}(?:prohibited|listed|high-risk) {_MOD}{{0,2}}{_ITEMS}\b",
+    re.I)
 
 _BASIS = re.compile(r"(?P<omnibus>Omnibus\s+)?Art\.\s*(?P<num>\d+[a-z]?)(?P<path>(?:\([0-9a-z]+\))*)")
 
@@ -48,7 +56,16 @@ class Required:
 
 
 def is_enumeration(question: str) -> bool:
-    return bool(_ENUMERATION.search(question))
+    return bool(_ENUMERATION.search(question.strip()))
+
+
+def _bases(output: dict) -> list[str]:
+    """legal_basis as a string, a list, or per tier (the fine-tier overview)."""
+    out = []
+    for item in [output, *(output.get("tiers") or [])]:
+        basis = item.get("legal_basis") or []
+        out += [basis] if isinstance(basis, str) else list(basis)
+    return out
 
 
 def tool_bases(results: list[dict]) -> list[Required]:
@@ -57,8 +74,7 @@ def tool_bases(results: list[dict]) -> list[Required]:
     for r in results:
         if r.get("error") or r.get("kind") not in TOOL_LABELS:
             continue
-        basis = (r.get("output") or {}).get("legal_basis") or []
-        for text in [basis] if isinstance(basis, str) else basis:
+        for text in _bases(r.get("output") or {}):
             for m in _BASIS.finditer(text):
                 source = OMNIBUS if m["omnibus"] else AI_ACT
                 out.append(Required(source, f"Article {m['num']}{m['path']}", r["kind"]))
@@ -69,9 +85,9 @@ def annex_section(question: str, annex: str) -> str:
     """'Annex I ... Section A' or 'Section A of Annex I' -> 'A' (sections restart point
     numbering, so the section decides which point is meant)."""
     name = re.escape(annex.split("(")[0])
-    m = re.search(rf"\b{name}\b(?:(?!Annex)[^.?;]){{0,80}}?\bSection ([A-Z])\b(?! of Annex)"
-                  rf"|\bSection ([A-Z]) of {name}\b", question)
-    return (m[1] or m[2]) if m else ""
+    m = re.search(rf"\b{name}\b(?:(?!annex)[^.?;]){{0,80}}?\bsection ([a-z])\b(?! of annex)"
+                  rf"|\bsection ([a-z]) of {name}\b", question, re.I)
+    return (m[1] or m[2]).upper() if m else ""
 
 
 def required_provisions(question: str, results: list[dict]) -> list[Required]:
@@ -81,16 +97,26 @@ def required_provisions(question: str, results: list[dict]) -> list[Required]:
 
 
 def _shown(results: list[dict]) -> tuple[set[str], list[dict]]:
-    """Shown passage IDs, and shown search passages in evidence order."""
-    ids, passages = set(), []
+    """Shown passage IDs, and shown search passages by evidence priority (latest round,
+    then rank, then result), not display order."""
+    ids, ranked = set(), []
     by_id = {r["id"]: r for r in results}
-    for rid, _, group in select_evidence(results):
+    for rid, rank, group in select_evidence(results):
+        r = by_id[rid]
         for pid, *_ in group:
             if pid:
                 ids.add(pid)
-                if by_id[rid]["kind"] == "search":
-                    passages += [p for p in by_id[rid]["output"]["passages"] if p["id"] == pid]
-    return ids, passages
+                if r["kind"] == "search":
+                    ranked += [((-r.get("round", 0), rank + r.get("rank_offset", 0), rid), p)
+                               for p in r["output"]["passages"] if p["id"] == pid]
+    return ids, [p for _, p in sorted(ranked, key=lambda x: x[0])]
+
+
+def _pick(store: Store, question: str, chunks: list[Passage]) -> Passage:
+    """The chunk that fits the question; document order when the reranker is off."""
+    if len(chunks) == 1 or not get_settings().use_reranker:
+        return chunks[0]
+    return store.rerank(question, [Passage(**c.to_dict()) for c in chunks], 1)[0]
 
 
 def missing_required(store: Store, question: str, results: list[dict],
@@ -108,7 +134,7 @@ def missing_required(store: Store, question: str, results: list[dict],
         if len(added) >= MAX_REQUIRED:
             notes.append(f"{req.why}: {req.provision} over the limit")
             continue
-        best = store.rerank(question, chunks, 1)[0] if len(chunks) > 1 else chunks[0]
+        best = _pick(store, question, chunks)
         added.append(best)
         have.add(best.id)
         notes.append(f"{req.why}: added {best.citation} for {req.provision}")
@@ -116,24 +142,36 @@ def missing_required(store: Store, question: str, results: list[dict],
 
 
 def list_unit(store: Store, passages: list[dict]) -> tuple[str, list[Passage]]:
-    """The list paragraph of the best-ranked shown AI Act passage that is part of a
+    """The list paragraph of the first AI Act passage (by priority) that is part of a
     multi-chunk list: its first paragraph ("Article 5(1)") or, for an annex point, the
-    whole annex."""
+    annex section it is in (the whole annex when it has no sections)."""
     for p in passages:
         if p["source"] != AI_ACT or p["doc_type"] not in ("article", "annex"):
             continue
         if p["doc_type"] == "annex":
-            unit = p["ref"]
+            unit = p["ref"] + (f" Section {p['section']}" if p.get("section") else "")
+            chunks = [c for c in store.provision_chunks(AI_ACT, p["ref"])
+                      if c.section == p.get("section", "")]
         else:
             paragraphs = [r for r in p.get("references", []) if re.fullmatch(
                 re.escape(p["ref"]) + r"\(\d+[a-z]?\)", r)]
             if not paragraphs:
                 continue
             unit = paragraphs[0]
-        chunks = store.provision_chunks(AI_ACT, unit)
+            chunks = store.provision_chunks(AI_ACT, unit)
         if len(chunks) > 1:
             return unit, chunks
     return "", []
+
+
+def linked_amendments(store: Store, passages: list[Passage], have: set[str]) -> list[Passage]:
+    """Omnibus points amending the completed AI Act provisions, marked linked so the
+    evidence caps treat them like retrieval's amendment links."""
+    refs = list(dict.fromkeys(p.ref for p in passages if p.source == AI_ACT))
+    found = [a for a in store.amendments_for(refs) if a.id not in have]
+    order = {ref: i for i, ref in enumerate(refs)}
+    found.sort(key=lambda a: (min((order[t] for t in a.amends if t in order), default=len(order)), a.id))
+    return found[:MAX_LINKED_PER_SEARCH]
 
 
 def complete(store: Store, question: str, results: list[dict], next_id: int,
@@ -146,19 +184,30 @@ def complete(store: Store, question: str, results: list[dict], next_id: int,
         detail["required"] = notes
     shown |= {p.id for p in added}
     if is_enumeration(question):
-        unit, chunks = list_unit(store, passages)
+        # fetched provisions can seed the list too (searches may have found nothing)
+        seeds = [p.to_dict() for p in added] + passages
+        unit, chunks = list_unit(store, seeds)
         listed = [c for c in chunks if c.id not in shown][:MAX_LIST] if unit else []
         detail["enumeration"] = {"unit": unit, "added": [c.id for c in listed]}
         if listed:
-            extra.append(_result(next_id, round_, f"complete list: {unit}", listed))
+            shown |= {c.id for c in listed}
+            links = linked_amendments(store, listed, shown)
+            shown |= {a.id for a in links}
+            extra.append(_result(next_id, round_, f"complete list: {unit}", listed, links,
+                                 cap=MAX_LIST))
     if added:
-        extra.append(_result(next_id + len(extra), round_, "required provisions", added))
+        links = linked_amendments(store, added, shown)
+        if links:
+            detail["linked"] = [a.citation for a in links]
+        extra.append(_result(next_id + len(extra), round_, "required provisions", added, links,
+                             cap=MAX_REQUIRED))
     return extra, detail
 
 
-def _result(id_: int, round_: int, query: str, passages: list[Passage]) -> dict:
+def _result(id_: int, round_: int, query: str, passages: list[Passage], links: list[Passage],
+            cap: int) -> dict:
+    shown = [dict(p.to_dict(), relevant=True) for p in passages]
+    shown += [dict(a.to_dict(), relevant=True, linked=True) for a in links]
     return {"id": id_, "round": round_, "kind": "search", "query": query,
             "tool": "complete_evidence", "key": f"complete:{query}", "rank_offset": 1,
-            "args": {}, "output": {"passages": [dict(p.to_dict(), relevant=True)
-                                                for p in passages],
-                                   "query": query}}
+            "passage_cap": cap, "args": {}, "output": {"passages": shown, "query": query}}

@@ -70,8 +70,10 @@ def passage_groups(passages: list[dict], floor: float = float("-inf")) -> list[l
     return groups
 
 
-def _search_passages(passages: list[dict]):
-    for linked, cap in [(False, get_settings().rerank_k), (True, MAX_LINKED_PER_SEARCH)]:
+def _search_passages(passages: list[dict], ranked_cap: int | None = None):
+    """ranked_cap: ranked passages per search (rerank_k; a completion result brings its own)."""
+    for linked, cap in [(False, ranked_cap or get_settings().rerank_k),
+                        (True, MAX_LINKED_PER_SEARCH)]:
         selected = 0
         for group in passage_groups([p for p in passages if bool(p.get("linked")) == linked]):
             if selected + len(group) > cap:
@@ -110,7 +112,7 @@ def select_evidence(results: list[dict]) -> list[tuple[int, int, list]]:
             text = out.get("explanation", json.dumps(out))
             groups = [[(None, label, text, f"[{label}] {text}")]]
         else:
-            groups = _search_passages(out.get("passages", []))
+            groups = _search_passages(out.get("passages", []), r.get("passage_cap"))
         for rank, group in enumerate(groups):
             # completion results (rank_offset 1) tie with each search's second passage;
             # the lower result id (the planner's search) wins the tie

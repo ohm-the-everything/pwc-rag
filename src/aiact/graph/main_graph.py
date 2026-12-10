@@ -277,9 +277,13 @@ async def complete_evidence(state: AgentState) -> dict:
     if not get_settings().complete_evidence:
         return {}
     results = sorted(state.get("results", []), key=lambda r: r["id"])
-    extra, detail = await asyncio.to_thread(
-        complete, get_store(), state["question"], results,
-        max((r["id"] for r in results), default=-1) + 1, state.get("round", 0))
+    try:
+        extra, detail = await asyncio.to_thread(
+            complete, get_store(), state["question"], results,
+            max((r["id"] for r in results), default=-1) + 1, state.get("round", 0))
+    except Exception as e:  # completion is an extra: never fail the answer over it
+        logging.getLogger(__name__).warning("evidence completion failed: %s", e)
+        return {"_detail": {"error": f"{type(e).__name__}: {e}"}}
     return {"results": extra, "_detail": detail | {"added_results": len(extra)}}
 
 

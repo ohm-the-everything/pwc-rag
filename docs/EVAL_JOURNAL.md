@@ -1192,3 +1192,33 @@ Retrieval cannot price what the floor also does: it triggers the retry loop, and
 weak passages from the writer. Floors −2 and none therefore go into the end-to-end A/B
 (`docs/AB_PLAN.md`) next to 1.0, decided on held-out novel fully correct answers, with
 refusals checked.
+
+## Deterministic evidence completion (step 5, 10 December 2026)
+
+A new graph node, `complete_evidence` (`src/aiact/graph/completion.py`), runs between the
+subtasks and the writer without an LLM. It adds provisions the question names and the
+legal bases the fine and deadline tools cite, when the writer would not see them. For
+list questions ("Which practices are prohibited? Name at least three") it adds the rest
+of the list paragraph in document order. Completed AI Act provisions bring the Omnibus
+points that amend them, just as retrieval does. `COMPLETE_EVIDENCE=false` turns it off.
+
+`eval/plan_replay.py` replays the planner's saved first-round plans (dev) through the
+real `run_subtask` with RAG retries off, so no LLM is called. For held-out questions it
+uses a synthetic plan: the raw question as one search plus the rubric's tool calls. It
+measures gold among the passages the writer is shown, with the whole plan sharing the
+context budget:
+
+| Floor | dev: off -> on (paired, wins/losses) | held-out: off -> on | passages per plan |
+|---|---|---|---|
+| 1.0 | 0.745 -> 0.883 (+0.137 [+0.051, +0.231], 7/0) | 0.552 -> 0.682 (10/0) | 5.2 -> 5.4 |
+| -2 | 0.774 -> 0.901 (+0.126, 7/0) | 0.635 -> 0.766 (10/0) | 5.8 -> 6.0 |
+| -10 | 0.786 -> 0.904 (+0.118, 7/0) | 0.708 -> 0.781 (7/1) | 5.8 -> 6.1 |
+
+Most of the gain comes from the tools' legal bases: Art. 99 paragraphs for fine
+questions, and Art. 113 or Omnibus Art. 1(40) for deadlines. The one loss is h51 at
+floor -10. Its plan already filled the context budget (7.2k of 7.7k characters), and the
+completed provisions, which rank with each search's second passage, pushed out
+lower-ranked passages that held gold. Codex (gpt-6-astra) reviewed the branch. All 13
+findings held and are fixed, among them amendment links for completed provisions, a list
+allowance above the search top-k, annex sections, fine-tier bases, and a node that
+cannot fail the answer.

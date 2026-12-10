@@ -339,3 +339,16 @@ async def test_linked_amendment_budget_follows_parent_retrieval_rank(monkeypatch
     _, labels = build_evidence([{'id': 0, 'kind': 'search', 'output': result}])
     assert 'top amendment' in labels
     assert 'low 3' not in labels
+
+
+async def test_completion_failure_keeps_the_answer(monkeypatch):
+    class Broken(FakeStore):
+        def provision_chunks(self, source, provision, limit=24):
+            raise RuntimeError("store down")
+
+    monkeypatch.setattr(main_graph, "get_store", lambda: Broken())
+    q = "What does Article 6 say about high-risk classification?"
+    out = await main_graph.graph.ainvoke({"question": q, "today": "2026-12-08"})
+    event = next(e for e in out["trace"] if e["node"] == "complete_evidence")
+    assert "store down" in event["detail"]["error"]
+    assert out["answer"]

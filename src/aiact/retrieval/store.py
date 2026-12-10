@@ -242,8 +242,14 @@ class Store:
                 models.FieldCondition(key="source", match=models.MatchValue(value=source)),
                 models.FieldCondition(key="references", match=models.MatchValue(value=key)),
             ])
+            points, offset = [], None
             with self._lock:
-                points, _ = self.client.scroll(self.s.collection, scroll_filter=flt, limit=limit)
+                while True:  # every chunk: a caller may filter (annex section) afterwards
+                    page, offset = self.client.scroll(self.s.collection, scroll_filter=flt,
+                                                      limit=limit, offset=offset)
+                    points += page
+                    if offset is None:
+                        break
             if points or "(" not in key:
                 break
             key = key[:key.rindex("(")].strip()

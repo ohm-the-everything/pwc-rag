@@ -1,0 +1,1786 @@
+{
+ "per_question": {
+  "floor 1.0 / dev": {
+   "q01": {
+    "off.writer": 0.25,
+    "off.passages": 6.000000000000001,
+    "off.kchars": 5.476939024390243,
+    "on.writer": 0.5,
+    "on.passages": 6.829268292682927,
+    "on.kchars": 5.95248780487805,
+    "added": 1.0
+   },
+   "q02": {
+    "off.writer": 1.0,
+    "off.passages": 8.0,
+    "off.kchars": 7.591,
+    "on.writer": 1.0,
+    "on.passages": 7.0,
+    "on.kchars": 7.506000000000001,
+    "added": 1.0
+   },
+   "q03": {
+    "off.writer": 0.6707317073170731,
+    "off.passages": 4.23170731707317,
+    "off.kchars": 5.118475609756098,
+    "on.writer": 0.9634146341463414,
+    "on.passages": 4.1585365853658525,
+    "on.kchars": 5.0948780487804886,
+    "added": 0.32926829268292684
+   },
+   "q04": {
+    "off.writer": 0.975609756097561,
+    "off.passages": 4.878048780487804,
+    "off.kchars": 5.9577073170731705,
+    "on.writer": 1.0,
+    "on.passages": 4.926829268292682,
+    "on.kchars": 6.020195121951219,
+    "added": 0.024390243902439025
+   },
+   "q05": {
+    "off.writer": 1.0,
+    "off.passages": 7.585365853658536,
+    "off.kchars": 7.068670731707316,
+    "on.writer": 1.0,
+    "on.passages": 7.585365853658536,
+    "on.kchars": 7.068670731707316,
+    "added": 0.0
+   },
+   "q06": {
+    "off.writer": 0.048780487804878044,
+    "off.passages": 3.9390243902439024,
+    "off.kchars": 4.619121951219513,
+    "on.writer": 0.5182926829268293,
+    "on.passages": 6.195121951219512,
+    "on.kchars": 5.408914634146341,
+    "added": 1.0
+   },
+   "q07": {
+    "off.writer": 1.0,
+    "off.passages": 7.0,
+    "off.kchars": 6.583609756097561,
+    "on.writer": 1.0,
+    "on.passages": 7.0,
+    "on.kchars": 6.583609756097561,
+    "added": 0.0
+   },
+   "q08": {
+    "off.writer": 1.0000000000000002,
+    "off.passages": 2.75609756097561,
+    "off.kchars": 3.669951219512195,
+    "on.writer": 1.0000000000000002,
+    "on.passages": 2.75609756097561,
+    "on.kchars": 3.669951219512195,
+    "added": 0.0
+   },
+   "q09": {
+    "off.writer": 1.0,
+    "off.passages": 6.0,
+    "off.kchars": 5.772,
+    "on.writer": 1.0,
+    "on.passages": 6.195121951219512,
+    "on.kchars": 5.911512195121951,
+    "added": 0.0975609756097561
+   },
+   "q10": {
+    "off.writer": 0.6707317073170732,
+    "off.passages": 3.3170731707317076,
+    "off.kchars": 3.5262317073170735,
+    "on.writer": 0.6707317073170732,
+    "on.passages": 3.3170731707317076,
+    "on.kchars": 3.5262317073170735,
+    "added": 0.0
+   },
+   "q11": {
+    "off.writer": 0.5,
+    "off.passages": 6.0,
+    "off.kchars": 6.304463414634147,
+    "on.writer": 1.0,
+    "on.passages": 7.048780487804878,
+    "on.kchars": 6.292414634146341,
+    "added": 1.0
+   },
+   "q12": {
+    "off.writer": 0.9512195121951219,
+    "off.passages": 5.341463414634147,
+    "off.kchars": 5.735390243902439,
+    "on.writer": 0.9512195121951219,
+    "on.passages": 5.390243902439025,
+    "on.kchars": 5.749536585365854,
+    "added": 0.04878048780487805
+   },
+   "q13": {
+    "off.writer": 1.0,
+    "off.passages": 5.719512195121951,
+    "off.kchars": 5.760939024390244,
+    "on.writer": 1.0,
+    "on.passages": 5.719512195121951,
+    "on.kchars": 5.760939024390244,
+    "added": 0.0
+   },
+   "q14": {
+    "off.writer": 0.3170731707317073,
+    "off.passages": 2.6463414634146347,
+    "off.kchars": 2.6639634146341464,
+    "on.writer": 0.5853658536585367,
+    "on.passages": 3.4146341463414633,
+    "on.kchars": 3.6456707317073165,
+    "added": 0.5365853658536586
+   },
+   "q15": {
+    "off.writer": 1.0,
+    "off.passages": 4.304878048780488,
+    "off.kchars": 4.776012195121952,
+    "on.writer": 1.0,
+    "on.passages": 4.329268292682927,
+    "on.kchars": 4.804280487804879,
+    "added": 0.024390243902439025
+   },
+   "q16": {
+    "off.writer": 0.5421686746987953,
+    "off.passages": 5.024096385542168,
+    "off.kchars": 6.064650602409638,
+    "on.writer": 0.9337349397590361,
+    "on.passages": 5.012048192771084,
+    "on.kchars": 6.2057831325301205,
+    "added": 0.8072289156626506
+   }
+  },
+  "floor 1.0 / heldout": {
+   "h01": {
+    "off.writer": 0.0,
+    "off.passages": 2.0,
+    "off.kchars": 2.918,
+    "on.writer": 0.5,
+    "on.passages": 5.0,
+    "on.kchars": 5.746,
+    "added": 1.0
+   },
+   "h02": {
+    "off.writer": 0.5,
+    "off.passages": 2.0,
+    "off.kchars": 2.653,
+    "on.writer": 1.0,
+    "on.passages": 4.0,
+    "on.kchars": 5.075,
+    "added": 1.0
+   },
+   "h03": {
+    "off.writer": 0.0,
+    "off.passages": 2.0,
+    "off.kchars": 1.743,
+    "on.writer": 1.0,
+    "on.passages": 4.0,
+    "on.kchars": 4.305,
+    "added": 1.0
+   },
+   "h04": {
+    "off.writer": 0.0,
+    "off.passages": 6.0,
+    "off.kchars": 6.665,
+    "on.writer": 0.5,
+    "on.passages": 8.0,
+    "on.kchars": 6.921,
+    "added": 1.0
+   },
+   "h05": {
+    "off.writer": 0.0,
+    "off.passages": 2.0,
+    "off.kchars": 1.261,
+    "on.writer": 0.0,
+    "on.passages": 2.0,
+    "on.kchars": 1.261,
+    "added": 0.0
+   },
+   "h06": {
+    "off.writer": 1.0,
+    "off.passages": 2.0,
+    "off.kchars": 1.95,
+    "on.writer": 1.0,
+    "on.passages": 2.0,
+    "on.kchars": 1.95,
+    "added": 0.0
+   },
+   "h07": {
+    "off.writer": 0.0,
+    "off.passages": 2.0,
+    "off.kchars": 2.178,
+    "on.writer": 0.0,
+    "on.passages": 2.0,
+    "on.kchars": 2.178,
+    "added": 0.0
+   },
+   "h08": {
+    "off.writer": 0.0,
+    "off.passages": 2.0,
+    "off.kchars": 1.988,
+    "on.writer": 0.0,
+    "on.passages": 2.0,
+    "on.kchars": 1.988,
+    "added": 0.0
+   },
+   "h09": {
+    "off.writer": 0.0,
+    "off.passages": 2.0,
+    "off.kchars": 2.44,
+    "on.writer": 0.0,
+    "on.passages": 2.0,
+    "on.kchars": 2.44,
+    "added": 0.0
+   },
+   "h10": {
+    "off.writer": 0.5,
+    "off.passages": 3.0,
+    "off.kchars": 3.803,
+    "on.writer": 0.5,
+    "on.passages": 4.0,
+    "on.kchars": 4.925,
+    "added": 1.0
+   },
+   "h11": {
+    "off.writer": 0.0,
+    "off.passages": 2.0,
+    "off.kchars": 1.431,
+    "on.writer": 0.5,
+    "on.passages": 4.0,
+    "on.kchars": 4.181,
+    "added": 1.0
+   },
+   "h12": {
+    "off.writer": 1.0,
+    "off.passages": 2.0,
+    "off.kchars": 2.699,
+    "on.writer": 1.0,
+    "on.passages": 2.0,
+    "on.kchars": 2.699,
+    "added": 0.0
+   },
+   "h13": {
+    "off.writer": 1.0,
+    "off.passages": 2.0,
+    "off.kchars": 2.693,
+    "on.writer": 1.0,
+    "on.passages": 2.0,
+    "on.kchars": 2.693,
+    "added": 0.0
+   },
+   "h14": {
+    "off.writer": 0.0,
+    "off.passages": 2.0,
+    "off.kchars": 1.829,
+    "on.writer": 0.0,
+    "on.passages": 2.0,
+    "on.kchars": 1.829,
+    "added": 0.0
+   },
+   "h15": {
+    "off.writer": 1.0,
+    "off.passages": 2.0,
+    "off.kchars": 1.612,
+    "on.writer": 1.0,
+    "on.passages": 2.0,
+    "on.kchars": 1.612,
+    "added": 0.0
+   },
+   "h16": {
+    "off.writer": 0.5,
+    "off.passages": 2.0,
+    "off.kchars": 1.74,
+    "on.writer": 0.5,
+    "on.passages": 2.0,
+    "on.kchars": 1.74,
+    "added": 0.0
+   },
+   "h17": {
+    "off.writer": 1.0,
+    "off.passages": 5.0,
+    "off.kchars": 6.076,
+    "on.writer": 1.0,
+    "on.passages": 5.0,
+    "on.kchars": 6.076,
+    "added": 0.0
+   },
+   "h18": {
+    "off.writer": 0.0,
+    "off.passages": 2.0,
+    "off.kchars": 2.651,
+    "on.writer": 0.0,
+    "on.passages": 2.0,
+    "on.kchars": 2.651,
+    "added": 0.0
+   },
+   "h19": {
+    "off.writer": 0.5,
+    "off.passages": 5.0,
+    "off.kchars": 6.483,
+    "on.writer": 1.0,
+    "on.passages": 5.0,
+    "on.kchars": 7.088,
+    "added": 1.0
+   },
+   "h20": {
+    "off.writer": 1.0,
+    "off.passages": 2.0,
+    "off.kchars": 1.626,
+    "on.writer": 1.0,
+    "on.passages": 2.0,
+    "on.kchars": 1.626,
+    "added": 0.0
+   },
+   "h21": {
+    "off.writer": 1.0,
+    "off.passages": 5.0,
+    "off.kchars": 5.26,
+    "on.writer": 1.0,
+    "on.passages": 5.0,
+    "on.kchars": 5.26,
+    "added": 0.0
+   },
+   "h22": {
+    "off.writer": 0.0,
+    "off.passages": 2.0,
+    "off.kchars": 2.346,
+    "on.writer": 1.0,
+    "on.passages": 3.0,
+    "on.kchars": 3.099,
+    "added": 1.0
+   },
+   "h23": {
+    "off.writer": 1.0,
+    "off.passages": 2.0,
+    "off.kchars": 1.658,
+    "on.writer": 1.0,
+    "on.passages": 2.0,
+    "on.kchars": 1.658,
+    "added": 0.0
+   },
+   "h24": {
+    "off.writer": 1.0,
+    "off.passages": 2.0,
+    "off.kchars": 2.433,
+    "on.writer": 1.0,
+    "on.passages": 3.0,
+    "on.kchars": 2.861,
+    "added": 1.0
+   },
+   "h25": {
+    "off.writer": 1.0,
+    "off.passages": 2.0,
+    "off.kchars": 1.892,
+    "on.writer": 1.0,
+    "on.passages": 4.0,
+    "on.kchars": 2.551,
+    "added": 1.0
+   },
+   "h26": {
+    "off.writer": 0.0,
+    "off.passages": 2.0,
+    "off.kchars": 2.508,
+    "on.writer": 0.0,
+    "on.passages": 2.0,
+    "on.kchars": 2.508,
+    "added": 0.0
+   },
+   "h27": {
+    "off.writer": 1.0,
+    "off.passages": 3.0,
+    "off.kchars": 3.241,
+    "on.writer": 1.0,
+    "on.passages": 3.0,
+    "on.kchars": 3.241,
+    "added": 0.0
+   },
+   "h28": {
+    "off.writer": 0.0,
+    "off.passages": 2.0,
+    "off.kchars": 2.66,
+    "on.writer": 0.0,
+    "on.passages": 2.0,
+    "on.kchars": 2.66,
+    "added": 0.0
+   },
+   "h29": {
+    "off.writer": 1.0,
+    "off.passages": 4.0,
+    "off.kchars": 5.524,
+    "on.writer": 1.0,
+    "on.passages": 4.0,
+    "on.kchars": 5.524,
+    "added": 0.0
+   },
+   "h30": {
+    "off.writer": 0.0,
+    "off.passages": 2.0,
+    "off.kchars": 2.651,
+    "on.writer": 0.0,
+    "on.passages": 2.0,
+    "on.kchars": 2.651,
+    "added": 0.0
+   },
+   "h31": {
+    "off.writer": 1.0,
+    "off.passages": 8.0,
+    "off.kchars": 6.697,
+    "on.writer": 1.0,
+    "on.passages": 9.0,
+    "on.kchars": 7.644,
+    "added": 1.0
+   },
+   "h32": {
+    "off.writer": 1.0,
+    "off.passages": 2.0,
+    "off.kchars": 2.04,
+    "on.writer": 1.0,
+    "on.passages": 2.0,
+    "on.kchars": 2.04,
+    "added": 0.0
+   },
+   "h33": {
+    "off.writer": 1.0,
+    "off.passages": 4.0,
+    "off.kchars": 4.465,
+    "on.writer": 1.0,
+    "on.passages": 5.0,
+    "on.kchars": 4.893,
+    "added": 1.0
+   },
+   "h34": {
+    "off.writer": 0.0,
+    "off.passages": 2.0,
+    "off.kchars": 2.782,
+    "on.writer": 0.0,
+    "on.passages": 2.0,
+    "on.kchars": 2.782,
+    "added": 0.0
+   },
+   "h35": {
+    "off.writer": 1.0,
+    "off.passages": 4.0,
+    "off.kchars": 4.887,
+    "on.writer": 1.0,
+    "on.passages": 4.0,
+    "on.kchars": 4.887,
+    "added": 0.0
+   },
+   "h36": {
+    "off.writer": 1.0,
+    "off.passages": 4.0,
+    "off.kchars": 5.255,
+    "on.writer": 1.0,
+    "on.passages": 4.0,
+    "on.kchars": 5.255,
+    "added": 0.0
+   },
+   "h37": {
+    "off.writer": 0.0,
+    "off.passages": 2.0,
+    "off.kchars": 3.007,
+    "on.writer": 0.0,
+    "on.passages": 2.0,
+    "on.kchars": 3.007,
+    "added": 0.0
+   },
+   "h38": {
+    "off.writer": 1.0,
+    "off.passages": 5.0,
+    "off.kchars": 6.127,
+    "on.writer": 1.0,
+    "on.passages": 5.0,
+    "on.kchars": 6.127,
+    "added": 0.0
+   },
+   "h39": {
+    "off.writer": 1.0,
+    "off.passages": 2.0,
+    "off.kchars": 2.934,
+    "on.writer": 1.0,
+    "on.passages": 2.0,
+    "on.kchars": 2.934,
+    "added": 0.0
+   },
+   "h40": {
+    "off.writer": 1.0,
+    "off.passages": 2.0,
+    "off.kchars": 2.934,
+    "on.writer": 1.0,
+    "on.passages": 4.0,
+    "on.kchars": 5.129,
+    "added": 1.0
+   },
+   "h41": {
+    "off.writer": 0.0,
+    "off.passages": 2.0,
+    "off.kchars": 2.007,
+    "on.writer": 1.0,
+    "on.passages": 5.0,
+    "on.kchars": 4.941,
+    "added": 1.0
+   },
+   "h42": {
+    "off.writer": 1.0,
+    "off.passages": 6.0,
+    "off.kchars": 6.209,
+    "on.writer": 1.0,
+    "on.passages": 6.0,
+    "on.kchars": 6.209,
+    "added": 0.0
+   },
+   "h43": {
+    "off.writer": 1.0,
+    "off.passages": 4.0,
+    "off.kchars": 5.289,
+    "on.writer": 1.0,
+    "on.passages": 4.0,
+    "on.kchars": 5.289,
+    "added": 1.0
+   },
+   "h44": {
+    "off.writer": 1.0,
+    "off.passages": 4.0,
+    "off.kchars": 5.427,
+    "on.writer": 1.0,
+    "on.passages": 4.0,
+    "on.kchars": 5.427,
+    "added": 1.0
+   },
+   "h45": {
+    "off.writer": 1.0,
+    "off.passages": 2.0,
+    "off.kchars": 1.491,
+    "on.writer": 1.0,
+    "on.passages": 2.0,
+    "on.kchars": 1.491,
+    "added": 0.0
+   },
+   "h46": {
+    "off.writer": 0.0,
+    "off.passages": 2.0,
+    "off.kchars": 2.106,
+    "on.writer": 0.0,
+    "on.passages": 2.0,
+    "on.kchars": 2.106,
+    "added": 0.0
+   },
+   "h51": {
+    "off.writer": 0.25,
+    "off.passages": 2.0,
+    "off.kchars": 2.934,
+    "on.writer": 0.5,
+    "on.passages": 5.0,
+    "on.kchars": 7.046,
+    "added": 1.0
+   },
+   "h52": {
+    "off.writer": 0.25,
+    "off.passages": 2.0,
+    "off.kchars": 1.718,
+    "on.writer": 0.75,
+    "on.passages": 4.0,
+    "on.kchars": 4.14,
+    "added": 1.0
+   }
+  },
+  "floor -2 / dev": {
+   "q01": {
+    "off.writer": 0.25,
+    "off.passages": 6.000000000000001,
+    "off.kchars": 5.476939024390243,
+    "on.writer": 0.5,
+    "on.passages": 6.829268292682927,
+    "on.kchars": 5.95248780487805,
+    "added": 1.0
+   },
+   "q02": {
+    "off.writer": 1.0,
+    "off.passages": 8.0,
+    "off.kchars": 7.591,
+    "on.writer": 1.0,
+    "on.passages": 7.0,
+    "on.kchars": 7.506000000000001,
+    "added": 1.0
+   },
+   "q03": {
+    "off.writer": 0.6707317073170731,
+    "off.passages": 5.402439024390243,
+    "off.kchars": 6.650378048780489,
+    "on.writer": 0.9634146341463414,
+    "on.passages": 5.329268292682926,
+    "on.kchars": 6.626780487804878,
+    "added": 0.32926829268292684
+   },
+   "q04": {
+    "off.writer": 0.975609756097561,
+    "off.passages": 4.878048780487804,
+    "off.kchars": 5.9577073170731705,
+    "on.writer": 1.0,
+    "on.passages": 4.926829268292682,
+    "on.kchars": 6.020195121951219,
+    "added": 0.024390243902439025
+   },
+   "q05": {
+    "off.writer": 1.0,
+    "off.passages": 7.658536585365853,
+    "off.kchars": 7.228268292682927,
+    "on.writer": 1.0,
+    "on.passages": 7.658536585365853,
+    "on.kchars": 7.228268292682927,
+    "added": 0.0
+   },
+   "q06": {
+    "off.writer": 0.048780487804878044,
+    "off.passages": 3.9390243902439024,
+    "off.kchars": 4.619121951219513,
+    "on.writer": 0.5182926829268293,
+    "on.passages": 6.195121951219512,
+    "on.kchars": 5.408914634146341,
+    "added": 1.0
+   },
+   "q07": {
+    "off.writer": 1.0,
+    "off.passages": 7.0,
+    "off.kchars": 6.583609756097561,
+    "on.writer": 1.0,
+    "on.passages": 7.0,
+    "on.kchars": 6.583609756097561,
+    "added": 0.0
+   },
+   "q08": {
+    "off.writer": 1.0000000000000002,
+    "off.passages": 5.195121951219513,
+    "off.kchars": 5.744097560975609,
+    "on.writer": 1.0000000000000002,
+    "on.passages": 5.195121951219513,
+    "on.kchars": 5.744097560975609,
+    "added": 0.0
+   },
+   "q09": {
+    "off.writer": 1.0,
+    "off.passages": 6.0,
+    "off.kchars": 5.772,
+    "on.writer": 1.0,
+    "on.passages": 6.195121951219512,
+    "on.kchars": 5.911512195121951,
+    "added": 0.0975609756097561
+   },
+   "q10": {
+    "off.writer": 0.6707317073170732,
+    "off.passages": 6.0,
+    "off.kchars": 6.749097560975609,
+    "on.writer": 0.6707317073170732,
+    "on.passages": 6.0,
+    "on.kchars": 6.749097560975609,
+    "added": 0.0
+   },
+   "q11": {
+    "off.writer": 0.5,
+    "off.passages": 6.0,
+    "off.kchars": 6.304463414634147,
+    "on.writer": 1.0,
+    "on.passages": 7.048780487804878,
+    "on.kchars": 6.292414634146341,
+    "added": 1.0
+   },
+   "q12": {
+    "off.writer": 0.9512195121951219,
+    "off.passages": 5.341463414634147,
+    "off.kchars": 5.735390243902439,
+    "on.writer": 0.9512195121951219,
+    "on.passages": 5.390243902439025,
+    "on.kchars": 5.749536585365854,
+    "added": 0.04878048780487805
+   },
+   "q13": {
+    "off.writer": 1.0,
+    "off.passages": 5.719512195121951,
+    "off.kchars": 5.760939024390244,
+    "on.writer": 1.0,
+    "on.passages": 5.719512195121951,
+    "on.kchars": 5.760939024390244,
+    "added": 0.0
+   },
+   "q14": {
+    "off.writer": 0.7926829268292683,
+    "off.passages": 5.2804878048780495,
+    "off.kchars": 5.642170731707316,
+    "on.writer": 0.8780487804878049,
+    "on.passages": 5.463414634146342,
+    "on.kchars": 5.972646341463414,
+    "added": 0.17073170731707318
+   },
+   "q15": {
+    "off.writer": 1.0,
+    "off.passages": 5.24390243902439,
+    "off.kchars": 5.886853658536586,
+    "on.writer": 1.0,
+    "on.passages": 5.268292682926829,
+    "on.kchars": 5.915121951219512,
+    "added": 0.024390243902439025
+   },
+   "q16": {
+    "off.writer": 0.5301204819277109,
+    "off.passages": 5.024096385542168,
+    "off.kchars": 6.045421686746987,
+    "on.writer": 0.9277108433734941,
+    "on.passages": 5.024096385542168,
+    "on.kchars": 6.195783132530122,
+    "added": 0.8072289156626506
+   }
+  },
+  "floor -2 / heldout": {
+   "h01": {
+    "off.writer": 0.0,
+    "off.passages": 2.0,
+    "off.kchars": 2.918,
+    "on.writer": 0.5,
+    "on.passages": 5.0,
+    "on.kchars": 5.746,
+    "added": 1.0
+   },
+   "h02": {
+    "off.writer": 0.5,
+    "off.passages": 2.0,
+    "off.kchars": 2.653,
+    "on.writer": 1.0,
+    "on.passages": 4.0,
+    "on.kchars": 5.075,
+    "added": 1.0
+   },
+   "h03": {
+    "off.writer": 0.0,
+    "off.passages": 2.0,
+    "off.kchars": 1.743,
+    "on.writer": 1.0,
+    "on.passages": 4.0,
+    "on.kchars": 4.305,
+    "added": 1.0
+   },
+   "h04": {
+    "off.writer": 0.0,
+    "off.passages": 6.0,
+    "off.kchars": 6.665,
+    "on.writer": 0.5,
+    "on.passages": 8.0,
+    "on.kchars": 6.921,
+    "added": 1.0
+   },
+   "h05": {
+    "off.writer": 0.0,
+    "off.passages": 2.0,
+    "off.kchars": 1.261,
+    "on.writer": 0.0,
+    "on.passages": 2.0,
+    "on.kchars": 1.261,
+    "added": 0.0
+   },
+   "h06": {
+    "off.writer": 1.0,
+    "off.passages": 2.0,
+    "off.kchars": 1.95,
+    "on.writer": 1.0,
+    "on.passages": 2.0,
+    "on.kchars": 1.95,
+    "added": 0.0
+   },
+   "h07": {
+    "off.writer": 0.0,
+    "off.passages": 2.0,
+    "off.kchars": 2.178,
+    "on.writer": 0.0,
+    "on.passages": 2.0,
+    "on.kchars": 2.178,
+    "added": 0.0
+   },
+   "h08": {
+    "off.writer": 0.0,
+    "off.passages": 2.0,
+    "off.kchars": 1.988,
+    "on.writer": 0.0,
+    "on.passages": 2.0,
+    "on.kchars": 1.988,
+    "added": 0.0
+   },
+   "h09": {
+    "off.writer": 0.0,
+    "off.passages": 2.0,
+    "off.kchars": 2.44,
+    "on.writer": 0.0,
+    "on.passages": 2.0,
+    "on.kchars": 2.44,
+    "added": 0.0
+   },
+   "h10": {
+    "off.writer": 0.5,
+    "off.passages": 6.0,
+    "off.kchars": 7.075,
+    "on.writer": 0.5,
+    "on.passages": 6.0,
+    "on.kchars": 7.075,
+    "added": 0.0
+   },
+   "h11": {
+    "off.writer": 0.0,
+    "off.passages": 2.0,
+    "off.kchars": 1.431,
+    "on.writer": 0.5,
+    "on.passages": 4.0,
+    "on.kchars": 4.181,
+    "added": 1.0
+   },
+   "h12": {
+    "off.writer": 1.0,
+    "off.passages": 2.0,
+    "off.kchars": 2.683,
+    "on.writer": 1.0,
+    "on.passages": 2.0,
+    "on.kchars": 2.683,
+    "added": 0.0
+   },
+   "h13": {
+    "off.writer": 1.0,
+    "off.passages": 3.0,
+    "off.kchars": 3.538,
+    "on.writer": 1.0,
+    "on.passages": 3.0,
+    "on.kchars": 3.538,
+    "added": 0.0
+   },
+   "h14": {
+    "off.writer": 1.0,
+    "off.passages": 7.0,
+    "off.kchars": 7.028,
+    "on.writer": 1.0,
+    "on.passages": 7.0,
+    "on.kchars": 7.028,
+    "added": 0.0
+   },
+   "h15": {
+    "off.writer": 1.0,
+    "off.passages": 2.0,
+    "off.kchars": 1.892,
+    "on.writer": 1.0,
+    "on.passages": 2.0,
+    "on.kchars": 1.892,
+    "added": 0.0
+   },
+   "h16": {
+    "off.writer": 0.5,
+    "off.passages": 2.0,
+    "off.kchars": 1.74,
+    "on.writer": 0.5,
+    "on.passages": 2.0,
+    "on.kchars": 1.74,
+    "added": 0.0
+   },
+   "h17": {
+    "off.writer": 1.0,
+    "off.passages": 5.0,
+    "off.kchars": 6.076,
+    "on.writer": 1.0,
+    "on.passages": 5.0,
+    "on.kchars": 6.076,
+    "added": 0.0
+   },
+   "h18": {
+    "off.writer": 1.0,
+    "off.passages": 5.0,
+    "off.kchars": 6.645,
+    "on.writer": 1.0,
+    "on.passages": 5.0,
+    "on.kchars": 6.645,
+    "added": 0.0
+   },
+   "h19": {
+    "off.writer": 0.5,
+    "off.passages": 5.0,
+    "off.kchars": 6.483,
+    "on.writer": 1.0,
+    "on.passages": 5.0,
+    "on.kchars": 7.088,
+    "added": 1.0
+   },
+   "h20": {
+    "off.writer": 1.0,
+    "off.passages": 5.0,
+    "off.kchars": 5.095,
+    "on.writer": 1.0,
+    "on.passages": 5.0,
+    "on.kchars": 5.095,
+    "added": 0.0
+   },
+   "h21": {
+    "off.writer": 1.0,
+    "off.passages": 5.0,
+    "off.kchars": 5.26,
+    "on.writer": 1.0,
+    "on.passages": 5.0,
+    "on.kchars": 5.26,
+    "added": 0.0
+   },
+   "h22": {
+    "off.writer": 0.0,
+    "off.passages": 2.0,
+    "off.kchars": 2.346,
+    "on.writer": 1.0,
+    "on.passages": 3.0,
+    "on.kchars": 3.099,
+    "added": 1.0
+   },
+   "h23": {
+    "off.writer": 1.0,
+    "off.passages": 5.0,
+    "off.kchars": 5.152,
+    "on.writer": 1.0,
+    "on.passages": 5.0,
+    "on.kchars": 5.152,
+    "added": 0.0
+   },
+   "h24": {
+    "off.writer": 1.0,
+    "off.passages": 6.0,
+    "off.kchars": 5.683,
+    "on.writer": 1.0,
+    "on.passages": 6.0,
+    "on.kchars": 5.683,
+    "added": 0.0
+   },
+   "h25": {
+    "off.writer": 1.0,
+    "off.passages": 2.0,
+    "off.kchars": 1.876,
+    "on.writer": 1.0,
+    "on.passages": 4.0,
+    "on.kchars": 2.535,
+    "added": 1.0
+   },
+   "h26": {
+    "off.writer": 0.5,
+    "off.passages": 6.0,
+    "off.kchars": 6.897,
+    "on.writer": 0.5,
+    "on.passages": 6.0,
+    "on.kchars": 6.897,
+    "added": 0.0
+   },
+   "h27": {
+    "off.writer": 1.0,
+    "off.passages": 5.0,
+    "off.kchars": 5.402,
+    "on.writer": 1.0,
+    "on.passages": 5.0,
+    "on.kchars": 5.402,
+    "added": 0.0
+   },
+   "h28": {
+    "off.writer": 0.0,
+    "off.passages": 5.0,
+    "off.kchars": 6.91,
+    "on.writer": 0.0,
+    "on.passages": 5.0,
+    "on.kchars": 6.91,
+    "added": 0.0
+   },
+   "h29": {
+    "off.writer": 1.0,
+    "off.passages": 5.0,
+    "off.kchars": 6.664,
+    "on.writer": 1.0,
+    "on.passages": 5.0,
+    "on.kchars": 6.664,
+    "added": 0.0
+   },
+   "h30": {
+    "off.writer": 1.0,
+    "off.passages": 5.0,
+    "off.kchars": 6.664,
+    "on.writer": 1.0,
+    "on.passages": 5.0,
+    "on.kchars": 6.664,
+    "added": 0.0
+   },
+   "h31": {
+    "off.writer": 1.0,
+    "off.passages": 8.0,
+    "off.kchars": 6.697,
+    "on.writer": 1.0,
+    "on.passages": 9.0,
+    "on.kchars": 7.644,
+    "added": 1.0
+   },
+   "h32": {
+    "off.writer": 1.0,
+    "off.passages": 2.0,
+    "off.kchars": 2.04,
+    "on.writer": 1.0,
+    "on.passages": 2.0,
+    "on.kchars": 2.04,
+    "added": 0.0
+   },
+   "h33": {
+    "off.writer": 1.0,
+    "off.passages": 6.0,
+    "off.kchars": 5.22,
+    "on.writer": 1.0,
+    "on.passages": 6.0,
+    "on.kchars": 5.22,
+    "added": 0.0
+   },
+   "h34": {
+    "off.writer": 1.0,
+    "off.passages": 5.0,
+    "off.kchars": 5.752,
+    "on.writer": 1.0,
+    "on.passages": 5.0,
+    "on.kchars": 5.752,
+    "added": 0.0
+   },
+   "h35": {
+    "off.writer": 1.0,
+    "off.passages": 5.0,
+    "off.kchars": 6.047,
+    "on.writer": 1.0,
+    "on.passages": 5.0,
+    "on.kchars": 6.047,
+    "added": 0.0
+   },
+   "h36": {
+    "off.writer": 1.0,
+    "off.passages": 6.0,
+    "off.kchars": 7.367,
+    "on.writer": 1.0,
+    "on.passages": 6.0,
+    "on.kchars": 7.367,
+    "added": 0.0
+   },
+   "h37": {
+    "off.writer": 0.0,
+    "off.passages": 6.0,
+    "off.kchars": 7.464,
+    "on.writer": 0.0,
+    "on.passages": 6.0,
+    "on.kchars": 7.464,
+    "added": 0.0
+   },
+   "h38": {
+    "off.writer": 1.0,
+    "off.passages": 5.0,
+    "off.kchars": 6.127,
+    "on.writer": 1.0,
+    "on.passages": 5.0,
+    "on.kchars": 6.127,
+    "added": 0.0
+   },
+   "h39": {
+    "off.writer": 1.0,
+    "off.passages": 2.0,
+    "off.kchars": 2.934,
+    "on.writer": 1.0,
+    "on.passages": 2.0,
+    "on.kchars": 2.934,
+    "added": 0.0
+   },
+   "h40": {
+    "off.writer": 1.0,
+    "off.passages": 2.0,
+    "off.kchars": 2.934,
+    "on.writer": 1.0,
+    "on.passages": 4.0,
+    "on.kchars": 5.129,
+    "added": 1.0
+   },
+   "h41": {
+    "off.writer": 0.0,
+    "off.passages": 2.0,
+    "off.kchars": 1.975,
+    "on.writer": 1.0,
+    "on.passages": 5.0,
+    "on.kchars": 4.909,
+    "added": 1.0
+   },
+   "h42": {
+    "off.writer": 1.0,
+    "off.passages": 6.0,
+    "off.kchars": 6.209,
+    "on.writer": 1.0,
+    "on.passages": 6.0,
+    "on.kchars": 6.209,
+    "added": 0.0
+   },
+   "h43": {
+    "off.writer": 1.0,
+    "off.passages": 5.0,
+    "off.kchars": 5.642,
+    "on.writer": 1.0,
+    "on.passages": 5.0,
+    "on.kchars": 5.965,
+    "added": 1.0
+   },
+   "h44": {
+    "off.writer": 0.5,
+    "off.passages": 5.0,
+    "off.kchars": 5.911,
+    "on.writer": 0.5,
+    "on.passages": 5.0,
+    "on.kchars": 6.229,
+    "added": 1.0
+   },
+   "h45": {
+    "off.writer": 1.0,
+    "off.passages": 2.0,
+    "off.kchars": 1.475,
+    "on.writer": 1.0,
+    "on.passages": 2.0,
+    "on.kchars": 1.475,
+    "added": 0.0
+   },
+   "h46": {
+    "off.writer": 0.0,
+    "off.passages": 2.0,
+    "off.kchars": 2.074,
+    "on.writer": 0.0,
+    "on.passages": 2.0,
+    "on.kchars": 2.074,
+    "added": 0.0
+   },
+   "h51": {
+    "off.writer": 0.25,
+    "off.passages": 2.0,
+    "off.kchars": 2.934,
+    "on.writer": 0.5,
+    "on.passages": 5.0,
+    "on.kchars": 7.046,
+    "added": 1.0
+   },
+   "h52": {
+    "off.writer": 0.25,
+    "off.passages": 2.0,
+    "off.kchars": 1.718,
+    "on.writer": 0.75,
+    "on.passages": 4.0,
+    "on.kchars": 4.14,
+    "added": 1.0
+   }
+  },
+  "floor -10 / dev": {
+   "q01": {
+    "off.writer": 0.25,
+    "off.passages": 6.000000000000001,
+    "off.kchars": 5.476939024390243,
+    "on.writer": 0.5,
+    "on.passages": 6.829268292682927,
+    "on.kchars": 5.95248780487805,
+    "added": 1.0
+   },
+   "q02": {
+    "off.writer": 1.0,
+    "off.passages": 8.0,
+    "off.kchars": 7.591,
+    "on.writer": 1.0,
+    "on.passages": 7.0,
+    "on.kchars": 7.506000000000001,
+    "added": 1.0
+   },
+   "q03": {
+    "off.writer": 0.6707317073170731,
+    "off.passages": 5.402439024390243,
+    "off.kchars": 6.650378048780489,
+    "on.writer": 0.9634146341463414,
+    "on.passages": 5.329268292682926,
+    "on.kchars": 6.626780487804878,
+    "added": 0.32926829268292684
+   },
+   "q04": {
+    "off.writer": 0.975609756097561,
+    "off.passages": 4.878048780487804,
+    "off.kchars": 5.9577073170731705,
+    "on.writer": 1.0,
+    "on.passages": 4.926829268292682,
+    "on.kchars": 6.020195121951219,
+    "added": 0.024390243902439025
+   },
+   "q05": {
+    "off.writer": 1.0,
+    "off.passages": 7.829268292682927,
+    "off.kchars": 7.367,
+    "on.writer": 1.0,
+    "on.passages": 7.829268292682927,
+    "on.kchars": 7.367,
+    "added": 0.0
+   },
+   "q06": {
+    "off.writer": 0.048780487804878044,
+    "off.passages": 3.9390243902439024,
+    "off.kchars": 4.619121951219513,
+    "on.writer": 0.5182926829268293,
+    "on.passages": 6.195121951219512,
+    "on.kchars": 5.408914634146341,
+    "added": 1.0
+   },
+   "q07": {
+    "off.writer": 1.0,
+    "off.passages": 7.0,
+    "off.kchars": 6.583609756097561,
+    "on.writer": 1.0,
+    "on.passages": 7.0,
+    "on.kchars": 6.583609756097561,
+    "added": 0.0
+   },
+   "q08": {
+    "off.writer": 1.0000000000000002,
+    "off.passages": 5.195121951219513,
+    "off.kchars": 5.744097560975609,
+    "on.writer": 1.0000000000000002,
+    "on.passages": 5.195121951219513,
+    "on.kchars": 5.744097560975609,
+    "added": 0.0
+   },
+   "q09": {
+    "off.writer": 1.0,
+    "off.passages": 6.0,
+    "off.kchars": 5.772,
+    "on.writer": 1.0,
+    "on.passages": 6.195121951219512,
+    "on.kchars": 5.911512195121951,
+    "added": 0.0975609756097561
+   },
+   "q10": {
+    "off.writer": 0.6707317073170732,
+    "off.passages": 6.0,
+    "off.kchars": 6.749097560975609,
+    "on.writer": 0.6707317073170732,
+    "on.passages": 6.0,
+    "on.kchars": 6.749097560975609,
+    "added": 0.0
+   },
+   "q11": {
+    "off.writer": 0.5,
+    "off.passages": 6.0,
+    "off.kchars": 6.304463414634147,
+    "on.writer": 1.0,
+    "on.passages": 7.048780487804878,
+    "on.kchars": 6.292414634146341,
+    "added": 1.0
+   },
+   "q12": {
+    "off.writer": 0.9512195121951219,
+    "off.passages": 5.341463414634147,
+    "off.kchars": 5.735390243902439,
+    "on.writer": 0.9512195121951219,
+    "on.passages": 5.390243902439025,
+    "on.kchars": 5.749536585365854,
+    "added": 0.04878048780487805
+   },
+   "q13": {
+    "off.writer": 1.0,
+    "off.passages": 5.719512195121951,
+    "off.kchars": 5.760939024390244,
+    "on.writer": 1.0,
+    "on.passages": 5.719512195121951,
+    "on.kchars": 5.760939024390244,
+    "added": 0.0
+   },
+   "q14": {
+    "off.writer": 0.9207317073170733,
+    "off.passages": 5.841463414634147,
+    "off.kchars": 6.2005,
+    "on.writer": 1.0,
+    "on.passages": 6.0,
+    "on.kchars": 6.497439024390243,
+    "added": 0.15853658536585366
+   },
+   "q15": {
+    "off.writer": 1.0,
+    "off.passages": 5.24390243902439,
+    "off.kchars": 5.886853658536586,
+    "on.writer": 1.0,
+    "on.passages": 5.268292682926829,
+    "on.kchars": 5.915121951219512,
+    "added": 0.024390243902439025
+   },
+   "q16": {
+    "off.writer": 0.5903614457831327,
+    "off.passages": 5.132530120481928,
+    "off.kchars": 6.252277108433735,
+    "on.writer": 0.8614457831325303,
+    "on.passages": 5.144578313253012,
+    "on.kchars": 6.404698795180724,
+    "added": 0.8072289156626506
+   }
+  },
+  "floor -10 / heldout": {
+   "h01": {
+    "off.writer": 0.0,
+    "off.passages": 5.0,
+    "off.kchars": 6.192,
+    "on.writer": 0.25,
+    "on.passages": 6.0,
+    "on.kchars": 6.049,
+    "added": 1.0
+   },
+   "h02": {
+    "off.writer": 1.0,
+    "off.passages": 6.0,
+    "off.kchars": 6.993,
+    "on.writer": 1.0,
+    "on.passages": 6.0,
+    "on.kchars": 6.993,
+    "added": 0.0
+   },
+   "h03": {
+    "off.writer": 0.5,
+    "off.passages": 6.0,
+    "off.kchars": 6.933,
+    "on.writer": 1.0,
+    "on.passages": 6.0,
+    "on.kchars": 7.035,
+    "added": 1.0
+   },
+   "h04": {
+    "off.writer": 0.0,
+    "off.passages": 6.0,
+    "off.kchars": 6.665,
+    "on.writer": 0.5,
+    "on.passages": 8.0,
+    "on.kchars": 6.921,
+    "added": 1.0
+   },
+   "h05": {
+    "off.writer": 1.0,
+    "off.passages": 5.0,
+    "off.kchars": 5.458,
+    "on.writer": 1.0,
+    "on.passages": 5.0,
+    "on.kchars": 5.458,
+    "added": 0.0
+   },
+   "h06": {
+    "off.writer": 1.0,
+    "off.passages": 6.0,
+    "off.kchars": 6.181,
+    "on.writer": 1.0,
+    "on.passages": 6.0,
+    "on.kchars": 6.181,
+    "added": 0.0
+   },
+   "h07": {
+    "off.writer": 0.0,
+    "off.passages": 7.0,
+    "off.kchars": 6.93,
+    "on.writer": 0.0,
+    "on.passages": 7.0,
+    "on.kchars": 6.93,
+    "added": 0.0
+   },
+   "h08": {
+    "off.writer": 0.0,
+    "off.passages": 6.0,
+    "off.kchars": 6.132,
+    "on.writer": 0.0,
+    "on.passages": 6.0,
+    "on.kchars": 6.132,
+    "added": 0.0
+   },
+   "h09": {
+    "off.writer": 0.0,
+    "off.passages": 5.0,
+    "off.kchars": 6.455,
+    "on.writer": 0.0,
+    "on.passages": 5.0,
+    "on.kchars": 6.455,
+    "added": 0.0
+   },
+   "h10": {
+    "off.writer": 0.5,
+    "off.passages": 6.0,
+    "off.kchars": 7.075,
+    "on.writer": 0.5,
+    "on.passages": 6.0,
+    "on.kchars": 7.075,
+    "added": 0.0
+   },
+   "h11": {
+    "off.writer": 0.0,
+    "off.passages": 5.0,
+    "off.kchars": 3.532,
+    "on.writer": 0.5,
+    "on.passages": 7.0,
+    "on.kchars": 6.282,
+    "added": 1.0
+   },
+   "h12": {
+    "off.writer": 1.0,
+    "off.passages": 5.0,
+    "off.kchars": 6.092,
+    "on.writer": 1.0,
+    "on.passages": 5.0,
+    "on.kchars": 6.092,
+    "added": 0.0
+   },
+   "h13": {
+    "off.writer": 1.0,
+    "off.passages": 6.0,
+    "off.kchars": 6.64,
+    "on.writer": 1.0,
+    "on.passages": 6.0,
+    "on.kchars": 6.64,
+    "added": 0.0
+   },
+   "h14": {
+    "off.writer": 1.0,
+    "off.passages": 7.0,
+    "off.kchars": 7.028,
+    "on.writer": 1.0,
+    "on.passages": 7.0,
+    "on.kchars": 7.028,
+    "added": 0.0
+   },
+   "h15": {
+    "off.writer": 1.0,
+    "off.passages": 6.0,
+    "off.kchars": 6.696,
+    "on.writer": 1.0,
+    "on.passages": 6.0,
+    "on.kchars": 6.696,
+    "added": 0.0
+   },
+   "h16": {
+    "off.writer": 0.5,
+    "off.passages": 6.0,
+    "off.kchars": 5.63,
+    "on.writer": 0.5,
+    "on.passages": 6.0,
+    "on.kchars": 5.63,
+    "added": 0.0
+   },
+   "h17": {
+    "off.writer": 1.0,
+    "off.passages": 5.0,
+    "off.kchars": 6.076,
+    "on.writer": 1.0,
+    "on.passages": 5.0,
+    "on.kchars": 6.076,
+    "added": 0.0
+   },
+   "h18": {
+    "off.writer": 1.0,
+    "off.passages": 5.0,
+    "off.kchars": 6.645,
+    "on.writer": 1.0,
+    "on.passages": 5.0,
+    "on.kchars": 6.645,
+    "added": 0.0
+   },
+   "h19": {
+    "off.writer": 0.5,
+    "off.passages": 5.0,
+    "off.kchars": 6.483,
+    "on.writer": 1.0,
+    "on.passages": 5.0,
+    "on.kchars": 7.088,
+    "added": 1.0
+   },
+   "h20": {
+    "off.writer": 1.0,
+    "off.passages": 5.0,
+    "off.kchars": 5.095,
+    "on.writer": 1.0,
+    "on.passages": 5.0,
+    "on.kchars": 5.095,
+    "added": 0.0
+   },
+   "h21": {
+    "off.writer": 1.0,
+    "off.passages": 5.0,
+    "off.kchars": 5.26,
+    "on.writer": 1.0,
+    "on.passages": 5.0,
+    "on.kchars": 5.26,
+    "added": 0.0
+   },
+   "h22": {
+    "off.writer": 1.0,
+    "off.passages": 6.0,
+    "off.kchars": 6.712,
+    "on.writer": 1.0,
+    "on.passages": 6.0,
+    "on.kchars": 6.712,
+    "added": 0.0
+   },
+   "h23": {
+    "off.writer": 1.0,
+    "off.passages": 5.0,
+    "off.kchars": 5.152,
+    "on.writer": 1.0,
+    "on.passages": 5.0,
+    "on.kchars": 5.152,
+    "added": 0.0
+   },
+   "h24": {
+    "off.writer": 1.0,
+    "off.passages": 6.0,
+    "off.kchars": 5.683,
+    "on.writer": 1.0,
+    "on.passages": 6.0,
+    "on.kchars": 5.683,
+    "added": 0.0
+   },
+   "h25": {
+    "off.writer": 1.0,
+    "off.passages": 6.0,
+    "off.kchars": 4.468,
+    "on.writer": 1.0,
+    "on.passages": 6.0,
+    "on.kchars": 4.468,
+    "added": 0.0
+   },
+   "h26": {
+    "off.writer": 0.5,
+    "off.passages": 6.0,
+    "off.kchars": 6.897,
+    "on.writer": 0.5,
+    "on.passages": 6.0,
+    "on.kchars": 6.897,
+    "added": 0.0
+   },
+   "h27": {
+    "off.writer": 1.0,
+    "off.passages": 5.0,
+    "off.kchars": 5.402,
+    "on.writer": 1.0,
+    "on.passages": 5.0,
+    "on.kchars": 5.402,
+    "added": 0.0
+   },
+   "h28": {
+    "off.writer": 0.0,
+    "off.passages": 5.0,
+    "off.kchars": 6.91,
+    "on.writer": 0.0,
+    "on.passages": 5.0,
+    "on.kchars": 6.91,
+    "added": 0.0
+   },
+   "h29": {
+    "off.writer": 1.0,
+    "off.passages": 5.0,
+    "off.kchars": 6.664,
+    "on.writer": 1.0,
+    "on.passages": 5.0,
+    "on.kchars": 6.664,
+    "added": 0.0
+   },
+   "h30": {
+    "off.writer": 1.0,
+    "off.passages": 5.0,
+    "off.kchars": 6.664,
+    "on.writer": 1.0,
+    "on.passages": 5.0,
+    "on.kchars": 6.664,
+    "added": 0.0
+   },
+   "h31": {
+    "off.writer": 1.0,
+    "off.passages": 8.0,
+    "off.kchars": 6.697,
+    "on.writer": 1.0,
+    "on.passages": 9.0,
+    "on.kchars": 7.644,
+    "added": 1.0
+   },
+   "h32": {
+    "off.writer": 1.0,
+    "off.passages": 5.0,
+    "off.kchars": 4.934,
+    "on.writer": 1.0,
+    "on.passages": 5.0,
+    "on.kchars": 4.934,
+    "added": 0.0
+   },
+   "h33": {
+    "off.writer": 1.0,
+    "off.passages": 6.0,
+    "off.kchars": 5.22,
+    "on.writer": 1.0,
+    "on.passages": 6.0,
+    "on.kchars": 5.22,
+    "added": 0.0
+   },
+   "h34": {
+    "off.writer": 1.0,
+    "off.passages": 5.0,
+    "off.kchars": 5.752,
+    "on.writer": 1.0,
+    "on.passages": 5.0,
+    "on.kchars": 5.752,
+    "added": 0.0
+   },
+   "h35": {
+    "off.writer": 1.0,
+    "off.passages": 5.0,
+    "off.kchars": 5.779,
+    "on.writer": 1.0,
+    "on.passages": 5.0,
+    "on.kchars": 5.779,
+    "added": 0.0
+   },
+   "h36": {
+    "off.writer": 1.0,
+    "off.passages": 6.0,
+    "off.kchars": 7.367,
+    "on.writer": 1.0,
+    "on.passages": 6.0,
+    "on.kchars": 7.367,
+    "added": 0.0
+   },
+   "h37": {
+    "off.writer": 0.0,
+    "off.passages": 6.0,
+    "off.kchars": 7.464,
+    "on.writer": 0.0,
+    "on.passages": 6.0,
+    "on.kchars": 7.464,
+    "added": 0.0
+   },
+   "h38": {
+    "off.writer": 1.0,
+    "off.passages": 5.0,
+    "off.kchars": 6.127,
+    "on.writer": 1.0,
+    "on.passages": 5.0,
+    "on.kchars": 6.127,
+    "added": 0.0
+   },
+   "h39": {
+    "off.writer": 1.0,
+    "off.passages": 6.0,
+    "off.kchars": 7.091,
+    "on.writer": 1.0,
+    "on.passages": 6.0,
+    "on.kchars": 7.091,
+    "added": 0.0
+   },
+   "h40": {
+    "off.writer": 1.0,
+    "off.passages": 5.0,
+    "off.kchars": 7.037,
+    "on.writer": 1.0,
+    "on.passages": 5.0,
+    "on.kchars": 7.037,
+    "added": 0.0
+   },
+   "h41": {
+    "off.writer": 0.0,
+    "off.passages": 5.0,
+    "off.kchars": 6.321,
+    "on.writer": 1.0,
+    "on.passages": 6.0,
+    "on.kchars": 6.288,
+    "added": 1.0
+   },
+   "h42": {
+    "off.writer": 1.0,
+    "off.passages": 6.0,
+    "off.kchars": 6.209,
+    "on.writer": 1.0,
+    "on.passages": 6.0,
+    "on.kchars": 6.209,
+    "added": 0.0
+   },
+   "h43": {
+    "off.writer": 1.0,
+    "off.passages": 5.0,
+    "off.kchars": 6.252,
+    "on.writer": 1.0,
+    "on.passages": 5.0,
+    "on.kchars": 6.059,
+    "added": 1.0
+   },
+   "h44": {
+    "off.writer": 0.5,
+    "off.passages": 5.0,
+    "off.kchars": 5.879,
+    "on.writer": 0.5,
+    "on.passages": 5.0,
+    "on.kchars": 6.197,
+    "added": 1.0
+   },
+   "h45": {
+    "off.writer": 1.0,
+    "off.passages": 5.0,
+    "off.kchars": 2.359,
+    "on.writer": 1.0,
+    "on.passages": 5.0,
+    "on.kchars": 2.359,
+    "added": 0.0
+   },
+   "h46": {
+    "off.writer": 0.0,
+    "off.passages": 5.0,
+    "off.kchars": 6.127,
+    "on.writer": 0.0,
+    "on.passages": 5.0,
+    "on.kchars": 6.127,
+    "added": 0.0
+   },
+   "h51": {
+    "off.writer": 0.5,
+    "off.passages": 7.0,
+    "off.kchars": 7.228,
+    "on.writer": 0.25,
+    "on.passages": 5.0,
+    "on.kchars": 7.307,
+    "added": 1.0
+   },
+   "h52": {
+    "off.writer": 0.5,
+    "off.passages": 7.0,
+    "off.kchars": 6.985,
+    "on.writer": 1.0,
+    "on.passages": 6.0,
+    "on.kchars": 7.01,
+    "added": 1.0
+   }
+  }
+ },
+ "examples": [
+  "dev q01: {'required': ['deadline: added AI Act Article 113 for Article 113(c)(i)', 'deadline: added Omnibus Art. 1(40) \u2192 Article 113 for Article 1(40)', 'fine: added AI Act Article 99 for Article 99(4)'], 'linked': ['Omnibus Art. 1(38) \u2192 Article 99']}",
+  "dev q01: {'required': ['deadline: added AI Act Article 113 for Article 113(c)(i)', 'deadline: added Omnibus Art. 1(40) \u2192 Article 113 for Article 1(40)', 'fine: added AI Act Article 99 for Article 99(4)'], 'linked': ['Omnibus Art. 1(38) \u2192 Article 99']}",
+  "dev q01: {'required': ['deadline: added AI Act Article 113 for Article 113(c)(i)', 'deadline: added Omnibus Art. 1(40) \u2192 Article 113 for Article 1(40)', 'fine: added AI Act Article 99 for Article 99(4)'], 'linked': ['Omnibus Art. 1(38) \u2192 Article 99']}",
+  "dev q01: {'required': ['fine: added AI Act Article 99 for Article 99(3)', 'fine: added AI Act Article 99 for Article 99(4)', 'fine: added AI Act Article 101 for Article 101(1)', 'deadline: added AI Act Article 113 for Article 113(c)(i)', 'deadline: Article 1(40) over the limit'], 'linked': ['Omnibus Art. 1(38) \u2192 Article 99', 'Omnibus Art. 1(40) \u2192 Article 113']}",
+  "dev q01: {'required': ['fine: added AI Act Article 99 for Article 99(3)', 'fine: added AI Act Article 99 for Article 99(4)', 'fine: added AI Act Article 101 for Article 101(1)', 'deadline: added AI Act Article 113 for Article 113(c)(i)', 'deadline: Article 1(40) over the limit'], 'linked': ['Omnibus Art. 1(38) \u2192 Article 99', 'Omnibus Art. 1(40) \u2192 Article 113']}",
+  "dev q02: {'enumeration': {'unit': 'Article 5(1)', 'added': ['ai_act:article-5:2']}}",
+  "dev q02: {'enumeration': {'unit': 'Article 5(1)', 'added': ['ai_act:article-5:2']}}",
+  "dev q03: {'required': ['fine: added AI Act Article 99 for Article 99(3)', 'fine: added AI Act Article 99 for Article 99(6)'], 'linked': ['Omnibus Art. 1(38) \u2192 Article 99']}",
+  "dev q03: {'required': ['fine: added AI Act Article 99 for Article 99(3)', 'fine: added AI Act Article 99 for Article 99(6)'], 'linked': ['Omnibus Art. 1(38) \u2192 Article 99']}",
+  "dev q03: {'required': ['fine: added AI Act Article 99 for Article 99(3)', 'fine: added AI Act Article 99 for Article 99(6)'], 'linked': ['Omnibus Art. 1(38) \u2192 Article 99']}",
+  "dev q04: {'required': ['fine: added AI Act Article 99 for Article 99(4)', 'fine: added Omnibus Art. 1(38) \u2192 Article 99 for Article 1(38)']}",
+  "dev q06: {'required': ['question: added AI Act Annex I Sec. A(12) for Annex I', 'deadline: added AI Act Article 113 for Article 113(c)(ii)', 'deadline: added Omnibus Art. 1(40) \u2192 Article 113 for Article 1(40)'], 'linked': ['Omnibus Art. 1(41) \u2192 Annex I']}",
+  "dev q06: {'required': ['question: added AI Act Annex I Sec. A(12) for Annex I', 'deadline: added AI Act Article 113 for Article 113(c)(ii)', 'deadline: added Omnibus Art. 1(40) \u2192 Article 113 for Article 1(40)'], 'linked': ['Omnibus Art. 1(41) \u2192 Annex I']}",
+  "dev q06: {'required': ['question: added AI Act Annex I Sec. A(12) for Annex I', 'deadline: added Omnibus Art. 1(40) \u2192 Article 113 for Article 1(40)'], 'linked': ['Omnibus Art. 1(41) \u2192 Annex I']}",
+  "dev q06: {'required': ['question: added AI Act Annex I Sec. A(12) for Annex I', 'deadline: added AI Act Article 113 for Article 113(c)(ii)', 'deadline: added Omnibus Art. 1(40) \u2192 Article 113 for Article 1(40)'], 'linked': ['Omnibus Art. 1(41) \u2192 Annex I']}",
+  "dev q06: {'required': ['question: added AI Act Annex I Sec. A(12) for Annex I', 'deadline: added AI Act Article 113 for Article 113(c)(ii)', 'deadline: added Omnibus Art. 1(40) \u2192 Article 113 for Article 1(40)'], 'linked': ['Omnibus Art. 1(41) \u2192 Annex I']}",
+  "dev q06: {'required': ['question: added AI Act Annex I Sec. A(12) for Annex I', 'deadline: added AI Act Article 113 for Article 113(c)(ii)', 'deadline: added Omnibus Art. 1(40) \u2192 Article 113 for Article 1(40)'], 'linked': ['Omnibus Art. 1(41) \u2192 Annex I']}",
+  "dev q06: {'required': ['question: added AI Act Annex I Sec. A(12) for Annex I', 'deadline: added AI Act Article 113 for Article 113(c)(ii)', 'deadline: added Omnibus Art. 1(40) \u2192 Article 113 for Article 1(40)'], 'linked': ['Omnibus Art. 1(41) \u2192 Annex I']}",
+  "dev q06: {'required': ['question: added AI Act Annex I Sec. A(12) for Annex I', 'deadline: added AI Act Article 113 for Article 113(c)(ii)', 'deadline: added Omnibus Art. 1(40) \u2192 Article 113 for Article 1(40)'], 'linked': ['Omnibus Art. 1(41) \u2192 Annex I']}",
+  "dev q09: {'required': ['deadline: added AI Act Article 113 for Article 113'], 'linked': ['Omnibus Art. 1(40) \u2192 Article 113']}",
+  "dev q11: {'required': ['deadline: added AI Act Article 113 for Article 113(a)', 'deadline: added Omnibus Art. 1(40) \u2192 Article 113 for Article 1(40)']}",
+  "dev q11: {'required': ['deadline: added AI Act Article 113 for Article 113(a)', 'deadline: added Omnibus Art. 1(40) \u2192 Article 113 for Article 1(40)']}",
+  "dev q11: {'required': ['deadline: added AI Act Article 113 for Article 113(a)', 'deadline: added Omnibus Art. 1(40) \u2192 Article 113 for Article 1(40)']}",
+  "dev q11: {'required': ['deadline: added AI Act Article 113 for Article 113(a)', 'deadline: added Omnibus Art. 1(40) \u2192 Article 113 for Article 1(40)']}",
+  "dev q12: {'required': ['deadline: added AI Act Article 113 for Article 113(c)(i)', 'deadline: added Omnibus Art. 1(40) \u2192 Article 113 for Article 1(40)']}",
+  "dev q14: {'required': ['deadline: added Omnibus Art. 1(39) \u2192 Article 111 for Article 1(39)']}",
+  "dev q14: {'required': ['deadline: added Omnibus Art. 1(39) \u2192 Article 111 for Article 1(39)']}",
+  "dev q14: {'required': ['deadline: added AI Act Article 111 for Article 111(4)', 'deadline: added Omnibus Art. 1(39) \u2192 Article 111 for Article 1(39)']}",
+  "dev q14: {'required': ['deadline: added AI Act Article 111 for Article 111(4)', 'deadline: added Omnibus Art. 1(39) \u2192 Article 111 for Article 1(39)']}",
+  "dev q14: {'required': ['deadline: added AI Act Article 111 for Article 111(4)', 'deadline: added Omnibus Art. 1(39) \u2192 Article 111 for Article 1(39)']}",
+  "dev q14: {'required': ['deadline: added Omnibus Art. 1(39) \u2192 Article 111 for Article 1(39)']}",
+  "dev q15: {'required': ['fine: added AI Act Article 99 for Article 99(4)'], 'linked': ['Omnibus Art. 1(38) \u2192 Article 99']}",
+  "dev q16: {'required': ['fine: added AI Act Article 99 for Article 99(3)', 'fine: added AI Act Article 101 for Article 101(1)']}",
+  "dev q16: {'required': ['fine: added AI Act Article 99 for Article 99(3)', 'fine: added AI Act Article 101 for Article 101(1)']}",
+  "dev q16: {'required': ['fine: added AI Act Article 99 for Article 99(3)', 'fine: added AI Act Article 101 for Article 101(1)']}",
+  "dev q16: {'required': ['fine: added AI Act Article 101 for Article 101(1)']}",
+  "heldout h01: {'required': ['deadline: added AI Act Article 113 for Article 113(c)(i)', 'deadline: added Omnibus Art. 1(40) \u2192 Article 113 for Article 1(40)', 'fine: added AI Act Article 99 for Article 99(4)'], 'linked': ['Omnibus Art. 1(38) \u2192 Article 99']}",
+  "heldout h02: {'required': ['fine: added AI Act Article 99 for Article 99(3)'], 'linked': ['Omnibus Art. 1(38) \u2192 Article 99']}",
+  "heldout h03: {'required': ['fine: added AI Act Article 99 for Article 99(4)', 'fine: added Omnibus Art. 1(38) \u2192 Article 99 for Article 1(38)']}",
+  "heldout h04: {'required': ['question: added AI Act Annex I Sec. A(12) for Annex I', 'deadline: added AI Act Article 113 for Article 113(c)(ii)', 'deadline: added Omnibus Art. 1(40) \u2192 Article 113 for Article 1(40)'], 'linked': ['Omnibus Art. 1(41) \u2192 Annex I']}"
+ ]
+}

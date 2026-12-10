@@ -74,9 +74,12 @@ def shown(results: list[dict]) -> list[tuple[str, int]]:
             for pid, *_, block in group if pid]
 
 
-async def run_plan(question: str, plan: list[dict], today: str) -> list[dict]:
-    subtasks = main_graph.validate_plan([Subtask(**st) for st in plan], question,
-                                        get_settings().max_subtasks)
+async def run_plan(question: str, plan: list[dict], today: str, validate: bool) -> list[dict]:
+    """Saved plans are already validated (validate_plan is not idempotent: a fine-tier
+    step would gain another search); rubric plans are validated like planner output."""
+    subtasks = [Subtask(**st) for st in plan]
+    if validate:
+        subtasks = main_graph.validate_plan(subtasks, question, get_settings().max_subtasks)
     results = []
     for i, st in enumerate(subtasks):
         out = await main_graph.run_subtask(
@@ -131,7 +134,7 @@ def main() -> None:
                 acc: dict = defaultdict(float)
                 for plan_json, n in counter.items():
                     results = asyncio.run(run_plan(q["question"], json.loads(plan_json),
-                                                   data["as_of"]))
+                                                   data["as_of"], validate=set_name != "dev"))
                     r = score(g["gold"], results, store, q["question"])
                     for arm in ("off", "on"):
                         for m, v in r[arm].items():
