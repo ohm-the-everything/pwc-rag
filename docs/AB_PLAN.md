@@ -72,3 +72,19 @@ Run E only if the spend after A–D leaves room under the budget.
 Earlier estimate for two arms: about USD 2–3. With four arms, about USD 4–6 on a community
 RTX 4090; total RunPod spend so far ~USD 1.23 of the USD 15 cap. Stop pods as soon as the
 batch ends and report the spend.
+
+## How it ran (10 December 2026)
+
+Results and the decision are in `docs/EVAL_JOURNAL.md` ("End-to-end A/B on rented GPUs").
+Arms A–D ran as planned; arm E was not run. Two deviations from the plan:
+
+- **One round per pod.** Instead of one pod running all rounds, five pods ran one round
+  each (`IDX=… A_IDX=… scripts/ab_run.sh <pod> <r> <r>`), with all four arms interleaved
+  on the same pod. Arm comparisons within a round are therefore on the same hardware,
+  and the hardware differs between rounds.
+- **Grounded runs for all four arms.** They ran before the floor was decided (`MODE=grounded
+  SETS=eval/heldout.yaml scripts/ab_run.sh …`), which avoided waiting and cost about USD 0.30
+  more.
+
+Decision: no floor arm met the rule, so the floor stays at 1.0. The A/B also exposed a
+planner regression (q01, Annex III vs Annex I), fixed and verified afterwards.

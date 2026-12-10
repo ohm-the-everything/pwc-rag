@@ -27,7 +27,9 @@ Always use a fine or deadline subtask when the question asks for an amount or a 
 never plan to compute those from text. Add one search for the legal basis.
 
 Key provisions: prohibited practices Article 5; high-risk classification Article 6 and
-Annex III (use cases) / Annex I (products); provider obligations Article 16; deployer
+Annex III (use cases) / Annex I (products). Annex III depends on what the system is used
+for, also when it is sold as a product or a tool; Annex I is only for AI that is a safety
+component of a product regulated by EU product-safety law; provider obligations Article 16; deployer
 obligations Article 26; fundamental rights impact assessment Article 27; transparency
 Article 50; GPAI models Articles 51-55; AI literacy Article 4; fines Article 99 (GPAI:
 Article 101); transitional rules Article 111; dates Article 113.

@@ -8,7 +8,7 @@
 <header class="top"><button id="menu" aria-label="Menu">☰</button>
 <a class="brand" href="index.html">⚖️ EU AI Act <span>assistant</span></a>
 <span class="tag">LangGraph · local LLM · docs</span><span class="spacer"></span>
-<span class="meta">built 2026-12-10 18:11</span></header>
+<span class="meta">built 2026-12-10 19:23</span></header>
 <div class="layout">
 <nav class="side" id="side"><div class="group">Start</div><a href="index.html">Start here</a><div class="group">Use</div><a href="overview.html">Overview & results</a><a href="user-guide.html">User guide</a><div class="group">Understand</div><a href="technical-spec.html">Technical specification</a><a href="design.html">Design</a><a href="technologies.html">Technologies & trade-offs</a><div class="group">Evidence</div><a href="eval-journal.html" class="active">Eval journal</a><a href="loadtest.html">Load test</a><a href="review.html">External review</a></nav>
 <main><article><h1>Evaluation journal: how the eval drove the design</h1>
@@ -2558,8 +2558,208 @@ lower-ranked passages that held gold. Codex (gpt-6-astra) reviewed the branch. A
 findings held and are fixed, among them amendment links for completed provisions, a list
 allowance above the search top-k, annex sections, fine-tier bases, and a node that
 cannot fail the answer.</p>
+<h2 id="end-to-end-ab-on-rented-gpus-step-7-10-december-2026-18051945">End-to-end A/B on rented GPUs (step 7, 10 December 2026, 18:05–19:45) <a class="header-anchor" href="#end-to-end-ab-on-rented-gpus-step-7-10-december-2026-18051945">#</a></h2>
+<p>The plan is in <code>docs/AB_PLAN.md</code>, fixed before the run. Four arms:</p>
+<ul>
+<li><strong>A:</strong> the system before the review and build work (tag <code>ab-before</code>, 47dc238), run from its own worktree.</li>
+<li><strong>B:</strong> the final system (78facc2), rerank floor 1.0.</li>
+<li><strong>C:</strong> B with floor −2.</li>
+<li><strong>D:</strong> B with no floor (−10).</li>
+</ul>
+<p>Free text: 5 runs per arm on dev (18 questions), held-out (52) and external (20).
+Grounded: 3 runs per arm on held-out. Arm A's answers were rescored with the current
+rubric, so all arms are scored alike (<code>*.rescored.json</code>). Aggregates are in
+<code>eval/results/ab-step7-summary.md</code>; the raw runs (127 MB) are in
+<code>eval/results/ab-step7-runs.tar.gz</code>.</p>
+<p><strong>How it ran.</strong></p>
+<ul>
+<li>All runs used the same Ollama model build on every pod (GGUF Q4_K_M, digest
+<code>56671c2ab938</code>), 8 parallel slots, 8 concurrent questions per run.</li>
+<li>Each round ran on its own pod, with all four arms one after another on that pod. So
+every arm comparison within a round is on the same hardware. Rounds: 1 L40S, 2 RTX
+4090, 3 RTX 5090, 4 and 5 RTX PRO 6000 (Blackwell). Grounded rounds 1–2 ran on one
+RTX PRO 6000 and round 3 on the other.</li>
+<li>72 runs, 0 errors, every run in the requested mode.</li>
+<li>Cost for the step: about USD 5.9, including two false starts. Total RunPod spend:
+about USD 7.2 of the USD 25 cap.</li>
+</ul>
+<p><strong>A false start worth recording: the H200 was slower.</strong> To speed up, all four arms ran
+at once on one H200 with 32 Ollama slots. The model first loaded on the CPU: Ollama
+reserved 32 slots at the model's default 262k context, which did not fit. With an 8k
+context it ran on the GPU, but each stream decoded at 5.6 tok/s. The total was about 95
+tok/s, below the about 120 tok/s an L40S delivered with 8 slots. This model (a hybrid
+with linear-attention layers) batches poorly in llama.cpp beyond about 8 streams, and a
+6 GB model cannot use the H200's bandwidth. The faster way was several cheaper pods with
+one round each. The 32-slot setting, not the GPU, was the mistake; the H200 at 8 slots
+was not measured. <code>runpod.sh</code> now sets an 8k context on pods, has a <code>down-one</code> command
+and a GPU price list, and lets <code>OLLAMA_PARALLEL</code> set the number of slots.</p>
+<h3 id="results-free-text-fully-correct-mean--sd-over-5-runs">Results: free text, fully correct (mean ± sd over 5 runs) <a class="header-anchor" href="#results-free-text-fully-correct-mean--sd-over-5-runs">#</a></h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>set</th>
+<th>A before</th>
+<th>B final, floor 1.0</th>
+<th>C floor −2</th>
+<th>D no floor</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>dev (of 16)</td>
+<td>16.0 ± 0.0</td>
+<td>14.8 ± 0.4</td>
+<td>14.8 ± 0.8</td>
+<td>14.8 ± 0.4</td>
+</tr>
+<tr>
+<td>held-out (of 48)</td>
+<td>35.2 ± 1.5</td>
+<td>36.6 ± 1.5</td>
+<td>37.2 ± 1.3</td>
+<td>37.8 ± 2.2</td>
+</tr>
+<tr>
+<td>external (of 20)</td>
+<td>14.4 ± 1.5</td>
+<td>12.6 ± 1.5</td>
+<td>12.8 ± 0.8</td>
+<td>12.8 ± 0.4</td>
+</tr>
+</tbody>
+</table></div>
+<p>Every out-of-scope question was refused by every arm. Contradictions averaged at most
+2% and unsourced figures at most 0.4% per arm on every set. On held-out, invalid citations
+fell from 13% (A, B) to 9% (D).</p>
+<p><strong>Paired differences on the primary metric</strong> (held-out novel questions, n=38; question
+bootstrap, 95% CI):</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>comparison</th>
+<th>difference in pass rate</th>
+<th>95% CI</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>B − A</td>
+<td>+0.037</td>
+<td>[−0.047, +0.137]</td>
+</tr>
+<tr>
+<td>C − B</td>
+<td>+0.021</td>
+<td>[−0.026, +0.068]</td>
+</tr>
+<tr>
+<td>D − B</td>
+<td>+0.032</td>
+<td>[−0.005, +0.068]</td>
+</tr>
+<tr>
+<td>D − C</td>
+<td>+0.011</td>
+<td>[−0.016, +0.042]</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Grounded, held-out (3 runs):</strong> A 32.0 ± 1.0, B 34.3 ± 0.6, C 34.3 ± 1.2, D 34.3 ±
+0.6 of 48. Invalid citations fell from 2.8% (A) to 0. The final code removes unquoted
+claims from about 4 answers per run, against 0.3 for A; its grounding checks are
+stricter.</p>
+<h3 id="decision-on-the-rerank-floor">Decision on the rerank floor <a class="header-anchor" href="#decision-on-the-rerank-floor">#</a></h3>
+<p>By the rule fixed before the run, a lower floor replaces 1.0 only if its paired gain over
+B on held-out novel questions has a CI above zero. Neither does: D comes closest, at
++0.032 [−0.005, +0.068]. <strong>The floor stays at 1.0.</strong> No lower floor lost on any guard
+metric (refusals, contradictions, figures), and D was best or tied on all three sets.
+So the direction agrees with the retrieval eval, but five runs cannot separate it from
+noise.</p>
+<h3 id="a-regression-the-ab-found-q01-annex-iii-vs-annex-i">A regression the A/B found: q01 (Annex III vs Annex I) <a class="header-anchor" href="#a-regression-the-ab-found-q01-annex-iii-vs-annex-i">#</a></h3>
+<p>On dev, A scores 16/16 every run and the final arms about 14.8. The difference is q01
+(CV screening): 5/5 for A, 0–1/5 for B, C and D. In all 15 final-arm runs the planner
+asked the deadline tool for <code>high_risk_annex_i</code> (2 August 2028) instead of
+<code>high_risk_annex_iii</code> (2 December 2027). The cause is review fix F4. It replaced the
+planner prompt's example query (&quot;Article 6 Annex III employment recruitment high-risk&quot;)
+with a neutral template, because the planner copied the example into unrelated
+questions. Without the example, &quot;we sell a CV-screening tool&quot; reads as a product, and
+Annex I is the &quot;products&quot; annex.</p>
+<p>Two fixes failed before one worked; dev and probe questions only:</p>
+<ol>
+<li><strong>Annex III area names in the deadline tool's labels.</strong> q01 still chose Annex I.</li>
+<li><strong>Area names in the planner prompt.</strong> This fixed q01, but the planner copied
+&quot;employment and workers management&quot; into q10's search (credit scoring). Retrieval
+then missed Annex III(5)(b), and q10 failed 3/3: F4's copying problem again.</li>
+<li><strong>The rule alone (kept):</strong> &quot;Annex III depends on what the system is used for, also
+when it is sold as a product or a tool; Annex I is only for AI that is a safety
+component of a product regulated by EU product-safety law.&quot; No lists, no example to
+copy. Probes: q01, q05 and q10 correct 3/3 each.</li>
+</ol>
+<p>Verification of the kept fix, B configuration, 3 runs on one RTX PRO 6000:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>set</th>
+<th>fix</th>
+<th>B</th>
+<th>A</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>dev (of 16)</td>
+<td>15.7 ± 0.6</td>
+<td>14.8</td>
+<td>16.0</td>
+</tr>
+<tr>
+<td>held-out (of 48)</td>
+<td>38.0 ± 1.7</td>
+<td>36.6</td>
+<td>35.2</td>
+</tr>
+<tr>
+<td>external (of 20)</td>
+<td>11.7 ± 0.6</td>
+<td>12.6</td>
+<td>14.4</td>
+</tr>
+</tbody>
+</table></div>
+<p>q01 is correct in 3/3 runs, and on dev and held-out the fix matches or beats every arm
+(held-out fix − A +0.054 [−0.028, +0.141]). Held-out and external were only reported:
+the fix was chosen on dev and probes.</p>
+<h3 id="external-set-the-final-system-is-not-better-than-the-old-one">External set: the final system is not better than the old one <a class="header-anchor" href="#external-set-the-final-system-is-not-better-than-the-old-one">#</a></h3>
+<p>On the 20 external benchmark questions the final arms score 12.6–12.8 and the fix 11.7,
+against 14.4 for A. Every CI crosses zero (fix − A −0.137 [−0.320, +0.037]), but no
+version beats A there. Per question:</p>
+<ul>
+<li><strong>x04</strong> (how long to keep technical documentation): the final planner calls the
+deadline tool for Annex I instead of searching. It is the same class of planning error
+as q01, in a question the new rule does not cover.</li>
+<li><strong>x15:</strong> with identical plans, some final-code runs miss the gold provision. Cause not
+yet found.</li>
+<li><strong>x03, x07:</strong> the final answers are shorter (about 190 against 320 output tokens on
+x03, 310 against 400 on x07) and leave out a fact A's answers stated.</li>
+</ul>
+<p>The external set is reported only. These causes are recorded, not tuned against;
+fixing them on this set would make it a development set.</p>
+<h3 id="what-the-ab-says-about-the-build-work">What the A/B says about the build work <a class="header-anchor" href="#what-the-ab-says-about-the-build-work">#</a></h3>
+<p>On the held-out set, which nothing was tuned on, the final system is ahead of the old
+one in every comparison:</p>
+<ul>
+<li>free text: +1.4 to +2.6 questions;</li>
+<li>grounded: +2.3;</li>
+<li>the fix: +2.8.</li>
+</ul>
+<p>None of these is significant at 5 runs. Grounding got stricter: invalid citations are
+down and claims without a quote are removed. Dev shows one real regression (q01), now
+fixed. On the external set no version beats the old system. That is the honest result:
+the review work improved robustness and grounding, but at this sample size it did not
+measurably raise accuracy, and it introduced planner errors that a prompt example had
+been hiding.</p>
 <div class="pager"><a class="prev" href="technologies.html"><small>← Previous</small>Technologies & trade-offs</a><a class="next" href="loadtest.html"><small>Next →</small>Load test</a></div></article></main>
-<aside class="toc"><div class="title">On this page</div><a class="h2" href="#set-up-and-method">Set-up and method #</a><a class="h2" href="#run-0-retrieval-ablation-node-level-no-llm">Run 0: retrieval ablation (node level, no LLM) #</a><a class="h2" href="#run-1-first-end-to-end-agent-run">Run 1: first end-to-end agent run #</a><a class="h2" href="#run-2-after-the-planner-and-robustness-fixes">Run 2: after the planner and robustness fixes #</a><a class="h2" href="#run-3-after-the-verifier-fixes">Run 3: after the verifier fixes #</a><a class="h2" href="#run-4-ablation-with-llm-grading-turned-off">Run 4: ablation with LLM grading turned off #</a><a class="h2" href="#run-5-final-configuration-before-the-review">Run 5: &quot;final&quot; configuration (before the review) #</a><a class="h2" href="#runs-6-and-7-controls">Runs 6 and 7: controls #</a><a class="h2" href="#independent-review-11061110-and-fixes-11101119">Independent review (11:06–11:10) and fixes (11:10–11:19) #</a><a class="h2" href="#run-8-review-fixes-first-try-regression">Run 8: review fixes, first try (regression) #</a><a class="h2" href="#run-9-review-fixes-corrected">Run 9: review fixes, corrected #</a><a class="h2" href="#load-test-11371358">Load test (11:37–13:58) #</a><a class="h2" href="#a-bug-found-while-writing-the-docs-1500">A bug found while writing the docs (15:00) #</a><a class="h2" href="#run-10-verifier-none--fix">Run 10: verifier &quot;None. …&quot; fix #</a><a class="h2" href="#second-independent-review-15131518-and-fixes-15181524">Second independent review (15:13–15:18) and fixes (15:18–15:24) #</a><a class="h2" href="#run-11-after-the-second-review">Run 11: after the second review #</a><a class="h2" href="#grounded-figures-15451620">Grounded figures (15:45–16:20) #</a><a class="h2" href="#run-13-grounded-figures">Run 13: grounded figures #</a><a class="h2" href="#quote-backed-claims-16201650">Quote-backed claims (16:20–16:50) #</a><a class="h2" href="#run-15-quote-backed-claims-current-system">Run 15: quote-backed claims (current system) #</a><a class="h2" href="#repeated-runs-on-a-rented-gpu-2026-12-09-10051031">Repeated runs on a rented GPU (2026-12-09, 10:05–10:31) #</a><a class="h2" href="#free-text-becomes-the-default-condition-checks-for-grounded-facts-10351125">Free text becomes the default; condition checks for grounded facts (10:35–11:25) #</a><a class="h2" href="#grounded-claims-cap-and-exception-check-pod3-11171129">Grounded claims cap and exception check (pod3, 11:17–11:29) #</a><a class="h2" href="#summary">Summary #</a><a class="h2" href="#lessons">Lessons #</a><a class="h2" href="#known-remaining-failures-and-next-steps">Known remaining failures and next steps #</a><a class="h2" href="#pod4-regression-diagnosis-9-december-2026-11581224">Pod4 regression diagnosis (9 December 2026, 11:58–12:24) #</a><a class="h3" href="#scoring-and-evidence">Scoring and evidence #</a><a class="h3" href="#latency">Latency #</a><a class="h3" href="#changes-and-offline-verification">Changes and offline verification #</a><a class="h2" href="#passage-level-retrieval-eval-and-model-bake-off-10-december-2026">Passage-level retrieval eval and model bake-off (10 December 2026) #</a><a class="h2" href="#deterministic-evidence-completion-step-5-10-december-2026">Deterministic evidence completion (step 5, 10 December 2026) #</a></aside>
+<aside class="toc"><div class="title">On this page</div><a class="h2" href="#set-up-and-method">Set-up and method #</a><a class="h2" href="#run-0-retrieval-ablation-node-level-no-llm">Run 0: retrieval ablation (node level, no LLM) #</a><a class="h2" href="#run-1-first-end-to-end-agent-run">Run 1: first end-to-end agent run #</a><a class="h2" href="#run-2-after-the-planner-and-robustness-fixes">Run 2: after the planner and robustness fixes #</a><a class="h2" href="#run-3-after-the-verifier-fixes">Run 3: after the verifier fixes #</a><a class="h2" href="#run-4-ablation-with-llm-grading-turned-off">Run 4: ablation with LLM grading turned off #</a><a class="h2" href="#run-5-final-configuration-before-the-review">Run 5: &quot;final&quot; configuration (before the review) #</a><a class="h2" href="#runs-6-and-7-controls">Runs 6 and 7: controls #</a><a class="h2" href="#independent-review-11061110-and-fixes-11101119">Independent review (11:06–11:10) and fixes (11:10–11:19) #</a><a class="h2" href="#run-8-review-fixes-first-try-regression">Run 8: review fixes, first try (regression) #</a><a class="h2" href="#run-9-review-fixes-corrected">Run 9: review fixes, corrected #</a><a class="h2" href="#load-test-11371358">Load test (11:37–13:58) #</a><a class="h2" href="#a-bug-found-while-writing-the-docs-1500">A bug found while writing the docs (15:00) #</a><a class="h2" href="#run-10-verifier-none--fix">Run 10: verifier &quot;None. …&quot; fix #</a><a class="h2" href="#second-independent-review-15131518-and-fixes-15181524">Second independent review (15:13–15:18) and fixes (15:18–15:24) #</a><a class="h2" href="#run-11-after-the-second-review">Run 11: after the second review #</a><a class="h2" href="#grounded-figures-15451620">Grounded figures (15:45–16:20) #</a><a class="h2" href="#run-13-grounded-figures">Run 13: grounded figures #</a><a class="h2" href="#quote-backed-claims-16201650">Quote-backed claims (16:20–16:50) #</a><a class="h2" href="#run-15-quote-backed-claims-current-system">Run 15: quote-backed claims (current system) #</a><a class="h2" href="#repeated-runs-on-a-rented-gpu-2026-12-09-10051031">Repeated runs on a rented GPU (2026-12-09, 10:05–10:31) #</a><a class="h2" href="#free-text-becomes-the-default-condition-checks-for-grounded-facts-10351125">Free text becomes the default; condition checks for grounded facts (10:35–11:25) #</a><a class="h2" href="#grounded-claims-cap-and-exception-check-pod3-11171129">Grounded claims cap and exception check (pod3, 11:17–11:29) #</a><a class="h2" href="#summary">Summary #</a><a class="h2" href="#lessons">Lessons #</a><a class="h2" href="#known-remaining-failures-and-next-steps">Known remaining failures and next steps #</a><a class="h2" href="#pod4-regression-diagnosis-9-december-2026-11581224">Pod4 regression diagnosis (9 December 2026, 11:58–12:24) #</a><a class="h3" href="#scoring-and-evidence">Scoring and evidence #</a><a class="h3" href="#latency">Latency #</a><a class="h3" href="#changes-and-offline-verification">Changes and offline verification #</a><a class="h2" href="#passage-level-retrieval-eval-and-model-bake-off-10-december-2026">Passage-level retrieval eval and model bake-off (10 December 2026) #</a><a class="h2" href="#deterministic-evidence-completion-step-5-10-december-2026">Deterministic evidence completion (step 5, 10 December 2026) #</a><a class="h2" href="#end-to-end-ab-on-rented-gpus-step-7-10-december-2026-18051945">End-to-end A/B on rented GPUs (step 7, 10 December 2026, 18:05–19:45) #</a><a class="h3" href="#results-free-text-fully-correct-mean--sd-over-5-runs">Results: free text, fully correct (mean ± sd over 5 runs) #</a><a class="h3" href="#decision-on-the-rerank-floor">Decision on the rerank floor #</a><a class="h3" href="#a-regression-the-ab-found-q01-annex-iii-vs-annex-i">A regression the A/B found: q01 (Annex III vs Annex I) #</a><a class="h3" href="#external-set-the-final-system-is-not-better-than-the-old-one">External set: the final system is not better than the old one #</a><a class="h3" href="#what-the-ab-says-about-the-build-work">What the A/B says about the build work #</a></aside>
 </div>
 <script>document.getElementById('menu').onclick=()=>document.getElementById('side').classList.toggle('open');</script>
 </body></html>

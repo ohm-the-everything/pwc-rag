@@ -329,6 +329,29 @@ quote-backed claims to Run 15. The full timed record is in
 **Retrieval ablation (node level, raw questions, top 5):** dense recall 0.72 / MRR 0.52;
 BM25 0.75 / 0.53; hybrid RRF 0.72 / **0.61**; hybrid + cross-encoder **0.78** / 0.58.
 
+### End-to-end A/B: before and after the review work
+
+Five runs per arm on rented GPUs (`docs/AB_PLAN.md`, journal "End-to-end A/B on rented
+GPUs"). Fully correct, free text, mean of 5 runs (fix: 3 runs):
+
+| set | before review (`ab-before`) | final, floor 1.0 | final, no floor | final + planner fix |
+|---|---|---|---|---|
+| held-out (of 48, never tuned on) | 35.2 | 36.6 | 37.8 | **38.0** |
+| dev (of 16) | 16.0 | 14.8 | 14.8 | 15.7 |
+| external benchmark (of 20) | **14.4** | 12.6 | 12.8 | 11.7 |
+
+* On held-out the final system is ahead in every comparison, but no difference is
+  significant at 5 runs (final − before on novel questions: +0.037, 95% CI
+  [−0.047, +0.137]).
+* Grounding got stricter: fewer invalid citations, and unquoted claims are removed.
+* The rerank floor stays at 1.0: no lower floor met the decision rule fixed before the
+  run.
+* The A/B found a planner regression (a CV-screening tool treated as an Annex I product),
+  caused by a review fix that removed a prompt example. It is fixed with a one-sentence
+  rule.
+* On the external benchmark no version beats the old system. The causes are recorded in
+  the journal but not tuned against.
+
 ### Load test and bottleneck
 
 See [docs/LOADTEST.md](docs/LOADTEST.md) for the full method, tables and charts.

@@ -9,7 +9,7 @@ All pod actions go through `scripts/runpod.sh` (bash). Do not type GraphQL, curl
 loops by hand: each of these went wrong at least once when done by hand.
 
 ## Rules
-- **Budget.** The user set a cap of **USD 15** for RunPod work (balance was USD 48.88 on
+- **Budget.** The user set a cap of **USD 25** in total for RunPod work (raised from USD 15 on 2026-12-10) (balance was USD 48.88 on
   2026-12-09). Always start the watchdog before or right after `up`, and run `down` when
   the batch ends. Never leave a pod idle between batches; starting one takes ~3–5 min.
 - **Spending money needs the user's go-ahead** for a new batch of work, unless they

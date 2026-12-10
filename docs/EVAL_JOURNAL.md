@@ -1222,3 +1222,142 @@ lower-ranked passages that held gold. Codex (gpt-6-astra) reviewed the branch. A
 findings held and are fixed, among them amendment links for completed provisions, a list
 allowance above the search top-k, annex sections, fine-tier bases, and a node that
 cannot fail the answer.
+
+## End-to-end A/B on rented GPUs (step 7, 10 December 2026, 18:05–19:45)
+
+The plan is in `docs/AB_PLAN.md`, fixed before the run. Four arms:
+
+- **A:** the system before the review and build work (tag `ab-before`, 47dc238), run from its own worktree.
+- **B:** the final system (78facc2), rerank floor 1.0.
+- **C:** B with floor −2.
+- **D:** B with no floor (−10).
+
+Free text: 5 runs per arm on dev (18 questions), held-out (52) and external (20).
+Grounded: 3 runs per arm on held-out. Arm A's answers were rescored with the current
+rubric, so all arms are scored alike (`*.rescored.json`). Aggregates are in
+`eval/results/ab-step7-summary.md`; the raw runs (127 MB) are in
+`eval/results/ab-step7-runs.tar.gz`.
+
+**How it ran.**
+* All runs used the same Ollama model build on every pod (GGUF Q4_K_M, digest
+  `56671c2ab938`), 8 parallel slots, 8 concurrent questions per run.
+* Each round ran on its own pod, with all four arms one after another on that pod. So
+  every arm comparison within a round is on the same hardware. Rounds: 1 L40S, 2 RTX
+  4090, 3 RTX 5090, 4 and 5 RTX PRO 6000 (Blackwell). Grounded rounds 1–2 ran on one
+  RTX PRO 6000 and round 3 on the other.
+* 72 runs, 0 errors, every run in the requested mode.
+* Cost for the step: about USD 5.9, including two false starts. Total RunPod spend:
+  about USD 7.2 of the USD 25 cap.
+
+**A false start worth recording: the H200 was slower.** To speed up, all four arms ran
+at once on one H200 with 32 Ollama slots. The model first loaded on the CPU: Ollama
+reserved 32 slots at the model's default 262k context, which did not fit. With an 8k
+context it ran on the GPU, but each stream decoded at 5.6 tok/s. The total was about 95
+tok/s, below the about 120 tok/s an L40S delivered with 8 slots. This model (a hybrid
+with linear-attention layers) batches poorly in llama.cpp beyond about 8 streams, and a
+6 GB model cannot use the H200's bandwidth. The faster way was several cheaper pods with
+one round each. The 32-slot setting, not the GPU, was the mistake; the H200 at 8 slots
+was not measured. `runpod.sh` now sets an 8k context on pods, has a `down-one` command
+and a GPU price list, and lets `OLLAMA_PARALLEL` set the number of slots.
+
+### Results: free text, fully correct (mean ± sd over 5 runs)
+
+| set | A before | B final, floor 1.0 | C floor −2 | D no floor |
+|---|---|---|---|---|
+| dev (of 16) | 16.0 ± 0.0 | 14.8 ± 0.4 | 14.8 ± 0.8 | 14.8 ± 0.4 |
+| held-out (of 48) | 35.2 ± 1.5 | 36.6 ± 1.5 | 37.2 ± 1.3 | 37.8 ± 2.2 |
+| external (of 20) | 14.4 ± 1.5 | 12.6 ± 1.5 | 12.8 ± 0.8 | 12.8 ± 0.4 |
+
+Every out-of-scope question was refused by every arm. Contradictions averaged at most
+2% and unsourced figures at most 0.4% per arm on every set. On held-out, invalid citations
+fell from 13% (A, B) to 9% (D).
+
+**Paired differences on the primary metric** (held-out novel questions, n=38; question
+bootstrap, 95% CI):
+
+| comparison | difference in pass rate | 95% CI |
+|---|---|---|
+| B − A | +0.037 | [−0.047, +0.137] |
+| C − B | +0.021 | [−0.026, +0.068] |
+| D − B | +0.032 | [−0.005, +0.068] |
+| D − C | +0.011 | [−0.016, +0.042] |
+
+**Grounded, held-out (3 runs):** A 32.0 ± 1.0, B 34.3 ± 0.6, C 34.3 ± 1.2, D 34.3 ±
+0.6 of 48. Invalid citations fell from 2.8% (A) to 0. The final code removes unquoted
+claims from about 4 answers per run, against 0.3 for A; its grounding checks are
+stricter.
+
+### Decision on the rerank floor
+
+By the rule fixed before the run, a lower floor replaces 1.0 only if its paired gain over
+B on held-out novel questions has a CI above zero. Neither does: D comes closest, at
++0.032 [−0.005, +0.068]. **The floor stays at 1.0.** No lower floor lost on any guard
+metric (refusals, contradictions, figures), and D was best or tied on all three sets.
+So the direction agrees with the retrieval eval, but five runs cannot separate it from
+noise.
+
+### A regression the A/B found: q01 (Annex III vs Annex I)
+
+On dev, A scores 16/16 every run and the final arms about 14.8. The difference is q01
+(CV screening): 5/5 for A, 0–1/5 for B, C and D. In all 15 final-arm runs the planner
+asked the deadline tool for `high_risk_annex_i` (2 August 2028) instead of
+`high_risk_annex_iii` (2 December 2027). The cause is review fix F4. It replaced the
+planner prompt's example query ("Article 6 Annex III employment recruitment high-risk")
+with a neutral template, because the planner copied the example into unrelated
+questions. Without the example, "we sell a CV-screening tool" reads as a product, and
+Annex I is the "products" annex.
+
+Two fixes failed before one worked; dev and probe questions only:
+
+1. **Annex III area names in the deadline tool's labels.** q01 still chose Annex I.
+2. **Area names in the planner prompt.** This fixed q01, but the planner copied
+   "employment and workers management" into q10's search (credit scoring). Retrieval
+   then missed Annex III(5)(b), and q10 failed 3/3: F4's copying problem again.
+3. **The rule alone (kept):** "Annex III depends on what the system is used for, also
+   when it is sold as a product or a tool; Annex I is only for AI that is a safety
+   component of a product regulated by EU product-safety law." No lists, no example to
+   copy. Probes: q01, q05 and q10 correct 3/3 each.
+
+Verification of the kept fix, B configuration, 3 runs on one RTX PRO 6000:
+
+| set | fix | B | A |
+|---|---|---|---|
+| dev (of 16) | 15.7 ± 0.6 | 14.8 | 16.0 |
+| held-out (of 48) | 38.0 ± 1.7 | 36.6 | 35.2 |
+| external (of 20) | 11.7 ± 0.6 | 12.6 | 14.4 |
+
+q01 is correct in 3/3 runs, and on dev and held-out the fix matches or beats every arm
+(held-out fix − A +0.054 [−0.028, +0.141]). Held-out and external were only reported:
+the fix was chosen on dev and probes.
+
+### External set: the final system is not better than the old one
+
+On the 20 external benchmark questions the final arms score 12.6–12.8 and the fix 11.7,
+against 14.4 for A. Every CI crosses zero (fix − A −0.137 [−0.320, +0.037]), but no
+version beats A there. Per question:
+
+* **x04** (how long to keep technical documentation): the final planner calls the
+  deadline tool for Annex I instead of searching. It is the same class of planning error
+  as q01, in a question the new rule does not cover.
+* **x15:** with identical plans, some final-code runs miss the gold provision. Cause not
+  yet found.
+* **x03, x07:** the final answers are shorter (about 190 against 320 output tokens on
+  x03, 310 against 400 on x07) and leave out a fact A's answers stated.
+
+The external set is reported only. These causes are recorded, not tuned against;
+fixing them on this set would make it a development set.
+
+### What the A/B says about the build work
+
+On the held-out set, which nothing was tuned on, the final system is ahead of the old
+one in every comparison:
+* free text: +1.4 to +2.6 questions;
+* grounded: +2.3;
+* the fix: +2.8.
+
+None of these is significant at 5 runs. Grounding got stricter: invalid citations are
+down and claims without a quote are removed. Dev shows one real regression (q01), now
+fixed. On the external set no version beats the old system. That is the honest result:
+the review work improved robustness and grounding, but at this sample size it did not
+measurably raise accuracy, and it introduced planner errors that a prompt example had
+been hiding.

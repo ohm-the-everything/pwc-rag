@@ -8,7 +8,7 @@
 <header class="top"><button id="menu" aria-label="Menu">☰</button>
 <a class="brand" href="index.html">⚖️ EU AI Act <span>assistant</span></a>
 <span class="tag">LangGraph · local LLM · docs</span><span class="spacer"></span>
-<span class="meta">built 2026-12-10 18:11</span></header>
+<span class="meta">built 2026-12-10 19:23</span></header>
 <div class="layout">
 <nav class="side" id="side"><div class="group">Start</div><a href="index.html">Start here</a><div class="group">Use</div><a href="overview.html" class="active">Overview & results</a><a href="user-guide.html">User guide</a><div class="group">Understand</div><a href="technical-spec.html">Technical specification</a><a href="design.html">Design</a><a href="technologies.html">Technologies & trade-offs</a><div class="group">Evidence</div><a href="eval-journal.html">Eval journal</a><a href="loadtest.html">Load test</a><a href="review.html">External review</a></nav>
 <main><article><h1>EU AI Act compliance assistant: an agentic RAG prototype</h1>
@@ -541,6 +541,56 @@ quote-backed claims to Run 15. The full timed record is in
 <a href="review.html">docs/REVIEW.md</a>.</p>
 <p><strong>Retrieval ablation (node level, raw questions, top 5):</strong> dense recall 0.72 / MRR 0.52;
 BM25 0.75 / 0.53; hybrid RRF 0.72 / <strong>0.61</strong>; hybrid + cross-encoder <strong>0.78</strong> / 0.58.</p>
+<h3 id="end-to-end-ab-before-and-after-the-review-work">End-to-end A/B: before and after the review work <a class="header-anchor" href="#end-to-end-ab-before-and-after-the-review-work">#</a></h3>
+<p>Five runs per arm on rented GPUs (<code>docs/AB_PLAN.md</code>, journal &quot;End-to-end A/B on rented
+GPUs&quot;). Fully correct, free text, mean of 5 runs (fix: 3 runs):</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>set</th>
+<th>before review (<code>ab-before</code>)</th>
+<th>final, floor 1.0</th>
+<th>final, no floor</th>
+<th>final + planner fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>held-out (of 48, never tuned on)</td>
+<td>35.2</td>
+<td>36.6</td>
+<td>37.8</td>
+<td><strong>38.0</strong></td>
+</tr>
+<tr>
+<td>dev (of 16)</td>
+<td>16.0</td>
+<td>14.8</td>
+<td>14.8</td>
+<td>15.7</td>
+</tr>
+<tr>
+<td>external benchmark (of 20)</td>
+<td><strong>14.4</strong></td>
+<td>12.6</td>
+<td>12.8</td>
+<td>11.7</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>On held-out the final system is ahead in every comparison, but no difference is
+significant at 5 runs (final − before on novel questions: +0.037, 95% CI
+[−0.047, +0.137]).</li>
+<li>Grounding got stricter: fewer invalid citations, and unquoted claims are removed.</li>
+<li>The rerank floor stays at 1.0: no lower floor met the decision rule fixed before the
+run.</li>
+<li>The A/B found a planner regression (a CV-screening tool treated as an Annex I product),
+caused by a review fix that removed a prompt example. It is fixed with a one-sentence
+rule.</li>
+<li>On the external benchmark no version beats the old system. The causes are recorded in
+the journal but not tuned against.</li>
+</ul>
 <h3 id="load-test-and-bottleneck">Load test and bottleneck <a class="header-anchor" href="#load-test-and-bottleneck">#</a></h3>
 <p>See <a href="loadtest.html">docs/LOADTEST.md</a> for the full method, tables and charts.</p>
 <p>Two rounds, 850 requests, 0 errors. Closed loop, the same seeded workload, Mac mini M6.
@@ -707,7 +757,7 @@ changes. Next: generate the tool tables from the consolidated text, with tests.<
 conversation state, but it is not wired in.</li>
 </ul>
 <div class="pager"><a class="prev" href="index.html"><small>← Previous</small>Start here</a><a class="next" href="user-guide.html"><small>Next →</small>User guide</a></div></article></main>
-<aside class="toc"><div class="title">On this page</div><a class="h2" href="#for-graders-a-15-minute-path">For graders: a 15-minute path #</a><a class="h2" href="#1-problem-and-goal">1. Problem and goal #</a><a class="h2" href="#2-architecture">2. Architecture #</a><a class="h3" href="#design-decisions">Design decisions #</a><a class="h3" href="#model-choice">Model choice #</a><a class="h2" href="#3-results">3. Results #</a><a class="h3" href="#functional-evaluation-18-questions-gold-labelled">Functional evaluation (18 questions, gold-labelled) #</a><a class="h3" href="#load-test-and-bottleneck">Load test and bottleneck #</a><a class="h2" href="#4-quick-start">4. Quick start #</a><a class="h2" href="#5-repository-layout">5. Repository layout #</a><a class="h2" href="#6-limitations-and-next-steps">6. Limitations and next steps #</a></aside>
+<aside class="toc"><div class="title">On this page</div><a class="h2" href="#for-graders-a-15-minute-path">For graders: a 15-minute path #</a><a class="h2" href="#1-problem-and-goal">1. Problem and goal #</a><a class="h2" href="#2-architecture">2. Architecture #</a><a class="h3" href="#design-decisions">Design decisions #</a><a class="h3" href="#model-choice">Model choice #</a><a class="h2" href="#3-results">3. Results #</a><a class="h3" href="#functional-evaluation-18-questions-gold-labelled">Functional evaluation (18 questions, gold-labelled) #</a><a class="h3" href="#end-to-end-ab-before-and-after-the-review-work">End-to-end A/B: before and after the review work #</a><a class="h3" href="#load-test-and-bottleneck">Load test and bottleneck #</a><a class="h2" href="#4-quick-start">4. Quick start #</a><a class="h2" href="#5-repository-layout">5. Repository layout #</a><a class="h2" href="#6-limitations-and-next-steps">6. Limitations and next steps #</a></aside>
 </div>
 <script>document.getElementById('menu').onclick=()=>document.getElementById('side').classList.toggle('open');</script>
 </body></html>

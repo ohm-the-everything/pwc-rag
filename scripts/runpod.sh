@@ -12,6 +12,11 @@
 #   scripts/runpod.sh watchdog [budget-usd] [max-seconds]
 #                                            terminate all pods at the budget or time limit
 #   scripts/runpod.sh down                   terminate every pod of the account
+#   scripts/runpod.sh down-one <pod-id>      terminate one pod
+#   scripts/runpod.sh gpus [filter]          GPU types and prices (e.g. gpus h200)
+# OLLAMA_PARALLEL=<n> (default 8) sets the pod's parallel slots; the pod's context is 8k,
+# the size the evals request (a larger default context with many slots can push the
+# model off the GPU).
 #
 # Key: ~/.config/runpod/api_key (chmod 600, outside the repo). API: GraphQL only; the REST
 # host (rest.runpod.io) is not reachable from this machine.
@@ -48,7 +53,7 @@ cmd_up() {
   for spec in $GPUS; do
     local cloud="${spec%%:*}" gpu="${spec#*:}"
     local r
-    r=$(gql "mutation { podFindAndDeployOnDemand(input: { cloudType: $cloud, gpuCount: 1, gpuTypeId: \"$gpu\", name: \"aiact-eval-ollama\", imageName: \"ollama/ollama:latest\", containerDiskInGb: 30, volumeInGb: 0, ports: \"11434/http\", env: [{key:\"OLLAMA_HOST\",value:\"0.0.0.0\"},{key:\"OLLAMA_NUM_PARALLEL\",value:\"8\"},{key:\"OLLAMA_KEEP_ALIVE\",value:\"60m\"}] }) { id costPerHr machine { gpuDisplayName } } }")
+    r=$(gql "mutation { podFindAndDeployOnDemand(input: { cloudType: $cloud, gpuCount: 1, gpuTypeId: \"$gpu\", name: \"aiact-eval-ollama\", imageName: \"ollama/ollama:latest\", containerDiskInGb: 30, volumeInGb: 0, ports: \"11434/http\", env: [{key:\"OLLAMA_HOST\",value:\"0.0.0.0\"},{key:\"OLLAMA_NUM_PARALLEL\",value:\"${OLLAMA_PARALLEL:-8}\"},{key:\"OLLAMA_KEEP_ALIVE\",value:\"60m\"},{key:\"OLLAMA_CONTEXT_LENGTH\",value:\"8192\"}] }) { id costPerHr machine { gpuDisplayName } } }")
     if echo "$r" | grep -q '"id"'; then
       local id; id=$(echo "$r" | jget 'd["data"]["podFindAndDeployOnDemand"]["id"]')
       echo "$r" | jget '"deployed %s on %s at $%s/h" % (d["data"]["podFindAndDeployOnDemand"]["id"], d["data"]["podFindAndDeployOnDemand"]["machine"]["gpuDisplayName"], d["data"]["podFindAndDeployOnDemand"]["costPerHr"])'
@@ -196,6 +201,23 @@ cmd_down() {
   done
 }
 
+cmd_gpus() {  # GPU types matching $1 (case-insensitive), with secure/community prices
+  gql '{ gpuTypes { id displayName memoryInGb securePrice communityPrice secureCloud communityCloud } }' \
+    | jget "'\\n'.join(f\"{g['id']} | {g['memoryInGb']} GB | secure {g['securePrice']} | community {g['communityPrice']}\" for g in d['data']['gpuTypes'] if '${1:-}'.lower() in (g['id']+g['displayName']).lower())"
+}
+
+cmd_down_one() {  # terminate one pod by id and confirm it is gone
+  local id="${1:?pod id}" reply ids
+  reply=$(gql "mutation { podTerminate(input: {podId: \"$id\"}) }") && echo "$reply" | pod_reply terminated \
+    || die "terminate $id failed"
+  for _ in 1 2 3 4 5 6; do
+    ids=$(gql '{ myself { pods { id } } }' | pod_reply pods) || { sleep 5; continue; }
+    grep -qw "$id" <<< "$ids" || { echo "terminated $id; pods left: [$ids]"; return 0; }
+    sleep 5
+  done
+  die "$id still listed"
+}
+
 case "${1:-}" in
   status) cmd_status ;;
   up) cmd_up ;;
@@ -203,5 +225,7 @@ case "${1:-}" in
   eval) shift; cmd_eval "$@" ;;
   watchdog) shift; cmd_watchdog "$@" ;;
   down) cmd_down ;;
+  down-one) shift; cmd_down_one "$@" ;;
+  gpus) shift; cmd_gpus "$@" ;;
   *) sed -n '2,14p' "$0"; exit 1 ;;
 esac
