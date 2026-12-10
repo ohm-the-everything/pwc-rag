@@ -1,0 +1,7 @@
+src/aiact/evidence.py                55      0   100%
+src/aiact/grounding.py              240      0   100%
+src/aiact/retrieval/query.py         58      0   100%
+src/aiact/scoring.py                 84      0   100%
+src/aiact/tools/__init__.py           0      0   100%
+src/aiact/tools/deadlines.py         29      0   100%
+src/aiact/tools/fines.py             55      0   100%
