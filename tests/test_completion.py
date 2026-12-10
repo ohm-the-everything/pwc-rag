@@ -82,6 +82,9 @@ def test_tool_bases_parse_both_regulations():
     ("Which high-risk systems are listed in Annex III?", True),
     ("Please list all areas in Annex III.", True),
     ("Does the list in Annex III include credit scoring?", False),
+    ("Under Article 5, list three prohibited AI practices.", True),
+    ("Would you list prohibited AI practices?", True),
+    ("Is my system on the list, or not?", False),
 ])
 def test_enumeration_detection(question, expected):
     assert completion.is_enumeration(question) is expected
@@ -187,3 +190,17 @@ def test_reranker_off_picks_document_order(monkeypatch):
 
     extra, _ = completion.complete(NoRerank(), "What does Article 5(1) prohibit?", [_search(0, [])], 1, 0)
     assert extra[0]["output"]["passages"][0]["id"] == "ai_act:article-5:0"
+
+
+def test_search_passages_seed_the_list_before_fetched_provisions():
+    q = "List the prohibited AI practices and explain how Article 99(4) affects fines."
+    _, detail = completion.complete(Store(), q, [_search(0, [ART5[1]])], 1, 0)
+    assert detail["enumeration"]["unit"] == "Article 5(1)"
+
+
+def test_amendment_links_are_not_cut_before_the_evidence_caps():
+    store = Store()
+    many = [Passage(**dict(OMNIBUS5.to_dict(), id=f"omnibus:amendment-5:{i}")) for i in range(6)]
+    store.amendments_for = lambda refs: many
+    links = completion.linked_amendments(store, [ART4[0]], set())
+    assert len(links) == 6

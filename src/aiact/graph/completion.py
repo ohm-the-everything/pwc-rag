@@ -26,7 +26,7 @@ import re
 from dataclasses import dataclass
 
 from aiact.config import get_settings
-from aiact.evidence import MAX_LINKED_PER_SEARCH, TOOL_LABELS, select_evidence
+from aiact.evidence import TOOL_LABELS, select_evidence
 from aiact.ingest.parse import AI_ACT, OMNIBUS
 from aiact.retrieval.query import extract_references
 from aiact.retrieval.store import Passage, Store
@@ -37,7 +37,8 @@ MAX_LIST = 6  # chunks of one enumerated list (its own allowance in the evidence
 _MOD = r"(?:[\w-]+ )"  # one modifier word, hyphenated ones included ("high-risk")
 _ITEMS = r"(?:practices|elements|obligations|areas|categories|items|systems|cases|uses|requirements)"
 _ENUMERATION = re.compile(
-    rf"(?:^|[.?!;:]\s+|\b(?:please|can you|could you|to)\s+)(?:list|enumerate)\b"
+    rf"(?:^|[.?!;:,]\s*|\b(?:please|kindly|can you|could you|would you|will you|to|and)\s+)"
+    rf"(?:list|enumerate)\b(?! (?:in|of|on|under)\b)"
     rf"|\b(?:list|enumerate) (?:all|every|each|the|which)\b"
     rf"|\bname (?:at least |all |the |any )?{_MOD}?(?:of )?(?:the )?{_MOD}?{_ITEMS}"
     rf"|\bwhich {_MOD}{{0,3}}{_ITEMS} (?:are|does|do)\b"
@@ -171,7 +172,9 @@ def linked_amendments(store: Store, passages: list[Passage], have: set[str]) -> 
     found = [a for a in store.amendments_for(refs) if a.id not in have]
     order = {ref: i for i, ref in enumerate(refs)}
     found.sort(key=lambda a: (min((order[t] for t in a.amends if t in order), default=len(order)), a.id))
-    return found[:MAX_LINKED_PER_SEARCH]
+    # all of them: the evidence selector applies MAX_LINKED_PER_SEARCH by whole groups,
+    # so a lead-in ending in ':' keeps its continuation
+    return found
 
 
 def complete(store: Store, question: str, results: list[dict], next_id: int,
@@ -184,8 +187,8 @@ def complete(store: Store, question: str, results: list[dict], next_id: int,
         detail["required"] = notes
     shown |= {p.id for p in added}
     if is_enumeration(question):
-        # fetched provisions can seed the list too (searches may have found nothing)
-        seeds = [p.to_dict() for p in added] + passages
+        # the searches' passages first; fetched provisions only as a fallback seed
+        seeds = passages + [p.to_dict() for p in added]
         unit, chunks = list_unit(store, seeds)
         listed = [c for c in chunks if c.id not in shown][:MAX_LIST] if unit else []
         detail["enumeration"] = {"unit": unit, "added": [c.id for c in listed]}
