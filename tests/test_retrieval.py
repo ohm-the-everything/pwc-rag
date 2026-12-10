@@ -6,7 +6,12 @@ from aiact.config import get_settings
 from aiact.graph.rag_subgraph import _with_list_continuations
 from aiact.grounding import quote_found
 from aiact.ingest.parse import load_corpus
-from aiact.retrieval.query import Reference, extract_references, reciprocal_rank_fusion
+from aiact.retrieval.query import (
+    Reference,
+    extract_references,
+    heading_words,
+    reciprocal_rank_fusion,
+)
 from aiact.retrieval.store import Passage
 
 
@@ -83,3 +88,8 @@ def test_rerank_keeps_an_open_list_with_its_own_continuation():
     assert [p.id for p in top] == [chunks[0].id, chunks[1].id]
     assert "untargeted scraping" in top[1].text
     assert _with_list_continuations(passages, k=2, floor=7.0) == passages[:2]
+
+
+def test_heading_lookup_keeps_distinct_content_words():
+    assert heading_words("What are the obligations for AI system providers?") == {
+        "obligation", "provider"}
