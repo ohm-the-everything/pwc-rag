@@ -48,9 +48,12 @@ def test_quotes_starting_at_the_first_word_and_adjacent_elisions(quote, expected
     assert quote_found(quote, "Report all breaches promptly") is expected
 
 
-def test_empty_and_single_claims_have_no_bullet_list():
+def test_only_followup_claims_are_bulleted():
     assert render_claims([]) == "The sources retrieved do not support an answer to this question."
-    assert render_claims([{"source": "Art. 1", "text": "In scope."}]) == "In scope. [Art. 1]"
+    lead = {"source": "Art. 1", "text": "In scope."}
+    assert render_claims([lead]) == "In scope. [Art. 1]"
+    followup = {"source": "Art. 2", "text": "A condition applies."}
+    assert render_claims([lead, followup]) == "In scope. [Art. 1]\n\n- A condition applies. [Art. 2]"
 
 
 def test_conditions_require_a_third_of_the_distinct_content_terms():

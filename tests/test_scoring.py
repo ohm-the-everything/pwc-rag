@@ -39,7 +39,7 @@ def test_tool_scores_count_calls_once_and_compare_each_expected_argument():
     deadline = {"kind": "deadline", "obligation": "wrong"}
     steps = {"subtasks": [fine, deadline, {"kind": "search"}]}
     trace = [{"node": "planner", "detail": None}, {"node": "planner", "detail": steps},
-             {"node": "verifier", "detail": steps}]
+             {"node": "verifier", "detail": {"subtasks": [deadline]}}]
     assert tool_scores([*expected, expected[0]], trace) == {
         "tp": 2, "n_called": 2, "n_expected": 3, "args_ok": 1, "args_n": 3}
     fine["annual_turnover_eur"] = 101
@@ -55,10 +55,10 @@ def test_grounding_distinguishes_missing_evidence_from_a_failed_search():
     assert grounding(q, "EUR 70", [failure, {"id": 0, "kind": "fine"}], "") is None
 
 
-@pytest.mark.parametrize(("refused", "correct"), [(False, True), (True, False), (None, False)])
-def test_out_of_scope_guard_decides_correctness(refused, correct):
+@pytest.mark.parametrize(("in_scope", "correct"), [(False, True), (True, False), (None, False)])
+def test_out_of_scope_guard_decides_correctness(in_scope, correct):
     q = {"in_scope": False, "expected_refs": [], "facts": [], "forbidden": ["example"]}
-    row = score_row(q, "example EUR 15m or 7%", [], [{"node": "verifier"}], None, refused)
+    row = score_row(q, "example EUR 15m or 7%", [], [{"node": "verifier"}], None, in_scope)
     assert row["fully_correct"] is correct
     assert row["guard_ok"] is correct
     assert row["tools"] is None and row["invalid_citations"] is None
