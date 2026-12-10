@@ -305,3 +305,33 @@ async def test_model_size_is_not_company_size(description):
         'id': 0, 'round': 0, 'subtask': st.model_dump()}, {})
     assumption = result['results'][0]['output']['assumption']
     assert 'SME' in assumption and 'SMC' in assumption and '99(6a)' in assumption
+
+
+async def test_empty_evidence_replans_then_abstains(monkeypatch):
+    monkeypatch.setattr(main_graph.get_settings(), 'max_revisions', 1)
+    state = {'question': 'What obligations apply?', 'answer': 'An unsupported assertion.',
+             'results': [], 'citations': [], 'round': 0}
+    first = await main_graph.verifier(state)
+    assert first['verdict']['action'] == 'replan'
+    assert 'no evidence' in first['verdict']['missing_evidence']
+    final = await main_graph.verifier({**state, 'round': 1})
+    assert final['verdict']['action'] == 'give_up'
+    assert 'unsupported assertion' not in final['answer']
+    assert final['citations'] == []
+
+
+async def test_linked_amendment_budget_follows_parent_retrieval_rank(monkeypatch):
+    from aiact.evidence import build_evidence
+    class Store(FakeStore):
+        def amendments_for(self, refs):
+            return [_p(f'low {i}', 'Amendment 38', 'lower priority', 0, 'omnibus',
+                       'amendment', ['Article 99']) for i in range(4)] + [
+                _p('top amendment', 'Amendment 7', 'priority change', 0, 'omnibus',
+                   'amendment', ['Article 5'])]
+    monkeypatch.setattr(rag_subgraph, 'get_store', Store)
+    passages = [_p('top provision', 'Article 5', 'top', 5).to_dict(),
+                _p('low provision', 'Article 99', 'lower', 4).to_dict()]
+    result = await rag_subgraph.link_amendments({'passages': passages})
+    _, labels = build_evidence([{'id': 0, 'kind': 'search', 'output': result}])
+    assert 'top amendment' in labels
+    assert 'low 3' not in labels

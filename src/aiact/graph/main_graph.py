@@ -534,6 +534,8 @@ async def verifier(state: AgentState) -> dict:
         if not re.match(r"^\s*flagged\w*\s*$", v["missing_evidence"], re.I):
             v["unsupported_claims"].append(v["missing_evidence"])
         v["missing_evidence"] = ""
+    if not labels:
+        v["missing_evidence"] = "no evidence was retrieved; search for the question's legal basis"
     v["unsupported_claims"] = [c for c in v["unsupported_claims"] if _blank_if_none(c)]
     v["invalid_citations"] = invalid
     v["ungrounded_figures"] = ungrounded_labels
@@ -556,6 +558,9 @@ async def verifier(state: AgentState) -> dict:
     update: dict = {"verdict": v, "_detail": v}
     if v["action"] in ("replan", "repair"):
         update["round"] = rnd + 1
+    elif v["action"] == "give_up" and not labels:
+        update.update(answer="I could not retrieve evidence to answer this question reliably.",
+                      citations=[], claims=[])
     elif v["action"] == "give_up":
         update.update(finalize_unverified(answer, claims, v, ungrounded, tool_outputs))
     elif not llm_checked:

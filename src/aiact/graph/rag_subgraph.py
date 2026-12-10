@@ -106,8 +106,8 @@ async def link_amendments(state: RagState) -> dict:
     store = get_store()
     passages = state["passages"]
     have = {p["id"] for p in passages}
-    refs = sorted({p["ref"] for p in passages
-                   if p["source"] == "ai_act" and p["doc_type"] in ("article", "annex")})
+    refs = list(dict.fromkeys(p["ref"] for p in passages
+                   if p["source"] == "ai_act" and p["doc_type"] in ("article", "annex")))
     found = await asyncio.to_thread(store.amendments_for, refs)
     # every chunk of each amendment point: the operative change can sit in any part
     # (Omnibus point 38 inserts Art. 99(6a) in its last part)
@@ -120,6 +120,12 @@ async def link_amendments(state: RagState) -> dict:
         for target in targets:
             base = await asyncio.to_thread(store.by_refs, [target], 1)
             linked.extend(dict(b.to_dict(), linked=True, amends=[]) for b in base if b.id not in have)
+    parent_rank = {}
+    for rank, passage in enumerate(passages):
+        for ref in [passage["ref"], *passage.get("amends", [])]:
+            parent_rank.setdefault(ref, rank)
+    linked.sort(key=lambda p: (min(parent_rank.get(ref, len(passages))
+                                   for ref in [p["ref"], *p.get("amends", [])]), p["id"]))
     return {"passages": passages + linked,
             "_detail": {"articles": refs, "amendments": [a["citation"] for a in linked
                                                          if a["doc_type"] == "amendment"],
