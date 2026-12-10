@@ -276,3 +276,32 @@ async def test_gpai_fine_without_size_keeps_article_101_rule():
     result = out["results"][0]["output"]
     assert result["rule"] == "higher" and "no SME/SMC reduction" in result["assumption"]
     assert "99(6)" not in result["explanation"]
+
+
+@pytest.mark.parametrize(('description', 'size', 'amount'), [
+    ('We are an SME', 'sme', 300000),
+    ('We qualify as an SMC', 'smc', 300000),
+    ('Our small company', 'sme', 300000),
+    ('Our large group', 'large', 15000000),
+])
+async def test_size_survives_missing_planner_argument(description, size, amount):
+    from aiact.graph.state import Subtask
+    question = f'{description} has EUR 10m turnover. Maximum fine for provider duties?'
+    st = main_graph.validate_plan([Subtask(kind='fine', violation_type='operator_obligation')], question, 4)[0]
+    assert st.company_size == size
+    result = await main_graph.run_subtask({'question': question, 'today': '2026-12-08',
+        'id': 0, 'round': 0, 'subtask': st.model_dump()}, {})
+    assert result['results'][0]['output']['max_fine_eur'] == amount
+
+
+@pytest.mark.parametrize('description', ['large language model', 'small dataset', 'big model'])
+async def test_model_size_is_not_company_size(description):
+    from aiact.graph.state import Subtask
+    question = f'We build a {description}; turnover EUR 10m. Maximum provider fine?'
+    assert not main_graph.size_stated(question)
+    st = main_graph.validate_plan([Subtask(kind='fine', violation_type='operator_obligation',
+        company_size='sme')], question, 4)[0]
+    result = await main_graph.run_subtask({'question': question, 'today': '2026-12-08',
+        'id': 0, 'round': 0, 'subtask': st.model_dump()}, {})
+    assumption = result['results'][0]['output']['assumption']
+    assert 'SME' in assumption and 'SMC' in assumption and '99(6a)' in assumption

@@ -53,7 +53,7 @@ def _first(rules, text, default=None):
 
 
 def respond(schema: type[BaseModel], ctx: dict, user: str) -> BaseModel:
-    from aiact.graph.main_graph import parse_turnover
+    from aiact.graph.main_graph import parse_company_size, parse_turnover
 
     q = ctx.get("question") or ctx.get("query") or user
     if schema is GuardDecision:
@@ -62,9 +62,7 @@ def respond(schema: type[BaseModel], ctx: dict, user: str) -> BaseModel:
     if schema is Plan:
         subtasks: list = [SearchStep(kind="search", query=q)]
         if re.search(r"fine|penalt|how much", q, re.I) and (t := parse_turnover(q)) is not None:
-            # SMC first: "small mid-cap" must not match the SME rule's "small"
-            size = "smc" if re.search(r"\bsmc\b|mid-?cap", q, re.I) else (
-                "sme" if re.search(r"\bsme\b|start-?up|small", q, re.I) else "large")
+            size = parse_company_size(q) or "large"
             subtasks.append(FineStep(kind="fine",
                                      violation_type=_first(_VIOLATION, q, "operator_obligation"),
                                      annual_turnover_eur=t, company_size=size))

@@ -114,12 +114,22 @@ def parse_turnover(text: str, proposed: float | None = None) -> float | None:
     return None
 
 
-_SIZE_WORDS = re.compile(r"\b(?:smes?|small|medium|micro|start-?ups?|smcs?|mid-?caps?|large|"
-                         r"big|multinational)\b", re.I)
+_COMPANY = r"(?:compan(?:y|ies)|business(?:es)?|enterprise[s]?|undertakings?|firms?|groups?|corporations?)"
+_SIZE_PATTERNS = {
+    "smc": r"\b(?:smcs?|(?:small )?mid[- ]?caps?)\b",
+    "sme": rf"\b(?:smes?|start-?ups?|(?:small|medium|micro)(?:[- ]sized)? {_COMPANY})\b",
+    "large": rf"\b(?:multinational|(?:large|big)(?:[- ]sized)? {_COMPANY})\b",
+}
+
+
+def parse_company_size(question: str) -> str | None:
+    """Only company-size phrases count; an absent or ambiguous size needs a caveat."""
+    sizes = {size for size, pattern in _SIZE_PATTERNS.items() if re.search(pattern, question, re.I)}
+    return sizes.pop() if len(sizes) == 1 else None
 
 
 def size_stated(question: str) -> bool:
-    return _SIZE_WORDS.search(question) is not None
+    return parse_company_size(question) is not None
 
 
 def subtask_key(st: Subtask) -> str:
@@ -155,8 +165,7 @@ def validate_plan(subtasks: list[Subtask], question: str, max_n: int) -> list[Su
                 expanded.extend([fine_tiers_step(), Subtask(kind="search", query=st.query or question)])
                 continue
             st = st.model_copy(update={"annual_turnover_eur": turnover,
-                                       "company_size": (st.company_size or "large")
-                                       if size_stated(question) else "large"})
+                                       "company_size": parse_company_size(question) or "large"})
         elif st.kind == "deadline" and st.obligation not in SCHEDULE:
             st = Subtask(kind="search", query=st.query or question)
         expanded.append(st)
@@ -235,6 +244,10 @@ async def run_subtask(state: SubtaskState, config: RunnableConfig) -> dict:
                     sme = await fine_calculator.ainvoke({**args, "company_size": "sme"})
                     assumption += (f" For an SME the lower amount applies: maximum "
                                    f"{eur(sme['max_fine_eur'])} (Art. 99(6)).")
+                    smc = await fine_calculator.ainvoke({**args, "company_size": "smc"})
+                    assumption += (f" For an SMC the {smc['rule']} amount applies: maximum "
+                                   f"{eur(smc['max_fine_eur'])}; Art. 99(6a) relief covers only "
+                                   "paragraphs 4 and 5, not prohibited practices.")
                 result["output"]["assumption"] = assumption
                 result["output"]["explanation"] += " " + result["output"]["assumption"]
         elif st.kind == "deadline":
