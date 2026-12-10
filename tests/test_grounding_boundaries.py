@@ -81,3 +81,13 @@ def test_amended_operator_obligations_use_the_operator_cap(paragraph):
         f"fine cap 'EUR 35,000,000 or 7%' is not the tier for {provision}"]
     assert tier_misattributions(f"{provision}: EUR 15m or 3%.") == []
     assert tier_misattributions("Article 25(1): EUR 35m or 7%.") == []
+
+
+def test_exception_lead_marks_only_omitted_source_text():
+    lead = ("Unless the competent authority has independently verified the identity of the "
+            "applicant, established a lawful basis for processing the records and obtained "
+            "written approval from the designated officer, it may only review")
+    item = "the following records"
+    source = f"{lead}: {item}"
+    assert exception_context(item, source) == lead + ":"
+    assert exception_context(item, "Scope — " + source) == "…" + lead + ":"
