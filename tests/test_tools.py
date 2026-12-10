@@ -88,3 +88,12 @@ def test_overview_expresses_turnover_rates_as_percentages():
     assert {row["violation_type"]: row["turnover_pct"] for row in fine_tiers()["tiers"]} == {
         "prohibited_practice": pytest.approx(7), "operator_obligation": 3,
         "incorrect_information": 1, "gpai_provider": 3}
+
+
+def test_sectoral_amendments_apply_from_27_july_2026():
+    result = deadline_calculator.invoke({'obligation': 'sectoral_amendments',
+                                         'reference_date': '2026-07-26'})
+    assert result['applies_from'] == '2026-07-27'
+    assert result['days_remaining'] == 1
+    assert '102 to 110' in result['description']
+    assert '113(d)' in result['legal_basis'] and '1(40)' in result['legal_basis']

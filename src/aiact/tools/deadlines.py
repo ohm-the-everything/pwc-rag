@@ -25,6 +25,7 @@ Obligation = Literal[
     "gpai_fines",
     "governance_and_penalties",
     "notified_bodies",
+    "sectoral_amendments",
     "transparency",
     "transparency_watermarking_legacy",
     "high_risk_annex_iii",
@@ -84,6 +85,10 @@ SCHEDULE: dict[str, tuple[date, date | None, str, str, str]] = {
     "governance_and_penalties": (date(2025, 8, 2), None,
                                  "Governance (Chapter VII) and penalties (Chapter XII, except Art. 101)",
                                  "Art. 113(b) AI Act", "applies"),
+    # Omnibus Art. 1(40)(c): "Articles 102 to 110 shall apply from 27 July 2026."
+    "sectoral_amendments": (date(2026, 7, 27), date(2026, 8, 2),
+                            "Amendments to sectoral Union legislation (Articles 102 to 110)",
+                            "Art. 113(d), added by Omnibus Art. 1(40)(c)", "applies"),
     "notified_bodies": (date(2025, 8, 2), None,
                         "Notifying authorities and notified bodies (Chapter III Section 4)",
                         "Art. 113(b) AI Act", "applies"),
@@ -142,7 +147,7 @@ def compute_deadline(obligation: Obligation, reference_date: date | None = None)
     ref = reference_date or date.today()
     days = (when - ref).days
     date_kind, verb, status = _deadline_status(kind, days)
-    changed = (f" The Omnibus postponed this from {original:%-d %B %Y}." if original else "")
+    changed = (f" The Omnibus {'postponed' if when > original else 'advanced'} this from {original:%-d %B %Y}." if original else "")
     note = NOTES.get(obligation)
     return {
         "obligation": obligation,
