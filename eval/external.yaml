@@ -1,0 +1,368 @@
+# Report-only, like heldout.yaml. Never use these questions to tune prompts or retrieval.
+# AI Act Evaluation Benchmark (2026), Athanasios Davvetas, Michael Papademas,
+# Xenia Ziouvelou and Vangelis Karkaletsis. Paper: https://arxiv.org/abs/2603.09435
+# Data: https://github.com/davidath/ai-act-evaluation-benchmark/blob/d323167f5597dfd9365b376c9afe7b0e414eb81a/qa_pairs.json
+# JSON licence: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), as stated in qa_pairs.json.
+# Select 20 standalone questions across topics with checkable answers in the bundled law.
+# Questions are verbatim. Each original_id is a zero-based JSON Pointer in the pinned file,
+# which has no native IDs. All answer keys are ours, reviewed against both local regulations.
+as_of: "2026-12-08"
+questions:
+
+  # source: AI Act Article 2(3): "used with or without modification exclusively for military, defence or national security purposes"
+  - id: x01
+    original_id: /data/2
+    source_url: &benchmark_url https://github.com/davidath/ai-act-evaluation-benchmark/blob/d323167f5597dfd9365b376c9afe7b0e414eb81a/qa_pairs.json
+    licence: CC-BY-4.0
+    category: lookup
+    question: "Does the AI Regulation apply to AI systems used for military or national security purposes?"
+    in_scope: true
+    expected_refs: ["AI Act Article 2"]
+    tools: []
+    facts:
+      - ["exclusiv", "solely", "only", "purely"]
+      - ["does not apply", "outside", "excluded", "exempt", "out of scope", "doesn’t apply", "inapplicable", "re:^no\\b"]
+      - ["military", "defence", "defense", "national security"]
+    forbidden: []
+
+  # source: AI Act Article 3(2): "the combination of the probability of an occurrence of harm and the severity of that harm"
+  - id: x02
+    original_id: /data/4
+    source_url: *benchmark_url
+    licence: CC-BY-4.0
+    category: lookup
+    question: "How is ‘risk’ defined in the AI Regulation?"
+    in_scope: true
+    expected_refs: ["AI Act Article 3"]
+    tools: []
+    facts:
+      - ["probabil", "likelihood", "chance"]
+      - ["sever", "seriousness", "magnitude"]
+      - ["harm", "damage", "injury"]
+    forbidden: []
+
+  # source: Omnibus Art. 1(5): "take measures to support the development of AI literacy of their staff and other persons dealing with the operation and use of AI systems on their behalf"
+  # source: Omnibus Art. 1(5): "does not require providers or deployers to guarantee any specific level of AI literacy of any individual"
+  # omnibus_changed: Revised Article 4(1) requires support measures and disclaims an individual attainment guarantee.
+  - id: x03
+    original_id: /data/7
+    source_url: *benchmark_url
+    licence: CC-BY-4.0
+    category: omnibus
+    question: "What is required regarding AI literacy for providers and deployers?"
+    in_scope: true
+    expected_refs: ["Omnibus Art. 1(5)"]
+    tools: []
+    facts:
+      - ["support", "promote", "foster", "facilitat"]
+      - ["literacy", "AI skills"]
+      - ["staff", "employees", "personnel"]
+      - ["on their behalf", "on its behalf", "on your behalf", "on behalf of", "contractor", "others operat"]
+      - ["context", "experience", "training", "knowledge", "education"]
+    forbidden:
+      - '(?:must|shall|are required to) (?:ensure|guarantee) (?:that (?:all |each |every )?(?:staff|employees?|individuals?) (?:attain|achieve|have)|(?:a )?(?:specific|sufficient) level of AI literacy)'
+
+  # source: AI Act Article 18(1): "period ending 10 years after the high-risk AI system has been placed on the market or put into service"
+  # source: AI Act Article 18(1)(a): "the technical documentation referred to in Article 11"
+  - id: x04
+    original_id: /data/16
+    source_url: *benchmark_url
+    licence: CC-BY-4.0
+    category: lookup
+    question: "How long must providers keep technical documentation for high‑risk AI systems?"
+    in_scope: true
+    expected_refs: ["AI Act Article 18"]
+    tools: []
+    facts:
+      - ["re:\\b(?:10|ten)[- ]years?\\b"]
+      - ["placed on the market", "market placement", "placing on the market", "put into service", "putting into service", "enters service", "market launch"]
+    forbidden: []
+
+  # source: AI Act Article 12(1): "automatic recording of events (logs) over the lifetime of the system"
+  # source: AI Act Article 12(2)(a): "presenting a risk within the meaning of Article 79(1) or in a substantial modification"
+  # source: AI Act Article 12(2)(b): "facilitating the post-market monitoring"
+  # source: AI Act Article 12(2)(c): "monitoring the operation of high-risk AI systems"
+  - id: x05
+    original_id: /data/17
+    source_url: *benchmark_url
+    licence: CC-BY-4.0
+    category: lookup
+    question: "What logging capabilities must high‑risk AI systems have under Article 12?"
+    in_scope: true
+    expected_refs: ["AI Act Article 12"]
+    tools: []
+    facts:
+      - ["automat"]
+      - ["lifetime", "life cycle", "lifecycle", "life-cycle", "operating life"]
+      - ["re:(?<!high[- ‑])\\brisks?\\b", "hazard", "danger"]
+      - ["substantial modification", "significant change", "major change", "material change"]
+      - ["post-market", "post‑market", "post market", "after-market", "after deployment"]
+      - ["operation", "operational use", "in-use monitoring", "monitor use"]
+    forbidden: []
+
+  # source: AI Act Article 19(1): "to the extent such logs are under their control"
+  # source: AI Act Article 19(1): "period appropriate to the intended purpose of the high-risk AI system, of at least six months, unless provided otherwise in the applicable Union or national law"
+  - id: x06
+    original_id: /data/18
+    source_url: *benchmark_url
+    licence: CC-BY-4.0
+    category: lookup
+    question: "For how long must providers retain automatically generated logs?"
+    in_scope: true
+    expected_refs: ["AI Act Article 19"]
+    tools: []
+    facts:
+      - ["under their control", "under its control", "they control", "in their control", "under the provider", "within their control"]
+      - ["intended purpose", "intended use", "purpose of the system"]
+      - ["re:(?:at least|minimum (?:of )?|no (?:less|shorter) than)\\s*(?:six|6)[- ]months?"]
+      - ["unless", "subject to", "except", "otherwise"]
+      - ["national law", "union law", "domestic law", "eu law", "member state law", "national legislation"]
+    forbidden: []
+
+  # source: AI Act Article 14(2): "prevent or minimise the risks to health, safety or fundamental rights"
+  # source: AI Act Article 14(2): "in accordance with its intended purpose or under conditions of reasonably foreseeable misuse"
+  - id: x07
+    original_id: /data/20
+    source_url: *benchmark_url
+    licence: CC-BY-4.0
+    category: lookup
+    question: "What is the purpose of human oversight for high‑risk AI systems?"
+    in_scope: true
+    expected_refs: ["AI Act Article 14"]
+    tools: []
+    facts:
+      - ["prevent", "minimi", "mitigat", "reduce", "protect"]
+      - ["health"]
+      - ["safety"]
+      - ["fundamental rights", "human rights"]
+      - ["intended", "normal use"]
+      - ["foreseeable misuse", "predictable misuse"]
+    forbidden: []
+
+  # source: AI Act Article 44(2): "shall not exceed five years for AI systems covered by Annex I"
+  # source: AI Act Article 44(2): "extended for further periods, each not exceeding five years for AI systems covered by Annex I"
+  # source: AI Act Article 44(2): "based on a re-assessment"
+  - id: x08
+    original_id: /data/36
+    source_url: *benchmark_url
+    licence: CC-BY-4.0
+    category: lookup
+    question: "How long is a certificate of conformity valid for high‑risk AI systems covered by Annex I?"
+    in_scope: true
+    expected_refs: ["AI Act Article 44"]
+    tools: []
+    facts:
+      - ["re:(?:up to|at most|not exceed(?:ing)?|no (?:more|longer) than|maximum (?:of )?)\\s*(?:5|five)[- ]years?"]
+      - ["extend", "extens", "renew"]
+      - ["re-assess", "reassess", "reassessment", "new assessment", "fresh assessment"]
+    forbidden: []
+
+  # source: AI Act Article 67(1): "provide technical expertise and advise the Board and the Commission"
+  - id: x09
+    original_id: /data/51
+    source_url: *benchmark_url
+    licence: CC-BY-4.0
+    category: lookup
+    question: "What does the advisory forum provide?"
+    in_scope: true
+    expected_refs: ["AI Act Article 67"]
+    tools: []
+    facts:
+      - ["technical expert", "technical input", "technical knowledge", "technical advice"]
+      - ["advi", "guidance", "counsel", "recommendation"]
+      - ["board"]
+      - ["commission"]
+    forbidden: []
+
+  # source: Omnibus Art. 1(22)(a): "at least one AI regulatory sandbox at national level, which shall be operational by 2 August 2027"
+  # omnibus_changed: Amended Article 57(1) moves the national sandbox deadline from 2 August 2026 to 2 August 2027.
+  - id: x10
+    original_id: /data/55
+    source_url: *benchmark_url
+    licence: CC-BY-4.0
+    category: deadline
+    question: "When must AI regulatory sandboxes be operational?"
+    in_scope: true
+    expected_refs: ["Omnibus Art. 1(22)"]
+    tools: []
+    facts:
+      - ["date:2027-08-02"]
+    forbidden:
+      - '(?:must be operational|current deadline is|must be up and running) (?:by |on )?(?:2 August 2026|August 2,? 2026|2026-08-02)'
+
+  # source: AI Act Article 99(10): "appropriate procedural safeguards in accordance with Union and national law, including effective judicial remedies and due process"
+  - id: x11
+    original_id: /data/62
+    source_url: *benchmark_url
+    licence: CC-BY-4.0
+    category: lookup
+    question: "What procedural safeguards apply to administrative fines?"
+    in_scope: true
+    expected_refs: ["AI Act Article 99"]
+    tools: []
+    facts:
+      - ["judicial remed", "judicial review", "court review", "appeal", "challenge in court", "recourse to a court"]
+      - ["due process", "fair procedure", "fair hearing", "fair process", "procedural fairness"]
+    forbidden: []
+
+  # source: AI Act Article 60(4)(f): "does not last longer than necessary to achieve its objectives and in any case not longer than six months"
+  # source: AI Act Article 60(4)(f): "extended for an additional period of six months, subject to prior notification"
+  # source: AI Act Article 60(4)(f): "accompanied by an explanation of the need for such an extension"
+  - id: x12
+    original_id: /data/79
+    source_url: *benchmark_url
+    licence: CC-BY-4.0
+    category: lookup
+    question: "What is the maximum duration allowed for testing high‑risk AI systems in real‑world conditions?"
+    in_scope: true
+    expected_refs: ["AI Act Article 60"]
+    tools: []
+    facts:
+      - ["six months", "6 months", "six-month", "6-month"]
+      - ["extend", "extens", "renew"]
+      - ["re:(?:additional|another|further|by)(?: period of| up to)? (?:six|6)[- ]months?|(?:six|6) more months", "twelve months", "12 months", "one year"]
+      - ["prior notif", "prior notice", "advance notice", "advance notif", "notify", "notifying", "in advance"]
+      - ["justif", "expla", "reason", "demonstrat"]
+    forbidden: []
+
+  # source: AI Act Article 70(9): "the European Data Protection Supervisor shall act as the competent authority for their supervision"
+  # source: AI Act Article 74(9): "their market surveillance authority, except in relation to the Court of Justice of the European Union acting in its judicial capacity"
+  - id: x13
+    original_id: /data/84
+    source_url: *benchmark_url
+    licence: CC-BY-4.0
+    category: lookup
+    question: "What is the role of the European Data Protection Supervisor regarding AI systems used by Union institutions?"
+    in_scope: true
+    expected_refs: ["AI Act Article 70", "AI Act Article 74"]
+    tools: []
+    facts:
+      - ["supervis", "oversee", "oversight"]
+      - ["market surveillance", "market-surveillance", "market oversight"]
+      - ["court of justice", "CJEU", "ECJ"]
+      - ["judicial"]
+    forbidden: []
+
+  # source: Omnibus Art. 1(40)(b): "Chapter III, Sections 1, 2, and 3, with the exception of Article 6(5)"
+  # source: Omnibus Art. 1(40)(b)(i): "2 December 2027 as regards AI systems classified as high-risk pursuant to Article 6(2) and Annex III"
+  # omnibus_changed: Amended Article 113(c)(i) defers Chapter III Sections 1–3, except Article 6(5), from 2 August 2026 to 2 December 2027.
+  - id: x14
+    original_id: /data/88
+    source_url: *benchmark_url
+    licence: CC-BY-4.0
+    category: deadline
+    question: "When does the AI Regulation become applicable to high‑risk AI systems listed in Annex III?"
+    in_scope: true
+    expected_refs: ["Omnibus Art. 1(40)"]
+    tools: [{tool: deadline_calculator, obligation: high_risk_annex_iii}]
+    facts:
+      - ["date:2027-12-02"]
+      - ["Chapter III", "Chapter 3"]
+      - ["re:sections?\\s+(?:1|I)\\s*(?:[-–—]|to|through|,?\\s*(?:2|II)\\s*,?\\s*and)\\s*(?:3|III)\\b", "first three sections"]
+      - ["6(5)", "6, paragraph 5", "paragraph 5 of Article 6"]
+    forbidden:
+      - '(?:Annex\s+III (?:high[- ]risk )?(?:rules|requirements)|(?:these|the deferred) requirements) (?:apply|take effect) (?:from |on )?(?:2 August 2026|August 2,? 2026|2026-08-02)'
+
+  # source: AI Act Article 21(2): "Upon a reasoned request by a competent authority"
+  # source: AI Act Article 21(2): "access to the automatically generated logs"
+  # source: AI Act Article 21(2): "to the extent such logs are under their control"
+  - id: x15
+    original_id: /data/91
+    source_url: *benchmark_url
+    licence: CC-BY-4.0
+    category: lookup
+    question: "What are the obligations of providers concerning the provision of logs to competent authorities?"
+    in_scope: true
+    expected_refs: ["AI Act Article 21"]
+    tools: []
+    facts:
+      - ["reasoned", "justified", "substantiated", "with reasons"]
+      - ["access", "make available", "provide the logs", "provide logs"]
+      - ["control"]
+    forbidden: []
+
+  # source: AI Act Article 26(7): "Before putting into service or using a high-risk AI system at the workplace"
+  # source: AI Act Article 26(7): "shall inform workers’ representatives and the affected workers"
+  - id: x16
+    original_id: /data/101
+    source_url: *benchmark_url
+    licence: CC-BY-4.0
+    category: lookup
+    question: "When must deployers inform workers about the use of a high‑risk AI system?"
+    in_scope: true
+    expected_refs: ["AI Act Article 26"]
+    tools: []
+    facts:
+      - ["before", "prior to", "in advance"]
+      - ["use", "using", "service", "deploy", "introduc", "implement"]
+      - ["representative", "works council", "union"]
+      - ["affected workers", "affected employees", "affected staff", "workers concerned", "workers who", "employees affected"]
+    forbidden: []
+
+  # source: AI Act Article 23(4): "while a high-risk AI system is under their responsibility"
+  # source: AI Act Article 23(4): "storage or transport conditions, where applicable, do not jeopardise its compliance"
+  - id: x17
+    original_id: /data/103
+    source_url: *benchmark_url
+    licence: CC-BY-4.0
+    category: lookup
+    question: "What are the obligations of importers regarding storage and transport conditions?"
+    in_scope: true
+    expected_refs: ["AI Act Article 23"]
+    tools: []
+    facts:
+      - ["responsib", "custody", "under their control", "in their care"]
+      - ["storage", "storing", "stored"]
+      - ["transport", "transit", "ship"]
+      - ["complian", "conform", "meets the requirements", "meet the requirements"]
+    forbidden: []
+
+  # source: AI Act Article 53(1)(d): "make publicly available a sufficiently detailed summary about the content used for training"
+  # source: AI Act Article 53(1)(d): "according to a template provided by the AI Office"
+  - id: x18
+    original_id: /data/108
+    source_url: *benchmark_url
+    licence: CC-BY-4.0
+    category: lookup
+    question: "What must providers do regarding the provision of a summary of training data for general‑purpose AI models?"
+    in_scope: true
+    expected_refs: ["AI Act Article 53"]
+    tools: []
+    facts:
+      - ["public", "publish"]
+      - ["detail"]
+      - ["training", "train the model"]
+      - ["template", "standard form"]
+      - ["AI Office"]
+    forbidden: []
+
+  # source: AI Act Article 55(1)(c): "report, without undue delay, to the AI Office and, as appropriate, to national competent authorities"
+  - id: x19
+    original_id: /data/110
+    source_url: *benchmark_url
+    licence: CC-BY-4.0
+    category: lookup
+    question: "When must a provider of a general‑purpose AI model with systemic risk report serious incidents?"
+    in_scope: true
+    expected_refs: ["AI Act Article 55"]
+    tools: []
+    facts:
+      - ["without undue delay", "without unnecessary delay", "without unjustified delay", "promptly", "without unreasonable delay"]
+    forbidden: []
+
+  # source: AI Act Article 9(2): "continuous iterative process planned and run throughout the entire lifecycle of a high-risk AI system, requiring regular systematic review and updating"
+  - id: x20
+    original_id: /data/135
+    source_url: *benchmark_url
+    licence: CC-BY-4.0
+    category: lookup
+    question: "When must a provider of a high‑risk AI system conduct a risk‑management process?"
+    in_scope: true
+    expected_refs: ["AI Act Article 9"]
+    tools: []
+    facts:
+      - ["continuous", "ongoing", "iterative", "continual"]
+      - ["lifecycle", "life cycle", "life-cycle", "lifetime", "entire life"]
+      - ["review", "revisit", "reassess"]
+      - ["updat", "revis"]
+    forbidden: []

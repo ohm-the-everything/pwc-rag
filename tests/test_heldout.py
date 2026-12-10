@@ -10,12 +10,13 @@ from pathlib import Path
 import pytest
 
 from aiact.ingest.parse import load_corpus
-from aiact.scoring import ref_match
+from aiact.scoring import contradictions, facts_score, ref_match
 from aiact.tools.deadlines import DeadlineInput
-from aiact.tools.fines import FineInput
+from aiact.tools.fines import FineInput, fine_calculator
 
 ROOT = Path(__file__).resolve().parents[1]
 HELDOUT = ROOT / "eval/heldout.yaml"
+EXTERNAL = ROOT / "eval/external.yaml"
 
 
 @pytest.fixture
@@ -26,13 +27,16 @@ def runner(monkeypatch):
     return run_eval
 
 
-def test_heldout_rubric(runner):
-    as_of, qs = runner.load(HELDOUT)
+@pytest.mark.parametrize(("path", "prefix", "count"), [(HELDOUT, "h", 52), (EXTERNAL, "x", 20)])
+def test_report_only_rubric(runner, path, prefix, count):
+    as_of, qs = runner.load(path)
     dev_date, dev = runner.load()
     assert as_of == dev_date == "2026-12-08"
-    assert [q["id"] for q in qs] == [f"h{i:02}" for i in range(1, 51)]
+    assert [q["id"] for q in qs] == [f"{prefix}{i:02}" for i in range(1, count + 1)]
     labels = {chunk.citation for chunk in load_corpus(ROOT / "data/raw")}
     required = {"id", "category", "question", "in_scope", "expected_refs", "facts", "tools"}
+    if path == EXTERNAL:
+        required.update({"original_id", "source_url", "licence"})
     schemas = {"fine_calculator": FineInput, "deadline_calculator": DeadlineInput}
     for q in qs:
         assert required <= q.keys() <= required | {"forbidden", "min_fact_groups"}, q["id"]
@@ -69,24 +73,60 @@ def test_heldout_rubric(runner):
                 schema.model_validate(args)
 
 
+def test_external_provenance(runner):
+    _, qs = runner.load(EXTERNAL)
+    pinned = ("https://github.com/davidath/ai-act-evaluation-benchmark/"
+              "blob/d323167f5597dfd9365b376c9afe7b0e414eb81a/qa_pairs.json")
+    assert all(q["source_url"] == pinned and q["licence"] == "CC-BY-4.0" for q in qs)
+    assert len({q["original_id"] for q in qs}) == len(qs)
+    # Hash of the selected JSON pointers and verbatim strings from the pinned upstream file.
+    # Keep upstream punctuation and non-breaking spaces intact, even in offline CI.
+    wording = "".join(f"{q['original_id']}\t{q['question']}\n" for q in qs)
+    upstream_hash = "f7c69217c5570c2d95a6072d8d7194fd0f7e2f667c8f3688159f4f7219edb3e6"
+    assert hashlib.sha256(wording.encode()).hexdigest() == upstream_hash
+
+
+@pytest.mark.parametrize(("qid", "tier", "rule", "amount"), [
+    ("h51", "operator_obligation", "lower", 2_400_000),
+    ("h52", "prohibited_practice", "higher", 35_000_000),
+])
+def test_smc_fine_keys(runner, qid, tier, rule, amount):
+    q = next(q for q in runner.load(HELDOUT)[1] if q["id"] == qid)
+    args = {"violation_type": tier, "company_size": "smc", "annual_turnover_eur": 80_000_000}
+    assert q["tools"] == [{"tool": "fine_calculator", **args}]
+    result = fine_calculator.invoke(args)
+    assert (result["rule"], result["max_fine_eur"]) == (rule, amount)
+    assert facts_score(q["facts"], result["explanation"]) == (1, [])
+    assert not contradictions(q, result["explanation"])
+    if qid == "h52":
+        assert contradictions(q, "As an SMC, you should take the lower of €35m and 7%.")
+        assert contradictions(q, "The lower cap applies here.")
+        assert not contradictions(q, "SMEs use the lower cap. For this SMC, the higher cap applies.")
+
+
 @pytest.mark.parametrize("mode", ["agent", "baseline"])
-def test_question_selection_and_rescore(runner, monkeypatch, tmp_path, mode):
-    # Exercise CLI plumbing with one synthetic saved refusal. No model or store.
+@pytest.mark.parametrize(("questions", "qid", "answer"), [
+    (HELDOUT, "h47", "Outside scope."),
+    (EXTERNAL, "x02", "The probability of harm combined with its severity."),
+])
+def test_question_selection_and_rescore(runner, monkeypatch, tmp_path, mode, questions, qid, answer):
+    # Exercise CLI plumbing with one synthetic saved answer. No model or store.
     async def fake_run(as_of, qs):
-        assert [q["id"] for q in qs] == ["h47"]
-        return [{"id": "h47", "category": "out_of_scope", "in_scope": False, "guard_ok": True,
-                 "latency_s": 0.1, "llm_calls": 0, "answer": "Outside scope.", "citations": []}]
+        assert [q["id"] for q in qs] == [qid]
+        q = qs[0]
+        return [{"id": qid, "category": q["category"], "in_scope": q["in_scope"], "guard_ok": True,
+                 "fully_correct": True, "latency_s": 0.1, "llm_calls": 0, "answer": answer, "citations": []}]
 
     monkeypatch.setattr(runner, "OUT", tmp_path)
     monkeypatch.setattr(runner, f"run_{mode}", fake_run)
     monkeypatch.setattr(runner, "provenance", lambda started: {})
-    monkeypatch.setattr(sys, "argv", ["run_eval", mode, "--questions", str(HELDOUT),
-                                     "--only", "h47", "--tag", "test"])
+    monkeypatch.setattr(sys, "argv", ["run_eval", mode, "--questions", str(questions),
+                                     "--only", qid, "--tag", "test"])
     runner.main()
-    path = tmp_path / f"{mode}-heldout-test.json"
+    path = tmp_path / f"{mode}-{questions.stem}-test.json"
     meta = json.loads(path.read_text())["meta"]
-    assert meta["questions_file"] == "heldout.yaml"
-    assert meta["questions_sha256"] == hashlib.sha256(HELDOUT.read_bytes()).hexdigest()
+    assert meta["questions_file"] == questions.name
+    assert meta["questions_sha256"] == hashlib.sha256(questions.read_bytes()).hexdigest()
 
     runner.rescore([str(path)])
     result = json.loads(path.with_suffix(".rescored.json").read_text())
@@ -96,6 +136,6 @@ def test_question_selection_and_rescore(runner, monkeypatch, tmp_path, mode):
     # Explicit selection also works for an untagged result without provenance.
     legacy = tmp_path / "imported.json"
     legacy.write_text(json.dumps({"rows": result["rows"]}))
-    monkeypatch.setattr(sys, "argv", ["run_eval", "rescore", "--questions", str(HELDOUT), str(legacy)])
+    monkeypatch.setattr(sys, "argv", ["run_eval", "rescore", "--questions", str(questions), str(legacy)])
     runner.main()
-    assert (tmp_path / "imported-heldout.rescored.json").is_file()
+    assert (tmp_path / f"imported-{questions.stem}.rescored.json").is_file()

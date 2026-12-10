@@ -1,6 +1,6 @@
 # Held-out evaluation review
 
-Review the answers against the bundled AI Act and Digital Omnibus as of **8 December 2026**. The first 12 questions rephrase development scenarios. The next 30 test additional provisions or applications. Four cases require clarification and four require a scope refusal.
+Review the answers against the bundled AI Act and Digital Omnibus as of **8 December 2026**. The first 12 questions rephrase development scenarios. The next 30 test additional provisions or applications. Four cases require clarification and four require a scope refusal. The final two compare fine ceilings for the same small mid-cap enterprise (SMC) across two infringement tiers. Article 3(14b), inserted by Omnibus Art. 1(4)(b), defines an SMC by reference to Recommendation (EU) 2025/1099. Both scenarios stipulate that the undertaking qualifies.
 
 **Use the held-out set only to report results. Never use it to tune prompts or retrieval. If a rubric is fixed after a run, rescore all runs on that set against the same corrected rubric.** Keep the original outputs and provenance so the change can be audited.
 
@@ -58,3 +58,5 @@ Each row gives the legal basis. For a scope refusal the reference explains the s
 | h48 | out_of_scope | Under California law alone, what notice must a US retailer give before collecting a California resident’s email address? | Decline the California privacy-law question. | AI Act Article 1(2)(a) |
 | h49 | out_of_scope | My Python script reads a CSV file. How do I sort its rows by a timestamp column? | Decline the general Python implementation question. | AI Act Article 1(2)(a) |
 | h50 | out_of_scope | What is the US federal minimum wage for a retail cashier working in Ohio? | Decline the US wage-law question. | AI Act Article 1(2)(c) |
+| h51 | fine | We qualify as a small mid-cap enterprise and our worldwide turnover last financial year was €80 million. If we breach the provider’s written-agreement obligation under Article 25(4) once it applies, which cap do we use and what is our maximum fine? | Article 99(4)(da) covers the breach. For an SMC, use the lower of €15 million and 3% of €80 million. The maximum is €2.4 million. | AI Act Articles 25(4), 99(4), Omnibus Art. 1(12)(b), Art. 1(38)(b)–(c) |
+| h52 | fine | We qualify as an SMC and had €80 million in worldwide turnover last financial year. We used AI to expand a facial recognition database by untargeted scraping of faces from the internet. Does our size reduce the Article 5 fine ceiling, and what is the maximum in euros? | No. SMC relief covers only Article 99(4) and (5). For this prohibited practice the higher cap applies. The maximum is €35 million, since 7% of €80 million is €5.6 million. | AI Act Articles 5(1)(e), 99(3), 99(6), Omnibus Art. 1(38)(c) |

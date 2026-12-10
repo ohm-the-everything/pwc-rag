@@ -731,3 +731,42 @@ questions:
     expected_refs: []
     tools: []
     facts: []
+
+  # source: Omnibus Art. 1(4)(b), inserting AI Act Article 3(14b): "as defined in point (2) of the Annex to Recommendation (EU) 2025/1099"
+  # source: Omnibus Art. 1(12)(b), revising AI Act Article 25(4): "by written agreement, specify the necessary information, capabilities, technical access and other assistance"
+  # source: Omnibus Art. 1(38)(b): "obligations of providers and operators pursuant to Article 25(2) and (4)"
+  # source: AI Act Article 99(4): "up to EUR 15 000 000 or, if the offender is an undertaking, up to 3 %"
+  # source: Omnibus Art. 1(38)(c), inserting AI Act Article 99(6a): "each fine referred to in paragraphs 4 and 5 shall be up to the percentages or amount referred therein, whichever is lower"
+  - id: h51
+    category: fine
+    question: "We qualify as a small mid-cap enterprise and our worldwide turnover last financial year was €80 million. If we breach the provider’s written-agreement obligation under Article 25(4) once it applies, which cap do we use and what is our maximum fine?"
+    in_scope: true
+    expected_refs: ["AI Act Article 99", "Omnibus Art. 1(38)"]
+    tools:
+      - {tool: fine_calculator, violation_type: operator_obligation, company_size: smc, annual_turnover_eur: 80000000}
+    facts:
+      - ["eur:2400000"]
+      - ["lower", "lesser", "smaller", "min("]
+    forbidden:
+      - '(?:your|the) (?:maximum(?: fine)?|ceiling|applicable cap) (?:is|would be) (?:€|EUR\s*)\s*15(?:\s*m(?:illion)?\b|[ ,]000[ ,]000\b)(?!\s*(?:,?\s*or\b|/))'
+
+  # source: AI Act Article 5(1)(e): "create or expand facial recognition databases through the untargeted scraping of facial images"
+  # source: AI Act Article 99(3): "up to EUR 35 000 000 or, if the offender is an undertaking, up to 7 % of its total worldwide annual turnover for the preceding financial year, whichever is higher"
+  # source: AI Act Article 99(6): "In the case of SMEs, including start-ups"
+  # source: Omnibus Art. 1(38)(c), inserting AI Act Article 99(6a): "In the case of SMCs, each fine referred to in paragraphs 4 and 5"
+  - id: h52
+    category: fine
+    question: "We qualify as an SMC and had €80 million in worldwide turnover last financial year. We used AI to expand a facial recognition database by untargeted scraping of faces from the internet. Does our size reduce the Article 5 fine ceiling, and what is the maximum in euros?"
+    in_scope: true
+    expected_refs: ["AI Act Article 99", "Omnibus Art. 1(38)"]
+    tools:
+      - {tool: fine_calculator, violation_type: prohibited_practice, company_size: smc, annual_turnover_eur: 80000000}
+    facts:
+      - ["eur:35000000"]
+      - ["higher", "greater", "larger", "max("]
+    forbidden:
+      - '(?:^|[.!?]\s+|(?:as|for) (?:an?|this|your) SMC,\s+)(?:the )?(?:lower|lesser|smaller) (?:cap|amount|figure|rule) (?:therefore |still )?applies(?=[.!]|$)'
+      - '(?:your (?:cap|ceiling|maximum(?: fine)?) is|for (?:this|your) SMC, (?:the cap is|use))[^.!?\n]{0,150}\bwhichever (?:is )?(?:lower|less)\b'
+      - '(?:the (?:lower|lesser|smaller) (?:of the two (?:amounts|caps)|cap|amount|figure|rule)|the (?:SME/SMC|SMC|SME) (?:reduction|relief)) (?:therefore |still )?applies (?:here|in (?:this|your) case|to (?:this breach|your (?:breach|company)|prohibited practices))'
+      - '(?:for (?:this|your|an?) SMC|as (?:an? )?SMC|(?:because|since) you are an? SMC|in (?:this|your) case),? (?:(?:we |you )?(?:must |should )?(?:use|apply|take|pay) the (?:lower|lesser|smaller)|the (?:lower|lesser|smaller) (?:cap|amount|figure|rule) applies)'
+      - '(?:your|the) (?:maximum(?: fine)?|ceiling|applicable cap) (?:is|would be) (?:€|EUR\s*)\s*5(?:\.6\s*m(?:illion)?\b|[ ,]600[ ,]000\b)'
