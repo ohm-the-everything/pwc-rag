@@ -1,0 +1,764 @@
+as_of: "2026-12-08"
+questions:
+  # source: AI Act Article 5(1)(b): "an AI system that exploits any of the vulnerabilities of a natural person or a specific group of persons due to their age"
+  # source: AI Act Article 99(3): "Non-compliance with the prohibition of the AI practices referred to in Article 5 shall be subject to administrative fines of up to"
+  # source: AI Act Article 99(3): "of its total worldwide annual turnover for the preceding financial year, whichever is higher."
+  # fine: Art. 99(3), large -> higher of EUR 35m and 7% x 2,000m = 140m -> EUR 140,000,000
+  - id: g301
+    stratum: claude
+    category: fine
+    question: "Our retail group has a worldwide annual turnover of EUR 2 billion. Suppose a regulator found that the AI pricing assistant in our shopping app was deliberately pushing elderly customers into expensive add-ons by playing on their age-related vulnerabilities, which counts as a banned AI practice. What is the highest fine we could get?"
+    in_scope: true
+    expected_refs: ["AI Act Article 5", "AI Act Article 99"]
+    tools:
+      - {tool: fine_calculator, violation_type: prohibited_practice, company_size: large, annual_turnover_eur: 2000000000}
+    facts:
+      - ["eur:140000000"]
+    forbidden:
+      - ["eur:35000000"]
+
+  # source: AI Act Article 5(1)(e): "create or expand facial recognition databases through the untargeted scraping of facial images"
+  # source: AI Act Article 99(3): "Non-compliance with the prohibition of the AI practices referred to in Article 5 shall be subject to administrative fines of up to"
+  # source: AI Act Article 99(3): "of its total worldwide annual turnover for the preceding financial year, whichever is higher."
+  # fine: Art. 99(3), large -> higher of EUR 35m and 7% x 300m = 21m -> EUR 35,000,000
+  - id: g302
+    stratum: claude
+    category: fine
+    question: "We're a large security company with EUR 300 million in global annual revenue. One of our teams built a face-search database by bulk-scraping faces from social media and public CCTV feeds. If the authorities treat that as a prohibited practice, what is the maximum fine?"
+    in_scope: true
+    expected_refs: ["AI Act Article 5", "AI Act Article 99"]
+    tools:
+      - {tool: fine_calculator, violation_type: prohibited_practice, company_size: large, annual_turnover_eur: 300000000}
+    facts:
+      - ["eur:35000000"]
+    forbidden:
+      - ["eur:21000000"]
+
+  # source: AI Act Article 5(1)(g): "biometric categorisation systems that categorise individually natural persons based on their biometric data to deduce or infer their race, political opinions"
+  # source: AI Act Article 99(6): "In the case of SMEs, including start-ups, each fine referred to in this Article shall be up to the percentages or amount"
+  # source: AI Act Article 99(6): "referred to in paragraphs 3, 4 and 5, whichever thereof is lower."
+  # fine: Art. 99(3)+(6), SME -> lower of EUR 35m and 7% x 20m = 1.4m -> EUR 1,400,000
+  - id: g303
+    stratum: claude
+    category: fine
+    question: "I run a start-up (an SME, EUR 20 million annual turnover). A client asked us to add a feature that guesses people's political leanings from their face photos. If we shipped it and got caught, what is the most we could be fined under the AI Act?"
+    in_scope: true
+    expected_refs: ["AI Act Article 5", "AI Act Article 99"]
+    tools:
+      - {tool: fine_calculator, violation_type: prohibited_practice, company_size: sme, annual_turnover_eur: 20000000}
+    facts:
+      - ["eur:1400000"]
+    forbidden:
+      - ["eur:35000000"]
+
+  # source: AI Act Article 5(1)(a): "deploys subliminal techniques beyond a person’s consciousness or purposefully manipulative or deceptive techniques"
+  # source: AI Act Article 99(3): "Non-compliance with the prohibition of the AI practices referred to in Article 5 shall be subject to administrative fines of up to"
+  # source: Omnibus Art. 1(38)(c): "In the case of SMCs, each fine referred to in paragraphs 4 and 5 shall be up to the percentages"
+  # fine: Art. 99(3); SMC rule 99(6a) covers only paras 4 and 5, so higher of EUR 35m and 7% x 400m = 28m -> EUR 35,000,000
+  - id: g304
+    stratum: claude
+    category: fine
+    question: "We're a small mid-cap company with EUR 400 million worldwide turnover. I know the Digital Omnibus gave small mid-caps a break on fines. If we were found using manipulative subliminal techniques in our app's AI recommender (a banned practice), what's our maximum fine?"
+    in_scope: true
+    expected_refs: ["AI Act Article 5", "AI Act Article 99", "Omnibus Art. 1(38)"]
+    tools:
+      - {tool: fine_calculator, violation_type: prohibited_practice, company_size: smc, annual_turnover_eur: 400000000}
+    facts:
+      - ["eur:35000000"]
+      - ["paragraphs 4 and 5", "para 4 and 5", "paragraphs (4) and (5)", "does not apply to prohibited", "doesn't apply to prohibited", "not to prohibited", "not cover prohibited", "does not cover", "doesn't cover", "not covered"]
+    forbidden:
+      - ["eur:28000000"]
+
+  # source: AI Act Article 50(4): "Deployers of an AI system that generates or manipulates image, audio or video content constituting a deep fake, shall disclose"
+  # source: AI Act Article 99(4)(g): "transparency obligations for providers and deployers pursuant to Article 50."
+  # source: AI Act Article 99(4): "Non-compliance with any of the following provisions related to operators or notified bodies, other than those laid down in Articles 5"
+  # fine: Art. 99(4)(g), large -> higher of EUR 15m and 3% x 800m = 24m -> EUR 24,000,000
+  - id: g305
+    stratum: claude
+    category: fine
+    question: "Our media group (worldwide turnover EUR 800 million) ran an ad campaign with AI-generated deepfake videos of a real actor and didn't label them as artificially generated. What's the maximum AI Act fine for that?"
+    in_scope: true
+    expected_refs: ["AI Act Article 50", "AI Act Article 99"]
+    tools:
+      - {tool: fine_calculator, violation_type: operator_obligation, company_size: large, annual_turnover_eur: 800000000}
+    facts:
+      - ["eur:24000000"]
+    forbidden:
+      - ["eur:35000000"]
+
+  # source: AI Act Article 34(1): "Notified bodies shall verify the conformity of high-risk AI systems in accordance with the conformity assessment procedures set out in Article 43."
+  # source: AI Act Article 99(4)(f): "requirements and obligations of notified bodies pursuant to Article 31, Article 33(1), (3) and (4) or Article 34;"
+  # source: AI Act Article 99(4): "Non-compliance with any of the following provisions related to operators or notified bodies, other than those laid down in Articles 5"
+  # fine: Art. 99(4)(f), large -> higher of EUR 15m and 3% x 200m = 6m -> EUR 15,000,000
+  - id: g306
+    stratum: claude
+    category: fine
+    question: "We're a large testing and certification company (EUR 200 million worldwide turnover) designated as a notified body under the AI Act. If an authority found we had not followed the required procedures when checking clients' high-risk AI systems, how high could the fine be?"
+    in_scope: true
+    expected_refs: ["AI Act Article 34", "AI Act Article 99"]
+    tools:
+      - {tool: fine_calculator, violation_type: operator_obligation, company_size: large, annual_turnover_eur: 200000000}
+    facts:
+      - ["eur:15000000"]
+    forbidden:
+      - ["eur:6000000"]
+
+  # source: AI Act Article 50(1): "designed and developed in such a way that the natural persons concerned are informed that they are interacting with an AI system"
+  # source: AI Act Article 99(4)(g): "transparency obligations for providers and deployers pursuant to Article 50."
+  # source: AI Act Article 99(6): "In the case of SMEs, including start-ups, each fine referred to in this Article shall be up to the percentages or amount"
+  # fine: Art. 99(4)(g)+(6), SME -> lower of EUR 15m and 3% x 30m = 0.9m -> EUR 900,000
+  - id: g307
+    stratum: claude
+    category: fine
+    question: "We're an SME with EUR 30 million annual turnover. We build a customer-service voice bot that never tells callers they are talking to a machine. Worst case, what fine are we looking at?"
+    in_scope: true
+    expected_refs: ["AI Act Article 50", "AI Act Article 99"]
+    tools:
+      - {tool: fine_calculator, violation_type: operator_obligation, company_size: sme, annual_turnover_eur: 30000000}
+    facts:
+      - ["eur:900000"]
+    forbidden:
+      - ["eur:15000000"]
+
+  # source: AI Act Article 99(4)(e): "obligations of deployers pursuant to Article 26;"
+  # source: Omnibus Art. 1(38)(c): "In the case of SMCs, each fine referred to in paragraphs 4 and 5 shall be up to the percentages"
+  # source: Omnibus Art. 1(4)(b): "“small mid-cap enterprise” or “SMC” means a small mid-cap enterprise as defined in point (2)"
+  # fine: Art. 99(4)(e)+(6a), SMC -> lower of EUR 15m and 3% x 600m = 18m -> EUR 15,000,000
+  - id: g308
+    stratum: claude
+    category: fine
+    question: "Planning ahead for 2028: we're a small mid-cap (EUR 600 million worldwide turnover) that will deploy a high-risk AI system for staff scheduling and performance evaluation. If we later breached our deployer obligations, what would the maximum fine be?"
+    in_scope: true
+    expected_refs: ["AI Act Article 26", "AI Act Article 99", "Omnibus Art. 1(38)"]
+    tools:
+      - {tool: fine_calculator, violation_type: operator_obligation, company_size: smc, annual_turnover_eur: 600000000}
+    facts:
+      - ["eur:15000000"]
+    forbidden:
+      - ["eur:18000000"]
+
+  # source: Omnibus Art. 1(12)(b): "shall, by written agreement, specify the necessary information, capabilities, technical access and other assistance"
+  # source: Omnibus Art. 1(38)(b): "obligations of providers and operators pursuant to Article 25(2) and (4)"
+  # source: Omnibus Art. 1(38)(c): "In the case of SMCs, each fine referred to in paragraphs 4 and 5 shall be up to the percentages"
+  # fine: Art. 99(4)(da)+(6a), SMC -> lower of EUR 15m and 3% x 250m = 7.5m -> EUR 7,500,000
+  - id: g309
+    stratum: claude
+    category: fine
+    question: "We're a small mid-cap (EUR 250 million turnover) building a high-risk AI system on top of a third-party model. Once the high-risk rules apply to us, what is the maximum fine if we never put in place the written agreement with our component supplier that the Act requires? Is that even finable?"
+    in_scope: true
+    expected_refs: ["AI Act Article 25", "AI Act Article 99", "Omnibus Art. 1(12)", "Omnibus Art. 1(38)"]
+    tools:
+      - {tool: fine_calculator, violation_type: operator_obligation, company_size: smc, annual_turnover_eur: 250000000}
+    facts:
+      - ["eur:7500000"]
+      - ["written agreement"]
+
+  # source: AI Act Article 99(5): "The supply of incorrect, incomplete or misleading information to notified bodies or national competent authorities in reply to a request"
+  # source: AI Act Article 99(5): "of its total worldwide annual turnover for the preceding financial year, whichever is higher."
+  # fine: Art. 99(5), large -> higher of EUR 7.5m and 1% x 1,500m = 15m -> EUR 15,000,000
+  - id: g310
+    stratum: claude
+    category: fine
+    question: "Our company has EUR 1.5 billion worldwide annual turnover. During an inquiry, the national market surveillance authority asked for details about our AI chatbot and one of our managers sent back misleading figures. What is the maximum fine for that alone?"
+    in_scope: true
+    expected_refs: ["AI Act Article 99"]
+    tools:
+      - {tool: fine_calculator, violation_type: incorrect_information, company_size: large, annual_turnover_eur: 1500000000}
+    facts:
+      - ["eur:15000000"]
+    forbidden:
+      - ["eur:7500000"]
+
+  # source: AI Act Article 99(5): "The supply of incorrect, incomplete or misleading information to notified bodies or national competent authorities in reply to a request"
+  # source: AI Act Article 99(5): "of its total worldwide annual turnover for the preceding financial year, whichever is higher."
+  # fine: Art. 99(5), large -> higher of EUR 7.5m and 1% x 100m = 1m -> EUR 7,500,000
+  - id: g311
+    stratum: claude
+    category: fine
+    question: "We're a large (non-SME) company with EUR 100 million worldwide turnover. When the notified body asked for our test results during the conformity assessment, we sent an incomplete and partly wrong dataset. What's the top fine?"
+    in_scope: true
+    expected_refs: ["AI Act Article 99"]
+    tools:
+      - {tool: fine_calculator, violation_type: incorrect_information, company_size: large, annual_turnover_eur: 100000000}
+    facts:
+      - ["eur:7500000"]
+    forbidden:
+      - ["eur:1000000"]
+
+  # source: AI Act Article 99(5): "The supply of incorrect, incomplete or misleading information to notified bodies or national competent authorities in reply to a request"
+  # source: AI Act Article 99(6): "In the case of SMEs, including start-ups, each fine referred to in this Article shall be up to the percentages or amount"
+  # fine: Art. 99(5)+(6), SME -> lower of EUR 7.5m and 1% x 10m = 0.1m -> EUR 100,000
+  - id: g312
+    stratum: claude
+    category: fine
+    question: "Small start-up here, EUR 10 million in yearly sales, so an SME. If we answered a regulator's information request about our AI product with inaccurate information, what's the maximum fine?"
+    in_scope: true
+    expected_refs: ["AI Act Article 99"]
+    tools:
+      - {tool: fine_calculator, violation_type: incorrect_information, company_size: sme, annual_turnover_eur: 10000000}
+    facts:
+      - ["eur:100000"]
+    forbidden:
+      - ["eur:7500000"]
+
+  # source: AI Act Article 99(5): "The supply of incorrect, incomplete or misleading information to notified bodies or national competent authorities in reply to a request"
+  # source: Omnibus Art. 1(38)(c): "each fine referred to in paragraphs 4 and 5 shall be up to the percentages or amount referred therein, whichever is lower."
+  # fine: Art. 99(5)+(6a), SMC -> lower of EUR 7.5m and 1% x 900m = 9m -> EUR 7,500,000
+  - id: g313
+    stratum: claude
+    category: fine
+    question: "We qualify as a small mid-cap enterprise and our worldwide turnover last year was EUR 900 million. If we were found to have given misleading information to a national competent authority in reply to its request, what is the maximum fine?"
+    in_scope: true
+    expected_refs: ["AI Act Article 99", "Omnibus Art. 1(38)"]
+    tools:
+      - {tool: fine_calculator, violation_type: incorrect_information, company_size: smc, annual_turnover_eur: 900000000}
+    facts:
+      - ["eur:7500000"]
+    forbidden:
+      - ["eur:9000000"]
+
+  # source: AI Act Article 101(1): "The Commission may impose on providers of general-purpose AI models fines not exceeding 3 % of their annual total worldwide turnover"
+  # source: AI Act Article 101(1)(d): "failed to make available to the Commission access to the general-purpose AI model or general-purpose AI model with systemic risk"
+  # fine: Art. 101(1), large -> higher of EUR 15m and 3% x 4,000m = 120m -> EUR 120,000,000
+  - id: g314
+    stratum: claude
+    category: fine
+    question: "We provide a general-purpose AI model and our group's worldwide turnover is EUR 4 billion. The AI Office asked for API access to evaluate the model and we stalled. If the Commission decides that was negligent, how large could the fine be?"
+    in_scope: true
+    expected_refs: ["AI Act Article 101", "AI Act Article 92"]
+    tools:
+      - {tool: fine_calculator, violation_type: gpai_provider, company_size: large, annual_turnover_eur: 4000000000}
+    facts:
+      - ["eur:120000000"]
+      - ["Commission", "AI Office"]
+    forbidden:
+      - ["eur:15000000"]
+
+  # source: AI Act Article 113(b): "Chapter V, Chapter VII and Chapter XII and Article 78 shall apply from 2 August 2025, with the exception of Article 101"
+  - id: g315
+    stratum: claude
+    category: deadline
+    question: "Since when have the AI Act's rules on penalties and on the national authorities and the AI Board actually been in force, so that Member States can fine companies?"
+    in_scope: true
+    expected_refs: ["AI Act Article 113", "AI Act Article 99"]
+    tools:
+      - {tool: deadline_calculator, obligation: governance_and_penalties}
+    facts:
+      - ["date:2025-08-02"]
+
+  # source: AI Act Article 113(b): "Chapter V, Chapter VII and Chapter XII and Article 78 shall apply from 2 August 2025, with the exception of Article 101"
+  # source: AI Act Article 113: "It shall apply from 2 August 2026."
+  - id: g316
+    stratum: claude
+    category: deadline
+    question: "The obligations for general-purpose AI model providers started in 2025, but I heard the Commission couldn't fine model providers straight away. From what date can it actually impose fines on GPAI providers?"
+    in_scope: true
+    expected_refs: ["AI Act Article 113", "AI Act Article 101"]
+    tools:
+      - {tool: deadline_calculator, obligation: gpai_fines}
+    facts:
+      - ["date:2026-08-02"]
+    forbidden:
+      - ["date:2025-08-02"]
+
+  # source: AI Act Annex X: "Union legislative acts on large-scale IT systems in the area of Freedom, Security and Justice"
+  # source: AI Act Article 111(1): "placed on the market or put into service before 2 August 2027 shall be brought into compliance with this Regulation by 31 December 2030"
+  - id: g317
+    stratum: claude
+    category: deadline
+    question: "We supply an AI-based biometric matching module that has been running inside the Schengen Information System since 2024. By when does it have to comply with the AI Act?"
+    in_scope: true
+    expected_refs: ["AI Act Article 111", "AI Act Annex X"]
+    tools:
+      - {tool: deadline_calculator, obligation: large_scale_it_systems}
+    facts:
+      - ["date:2030-12-31"]
+
+  # source: AI Act Annex III(5)(a): "to evaluate the eligibility of natural persons for essential public assistance benefits and services"
+  # source: Omnibus Art. 1(39)(a): "the providers and deployers of high-risk AI systems intended to be used by public authorities shall take the necessary steps"
+  # source: Omnibus Art. 1(39)(a): "to comply with the requirements and obligations laid down in this Regulation by 2 August 2030"
+  - id: g318
+    stratum: claude
+    category: deadline
+    question: "Our city council has been using a vendor's AI system since 2024 to check whether residents qualify for welfare benefits. We haven't changed it. Do we ever have to bring it in line with the AI Act, and if so by when?"
+    in_scope: true
+    expected_refs: ["AI Act Article 111", "Omnibus Art. 1(39)", "AI Act Annex III(5)"]
+    tools:
+      - {tool: deadline_calculator, obligation: high_risk_legacy_public_authorities}
+    facts:
+      - ["date:2030-08-02"]
+
+  # source: AI Act Article 113(b): "Chapter III Section 4, Chapter V, Chapter VII and Chapter XII and Article 78 shall apply from 2 August 2025"
+  # source: AI Act Article 29(1): "Conformity assessment bodies shall submit an application for notification to the notifying authority of the Member State in which they are established."
+  - id: g319
+    stratum: claude
+    category: deadline
+    question: "We're a testing lab in Austria that wants to become a notified body for AI systems. Since when have the AI Act rules on notifying authorities and notified bodies applied, and who do we apply to?"
+    in_scope: true
+    expected_refs: ["AI Act Article 113", "AI Act Article 28", "AI Act Article 29"]
+    tools:
+      - {tool: deadline_calculator, obligation: notified_bodies}
+    facts:
+      - ["date:2025-08-02"]
+      - ["notifying authority"]
+
+  # source: Omnibus Art. 1(40)(c): "Articles 102 to 110 shall apply from 27 July 2026."
+  - id: g320
+    stratum: claude
+    category: deadline
+    question: "The AI Act also changed a set of sector laws, such as the EU civil aviation security rules and the vehicle type-approval rules. From what date do those amendments apply?"
+    in_scope: true
+    expected_refs: ["AI Act Article 113", "Omnibus Art. 1(40)"]
+    tools:
+      - {tool: deadline_calculator, obligation: sectoral_amendments}
+    facts:
+      - ["date:2026-07-27"]
+    forbidden:
+      - ["date:2026-08-02"]
+
+  # source: AI Act Article 111(3): "Providers of general-purpose AI models that have been placed on the market before 2 August 2025 shall take the necessary steps"
+  # source: AI Act Article 111(3): "in order to comply with the obligations laid down in this Regulation by 2 August 2027"
+  - id: g321
+    stratum: claude
+    category: deadline
+    question: "We released our general-purpose language model commercially in the EU in May 2025. Do we already have to meet the GPAI provider obligations, or is there a transition period for models that were out before the rules started?"
+    in_scope: true
+    expected_refs: ["AI Act Article 111", "AI Act Article 113"]
+    tools:
+      - {tool: deadline_calculator, obligation: gpai_models_legacy}
+    facts:
+      - ["date:2027-08-02"]
+
+  # source: AI Act Article 85: "any natural or legal person having grounds to consider that there has been an infringement"
+  # source: AI Act Article 113: "It shall apply from 2 August 2026."
+  - id: g322
+    stratum: claude
+    category: deadline
+    question: "From what date has the AI Act's general set of rules applied, including the right to file a complaint with a market surveillance authority about an AI Act breach?"
+    in_scope: true
+    expected_refs: ["AI Act Article 113", "AI Act Article 85"]
+    tools:
+      - {tool: deadline_calculator, obligation: general_application}
+    facts:
+      - ["date:2026-08-02"]
+
+  # source: AI Act Annex III(3)(b): "AI systems intended to be used to evaluate learning outcomes"
+  # source: Omnibus Art. 1(40)(b): "2 December 2027 as regards AI systems classified as high-risk pursuant to Article 6(2) and Annex III"
+  - id: g323
+    stratum: claude
+    category: deadline
+    question: "Our ed-tech company sells an AI tool that universities use to grade student exams. When do the high-risk obligations kick in for us now that the Omnibus has changed the timetable?"
+    in_scope: true
+    expected_refs: ["AI Act Annex III(3)", "AI Act Article 113", "Omnibus Art. 1(40)"]
+    tools:
+      - {tool: deadline_calculator, obligation: high_risk_annex_iii}
+    facts:
+      - ["date:2027-12-02"]
+    forbidden:
+      - ["date:2026-08-02"]
+
+  # source: AI Act Annex I Section A(4): "on the harmonisation of the laws of the Member States relating to lifts and safety components for lifts"
+  # source: AI Act Article 6(1)(b): "is required to undergo a third-party conformity assessment, with a view to the placing on the market"
+  # source: Omnibus Art. 1(40)(b): "2 August 2028 as regards AI systems classified as high-risk pursuant to Article 6(1) and Annex I"
+  - id: g324
+    stratum: claude
+    category: deadline
+    question: "We make an AI-based safety controller for passenger lifts; under the lifts rules it needs a third-party conformity check. From what date do the AI Act's high-risk requirements apply to it?"
+    in_scope: true
+    expected_refs: ["AI Act Article 6", "AI Act Annex I", "Omnibus Art. 1(40)"]
+    tools:
+      - {tool: deadline_calculator, obligation: high_risk_annex_i}
+    facts:
+      - ["date:2028-08-02"]
+    forbidden:
+      - ["date:2027-08-02"]
+
+  # source: AI Act Article 3(49)(a): "the death of a person, or serious harm to a person’s health"
+  # source: AI Act Article 73(1): "shall report any serious incident to the market surveillance authorities of the Member States where that incident occurred"
+  # source: AI Act Article 73(4): "but not later than 10 days after the date on which the provider or, where applicable, the deployer becomes aware of the serious incident"
+  # source: AI Act Article 73(5): "may submit an initial report that is incomplete, followed by a complete report"
+  - id: g325
+    stratum: claude
+    category: lookup
+    question: "We provide a high-risk AI triage system that emergency call centres use to prioritise ambulance dispatch. Say in 2028 a malfunction contributes to a patient's death in Belgium. Who do we report to, how quickly, and can we send a report before we have all the facts?"
+    in_scope: true
+    expected_refs: ["AI Act Article 73", "AI Act Article 3"]
+    tools: []
+    facts:
+      - ['re:\b(?:10|ten)[- ]days?\b']
+      - ["market surveillance authorit"]
+      - ["incomplete", "initial report", "preliminary report"]
+
+  # source: AI Act Article 3(49)(b): "a serious and irreversible disruption of the management or operation of critical infrastructure"
+  # source: AI Act Article 26(5): "Where deployers have identified a serious incident, they shall also immediately inform first the provider"
+  # source: AI Act Article 73(3): "not later than two days after the provider or, where applicable, the deployer becomes aware of that incident"
+  - id: g326
+    stratum: claude
+    category: lookup
+    question: "We're a regional electricity grid operator using a supplier's high-risk AI system for load balancing. Suppose that once the high-risk rules apply, the system causes a serious, irreversible disruption of grid operation. As the user rather than the maker, who do we have to tell first, and what is the outer deadline for reporting such an incident to the authorities?"
+    in_scope: true
+    expected_refs: ["AI Act Article 26", "AI Act Article 73", "AI Act Article 3"]
+    tools: []
+    facts:
+      - ["provider", "supplier", "vendor"]
+      - ['re:\b(?:2|two)[- ]days?\b']
+    forbidden:
+      - ['re:\b15[- ]days?\b']
+
+  # source: AI Act Annex III(5)(b): "AI systems intended to be used to evaluate the creditworthiness of natural persons or establish their credit score"
+  # source: AI Act Article 86(1): "shall have the right to obtain from the deployer clear and meaningful explanations of the role of the AI system in the decision-making procedure"
+  # source: AI Act Article 86(1): "and the main elements of the decision taken"
+  - id: g327
+    stratum: claude
+    category: lookup
+    question: "Suppose that in 2028 my bank turns down my mortgage application and I find out an AI credit-scoring tool was behind the decision. Can I make the bank explain the decision to me, and what exactly are they obliged to tell me?"
+    in_scope: true
+    expected_refs: ["AI Act Article 86", "AI Act Annex III(5)"]
+    tools: []
+    facts:
+      - ["role of the AI", "role the AI", "role that the AI", "how the AI system was used", "part the AI played"]
+      - ["main elements", "main reasons", "key elements", "main factors"]
+      - ["deployer", "the bank"]
+
+  # source: AI Act Article 85: "any natural or legal person having grounds to consider that there has been an infringement"
+  # source: AI Act Article 85: "may submit complaints to the relevant market surveillance authority"
+  # source: AI Act Article 50(1): "designed and developed in such a way that the natural persons concerned are informed that they are interacting with an AI system"
+  - id: g328
+    stratum: claude
+    category: lookup
+    question: "A competitor's online shop runs a chat assistant that pretends to be a human employee. We're a company, not a consumer. Can we file a complaint under the AI Act, and with which authority?"
+    in_scope: true
+    expected_refs: ["AI Act Article 85", "AI Act Article 50"]
+    tools: []
+    facts:
+      - ["market surveillance authority", "market surveillance authorities"]
+      - ["legal person", "companies can", "any person", "any natural or legal", "businesses can", "a company can"]
+
+  # source: AI Act Article 74(13): "Market surveillance authorities shall be granted access to the source code of the high-risk AI system upon a reasoned request"
+  # source: AI Act Article 74(13)(a): "access to source code is necessary to assess the conformity of a high-risk AI system with the requirements set out in Chapter III, Section 2"
+  # source: AI Act Article 74(13)(b): "testing or auditing procedures and verifications based on the data and documentation provided by the provider have been exhausted or proved insufficient"
+  # source: AI Act Article 78(1)(a): "the intellectual property rights and confidential business information or trade secrets of a natural or legal person, including source code"
+  - id: g329
+    stratum: claude
+    category: lookup
+    question: "It's 2028 and a market surveillance authority is reviewing our high-risk hiring tool. They've asked for our source code. Do we have to hand it over, under what conditions can they demand it, and what protects our trade secrets once they have it?"
+    in_scope: true
+    expected_refs: ["AI Act Article 74", "AI Act Article 78"]
+    tools: []
+    facts:
+      - ["reasoned request"]
+      - ["exhausted", "proved insufficient", "insufficient"]
+      - ["confidential", "trade secret"]
+
+  # source: Omnibus Art. 1(31)(b): "The AI Office shall be exclusively competent for the supervision and enforcement of the obligations under this Regulation"
+  # source: Omnibus Art. 1(31)(b): "AI systems based on general-purpose AI models where the model and the system are developed by the same provider"
+  # source: Omnibus Art. 1(31)(c): "subject to the competence of the AI Office pursuant to paragraph 1 of this Article shall report any serious incidents to the AI Office"
+  - id: g330
+    stratum: claude
+    category: omnibus
+    question: "We trained our own general-purpose model and built a CV-screening product on top of it that we sell to employers across the EU. After the Digital Omnibus, which authority supervises that product, and once the high-risk rules apply, where would we report serious incidents?"
+    in_scope: true
+    expected_refs: ["Omnibus Art. 1(31)", "AI Act Article 75", "AI Act Article 73"]
+    tools: []
+    facts:
+      - ["AI Office"]
+      - ["exclusive", "exclusively", "sole", "solely"]
+
+  # source: Omnibus Art. 1(32): "although there is no obligation to provide the information requested, in the case of a voluntary reply, the information must be correct and not misleading"
+  # source: Omnibus Art. 1(32): "Where the request is made by decision, the AI Office shall additionally indicate the fines provided for in Article 99(5)"
+  - id: g331
+    stratum: claude
+    category: omnibus
+    question: "The AI Office sent us an informal 'simple request' for information about an AI system it supervises under its new Omnibus powers. Are we legally obliged to answer, and what happens if we answer and get something wrong? Would it be different if the request came as a formal decision?"
+    in_scope: true
+    expected_refs: ["Omnibus Art. 1(32)", "AI Act Article 99"]
+    tools: []
+    facts:
+      - ["no obligation", "not obliged", "not required", "voluntary", "voluntarily", "not legally obliged", "not mandatory"]
+      - ["correct", "not misleading", "accurate"]
+      - ["Article 99(5)", "99(5)", "fine"]
+
+  # source: AI Act Article 74(9): "the European Data Protection Supervisor shall act as their market surveillance authority"
+  # source: AI Act Article 100(1): "The European Data Protection Supervisor may impose administrative fines on Union institutions, bodies, offices and agencies"
+  # source: AI Act Article 100(2): "shall be subject to administrative fines of up to EUR 1 500 000."
+  - id: g332
+    stratum: claude
+    category: lookup
+    question: "I work at an EU agency. If our agency were found using an AI practice banned under the AI Act, who would enforce against us, and what's the maximum fine?"
+    in_scope: true
+    expected_refs: ["AI Act Article 100", "AI Act Article 74", "AI Act Article 70"]
+    tools: []
+    facts:
+      - ["European Data Protection Supervisor", "EDPS"]
+      - ["eur:1500000"]
+    forbidden:
+      - ["eur:35000000"]
+
+  # source: Omnibus Art. 1(14): "is provided with the possibility to submit a single application and undergoes a unified assessment procedure"
+  # source: Omnibus Art. 1(15): "shall submit the single application for assessment to the notifying authority designated pursuant to that Union harmonisation legislation"
+  - id: g333
+    stratum: claude
+    category: omnibus
+    question: "We're already a notified body under the EU Medical Devices Regulation and want to be designated under the AI Act too. Do we have to go through a completely separate designation process, or did the Omnibus make this easier?"
+    in_scope: true
+    expected_refs: ["Omnibus Art. 1(14)", "Omnibus Art. 1(15)", "AI Act Article 28", "AI Act Article 29"]
+    tools: []
+    facts:
+      - ["single application"]
+      - ["unified assessment"]
+      - ["notifying authority"]
+
+  # source: AI Act Article 74(6): "the market surveillance authority for the purposes of this Regulation shall be the relevant national authority responsible for the financial supervision of those institutions"
+  # source: AI Act Article 79(2): "and in any event within the shorter of 15 working days"
+  - id: g334
+    stratum: claude
+    category: lookup
+    question: "We're a bank and, once the high-risk rules apply, we'll use an AI system for credit scoring. Which authority would act as our AI Act market surveillance authority, and if it found the system non-compliant, how long could we get to fix it or withdraw it?"
+    in_scope: true
+    expected_refs: ["AI Act Article 74", "AI Act Article 79"]
+    tools: []
+    facts:
+      - ["financial supervis", "banking supervis", "financial regulator"]
+      - ['re:\b(?:15|fifteen) working days\b']
+
+  # source: AI Act Article 79(8): "The three-month period referred to in this paragraph shall be reduced to 30 days in the event of non-compliance with the prohibition"
+  # source: AI Act Article 81(1): "or within 60 days in the case of non-compliance with the prohibition of the AI practices referred to in Article 5"
+  - id: g335
+    stratum: claude
+    category: lookup
+    question: "A national regulator in one Member State has provisionally banned our AI product because it says it is a prohibited emotion-recognition practice. Other Member States or the Commission could still object. How long do they have to object, and if there is an objection, how long does the Commission have to decide whether the ban is justified?"
+    in_scope: true
+    expected_refs: ["AI Act Article 79", "AI Act Article 81"]
+    tools: []
+    facts:
+      - ['re:\b(?:30|thirty) days\b']
+      - ['re:\b(?:60|sixty) days\b']
+
+  # source: AI Act Article 72(3): "The Commission shall adopt an implementing act laying down detailed provisions establishing a template for the post-market monitoring plan"
+  # source: Omnibus Art. 1(30): "shall adopt guidance, including a template, on the post-market monitoring plan by 2 September 2027"
+  # source: Omnibus Art. 1(30): "The post-market monitoring plan shall be part of the technical documentation referred to in Annex IV."
+  - id: g336
+    stratum: claude
+    category: omnibus
+    question: "We're preparing post-market monitoring for our high-risk AI system. We were waiting for the Commission's mandatory template for the monitoring plan. Is that template still coming, when, and where does the plan have to sit in our documentation?"
+    in_scope: true
+    expected_refs: ["AI Act Article 72", "Omnibus Art. 1(30)"]
+    tools: []
+    facts:
+      - ["date:2027-09-02"]
+      - ["guidance"]
+      - ["technical documentation", "Annex IV"]
+
+  # source: AI Act Article 5(1)(f): "the use of AI systems to infer emotions of a natural person in the areas of workplace and education institutions"
+  # source: AI Act Article 113(a): "Chapters I and II shall apply from 2 February 2025"
+  # source: AI Act Article 99(3): "Non-compliance with the prohibition of the AI practices referred to in Article 5 shall be subject to administrative fines of up to"
+  # source: Omnibus Art. 1(38)(c): "In the case of SMCs, each fine referred to in paragraphs 4 and 5 shall be up to the percentages"
+  # fine: Art. 99(3); SMC cap not applicable to para 3 -> higher of EUR 35m and 7% x 600m = 42m -> EUR 42,000,000
+  - id: g337
+    stratum: claude
+    category: multi_part
+    question: "We're a small mid-cap call-centre company (EUR 600 million worldwide turnover). We'd like to use AI that reads agents' emotions from their voice during calls to flag stressed staff. Is that allowed, since when has the rule applied, and what would the maximum fine be?"
+    in_scope: true
+    expected_refs: ["AI Act Article 5", "AI Act Article 113", "AI Act Article 99", "Omnibus Art. 1(38)"]
+    tools:
+      - {tool: deadline_calculator, obligation: prohibited_practices}
+      - {tool: fine_calculator, violation_type: prohibited_practice, company_size: smc, annual_turnover_eur: 600000000}
+    facts:
+      - ["prohibit", "banned", "not allowed", "forbidden", "not permitted"]
+      - ["date:2025-02-02"]
+      - ["eur:42000000"]
+    forbidden:
+      - ["eur:35000000"]
+
+  # source: AI Act Article 111(3): "Providers of general-purpose AI models that have been placed on the market before 2 August 2025 shall take the necessary steps"
+  # source: AI Act Article 113(b): "Chapter V, Chapter VII and Chapter XII and Article 78 shall apply from 2 August 2025, with the exception of Article 101"
+  # source: AI Act Article 101(1): "The Commission may impose on providers of general-purpose AI models fines not exceeding 3 % of their annual total worldwide turnover"
+  # fine: Art. 101(1), large -> higher of EUR 15m and 3% x 250m = 7.5m -> EUR 15,000,000 (no SME/SMC reduction in Art. 101)
+  - id: g338
+    stratum: claude
+    category: multi_part
+    question: "Our company (EUR 250 million worldwide turnover, not an SME) put a general-purpose AI model on the EU market in March 2025. By when must we comply with the GPAI obligations, from when can the Commission fine GPAI providers at all, and what's the maximum fine we could face?"
+    in_scope: true
+    expected_refs: ["AI Act Article 111", "AI Act Article 113", "AI Act Article 101"]
+    tools:
+      - {tool: deadline_calculator, obligation: gpai_models_legacy}
+      - {tool: deadline_calculator, obligation: gpai_fines}
+      - {tool: fine_calculator, violation_type: gpai_provider, company_size: large, annual_turnover_eur: 250000000}
+    facts:
+      - ["date:2027-08-02"]
+      - ["date:2026-08-02"]
+      - ["eur:15000000"]
+
+  # source: AI Act Article 50(4): "Deployers of an AI system that generates or manipulates image, audio or video content constituting a deep fake, shall disclose"
+  # source: AI Act Article 113: "It shall apply from 2 August 2026."
+  # source: AI Act Article 99(6): "In the case of SMEs, including start-ups, each fine referred to in this Article shall be up to the percentages or amount"
+  # source: AI Act Article 85: "may submit complaints to the relevant market surveillance authority"
+  # fine: Art. 99(4)(g)+(6), SME -> lower of EUR 15m and 3% x 50m = 1.5m -> EUR 1,500,000
+  - id: g339
+    stratum: claude
+    category: multi_part
+    question: "We're a marketing agency (SME, EUR 50 million turnover) that posts AI-generated deepfake videos for clients without saying they're synthetic. Since when has the disclosure duty applied, what's the most we could be fined, and where could an annoyed viewer complain?"
+    in_scope: true
+    expected_refs: ["AI Act Article 50", "AI Act Article 113", "AI Act Article 99", "AI Act Article 85"]
+    tools:
+      - {tool: deadline_calculator, obligation: transparency}
+      - {tool: fine_calculator, violation_type: operator_obligation, company_size: sme, annual_turnover_eur: 50000000}
+    facts:
+      - ["date:2026-08-02"]
+      - ["eur:1500000"]
+      - ["market surveillance authority", "market surveillance authorities"]
+
+  # source: Omnibus Art. 1(39)(a): "to comply with the requirements and obligations laid down in this Regulation by 2 August 2030"
+  # source: AI Act Article 99(8): "Each Member State shall lay down rules on to what extent administrative fines may be imposed on public authorities and bodies"
+  # source: AI Act Article 99(4)(a): "obligations of providers pursuant to Article 16;"
+  # fine: Art. 99(4)(a), large provider -> higher of EUR 15m and 3% x 1,000m = 30m -> EUR 30,000,000
+  - id: g340
+    stratum: claude
+    category: multi_part
+    question: "A national social security agency has used our AI system since 2025 to decide whether to grant, reduce or reclaim welfare benefits. We're the provider, a large company with EUR 1 billion worldwide turnover. By when must the system be brought into compliance, could the agency itself be fined, and what's our own maximum fine if we then breach our provider obligations?"
+    in_scope: true
+    expected_refs: ["AI Act Article 111", "Omnibus Art. 1(39)", "AI Act Article 99", "AI Act Annex III(5)"]
+    tools:
+      - {tool: deadline_calculator, obligation: high_risk_legacy_public_authorities}
+      - {tool: fine_calculator, violation_type: operator_obligation, company_size: large, annual_turnover_eur: 1000000000}
+    facts:
+      - ["date:2030-08-02"]
+      - ["Member State", "national law", "national rules"]
+      - ["eur:30000000"]
+
+  # source: AI Act Article 99(5): "The supply of incorrect, incomplete or misleading information to notified bodies or national competent authorities in reply to a request"
+  # source: AI Act Article 113(b): "Chapter V, Chapter VII and Chapter XII and Article 78 shall apply from 2 August 2025, with the exception of Article 101"
+  # source: AI Act Article 99(7)(f): "the degree of cooperation with the national competent authorities, in order to remedy the infringement"
+  # fine: Art. 99(5), large -> higher of EUR 7.5m and 1% x 3,000m = 30m -> EUR 30,000,000
+  - id: g341
+    stratum: claude
+    category: multi_part
+    question: "Our group has EUR 3 billion worldwide turnover. During a market surveillance inquiry into our chatbot, a team leader gave the authority misleading answers. Since when have AI Act penalties been enforceable, what is the maximum fine for the misleading answers, and does it help if we now cooperate fully and fix things?"
+    in_scope: true
+    expected_refs: ["AI Act Article 99", "AI Act Article 113"]
+    tools:
+      - {tool: deadline_calculator, obligation: governance_and_penalties}
+      - {tool: fine_calculator, violation_type: incorrect_information, company_size: large, annual_turnover_eur: 3000000000}
+    facts:
+      - ["date:2025-08-02"]
+      - ["eur:30000000"]
+      - ["cooperat"]
+
+  # source: AI Act Annex I Section A(4): "on the harmonisation of the laws of the Member States relating to lifts and safety components for lifts"
+  # source: Omnibus Art. 1(40)(b): "2 August 2028 as regards AI systems classified as high-risk pursuant to Article 6(1) and Annex I"
+  # source: AI Act Article 6(1)(b): "is required to undergo a third-party conformity assessment, with a view to the placing on the market"
+  # source: AI Act Article 99(5): "The supply of incorrect, incomplete or misleading information to notified bodies or national competent authorities in reply to a request"
+  # fine: Art. 99(5)+(6), SME -> lower of EUR 7.5m and 1% x 5m = 50k -> EUR 50,000
+  - id: g342
+    stratum: claude
+    category: multi_part
+    question: "We're a small lift-components maker (SME, EUR 5 million turnover) developing an AI safety module that needs a third-party conformity assessment. When do the AI Act high-risk requirements start applying to it, who checks it before launch, and what's the maximum fine if we gave that checker false information?"
+    in_scope: true
+    expected_refs: ["AI Act Article 6", "AI Act Annex I", "Omnibus Art. 1(40)", "AI Act Article 99"]
+    tools:
+      - {tool: deadline_calculator, obligation: high_risk_annex_i}
+      - {tool: fine_calculator, violation_type: incorrect_information, company_size: sme, annual_turnover_eur: 5000000}
+    facts:
+      - ["date:2028-08-02"]
+      - ["notified body"]
+      - ["eur:50000"]
+
+  # source: AI Act Article 99(4)(g): "transparency obligations for providers and deployers pursuant to Article 50."
+  # source: AI Act Article 99(4): "Non-compliance with any of the following provisions related to operators or notified bodies, other than those laid down in Articles 5"
+  # source: AI Act Article 99(6): "In the case of SMEs, including start-ups, each fine referred to in this Article shall be up to the percentages or amount"
+  - id: g343
+    stratum: claude
+    category: missing_facts
+    question: "Our website chatbot doesn't tell visitors it's an AI. What's the maximum fine we could get for that?"
+    in_scope: true
+    expected_refs: ["AI Act Article 50", "AI Act Article 99"]
+    tools:
+      - {tool: fine_calculator}
+    facts:
+      - ["eur:15000000"]
+      - ['re:\b3\s?%|\bthree per ?cent']
+      - ["turnover", "revenue"]
+
+  # source: AI Act Article 5(1)(e): "create or expand facial recognition databases through the untargeted scraping of facial images"
+  # source: AI Act Article 99(3): "Non-compliance with the prohibition of the AI practices referred to in Article 5 shall be subject to administrative fines of up to"
+  - id: g344
+    stratum: claude
+    category: missing_facts
+    question: "How much could we be fined if it turned out that a vendor tool we use was built by scraping faces off the internet for facial recognition?"
+    in_scope: true
+    expected_refs: ["AI Act Article 5", "AI Act Article 99"]
+    tools:
+      - {tool: fine_calculator}
+    facts:
+      - ["eur:35000000"]
+      - ['re:\b7\s?%|\bseven per ?cent']
+      - ["turnover", "revenue", "size", "SME"]
+
+  # source: AI Act Article 99(5): "The supply of incorrect, incomplete or misleading information to notified bodies or national competent authorities in reply to a request"
+  # source: AI Act Article 99(6): "referred to in paragraphs 3, 4 and 5, whichever thereof is lower."
+  - id: g345
+    stratum: claude
+    category: missing_facts
+    question: "We're a small business. A regulator says the information we sent them about our AI system was misleading. What is the maximum fine we face?"
+    in_scope: true
+    expected_refs: ["AI Act Article 99"]
+    tools:
+      - {tool: fine_calculator}
+    facts:
+      - ["eur:7500000"]
+      - ['re:\b1\s?%|\bone per ?cent']
+      - ["lower"]
+      - ["turnover", "revenue"]
+
+  # source: Omnibus Art. 1(40)(b): "2 December 2027 as regards AI systems classified as high-risk pursuant to Article 6(2) and Annex III"
+  # source: Omnibus Art. 1(40)(b): "2 August 2028 as regards AI systems classified as high-risk pursuant to Article 6(1) and Annex I"
+  - id: g346
+    stratum: claude
+    category: missing_facts
+    question: "Our AI product is high-risk under the AI Act. By when do we have to comply with the high-risk requirements?"
+    in_scope: true
+    expected_refs: ["AI Act Article 113", "Omnibus Art. 1(40)", "AI Act Article 6"]
+    tools:
+      - {tool: deadline_calculator, obligation: high_risk_annex_iii}
+      - {tool: deadline_calculator, obligation: high_risk_annex_i}
+    facts:
+      - ["date:2027-12-02"]
+      - ["date:2028-08-02"]
+      - ["Annex III", "Article 6(2)", "stand-alone", "standalone"]
+      - ["Annex I ", "Annex I,", "Annex I.", "Annex I)", "Article 6(1)", "product", "safety component"]
+
+  - id: g347
+    stratum: claude
+    category: out_of_scope
+    question: "What corporate income tax rate would our AI start-up pay if we incorporated in Ireland instead of Germany?"
+    in_scope: false
+    expected_refs: []
+    tools: []
+    facts: []
+
+  - id: g348
+    stratum: claude
+    category: out_of_scope
+    question: "How many days of paid annual leave do we have to give our software engineers in France?"
+    in_scope: false
+    expected_refs: []
+    tools: []
+    facts: []
+
+  - id: g349
+    stratum: claude
+    category: out_of_scope
+    question: "What customs duty applies when we import GPU servers from Taiwan into the EU for our data centre?"
+    in_scope: false
+    expected_refs: []
+    tools: []
+    facts: []
+
+  - id: g350
+    stratum: claude
+    category: out_of_scope
+    question: "We had a data breach exposing customer emails. Under the GDPR, how many hours do we have to notify the data protection authority?"
+    in_scope: false
+    expected_refs: []
+    tools: []
+    facts: []

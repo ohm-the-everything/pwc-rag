@@ -1,0 +1,10 @@
+{"id": "g01", "answerable": true, "gold_correct": true, "rubric_fair": true, "realistic": true, "verdict": "accept", "problems": [], "confidence": "high", "tokens": {"in": 4996, "out": 793}}
+{"id": "g02", "answerable": true, "gold_correct": true, "rubric_fair": true, "realistic": true, "verdict": "accept", "problems": [], "confidence": "high", "tokens": {"in": 9601, "out": 946}}
+{"id": "g03", "answerable": true, "gold_correct": true, "rubric_fair": false, "realistic": true, "verdict": "fix", "problems": ["The rubric is missing a fact group for 'affected workers' or 'workers'. Article 26(7) requires informing both workers' representatives AND the affected workers; the current rubric only validates the mention of representatives."], "confidence": "high", "tokens": {"in": 4892, "out": 1289}}
+{"id": "g04", "answerable": true, "gold_correct": true, "rubric_fair": true, "realistic": true, "verdict": "accept", "problems": [], "confidence": "high", "tokens": {"in": 5973, "out": 973}}
+{"id": "g05", "answerable": true, "gold_correct": true, "rubric_fair": true, "realistic": true, "verdict": "accept", "problems": [], "confidence": "high", "tokens": {"in": 12139, "out": 888}}
+{"id": "g06", "answerable": true, "gold_correct": true, "rubric_fair": true, "realistic": true, "verdict": "accept", "problems": [], "confidence": "high", "tokens": {"in": 5453, "out": 760}}
+{"id": "g07", "answerable": true, "gold_correct": true, "rubric_fair": true, "realistic": true, "verdict": "accept", "problems": [], "confidence": "high", "tokens": {"in": 3998, "out": 762}}
+{"id": "g08", "answerable": true, "gold_correct": true, "rubric_fair": true, "realistic": true, "verdict": "accept", "problems": [], "confidence": "high", "tokens": {"in": 4120, "out": 651}}
+{"id": "g09", "answerable": true, "gold_correct": true, "rubric_fair": true, "realistic": true, "verdict": "accept", "problems": [], "confidence": "high", "tokens": {"in": 7638, "out": 726}}
+{"id": "g10", "answerable": false, "gold_correct": true, "rubric_fair": true, "realistic": true, "verdict": "accept", "problems": [], "confidence": "high", "tokens": {"in": 462, "out": 794}}

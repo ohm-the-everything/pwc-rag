@@ -1,0 +1,10 @@
+{"id": "g01", "answerable": true, "gold_correct": true, "rubric_fair": true, "realistic": true, "verdict": "accept", "problems": [], "confidence": "high", "tokens": {"in": 4996, "out": 655}}
+{"id": "g02", "answerable": true, "gold_correct": true, "rubric_fair": true, "realistic": true, "verdict": "accept", "problems": [], "confidence": "high", "tokens": {"in": 9601, "out": 1405}}
+{"id": "g03", "answerable": true, "gold_correct": true, "rubric_fair": true, "realistic": true, "verdict": "accept", "problems": [], "confidence": "high", "tokens": {"in": 4892, "out": 959}}
+{"id": "g04", "answerable": true, "gold_correct": true, "rubric_fair": true, "realistic": true, "verdict": "accept", "problems": [], "confidence": "high", "tokens": {"in": 5973, "out": 2697}}
+{"id": "g05", "answerable": true, "gold_correct": true, "rubric_fair": true, "realistic": true, "verdict": "accept", "problems": [], "confidence": "high", "tokens": {"in": 12139, "out": 2416}}
+{"id": "g06", "answerable": true, "gold_correct": true, "rubric_fair": true, "realistic": true, "verdict": "accept", "problems": [], "confidence": "high", "tokens": {"in": 5453, "out": 1103}}
+{"id": "g07", "answerable": true, "gold_correct": true, "rubric_fair": true, "realistic": true, "verdict": "accept", "problems": [], "confidence": "high", "tokens": {"in": 3998, "out": 893}}
+{"id": "g08", "answerable": true, "gold_correct": true, "rubric_fair": true, "realistic": true, "verdict": "accept", "problems": [], "confidence": "high", "tokens": {"in": 4120, "out": 638}}
+{"id": "g09", "answerable": true, "gold_correct": true, "rubric_fair": true, "realistic": true, "verdict": "accept", "problems": [], "confidence": "high", "tokens": {"in": 7638, "out": 872}}
+{"id": "g10", "answerable": true, "gold_correct": true, "rubric_fair": true, "realistic": true, "verdict": "accept", "problems": [], "confidence": "high", "tokens": {"in": 462, "out": 678}}

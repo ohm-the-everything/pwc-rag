@@ -1361,3 +1361,25 @@ fixed. On the external set no version beats the old system. That is the honest r
 the review work improved robustness and grounding, but at this sample size it did not
 measurably raise accuracy, and it introduced planner errors that a prompt example had
 been hiding.
+
+## Duration questions: deadline tool versus retention periods (10 December 2026, local)
+
+The step 7 A/B showed one planner mistake on the external set (x04): asked how long technical documentation must be kept, the planner called the deadline calculator, which gives the dates from which obligations apply, instead of searching the text. The external set is report-only, so a separate development set was written for this kind of question: `eval/dev_durations.yaml`, ten new questions written from the AI Act text. Eight ask for a period inside a provision (keeping the declaration of conformity or logs, the importer's copies, the serious-incident reporting limits, the length of real-world testing, and access to logs on a reasoned request); two are controls that do need the deadline calculator, so a fix cannot simply stop using it. One of them, d08 on access to logs by a competent authority, is in the same area as external question x15. External x15 is therefore no longer fully independent of this work.
+
+All runs were local on the Mac mini (Ollama with MLX), three free-text runs per set, so they compare with each other and not with the GGUF pod runs of step 7.
+
+Baseline on main (1a487ea): 29 of 30 answers fully correct. The planner added a deadline lookup to 7 of the 8 duration questions in every run. The search usually ran alongside it, so the answer still came out right, but in one run of d01 the deadline result crowded out the ten-year retention period. On d08 the planner put an invented article number ("Article 34") into its search query, and Article 21 was never retrieved in any run; the answer passed on other articles that carry the same rule.
+
+Change: one sentence in the planner prompt. The "deadline" kind is now described as the date from which an obligation starts to apply, and not for how long something must be kept, how soon it must be reported or how long it may last, because those periods are in the legal text and need a search. No examples or lists were added.
+
+A second change was tried and dropped: telling the planner to name an article in a search query only when the question names it or it is a listed key provision. It did not stop the invented article numbers (d08 still searched "Article 34" or "Article 28") and dev q10 failed in all three runs, once on a real wrong answer where the queries lost the topic of the question. With the deadline rule alone:
+
+| set | baseline | with the rule |
+|---|---|---|
+| duration questions, fully correct | 29/30 | 30/30 |
+| duration questions with a deadline call (of 8, per run) | 7, 7, 7 | 1, 2, 2 |
+| controls d09 and d10 (deadline needed) | 6/6 | 6/6 |
+| d08 recall of Article 21 | 0 in 3 runs | 0 in 3 runs |
+| dev set (questions.yaml), fully correct | not run locally | 16/16 in all 3 runs |
+
+The dev set result matches arm A and is not below the step 7 fix (15.7 of 16 on pods), though the hardware differs. Unresolved: the invented article number on d08. It would need a change to how explicit article references in a query are trusted, which is a larger change than this one and was left for later. Raw runs of the dropped variant are in `eval/results/durfix-v1/`.

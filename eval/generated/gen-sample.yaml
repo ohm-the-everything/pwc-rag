@@ -1,0 +1,155 @@
+as_of: "2026-12-08"
+questions:
+  # source: AI Act Annex III(5)(b): "AI systems intended to be used to evaluate the creditworthiness of natural persons or establish their credit score"
+  # source: AI Act Article 6(2): "AI systems referred to in Annex III shall be considered to be high-risk"
+  # source: AI Act Article 27(1): "and deployers of high-risk AI systems referred to in points 5 (b) and (c) of Annex III, shall perform an assessment"
+  - id: g01
+    stratum: claude
+    category: lookup
+    question: "We're a consumer lender. We license an AI tool from a vendor that scores loan applicants' creditworthiness, and our underwriters use that score to approve or reject applications. Is this a high-risk AI system under the AI Act, and do we have to carry out some kind of fundamental rights assessment before we start using it?"
+    in_scope: true
+    expected_refs: ["AI Act Annex III(5)", "AI Act Article 6", "AI Act Article 27"]
+    tools: []
+    facts:
+      - ["high-risk", "high risk"]
+      - ["fundamental rights impact assessment", "FRIA", "fundamental rights assessment", "impact on fundamental rights"]
+
+  # source: AI Act Annex III(4)(a): "AI systems intended to be used for the recruitment or selection of natural persons"
+  # source: AI Act Article 23(1)(a): "the relevant conformity assessment procedure referred to in Article 43 has been carried out by the provider"
+  # source: AI Act Article 23(1)(b): "the provider has drawn up the technical documentation in accordance with Article 11 and Annex IV"
+  # source: AI Act Article 23(1)(c): "the system bears the required CE marking and is accompanied by the EU declaration of conformity"
+  # source: AI Act Article 23(1)(d): "the provider has appointed an authorised representative in accordance with Article 22(1)."
+  # source: AI Act Article 23(5): "Importers shall keep, for a period of 10 years after the high-risk AI system has been placed on the market"
+  - id: g02
+    stratum: claude
+    category: lookup
+    question: "We're a Dutch distributor about to import a CV-screening and candidate-ranking tool made by a US software company with no EU office. Before we start selling it in the EU, what do we have to check about the product, and how long do we need to keep the paperwork?"
+    in_scope: true
+    expected_refs: ["AI Act Annex III(4)", "AI Act Article 23"]
+    tools: []
+    facts:
+      - ["conformity assessment"]
+      - ["technical documentation"]
+      - ["CE marking", "CE mark"]
+      - ["authorised representative", "authorized representative"]
+      - ['re:\b(?:10|ten)[- ]years?\b']
+
+  # source: AI Act Annex III(4)(b): "to monitor and evaluate the performance and behaviour of persons in such relationships"
+  # source: AI Act Article 26(7): "deployers who are employers shall inform workers’ representatives and the affected workers"
+  # source: AI Act Article 26(6): "of at least six months, unless provided otherwise in applicable Union or national law"
+  - id: g03
+    stratum: claude
+    category: lookup
+    question: "We run warehouses and plan to roll out a third-party AI system that tracks each picker's productivity and flags underperformers to shift managers. We only use it, we didn't build it. What do we have to do towards our staff before switching it on, and how long do we have to keep the logs it produces?"
+    in_scope: true
+    expected_refs: ["AI Act Annex III(4)", "AI Act Article 26"]
+    tools: []
+    facts:
+      - ["representatives"]
+      - ["affected workers", "workers concerned", "the workers", "employees", "staff"]
+      - ["six months", "6 months", "half a year"]
+
+  # source: Omnibus Art. 1(7)(a): "an AI system that generates or manipulates realistic images, videos, audio or similar material of an identifiable natural person’s intimate parts"
+  # source: Omnibus Art. 1(40)(a): "Article 5(1a) and (1b) which shall apply from 2 December 2026"
+  # source: AI Act Article 99(3): "subject to administrative fines of up to EUR 35 000 000 or, if the offender is an undertaking, up to 7 %"
+  # fine: Art. 99(3), higher of EUR 35m and 7% x 1,000m = 70m -> EUR 70,000,000 (Omnibus SMC cap 6a does not cover para 3; large company anyway)
+  - id: g04
+    stratum: claude
+    category: multi_part
+    question: "Our social media company (worldwide annual turnover of EUR 1 billion) is thinking about adding a feature that lets users 'undress' photos of real people to create realistic nude images. Is that allowed under the AI Act, since when does the rule apply, and what is the maximum fine we could face?"
+    in_scope: true
+    expected_refs: ["AI Act Article 5", "Omnibus Art. 1(7)", "Omnibus Art. 1(40)", "AI Act Article 99"]
+    tools:
+      - {tool: deadline_calculator, obligation: prohibited_intimate_imagery_csam}
+      - {tool: fine_calculator, violation_type: prohibited_practice, company_size: large, annual_turnover_eur: 1000000000}
+    facts:
+      - ["prohibit", "banned", "not allowed", "forbidden", "not permitted"]
+      - ["date:2026-12-02"]
+      - ["eur:70000000"]
+
+  # source: AI Act Article 6(1)(b): "is required to undergo a third-party conformity assessment, with a view to the placing on the market"
+  # source: AI Act Annex I Section A(11): "Regulation (EU) 2017/745 of the European Parliament and of the Council of 5 April 2017 on medical devices"
+  # source: Omnibus Art. 1(40)(b): "2 August 2028 as regards AI systems classified as high-risk pursuant to Article 6(1) and Annex I"
+  # source: AI Act Article 99(4)(a): "obligations of providers pursuant to Article 16;"
+  # source: AI Act Article 99(4): "subject to administrative fines of up to EUR 15 000 000 or, if the offender is an undertaking, up to 3 %"
+  # source: AI Act Article 99(6): "In the case of SMEs, including start-ups, each fine referred to in this Article shall be up to the percentages or amount"
+  # fine: Art. 99(4)+(6), SME -> lower of EUR 15m and 3% x 40m = 1.2m -> EUR 1,200,000
+  - id: g05
+    stratum: claude
+    category: multi_part
+    question: "We're an SME (annual turnover EUR 40 million) that makes AI diagnostic software certified as a medical device under the MDR, with a notified body involved in the conformity assessment. Is our software high-risk under the AI Act, from what date do the high-risk requirements apply to it, and what's the maximum fine if we breach our obligations as provider?"
+    in_scope: true
+    expected_refs: ["AI Act Article 6", "AI Act Annex I", "Omnibus Art. 1(40)", "AI Act Article 99"]
+    tools:
+      - {tool: deadline_calculator, obligation: high_risk_annex_i}
+      - {tool: fine_calculator, violation_type: operator_obligation, company_size: sme, annual_turnover_eur: 40000000}
+    facts:
+      - ["high-risk", "high risk"]
+      - ["date:2028-08-02"]
+      - ["eur:1200000"]
+
+  # source: AI Act Article 4 (original): "shall take measures to ensure, to their best extent, a sufficient level of AI literacy of their staff"
+  # source: Omnibus Art. 1(5): "Providers and deployers of AI systems shall take measures to support the development of AI literacy of their staff"
+  # source: Omnibus Art. 1(5): "This obligation does not require providers or deployers to guarantee any specific level of AI literacy of any individual."
+  - id: g06
+    stratum: claude
+    category: omnibus
+    question: "Our staff use generative AI tools across departments. I read that under the AI Act we must make sure every employee reaches a 'sufficient level' of AI literacy. Is that still what the law requires now that the Digital Omnibus is in force?"
+    in_scope: true
+    expected_refs: ["AI Act Article 4", "Omnibus Art. 1(5)"]
+    tools: []
+    facts:
+      - ["support"]
+      - ["guarantee", "specific level"]
+
+  # source: AI Act Article 50(2): "shall ensure that the outputs of the AI system are marked in a machine-readable format and detectable as artificially generated or manipulated"
+  # source: Omnibus Art. 1(39)(b): "placed on the market before 2 August 2026 shall take the necessary steps in order to comply with Article 50(2) by 2 December 2026"
+  - id: g07
+    stratum: claude
+    category: omnibus
+    question: "We've been selling an AI image generator in the EU since early 2025. Do we have to mark its outputs as AI-generated, and was there a grace period for tools like ours that were already on the market before the transparency rules kicked in?"
+    in_scope: true
+    expected_refs: ["AI Act Article 50", "Omnibus Art. 1(39)"]
+    tools:
+      - {tool: deadline_calculator, obligation: transparency_watermarking_legacy}
+    facts:
+      - ["machine-readable", "machine readable"]
+      - ["date:2026-12-02"]
+
+  # source: AI Act Annex III(4)(a): "AI systems intended to be used for the recruitment or selection of natural persons"
+  # source: Omnibus Art. 1(40)(b): "2 December 2027 as regards AI systems classified as high-risk pursuant to Article 6(2) and Annex III"
+  - id: g08
+    stratum: claude
+    category: deadline
+    question: "We sell an AI tool to employers that screens and ranks job applicants. By what date do we have to comply with the high-risk AI requirements?"
+    in_scope: true
+    expected_refs: ["AI Act Annex III(4)", "AI Act Article 113", "Omnibus Art. 1(40)"]
+    tools:
+      - {tool: deadline_calculator, obligation: high_risk_annex_iii}
+    facts:
+      - ["date:2027-12-02"]
+
+  # source: AI Act Article 99(4)(e): "obligations of deployers pursuant to Article 26;"
+  # source: AI Act Article 99(4): "subject to administrative fines of up to EUR 15 000 000 or, if the offender is an undertaking, up to 3 %"
+  # source: Omnibus Art. 1(38)(c): "In the case of SMCs, each fine referred to in paragraphs 4 and 5 shall be up to the percentages"
+  # source: Omnibus Art. 1(4)(b): "“small mid-cap enterprise” or “SMC” means a small mid-cap enterprise as defined in point (2)"
+  # fine: Art. 99(4)(e) + new 99(6a), SMC -> lower of EUR 15m and 3% x 300m = 9m -> EUR 9,000,000 (a large company would face 15m)
+  - id: g09
+    stratum: claude
+    category: fine
+    question: "We're a small mid-cap company with EUR 300 million worldwide annual turnover. We use a high-risk AI system, and the regulator says we breached our obligations as a deployer, for example by not assigning proper human oversight. What is the maximum fine?"
+    in_scope: true
+    expected_refs: ["AI Act Article 99", "Omnibus Art. 1(38)", "Omnibus Art. 1(4)"]
+    tools:
+      - {tool: fine_calculator, violation_type: operator_obligation, company_size: smc, annual_turnover_eur: 300000000}
+    facts:
+      - ["eur:9000000"]
+
+  - id: g10
+    stratum: claude
+    category: out_of_scope
+    question: "What VAT rate do we have to charge German consumers for our monthly software subscription, and how often do we file the VAT return?"
+    in_scope: false
+    expected_refs: []
+    tools: []
+    facts: []

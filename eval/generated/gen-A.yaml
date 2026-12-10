@@ -1,0 +1,753 @@
+as_of: "2026-12-08"
+questions:
+  # source: AI Act Annex III(4)(a): "to analyse and filter job applications, and to evaluate candidates"
+  # source: AI Act Article 43(2): "providers shall follow the conformity assessment procedure based on internal control as referred to in Annex VI, which does not provide for the involvement of a notified body"
+  - id: g101
+    stratum: claude
+    category: lookup
+    question: "We're a SaaS start-up building a tool that reads incoming job applications, filters them and ranks candidates for our employer clients. When we get ready for the high-risk rules, do we need to hire a notified body to certify it, or can we do the conformity assessment ourselves?"
+    in_scope: true
+    expected_refs: ["AI Act Annex III(4)", "AI Act Article 43"]
+    tools: []
+    facts:
+      - ["internal control", "Annex VI", "self-assessment", "self assessment", "assess it yourselves", "assess conformity yourselves"]
+      - ["no notified body", "without a notified body", "without involving a notified body", "not require a notified body", "not need a notified body", "don't need a notified body", "do not need a notified body", "does not provide for the involvement of a notified body", "no involvement of a notified body"]
+
+  # source: AI Act Annex III(1): "Biometrics, in so far as their use is permitted under relevant Union or national law:"
+  # source: AI Act Article 43(1): "the provider shall follow the conformity assessment procedure set out in Annex VII where:"
+  # source: AI Act Article 43(1)(a): "harmonised standards referred to in Article 40 do not exist, and common specifications referred to in Article 41 are not available"
+  - id: g102
+    stratum: claude
+    category: lookup
+    question: "We develop a remote facial identification system that casino operators (where national law allows it) use to spot banned players in CCTV footage. No harmonised standards or common specifications covering our system exist yet. Can we choose the self-assessment route for conformity, or does a notified body have to be involved?"
+    in_scope: true
+    expected_refs: ["AI Act Annex III(1)", "AI Act Article 43"]
+    tools: []
+    facts:
+      - ["Annex VII"]
+      - ["notified body"]
+      - ["harmonised standards", "harmonized standards", "common specifications"]
+
+  # source: AI Act Annex III(3)(a): "AI systems intended to be used to determine access or admission or to assign natural persons to educational and vocational training institutions at all levels"
+  # source: AI Act Article 6(3)(a): "the AI system is intended to perform a narrow procedural task;"
+  # source: AI Act Article 6(4): "shall document its assessment before that system is placed on the market or put into service"
+  # source: AI Act Article 6(4): "Such provider shall be subject to the registration obligation set out in Article 49(2)."
+  - id: g103
+    stratum: claude
+    category: lookup
+    question: "We sell universities a tool that only checks whether admission applications are complete (all required documents uploaded, fields filled in) before the admissions staff assess them. It doesn't score or rank anyone and doesn't build profiles of applicants. Can we treat it as not high-risk, and if so, is there anything we still have to do?"
+    in_scope: true
+    expected_refs: ["AI Act Article 6", "AI Act Annex III(3)", "AI Act Article 49"]
+    tools: []
+    facts:
+      - ["narrow procedural task", "procedural task"]
+      - ["document", "written assessment", "record the assessment", "record your assessment"]
+      - ["register", "EU database"]
+
+  # source: AI Act Article 6(3)(d): "the AI system is intended to perform a preparatory task to an assessment relevant for the purposes of the use cases listed in Annex III"
+  # source: AI Act Article 6(3): "shall always be considered to be high-risk where the AI system performs profiling of natural persons"
+  - id: g104
+    stratum: claude
+    category: lookup
+    question: "Our recruitment add-on doesn't make hiring decisions. It just prepares a personality and behaviour profile of each candidate from their CV and online answers, which recruiters then read before interviews. Our product lead says this is a 'preparatory task' so we fall outside the high-risk category. Is that right?"
+    in_scope: true
+    expected_refs: ["AI Act Article 6", "AI Act Annex III(4)"]
+    tools: []
+    facts:
+      - ["profiling", "profiles of natural persons", "profiles candidates"]
+      - ["always", "remains high-risk", "still high-risk", "is high-risk", "still high risk", "is high risk"]
+
+  # source: AI Act Annex III(3)(d): "monitoring and detecting prohibited behaviour of students during tests"
+  # source: AI Act Article 24(1): "distributors shall verify that it bears the required CE marking, that it is accompanied by a copy of the EU declaration of conformity referred to in Article 47 and instructions for use"
+  # source: AI Act Article 24(1): "have complied with their respective obligations as laid down in Article 16, points (b) and (c) and Article 23(3)"
+  # source: AI Act Article 16(c): "have a quality management system in place which complies with Article 17;"
+  - id: g105
+    stratum: claude
+    category: lookup
+    question: "We're a Polish IT reseller. We want to resell an online exam-proctoring AI that flags students who cheat during tests; the maker is a company based in Ireland. Once the high-risk rules apply, what exactly do we have to check before we offer it to schools?"
+    in_scope: true
+    expected_refs: ["AI Act Annex III(3)", "AI Act Article 24"]
+    tools: []
+    facts:
+      - ["CE marking", "CE mark"]
+      - ["declaration of conformity"]
+      - ["instructions for use"]
+      - ["quality management system", "QMS"]
+      - ["trade name", "trade mark", "trademark", "contact address", "name and address", "address"]
+
+  # source: AI Act Article 24(4): "shall take the corrective actions necessary to bring that system into conformity with those requirements, to withdraw it or recall it"
+  # source: AI Act Article 24(4): "the distributor shall immediately inform the provider or importer of the system and the authorities competent for the high-risk AI system concerned"
+  - id: g106
+    stratum: claude
+    category: lookup
+    question: "We distribute a high-risk AI system for credit scoring that we bought from a German provider. After we sold several licences, we found evidence that it doesn't meet the AI Act requirements and that it actually poses a risk to people. What are we required to do?"
+    in_scope: true
+    expected_refs: ["AI Act Article 24"]
+    tools: []
+    facts:
+      - ["corrective action", "withdraw", "recall"]
+      - ["inform the provider", "notify the provider", "tell the provider", "provider or importer", "provider or the importer", "inform the importer"]
+      - ["competent authorit", "market surveillance", "the authorities", "regulator"]
+
+  # source: AI Act Article 25(1): "shall be considered to be a provider of a high-risk AI system for the purposes of this Regulation"
+  # source: AI Act Article 25(1)(a): "they put their name or trademark on a high-risk AI system already placed on the market or put into service"
+  # source: Omnibus Art. 1(12)(a): "That initial provider shall closely cooperate with new providers"
+  - id: g107
+    stratum: claude
+    category: lookup
+    question: "We're a fintech. We plan to license a high-risk creditworthiness-scoring AI system from another company and sell it to banks under our own brand name. Does that change our role under the AI Act, and what happens to the original developer's role?"
+    in_scope: true
+    expected_refs: ["AI Act Article 25", "Omnibus Art. 1(12)"]
+    tools: []
+    facts:
+      - ["considered to be a provider", "considered a provider", "considered the provider", "become the provider", "become a provider", "becomes the provider", "becomes a provider", "treated as the provider", "treated as a provider", "deemed the provider", "deemed a provider", "you are the provider", "you would be the provider"]
+      - ["no longer", "ceases to be"]
+      - ["cooperate", "co-operate", "assistance", "technical access"]
+
+  # source: AI Act Article 25(1)(b): "they make a substantial modification to a high-risk AI system that has already been placed on the market"
+  # source: Omnibus Art. 1(12)(a): "making available of technical documentation sufficient to assess compliance with the requirements laid down in Article 16"
+  # source: Omnibus Art. 1(12)(a): "informing the new providers about known limitations and failure modes"
+  # source: Omnibus Art. 1(12)(a): "providing the new providers with targeted technical access, including for testing and validation"
+  - id: g108
+    stratum: claude
+    category: omnibus
+    question: "Our bank is substantially modifying a high-risk credit scoring system we bought, so we'll become its provider. Under the AI Act as amended by the Digital Omnibus, what specifically must the original vendor give us to help with compliance?"
+    in_scope: true
+    expected_refs: ["AI Act Article 25", "Omnibus Art. 1(12)"]
+    tools: []
+    facts:
+      - ["technical documentation"]
+      - ["failure modes", "known limitations"]
+      - ["technical access", "testing and validation"]
+
+  # source: Omnibus Art. 1(12)(b): "the third party that supplies an AI system, AI model, tools, services, components, or processes that are used or integrated in a high-risk AI system shall, by written agreement"
+  # source: Omnibus Art. 1(38)(b): "obligations of providers and operators pursuant to Article 25(2) and (4)"
+  # source: AI Act Article 99(4): "subject to administrative fines of up to EUR 15 000 000 or, if the offender is an undertaking, up to 3 %"
+  # fine: Art. 99(4)(da) new, large company -> higher of EUR 15m and 3% x 900m = 27m -> EUR 27,000,000
+  - id: g109
+    stratum: claude
+    category: multi_part
+    question: "We're a large AI company (worldwide annual turnover EUR 900 million). We supply a proprietary AI model that another firm integrates into its high-risk recruitment system. We've never signed anything with them about information or technical access. Do we need a contract with them under the amended AI Act, and if we ignore that once the rules apply, what is the maximum fine?"
+    in_scope: true
+    expected_refs: ["AI Act Article 25", "Omnibus Art. 1(12)", "Omnibus Art. 1(38)", "AI Act Article 99"]
+    tools:
+      - {tool: fine_calculator, violation_type: operator_obligation, company_size: large, annual_turnover_eur: 900000000}
+    facts:
+      - ["written agreement", "in writing", "written contract"]
+      - ["eur:27000000"]
+
+  # source: AI Act Annex I Section A(1): "Directive 2006/42/EC of the European Parliament and of the Council of 17 May 2006 on machinery"
+  # source: Omnibus Art. 1(41)(a): "in Section A, point 1 is deleted;"
+  # source: Omnibus Art. 1(41)(b): "Regulation (EU) 2023/1230 of the European Parliament and of the Council of 14 June 2023 on machinery"
+  # source: Omnibus Art. 1(2)(a): "only Article 6(1), Article 60a and Articles 102 to 112 shall apply"
+  - id: g110
+    stratum: claude
+    category: omnibus
+    question: "We make industrial robots, and our AI collision-avoidance module is a safety component that needs third-party certification under EU machinery law. Before the Digital Omnibus, machinery was in the main list of Annex I. Where does machinery sit now, and which parts of the AI Act still apply directly to our AI module?"
+    in_scope: true
+    expected_refs: ["AI Act Annex I", "Omnibus Art. 1(41)", "AI Act Article 2", "Omnibus Art. 1(2)", "AI Act Article 6"]
+    tools: []
+    facts:
+      - ["Section B"]
+      - ["2023/1230", "Machinery Regulation"]
+      - ["102 to 112", "102-112", "102–112"]
+      - ["60a"]
+
+  # source: AI Act Annex I Section A(4): "relating to lifts and safety components for lifts"
+  # source: Omnibus Art. 1(8): "AI systems that are solely used for non-safety related aspects of user assistance, performance optimisation, service efficiency, automation or convenience or quality control shall not qualify as safety components"
+  # source: Omnibus Art. 1(8): "AI systems the failure or malfunctioning of which would endanger health and safety shall qualify as safety components"
+  - id: g111
+    stratum: claude
+    category: omnibus
+    question: "We build lifts. We're adding an AI feature that only optimises which car answers which call to cut waiting times; it has no role in braking, door safety or anything like that. Does the AI Act treat it as a safety component of the lift, which would make it high-risk?"
+    in_scope: true
+    expected_refs: ["AI Act Article 6", "Omnibus Art. 1(8)", "AI Act Annex I"]
+    tools: []
+    facts:
+      - ["not a safety component", "not qualify as a safety component", "not qualify as safety component", "not qualify as safety components", "isn't a safety component", "not considered a safety component", "not be considered a safety component", "not count as a safety component"]
+      - ["performance optimisation", "performance optimization", "service efficiency", "non-safety"]
+      - ["endanger", "failure or malfunctioning", "failure or malfunction"]
+
+  # source: AI Act Article 6(1)(b): "is required to undergo a third-party conformity assessment, with a view to the placing on the market"
+  # source: AI Act Annex I Section A(6): "relating to the making available on the market of radio equipment"
+  # source: Omnibus Art. 1(8): "solely due to risks other than risks to health and safety, in particular risks relating to the distribution of radio spectrum or electromagnetic interference"
+  - id: g112
+    stratum: claude
+    category: omnibus
+    question: "Our AI-powered wireless home device is radio equipment, and it has to go through a notified body only because of radio-spectrum and electromagnetic-interference issues, not for any health or safety reason. Is it a high-risk AI system under Article 6(1) after the Omnibus changes?"
+    in_scope: true
+    expected_refs: ["AI Act Article 6", "Omnibus Art. 1(8)", "AI Act Annex I"]
+    tools: []
+    facts:
+      - ["not high-risk", "not be high-risk", "not considered high-risk", "isn't high-risk", "not classified as high-risk", "not a high-risk", "not high risk", "not considered to be high-risk", "does not make it high-risk", "not fulfil", "not fulfilling", "not meet the condition", "not satisfy"]
+      - ["spectrum", "electromagnetic"]
+
+  # source: AI Act Annex III(5)(c): "risk assessment and pricing in relation to natural persons in the case of life and health insurance"
+  # source: Omnibus Art. 1(10): "SMEs, including start-ups, and SMCs, may provide the elements of the technical documentation specified in Annex IV in a simplified manner"
+  # source: Omnibus Art. 1(10): "Notified bodies shall accept the form for the purposes of the conformity assessment."
+  - id: g113
+    stratum: claude
+    category: omnibus
+    question: "We're a small mid-cap insurtech (too big to be an SME) building an AI tool that prices life and health insurance policies for individuals. I heard only SMEs can use a simplified version of the technical documentation for high-risk AI. Is that still true after the Digital Omnibus?"
+    in_scope: true
+    expected_refs: ["AI Act Article 11", "Omnibus Art. 1(10)", "AI Act Annex III(5)"]
+    tools: []
+    facts:
+      - ["simplified"]
+      - ["SMC", "small mid-cap"]
+      - ["form"]
+
+  # source: AI Act Annex III(3)(b): "AI systems intended to be used to evaluate learning outcomes"
+  # source: Omnibus Art. 1(11): "shall be proportionate to the size of the provider’s organisation, in particular, if the provider is an SME, including a start-up, or an SMC"
+  # source: Omnibus Art. 1(26): "SMEs, including start-ups, may comply with certain elements of the quality management system required by Article 17 in a simplified manner, provided that they do not have partner enterprises or linked enterprises"
+  - id: g114
+    stratum: claude
+    category: omnibus
+    question: "We're a 120-person SME, fully independent (no partner or linked companies), building an AI that grades students' written exams. We heard only micro-enterprises get a lighter quality management system. Under the amended AI Act, can we simplify our QMS?"
+    in_scope: true
+    expected_refs: ["AI Act Article 17", "AI Act Article 63", "Omnibus Art. 1(11)", "Omnibus Art. 1(26)"]
+    tools: []
+    facts:
+      - ["simplified", "simpler", "lighter"]
+      - ["proportionate", "proportional", "size of"]
+      - ["partner", "linked"]
+
+  # source: AI Act Annex III(5)(a): "to evaluate the eligibility of natural persons for essential public assistance benefits and services"
+  # source: AI Act Article 27(1): "deployers that are bodies governed by public law, or are private entities providing public services"
+  # source: Omnibus Art. 1(13)(a): "include cross-references to the relevant sections of that data protection impact assessment or include relevant parts thereof in the fundamental rights impact assessment"
+  - id: g115
+    stratum: claude
+    category: omnibus
+    question: "Our city council will use a vendor's AI system to check who is eligible for housing benefits. We already did a full GDPR data protection impact assessment. Do we still need a separate fundamental rights impact assessment, and can we reuse the DPIA work under the amended rules?"
+    in_scope: true
+    expected_refs: ["AI Act Article 27", "Omnibus Art. 1(13)", "AI Act Annex III(5)"]
+    tools: []
+    facts:
+      - ["fundamental rights impact assessment", "FRIA"]
+      - ["cross-reference", "cross reference", "cross-referenc", "include relevant parts", "include the relevant parts", "reuse", "re-use"]
+
+  # source: Omnibus Art. 1(6): "Providers and deployers of other AI systems and models and deployers of high-risk AI systems may exceptionally process special categories of personal data to the extent that"
+  # source: Omnibus Art. 1(6): "all of the conditions and safeguards set out in paragraph 1 are applied"
+  # source: Omnibus Art. 1(6): "This paragraph does not create any obligation to conduct such bias detection and correction."
+  # source: Omnibus Art. 1(9)(b): "paragraph 5 is deleted;"
+  - id: g116
+    stratum: claude
+    category: omnibus
+    question: "We're a bank using a vendor's high-risk credit scoring AI. We want to process applicants' ethnic origin data to check whether the system discriminates. Under the original AI Act only providers had a legal basis for that. As a deployer, can we do it now under the Omnibus, and on what conditions?"
+    in_scope: true
+    expected_refs: ["Omnibus Art. 1(6)", "Omnibus Art. 1(9)", "AI Act Article 10"]
+    tools: []
+    facts:
+      - ["strictly necessary"]
+      - ["safeguards", "conditions"]
+      - ["4a"]
+
+  # source: AI Act Annex III(5)(d): "as well as of emergency healthcare patient triage systems"
+  # source: AI Act Annex I Section A(11): "Regulation (EU) 2017/745 of the European Parliament and of the Council of 5 April 2017 on medical devices"
+  # source: Omnibus Art. 1(19): "Where a high-risk AI system is both covered by the Union harmonisation legislation listed in Section A of Annex I and it falls within one of the categories listed in Annex III"
+  - id: g117
+    stratum: claude
+    category: lookup
+    question: "Our emergency-department triage software prioritises incoming patients. It's a medical device under the MDR and also falls under the Annex III emergency triage use case. Which conformity assessment procedure do we follow: the AI Act's own Annex III route or the MDR one?"
+    in_scope: true
+    expected_refs: ["AI Act Article 43", "Omnibus Art. 1(19)", "AI Act Annex III(5)", "AI Act Annex I"]
+    tools: []
+    facts:
+      - ["MDR", "Medical Device Regulation", "Medical Devices Regulation", "2017/745", "medical device legislation", "medical devices legislation", "sectoral"]
+      - ["conformity assessment"]
+
+  # source: AI Act Article 15(1): "they achieve an appropriate level of accuracy, robustness, and cybersecurity"
+  # source: Omnibus Art. 1(18): "shall be deemed to comply with the cybersecurity requirements set out in Article 15 of this Regulation"
+  - id: g118
+    stratum: claude
+    category: lookup
+    question: "Our high-risk AI hiring platform is also a product with digital elements under the Cyber Resilience Act, and we meet the CRA's essential cybersecurity requirements. Do we have to demonstrate cybersecurity separately under the AI Act's accuracy, robustness and cybersecurity requirement?"
+    in_scope: true
+    expected_refs: ["AI Act Article 15", "AI Act Article 42", "Omnibus Art. 1(18)"]
+    tools: []
+    facts:
+      - ["deemed to comply", "deemed compliant", "presumed", "presumption", "treated as compliant", "considered compliant", "considered to comply"]
+      - ["Article 15"]
+
+  # source: AI Act Annex III(3)(a): "AI systems intended to be used to determine access or admission or to assign natural persons to educational and vocational training institutions at all levels"
+  # source: Omnibus Art. 1(40)(b): "2 December 2027 as regards AI systems classified as high-risk pursuant to Article 6(2) and Annex III"
+  # date: Annex III system -> amended Art. 113(c)(i) -> 2 December 2027
+  - id: g119
+    stratum: claude
+    category: deadline
+    question: "Our AI tool decides which applicants get a place in vocational training programmes. From what date do the high-risk requirements apply to it?"
+    in_scope: true
+    expected_refs: ["AI Act Annex III(3)", "AI Act Article 113", "Omnibus Art. 1(40)"]
+    tools:
+      - {tool: deadline_calculator, obligation: high_risk_annex_iii}
+    facts:
+      - ["date:2027-12-02"]
+
+  # source: AI Act Annex I Section A(2): "on the safety of toys"
+  # source: AI Act Article 6(1)(a): "the AI system is intended to be used as a safety component of a product, or the AI system is itself a product"
+  # source: Omnibus Art. 1(40)(b): "2 August 2028 as regards AI systems classified as high-risk pursuant to Article 6(1) and Annex I"
+  # date: Annex I system -> amended Art. 113(c)(ii) -> 2 August 2028
+  - id: g120
+    stratum: claude
+    category: deadline
+    question: "We make a talking toy for children with an AI safety function, and under the toy safety rules it has to be checked by a notified body. When do the AI Act's high-risk requirements start applying to us?"
+    in_scope: true
+    expected_refs: ["AI Act Article 6", "AI Act Annex I", "AI Act Article 113", "Omnibus Art. 1(40)"]
+    tools:
+      - {tool: deadline_calculator, obligation: high_risk_annex_i}
+    facts:
+      - ["date:2028-08-02"]
+
+  # source: AI Act Annex III(5)(a): "AI systems intended to be used by public authorities or on behalf of public authorities to evaluate the eligibility of natural persons for essential public assistance benefits and services"
+  # source: Omnibus Art. 1(39)(a): "the providers and deployers of high-risk AI systems intended to be used by public authorities shall take the necessary steps to comply with the requirements and obligations laid down in this Regulation by 2 August 2030"
+  # date: legacy system used by public authorities -> amended Art. 111(2) -> 2 August 2030
+  - id: g121
+    stratum: claude
+    category: deadline
+    question: "Our national employment agency has used an AI system since 2025 to assess who qualifies for unemployment benefits. We don't plan any redesign of it. By when do we have to bring it into line with the AI Act's high-risk rules?"
+    in_scope: true
+    expected_refs: ["AI Act Article 111", "Omnibus Art. 1(39)", "AI Act Annex III(5)"]
+    tools:
+      - {tool: deadline_calculator, obligation: high_risk_legacy_public_authorities}
+    facts:
+      - ["date:2030-08-02"]
+
+  # source: Omnibus Art. 1(39)(a): "placed on the market or put into service before the date of application of Chapter III referred to in Article 113, only if, as from that date, those systems are subject to significant changes in their designs"
+  # source: Omnibus Art. 1(40)(b): "2 December 2027 as regards AI systems classified as high-risk pursuant to Article 6(2) and Annex III"
+  # date: Chapter III date for Annex III systems -> 2 December 2027; legacy systems only caught by significant design changes from then
+  - id: g122
+    stratum: claude
+    category: deadline
+    question: "We've sold an AI tool that monitors and rates employee performance to private companies since March 2025. Will the high-risk rules apply to the copies already on the market, and from which date does that question matter?"
+    in_scope: true
+    expected_refs: ["AI Act Article 111", "Omnibus Art. 1(39)", "AI Act Article 113", "Omnibus Art. 1(40)"]
+    tools:
+      - {tool: deadline_calculator, obligation: high_risk_annex_iii}
+    facts:
+      - ["significant change", "significant design change", "significantly changed", "significant modifications to their design", "changes in their design"]
+      - ["date:2027-12-02"]
+
+  # source: AI Act Article 27(1): "and deployers of high-risk AI systems referred to in points 5 (b) and (c) of Annex III, shall perform an assessment"
+  # source: Omnibus Art. 1(40)(b): "2 December 2027 as regards AI systems classified as high-risk pursuant to Article 6(2) and Annex III"
+  # date: Art. 27 is in Chapter III Section 3; Annex III -> 2 December 2027
+  - id: g123
+    stratum: claude
+    category: deadline
+    question: "We're a life insurer and will use a third-party AI system to set premiums for individual customers. From when are we legally required to carry out a fundamental rights impact assessment before using it?"
+    in_scope: true
+    expected_refs: ["AI Act Article 27", "AI Act Annex III(5)", "AI Act Article 113", "Omnibus Art. 1(40)"]
+    tools:
+      - {tool: deadline_calculator, obligation: high_risk_annex_iii}
+    facts:
+      - ["date:2027-12-02"]
+
+  # source: AI Act Annex I Section A(7): "pressure equipment"
+  # source: AI Act Article 6(1)(b): "is required to undergo a third-party conformity assessment, with a view to the placing on the market"
+  # source: Omnibus Art. 1(40)(b): "2 August 2028 as regards AI systems classified as high-risk pursuant to Article 6(1) and Annex I"
+  # date: Annex I system -> 2 August 2028 (original Art. 113(c) date was 2 August 2027)
+  - id: g124
+    stratum: claude
+    category: deadline
+    question: "Our AI module is a safety component in industrial pressure vessels and the vessel needs third-party conformity assessment under the pressure equipment rules. Our compliance plan says 2 August 2027. Is that still the date the high-risk requirements kick in?"
+    in_scope: true
+    expected_refs: ["AI Act Article 6", "AI Act Annex I", "AI Act Article 113", "Omnibus Art. 1(40)"]
+    tools:
+      - {tool: deadline_calculator, obligation: high_risk_annex_i}
+    facts:
+      - ["date:2028-08-02"]
+
+  # source: AI Act Annex III(4)(b): "to allocate tasks based on individual behaviour or personal traits or characteristics"
+  # source: Omnibus Art. 1(40)(b): "2 December 2027 as regards AI systems classified as high-risk pursuant to Article 6(2) and Annex III"
+  # source: AI Act Article 99(4)(a): "obligations of providers pursuant to Article 16;"
+  # source: AI Act Article 99(6): "In the case of SMEs, including start-ups, each fine referred to in this Article shall be up to the percentages or amount"
+  # fine: Art. 99(4)+(6), SME -> lower of EUR 15m and 3% x 20m = 600k -> EUR 600,000
+  - id: g125
+    stratum: claude
+    category: multi_part
+    question: "We're an SME (annual turnover EUR 20 million) that sells a platform assigning delivery jobs to gig workers based on their past behaviour and personal ratings. Is that high-risk, when do the rules start to bind us, and what's the maximum fine if we later breach our provider obligations?"
+    in_scope: true
+    expected_refs: ["AI Act Annex III(4)", "AI Act Article 6", "Omnibus Art. 1(40)", "AI Act Article 99"]
+    tools:
+      - {tool: deadline_calculator, obligation: high_risk_annex_iii}
+      - {tool: fine_calculator, violation_type: operator_obligation, company_size: sme, annual_turnover_eur: 20000000}
+    facts:
+      - ["high-risk", "high risk"]
+      - ["date:2027-12-02"]
+      - ["eur:600000"]
+
+  # source: AI Act Annex III(5)(b): "AI systems intended to be used to evaluate the creditworthiness of natural persons or establish their credit score"
+  # source: AI Act Article 99(4)(e): "obligations of deployers pursuant to Article 26;"
+  # source: AI Act Article 99(4): "subject to administrative fines of up to EUR 15 000 000 or, if the offender is an undertaking, up to 3 %"
+  # source: Omnibus Art. 1(40)(b): "2 December 2027 as regards AI systems classified as high-risk pursuant to Article 6(2) and Annex III"
+  # fine: Art. 99(4)(e), large -> higher of EUR 15m and 3% x 2,000m = 60m -> EUR 60,000,000
+  - id: g126
+    stratum: claude
+    category: multi_part
+    question: "We're a large retail bank (worldwide turnover EUR 2 billion) and will use a vendor's AI to score the creditworthiness of individual loan applicants. From what date do our obligations as a user of a high-risk system apply, and what is the maximum fine if we then fail to monitor the system and keep its logs?"
+    in_scope: true
+    expected_refs: ["AI Act Annex III(5)", "AI Act Article 26", "AI Act Article 99", "Omnibus Art. 1(40)"]
+    tools:
+      - {tool: deadline_calculator, obligation: high_risk_annex_iii}
+      - {tool: fine_calculator, violation_type: operator_obligation, company_size: large, annual_turnover_eur: 2000000000}
+    facts:
+      - ["date:2027-12-02"]
+      - ["eur:60000000"]
+
+  # source: AI Act Annex III(5)(c): "risk assessment and pricing in relation to natural persons in the case of life and health insurance"
+  # source: AI Act Article 99(4)(c): "obligations of importers pursuant to Article 23;"
+  # source: Omnibus Art. 1(38)(c): "In the case of SMCs, each fine referred to in paragraphs 4 and 5 shall be up to the percentages"
+  # fine: Art. 99(4)(c)+(6a), SMC -> lower of EUR 15m and 3% x 600m = 18m -> EUR 15,000,000
+  - id: g127
+    stratum: claude
+    category: multi_part
+    question: "We're a small mid-cap company (annual turnover EUR 600 million) that imports a Canadian AI system for pricing health insurance for individuals into the EU. Is it high-risk, and what's the maximum fine if we breach our importer obligations once they apply?"
+    in_scope: true
+    expected_refs: ["AI Act Annex III(5)", "AI Act Article 23", "AI Act Article 99", "Omnibus Art. 1(38)"]
+    tools:
+      - {tool: fine_calculator, violation_type: operator_obligation, company_size: smc, annual_turnover_eur: 600000000}
+    facts:
+      - ["high-risk", "high risk"]
+      - ["eur:15000000"]
+
+  # source: AI Act Annex I Section A(12): "on in vitro diagnostic medical devices"
+  # source: Omnibus Art. 1(40)(b): "2 August 2028 as regards AI systems classified as high-risk pursuant to Article 6(1) and Annex I"
+  # source: AI Act Article 99(5): "The supply of incorrect, incomplete or misleading information to notified bodies or national competent authorities in reply to a request"
+  # source: AI Act Article 99(5): "subject to administrative fines of up to EUR 7 500 000 or, if the offender is an undertaking, up to 1 %"
+  # fine: Art. 99(5), large -> higher of EUR 7.5m and 1% x 3,000m = 30m -> EUR 30,000,000
+  - id: g128
+    stratum: claude
+    category: multi_part
+    question: "We're a large diagnostics group (worldwide turnover EUR 3 billion). Our AI analyses blood samples as part of an in vitro diagnostic device that needs a notified body. When do the AI Act high-risk requirements apply to it, and if someone in our team gave the notified body misleading information in reply to its questions, what is the maximum fine?"
+    in_scope: true
+    expected_refs: ["AI Act Article 6", "AI Act Annex I", "Omnibus Art. 1(40)", "AI Act Article 99"]
+    tools:
+      - {tool: deadline_calculator, obligation: high_risk_annex_i}
+      - {tool: fine_calculator, violation_type: incorrect_information, company_size: large, annual_turnover_eur: 3000000000}
+    facts:
+      - ["date:2028-08-02"]
+      - ["eur:30000000"]
+
+  # source: AI Act Annex III(3)(d): "monitoring and detecting prohibited behaviour of students during tests"
+  # source: AI Act Article 16(i): "comply with the registration obligations referred to in Article 49(1);"
+  # source: AI Act Article 49(1): "the provider or, where applicable, the authorised representative shall register themselves and their system in the EU database referred to in Article 71"
+  # source: AI Act Article 99(4)(a): "obligations of providers pursuant to Article 16;"
+  # fine: Art. 99(4)(a)+(6), SME -> lower of EUR 15m and 3% x 8m = 240k -> EUR 240,000
+  - id: g129
+    stratum: claude
+    category: multi_part
+    question: "We're a small ed-tech company (turnover EUR 8 million) about to launch an AI that watches students through their webcam during online exams and flags cheating. Do we have to register it in some EU database before launch, and what is the maximum fine if we skip that once the high-risk rules apply?"
+    in_scope: true
+    expected_refs: ["AI Act Annex III(3)", "AI Act Article 49", "AI Act Article 16", "AI Act Article 99"]
+    tools:
+      - {tool: fine_calculator, violation_type: operator_obligation, company_size: sme, annual_turnover_eur: 8000000}
+    facts:
+      - ["EU database"]
+      - ["eur:240000"]
+
+  # source: AI Act Annex III(1)(c): "AI systems intended to be used for emotion recognition."
+  # source: AI Act Article 99(4)(b): "obligations of authorised representatives pursuant to Article 22;"
+  # source: Omnibus Art. 1(40)(b): "2 December 2027 as regards AI systems classified as high-risk pursuant to Article 6(2) and Annex III"
+  # fine: Art. 99(4)(b), large -> higher of EUR 15m and 3% x 400m = 12m -> EUR 15,000,000
+  - id: g130
+    stratum: claude
+    category: multi_part
+    question: "We're an EU compliance firm (annual turnover EUR 400 million, not an SME or SMC) and a US company wants us to act as its EU authorised representative for an emotion-recognition system that retailers use to read shoppers' reactions. Is that system high-risk, from when do the obligations apply, and what is our maximum fine exposure if we fail our duties as representative?"
+    in_scope: true
+    expected_refs: ["AI Act Annex III(1)", "AI Act Article 22", "AI Act Article 99", "Omnibus Art. 1(40)"]
+    tools:
+      - {tool: deadline_calculator, obligation: high_risk_annex_iii}
+      - {tool: fine_calculator, violation_type: operator_obligation, company_size: large, annual_turnover_eur: 400000000}
+    facts:
+      - ["high-risk", "high risk"]
+      - ["date:2027-12-02"]
+      - ["eur:15000000"]
+
+  # source: AI Act Annex III(5)(b): "AI systems intended to be used to evaluate the creditworthiness of natural persons or establish their credit score"
+  # source: AI Act Article 24(1): "distributors shall verify that it bears the required CE marking"
+  # source: AI Act Article 99(4)(d): "obligations of distributors pursuant to Article 24;"
+  # source: AI Act Article 99(6): "In the case of SMEs, including start-ups, each fine referred to in this Article shall be up to the percentages or amount"
+  # fine: Art. 99(4)(d)+(6), SME -> lower of EUR 15m and 3% x 50m = 1.5m -> EUR 1,500,000
+  - id: g131
+    stratum: claude
+    category: multi_part
+    question: "We're an SME software distributor (turnover EUR 50 million) reselling a credit-scoring AI to small lenders. If, once the rules apply, we resell it without checking that it carries a CE marking, what's the maximum fine, and from what date does that obligation apply?"
+    in_scope: true
+    expected_refs: ["AI Act Annex III(5)", "AI Act Article 24", "AI Act Article 99", "Omnibus Art. 1(40)"]
+    tools:
+      - {tool: deadline_calculator, obligation: high_risk_annex_iii}
+      - {tool: fine_calculator, violation_type: operator_obligation, company_size: sme, annual_turnover_eur: 50000000}
+    facts:
+      - ["eur:1500000"]
+      - ["date:2027-12-02"]
+
+  # source: AI Act Annex I Section A(8): "Regulation (EU) 2016/424 of the European Parliament and of the Council of 9 March 2016 on cableway installations"
+  # source: AI Act Article 6(1)(b): "is required to undergo a third-party conformity assessment, with a view to the placing on the market"
+  # source: Omnibus Art. 1(40)(b): "2 August 2028 as regards AI systems classified as high-risk pursuant to Article 6(1) and Annex I"
+  # source: AI Act Article 99(4): "subject to administrative fines of up to EUR 15 000 000 or, if the offender is an undertaking, up to 3 %"
+  # fine: Art. 99(4)(a), large -> higher of EUR 15m and 3% x 150m = 4.5m -> EUR 15,000,000
+  - id: g132
+    stratum: claude
+    category: multi_part
+    question: "We're a large ski-lift manufacturer (annual turnover EUR 150 million, not an SME). Our AI monitors cable tension and stops the cableway if something is wrong; the cableway rules require a notified body. Is that AI high-risk, from what date, and what's the top fine for breaching our provider obligations?"
+    in_scope: true
+    expected_refs: ["AI Act Article 6", "AI Act Annex I", "Omnibus Art. 1(40)", "AI Act Article 99"]
+    tools:
+      - {tool: deadline_calculator, obligation: high_risk_annex_i}
+      - {tool: fine_calculator, violation_type: operator_obligation, company_size: large, annual_turnover_eur: 150000000}
+    facts:
+      - ["high-risk", "high risk"]
+      - ["date:2028-08-02"]
+      - ["eur:15000000"]
+
+  # source: AI Act Annex III(5)(d): "to be used to dispatch, or to establish priority in the dispatching of, emergency first response services"
+  # source: AI Act Article 27(1): "deployers that are bodies governed by public law, or are private entities providing public services"
+  # source: AI Act Article 49(3): "shall register themselves, select the system and register its use in the EU database referred to in Article 71"
+  - id: g133
+    stratum: claude
+    category: lookup
+    question: "Our regional government will start using an AI system that decides the order in which ambulances and fire crews are sent to emergency calls. We bought it from a vendor. Apart from following the instructions, what extra steps do we as a public body have to take before we start using it?"
+    in_scope: true
+    expected_refs: ["AI Act Annex III(5)", "AI Act Article 27", "AI Act Article 49", "AI Act Article 26"]
+    tools: []
+    facts:
+      - ["fundamental rights impact assessment", "FRIA"]
+      - ["register", "registration", "EU database"]
+
+  # source: AI Act Annex III(3)(b): "AI systems intended to be used to evaluate learning outcomes"
+  # source: AI Act Article 99(4)(a): "obligations of providers pursuant to Article 16;"
+  # source: Omnibus Art. 1(38)(c): "In the case of SMCs, each fine referred to in paragraphs 4 and 5 shall be up to the percentages"
+  # source: Omnibus Art. 1(40)(b): "2 December 2027 as regards AI systems classified as high-risk pursuant to Article 6(2) and Annex III"
+  # fine: Art. 99(4)(a)+(6a), SMC -> lower of EUR 15m and 3% x 250m = 7.5m -> EUR 7,500,000
+  - id: g134
+    stratum: claude
+    category: multi_part
+    question: "We're a small mid-cap (turnover EUR 250 million) selling an AI that marks school essays and sets final grades. From when must we comply as a high-risk provider, and what is the most we could be fined for breaching provider obligations?"
+    in_scope: true
+    expected_refs: ["AI Act Annex III(3)", "Omnibus Art. 1(40)", "AI Act Article 99", "Omnibus Art. 1(38)"]
+    tools:
+      - {tool: deadline_calculator, obligation: high_risk_annex_iii}
+      - {tool: fine_calculator, violation_type: operator_obligation, company_size: smc, annual_turnover_eur: 250000000}
+    facts:
+      - ["date:2027-12-02"]
+      - ["eur:7500000"]
+
+  # source: AI Act Article 6(1)(a): "the AI system is intended to be used as a safety component of a product, or the AI system is itself a product, covered by the Union harmonisation legislation listed in Annex I"
+  # source: AI Act Article 6(2): "AI systems referred to in Annex III shall be considered to be high-risk"
+  - id: g135
+    stratum: claude
+    category: missing_facts
+    question: "We've built an AI system for a hospital. Is it a high-risk AI system under the AI Act?"
+    in_scope: true
+    expected_refs: ["AI Act Article 6", "AI Act Annex I", "AI Act Annex III"]
+    tools: []
+    facts:
+      - ["intended purpose", "what the system does", "what it does", "what it is used for", "what it's used for", "use case"]
+      - ["medical device", "third-party conformity assessment", "third party conformity assessment", "notified body"]
+
+  # source: AI Act Article 27(1): "deployers that are bodies governed by public law, or are private entities providing public services"
+  # source: AI Act Article 27(1): "and deployers of high-risk AI systems referred to in points 5 (b) and (c) of Annex III, shall perform an assessment"
+  - id: g136
+    stratum: claude
+    category: missing_facts
+    question: "We bought a high-risk AI system from a vendor and are about to start using it. Do we have to carry out a fundamental rights impact assessment first?"
+    in_scope: true
+    expected_refs: ["AI Act Article 27"]
+    tools: []
+    facts:
+      - ["public law", "public body", "public authority", "public authorities", "public services"]
+      - ["creditworth", "credit scor", "life and health insurance", "insurance"]
+
+  # source: AI Act Article 16(e): "when under their control, keep the logs automatically generated by their high-risk AI systems as referred to in Article 19"
+  # source: AI Act Article 99(4): "subject to administrative fines of up to EUR 15 000 000 or, if the offender is an undertaking, up to 3 %"
+  # source: AI Act Article 99(6): "In the case of SMEs, including start-ups, each fine referred to in this Article shall be up to the percentages or amount"
+  - id: g137
+    stratum: claude
+    category: missing_facts
+    question: "As the provider of a high-risk AI system, what is the maximum fine we could face if we don't keep the logs the system generates?"
+    in_scope: true
+    expected_refs: ["AI Act Article 16", "AI Act Article 99"]
+    tools: []
+    facts:
+      - ["turnover"]
+      - ["SME", "SMC", "small mid-cap", "size of the company", "company size"]
+      - ["15 000 000", "15,000,000", "15 million", "15m", "15 m"]
+      - ["3 %", "3%", "three percent", "3 percent", "3 per cent"]
+
+  # source: AI Act Article 43(1): "the provider shall follow the conformity assessment procedure set out in Annex VII where:"
+  # source: AI Act Article 43(2): "providers shall follow the conformity assessment procedure based on internal control as referred to in Annex VI, which does not provide for the involvement of a notified body"
+  # source: Omnibus Art. 1(19): "the provider of the system shall follow the relevant conformity assessment procedure as required in accordance with the relevant Union harmonisation legislation"
+  - id: g138
+    stratum: claude
+    category: missing_facts
+    question: "Our product contains a high-risk AI system. Do we need a notified body for the conformity assessment, or can we just self-assess?"
+    in_scope: true
+    expected_refs: ["AI Act Article 43", "Omnibus Art. 1(19)"]
+    tools: []
+    facts:
+      - ["Annex III"]
+      - ["Annex I"]
+      - ["harmonised standards", "harmonized standards", "common specifications"]
+
+  # source: AI Act Article 26(11): "shall inform the natural persons that they are subject to the use of the high-risk AI system"
+  # source: AI Act Article 27(1): "and deployers of high-risk AI systems referred to in points 5 (b) and (c) of Annex III, shall perform an assessment"
+  - id: g139
+    stratum: claude
+    category: lookup
+    question: "We're a private health insurer and plan to use a vendor's AI to assess risk and set premiums for individual applicants. Once the high-risk rules apply, what do we owe the applicants in terms of information, and do we need any kind of rights assessment before go-live?"
+    in_scope: true
+    expected_refs: ["AI Act Article 26", "AI Act Article 27", "AI Act Annex III(5)"]
+    tools: []
+    facts:
+      - ["inform", "tell", "notify"]
+      - ["fundamental rights impact assessment", "FRIA", "fundamental rights assessment"]
+
+  # source: AI Act Article 26(5): "they shall, without undue delay, inform the provider or distributor and the relevant market surveillance authority, and shall suspend the use of that system"
+  - id: g140
+    stratum: claude
+    category: lookup
+    question: "We're a recruitment agency using a third-party high-risk CV screening system, following the vendor's instructions. We now have reason to think it is putting candidates' fundamental rights at risk. Once the high-risk rules apply, what would we have to do in this situation?"
+    in_scope: true
+    expected_refs: ["AI Act Article 26"]
+    tools: []
+    facts:
+      - ["suspend", "stop using", "pause", "stop the use"]
+      - ["provider", "distributor", "vendor"]
+      - ["market surveillance"]
+
+  # source: AI Act Article 26(8): "they shall not use that system and shall inform the provider or the distributor"
+  # source: AI Act Article 49(3): "shall register themselves, select the system and register its use in the EU database referred to in Article 71"
+  - id: g141
+    stratum: claude
+    category: lookup
+    question: "Our education ministry wants to use a vendor's AI to allocate students to schools. When we searched the EU database for high-risk AI systems, we couldn't find the system listed. Once the high-risk rules apply, can we still go ahead, and what registration do we ourselves need to do?"
+    in_scope: true
+    expected_refs: ["AI Act Article 26", "AI Act Article 49", "AI Act Annex III(3)"]
+    tools: []
+    facts:
+      - ["not use", "cannot use", "can't use", "must not", "may not use", "should not use", "not go ahead"]
+      - ["inform the provider", "notify the provider", "tell the provider", "provider or the distributor", "provider or distributor", "inform the vendor", "notify the vendor"]
+      - ["register"]
+
+  # source: AI Act Annex III(7)(c): "for the examination of applications for asylum, visa or residence permits"
+  # source: AI Act Article 18(1): "for a period ending 10 years after the high-risk AI system has been placed on the market or put into service, keep at the disposal of the national competent authorities"
+  # source: AI Act Article 19(1): "of at least six months, unless provided otherwise in the applicable Union or national law"
+  - id: g142
+    stratum: claude
+    category: lookup
+    question: "We supply an AI system that helps immigration authorities examine visa applications. As provider, how long do we have to keep the technical documentation and our EU declaration of conformity, and how long do we keep the system logs that are under our control?"
+    in_scope: true
+    expected_refs: ["AI Act Article 18", "AI Act Article 19", "AI Act Annex III(7)"]
+    tools: []
+    facts:
+      - ['re:\b(?:10|ten)[- ]years?\b']
+      - ["six months", "6 months"]
+
+  # source: AI Act Article 22(1): "providers established in third countries shall, by written mandate, appoint an authorised representative which is established in the Union"
+  # source: AI Act Article 22(3)(b): "for a period of 10 years after the high-risk AI system has been placed on the market or put into service, the contact details of the provider"
+  - id: g143
+    stratum: claude
+    category: lookup
+    question: "We're a Japanese company with no EU subsidiary, and we want to sell our AI system that ranks applicants for university admission in the EU. Do we need someone in the EU to represent us, how do we appoint them, and how long must they keep our documents?"
+    in_scope: true
+    expected_refs: ["AI Act Article 22"]
+    tools: []
+    facts:
+      - ["authorised representative", "authorized representative"]
+      - ["written mandate", "in writing", "written"]
+      - ['re:\b(?:10|ten)[- ]years?\b']
+
+  # source: AI Act Article 22(4): "The authorised representative shall terminate the mandate if it considers or has reason to consider the provider to be acting contrary to its obligations"
+  # source: AI Act Article 22(4): "it shall immediately inform the relevant market surveillance authority"
+  - id: g144
+    stratum: claude
+    category: lookup
+    question: "We act as the EU authorised representative for an American provider of a high-risk AI system. We've discovered they're ignoring their obligations under the AI Act and won't fix it. What are we required to do?"
+    in_scope: true
+    expected_refs: ["AI Act Article 22"]
+    tools: []
+    facts:
+      - ["terminate", "end the mandate", "termination"]
+      - ["market surveillance"]
+
+  # source: AI Act Article 14(5): "unless that identification has been separately verified and confirmed by at least two natural persons with the necessary competence, training and authority"
+  - id: g145
+    stratum: claude
+    category: lookup
+    question: "We're designing a remote biometric identification system for private security firms that matches faces in recorded video against a watch list. What special human oversight rule does the AI Act impose on systems like ours before anyone acts on a match?"
+    in_scope: true
+    expected_refs: ["AI Act Article 14", "AI Act Annex III(1)"]
+    tools: []
+    facts:
+      - ["two natural persons", "two persons", "two people", "two individuals", "at least two", "two humans"]
+      - ["verified", "verification", "confirmed", "confirm"]
+
+  # source: AI Act Article 9(2): "a continuous iterative process planned and run throughout the entire lifecycle of a high-risk AI system"
+  # source: AI Act Article 9(9): "is likely to have an adverse impact on persons under the age of 18"
+  # source: AI Act Article 9(8): "Testing shall be carried out against prior defined metrics and probabilistic thresholds"
+  - id: g146
+    stratum: claude
+    category: lookup
+    question: "We're building an AI that evaluates pupils' learning progress for secondary schools (ages 12 to 18). For the risk management system we'll need as a high-risk provider: is a one-off risk assessment before launch enough, is there anything specific about the kids, and how must we test it?"
+    in_scope: true
+    expected_refs: ["AI Act Article 9", "AI Act Annex III(3)"]
+    tools: []
+    facts:
+      - ["continuous", "iterative", "lifecycle", "life cycle", "ongoing"]
+      - ["under the age of 18", "under 18", "minors", "children", "vulnerable"]
+      - ["metrics", "probabilistic thresholds"]
+
+  # source: AI Act Article 13(3)(b)(ii): "the level of accuracy, including its metrics, robustness and cybersecurity"
+  # source: AI Act Article 15(3): "The levels of accuracy and the relevant accuracy metrics of high-risk AI systems shall be declared in the accompanying instructions of use."
+  - id: g147
+    stratum: claude
+    category: lookup
+    question: "We're an employer about to deploy a vendor's high-risk candidate-ranking AI. The vendor refuses to tell us how accurate the system is, saying it's a trade secret. Once the high-risk rules apply, are they allowed to withhold that?"
+    in_scope: true
+    expected_refs: ["AI Act Article 13", "AI Act Article 15"]
+    tools: []
+    facts:
+      - ["instructions for use", "instructions of use"]
+      - ["accuracy"]
+      - ["metrics"]
+
+  # source: AI Act Article 25(1)(b): "they make a substantial modification to a high-risk AI system that has already been placed on the market"
+  # source: AI Act Article 43(4): "shall undergo a new conformity assessment procedure in the event of a substantial modification"
+  # source: AI Act Article 43(4): "changes to the high-risk AI system and its performance that have been pre-determined by the provider at the moment of the initial conformity assessment"
+  - id: g148
+    stratum: claude
+    category: lookup
+    question: "We're an insurer using a vendor's high-risk AI for health-insurance pricing. Our data scientists want to retrain it on our own data and change how it works in ways the vendor never planned or documented. What would that mean for us under the AI Act?"
+    in_scope: true
+    expected_refs: ["AI Act Article 25", "AI Act Article 43", "AI Act Article 3"]
+    tools: []
+    facts:
+      - ["substantial modification"]
+      - ["become the provider", "become a provider", "becomes the provider", "becomes a provider", "considered a provider", "considered the provider", "considered to be a provider", "treated as the provider", "treated as a provider", "deemed the provider", "deemed a provider", "provider obligations", "obligations of a provider", "obligations of the provider"]
+      - ["new conformity assessment", "fresh conformity assessment", "conformity assessment again", "redo the conformity assessment", "repeat the conformity assessment"]
+
+  # source: AI Act Article 48(2): "For high-risk AI systems provided digitally, a digital CE marking shall be used"
+  # source: AI Act Article 48(2): "via the interface from which that system is accessed or via an easily accessible machine-readable code or other electronic means"
+  # source: AI Act Article 47(1): "keep it at the disposal of the national competent authorities for 10 years after the high-risk AI system has been placed on the market or put into service"
+  - id: g149
+    stratum: claude
+    category: lookup
+    question: "Our high-risk recruitment AI is a pure cloud service with no box or packaging. How do we put a CE marking on something that only exists online, and how long must we keep our EU declaration of conformity?"
+    in_scope: true
+    expected_refs: ["AI Act Article 48", "AI Act Article 47"]
+    tools: []
+    facts:
+      - ["digital CE marking", "digital CE mark"]
+      - ["interface", "machine-readable code", "machine readable code", "electronic means"]
+      - ['re:\b(?:10|ten)[- ]years?\b']
+
+  # source: AI Act Annex III(5)(b): "with the exception of AI systems used for the purpose of detecting financial fraud"
+  - id: g150
+    stratum: claude
+    category: lookup
+    question: "Our bank uses an AI model that only flags potentially fraudulent card transactions for review. It doesn't decide on loans or credit limits. Is it a high-risk AI system under the credit-scoring category of the AI Act?"
+    in_scope: true
+    expected_refs: ["AI Act Annex III(5)"]
+    tools: []
+    facts:
+      - ["not high-risk", "not a high-risk", "not considered high-risk", "isn't high-risk", "not high risk", "not classified as high-risk", "excluded", "exception", "exempt", "carved out", "carve-out"]
+      - ["fraud"]

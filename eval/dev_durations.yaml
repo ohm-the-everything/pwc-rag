@@ -1,0 +1,98 @@
+# Development set 2 (10 December 2026): durations, retention periods and cooperation with
+# authorities. Format as eval/questions.yaml.
+#
+# Why it exists: the step 7 A/B found that the planner sometimes answers "how long must X
+# be kept" by calling the deadline tool (dates from which obligations apply) instead of
+# searching (external x04), and that some runs miss the provision on cooperation with
+# authorities (external x15). The external set must stay a report-only test, so this
+# separate set was written to develop a fix. The questions are new, written from the AI
+# Act text, not from the external questions. d08 is in the same area as x15, so x15 is
+# no longer fully independent after this work; see EVAL_JOURNAL.md.
+#
+# d01-d08 need a search, not the deadline tool (tools: []); d09-d10 are controls that
+# do need the deadline tool, so a fix cannot simply stop using it. None of the cited
+# provisions is amended by the Digital Omnibus.
+as_of: "2026-12-08"
+questions:
+  - id: d01
+    category: lookup
+    question: "How long does a provider of a high-risk AI system have to keep its EU declaration of conformity available for the national authorities?"
+    in_scope: true
+    expected_refs: ["AI Act Article 47"]
+    tools: []
+    facts: [['re:\b(?:10|ten)[- ]years?\b'],
+            ["placed on the market", "put into service", "placing on the market", "putting into service"]]
+
+  - id: d02
+    category: lookup
+    question: "We deploy a high-risk AI system. For how long must we retain the logs it generates automatically?"
+    in_scope: true
+    expected_refs: ["AI Act Article 26"]
+    tools: []
+    facts: [['re:\b(?:6|six)[- ]months?\b'], ["at least", "minimum", "no less than", "not less than"]]
+
+  - id: d03
+    category: lookup
+    question: "What is the minimum retention period for the automatically generated logs that a provider of a high-risk AI system keeps?"
+    in_scope: true
+    expected_refs: ["AI Act Article 19"]
+    tools: []
+    facts: [['re:\b(?:6|six)[- ]months?\b']]
+
+  - id: d04
+    category: lookup
+    question: "An importer places a high-risk AI system from outside the EU on the market. How long must it keep a copy of the declaration of conformity and the instructions for use?"
+    in_scope: true
+    expected_refs: ["AI Act Article 23"]
+    tools: []
+    facts: [['re:\b(?:10|ten)[- ]years?\b']]
+
+  - id: d05
+    category: lookup
+    question: "What is the general time limit for a provider to report a serious incident caused by its high-risk AI system?"
+    in_scope: true
+    expected_refs: ["AI Act Article 73"]
+    tools: []
+    facts: [['re:\b(?:15|fifteen)[- ]days?\b'], ["aware"]]
+
+  - id: d06
+    category: lookup
+    question: "A serious incident involving our high-risk AI system led to a person's death. By when at the latest must it be reported?"
+    in_scope: true
+    expected_refs: ["AI Act Article 73"]
+    tools: []
+    facts: [['re:\b(?:10|ten)[- ]days?\b']]
+
+  - id: d07
+    category: lookup
+    question: "How long may testing of a high-risk AI system in real-world conditions last, and can it be extended?"
+    in_scope: true
+    expected_refs: ["AI Act Article 60"]
+    tools: []
+    facts: [['re:\b(?:6|six)[- ]months?\b'], ["extend", "extension", "additional period"]]
+
+  - id: d08
+    category: lookup
+    question: "Can a national competent authority require access to the logs of our high-risk AI system, and under what condition?"
+    in_scope: true
+    expected_refs: ["AI Act Article 21"]
+    tools: []
+    facts: [["reasoned request", "reasoned", "justified request"], ["log"]]
+
+  - id: d09
+    category: deadline
+    question: "From what date do the high-risk requirements apply to an AI system used to assess students in vocational training?"
+    in_scope: true
+    expected_refs: ["AI Act Article 113"]
+    tools:
+      - {tool: deadline_calculator, obligation: high_risk_annex_iii}
+    facts: [["date:2027-12-02"]]
+
+  - id: d10
+    category: deadline
+    question: "When do the AI Act's obligations for providers of general-purpose AI models start to apply?"
+    in_scope: true
+    expected_refs: ["AI Act Article 113"]
+    tools:
+      - {tool: deadline_calculator, obligation: gpai_models}
+    facts: [["date:2025-08-02"]]

@@ -21,7 +21,9 @@ Digital Omnibus). Split the question into 1-4 independent subtasks. Kinds:
   or Article 50 | incorrect_information | gpai_provider: Commission fine on a GPAI model
   provider), annual_turnover_eur (a number, e.g. 2000000000 for EUR 2bn) and company_size
   (large | sme | smc). Only if the question gives a turnover.
-- "deadline": when an obligation applies. Give obligation, exactly one of:
+- "deadline": the date from which an obligation starts to apply. Not for how long
+  something must be kept, how soon it must be reported or how long it may last: those
+  periods are in the legal text, so search. Give obligation, exactly one of:
 {obligations}
 Always use a fine or deadline subtask when the question asks for an amount or a date;
 never plan to compute those from text. Add one search for the legal basis.

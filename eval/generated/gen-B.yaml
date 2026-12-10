@@ -1,0 +1,734 @@
+as_of: "2026-12-08"
+questions:
+  # source: AI Act Article 50(1): "are designed and developed in such a way that the natural persons concerned are informed that they are interacting with an AI system"
+  # source: AI Act Article 50(1): "unless this is obvious from the point of view of a natural person who is reasonably well-informed, observant and circumspect"
+  # source: AI Act Article 50(5): "in a clear and distinguishable manner at the latest at the time of the first interaction or exposure"
+  - id: g201
+    stratum: claude
+    category: lookup
+    question: "We sell a customer-support chatbot that online shops embed on their websites. Do we have to make sure shoppers know they're chatting with a bot rather than a person, when does that have to happen, and is there any situation where we can skip it?"
+    in_scope: true
+    expected_refs: ["AI Act Article 50"]
+    tools: []
+    facts:
+      - ["interacting with an AI", "interacting with AI", "talking to an AI", "chatting with an AI", "speaking with an AI", "dealing with an AI", "is an AI system"]
+      - ["first interaction", "start of the conversation", "beginning of the conversation", "outset", "first contact"]
+      - ["obvious"]
+
+  # source: AI Act Article 5(1)(f): "the use of AI systems to infer emotions of a natural person in the areas of workplace and education institutions"
+  # source: AI Act Article 5(1)(f): "except where the use of the AI system is intended to be put in place or into the market for medical or safety reasons"
+  - id: g202
+    stratum: claude
+    category: lookup
+    question: "Our call centre wants to install software that analyses agents' voices and webcam feeds during calls to detect whether they are frustrated, bored or stressed, so team leads can coach them. Can we do this under the AI Act?"
+    in_scope: true
+    expected_refs: ["AI Act Article 5"]
+    tools: []
+    facts:
+      - ["prohibit", "banned", "not allowed", "forbidden", "not permitted"]
+      - ["medical", "safety reasons"]
+
+  # source: AI Act Article 50(3): "Deployers of an emotion recognition system or a biometric categorisation system shall inform the natural persons exposed thereto of the operation of the system"
+  # source: AI Act Article 3(39): "means an AI system for the purpose of identifying or inferring emotions or intentions of natural persons on the basis of their biometric data"
+  # source: AI Act Article 5(1)(f): "the use of AI systems to infer emotions of a natural person in the areas of workplace and education institutions"
+  - id: g203
+    stratum: claude
+    category: lookup
+    question: "We run a chain of electronics stores and want cameras with AI that reads shoppers' facial expressions to tell whether they're interested or annoyed in front of displays. It's only aimed at customers, not our employees. Is this banned like emotion recognition at work, and if not, what do we have to do?"
+    in_scope: true
+    expected_refs: ["AI Act Article 50", "AI Act Article 5", "AI Act Article 3"]
+    tools: []
+    facts:
+      - ["workplace"]
+      - ["education", "school"]
+      - ["inform", "notify", "tell the", "make customers aware", "make shoppers aware"]
+
+  # source: AI Act Article 5(1)(e): "AI systems that create or expand facial recognition databases through the untargeted scraping of facial images from the internet or CCTV footage"
+  - id: g204
+    stratum: claude
+    category: lookup
+    question: "Our start-up wants to build a face search engine: we would crawl public social media profiles and news sites to collect millions of face photos, so customers can upload a picture and find who it is. Is that allowed in the EU?"
+    in_scope: true
+    expected_refs: ["AI Act Article 5"]
+    tools: []
+    facts:
+      - ["prohibit", "banned", "not allowed", "forbidden", "not permitted"]
+      - ["untargeted"]
+
+  # source: AI Act Article 2(10): "This Regulation does not apply to obligations of deployers who are natural persons using AI systems in the course of a purely personal non-professional activity."
+  # source: AI Act Article 3(4): "except where the AI system is used in the course of a personal non-professional activity"
+  - id: g205
+    stratum: claude
+    category: lookup
+    question: "I'm a private person. I used an AI app to make a fake video of my dad 'singing' at his 70th birthday party, and I'm sharing it only in our family WhatsApp group. Do I personally have to label it as AI-generated under the AI Act?"
+    in_scope: true
+    expected_refs: ["AI Act Article 2", "AI Act Article 3"]
+    tools: []
+    facts:
+      - ["personal non-professional", "personal, non-professional", "purely personal", "private, non-professional", "personal use"]
+      - ["does not apply", "do not apply", "doesn't apply", "don't apply", "not apply", "exempt", "not required", "no obligation", "not obliged"]
+
+  # source: AI Act Article 2(3): "used with or without modification exclusively for military, defence or national security purposes, regardless of the type of entity carrying out those activities"
+  - id: g206
+    stratum: claude
+    category: lookup
+    question: "We're a defence-tech company building AI target recognition for drones, sold only to national armed forces. We also want to sell an adapted version to private security firms to monitor industrial sites. Does the AI Act apply to either product?"
+    in_scope: true
+    expected_refs: ["AI Act Article 2"]
+    tools: []
+    facts:
+      - ["exclusively", "solely", "only for military"]
+      - ["military, defence or national security", "military", "defence"]
+      - ["in scope", "within the scope", "within scope", "is covered", "are covered", "would be covered", "fully applies", "subject to the AI Act", "falls under the AI Act", "AI Act applies"]
+
+  # source: AI Act Article 2(6): "specifically developed and put into service for the sole purpose of scientific research and development"
+  # source: AI Act Article 2(8): "Testing in real world conditions shall not be covered by that exclusion."
+  - id: g207
+    stratum: claude
+    category: lookup
+    question: "Our university lab is developing an AI model purely for a research project on early dementia detection. Next year we want to try it out on real patients in a partner clinic, and later maybe spin it off into a company that sells it. Does the AI Act apply to us now, and does that change at any point?"
+    in_scope: true
+    expected_refs: ["AI Act Article 2"]
+    tools: []
+    facts:
+      - ["scientific research"]
+      - ["real world conditions", "real-world conditions", "real-world testing", "real world testing", "testing in real"]
+      - ["placed on the market", "placing on the market", "put into service", "putting into service", "commercialis", "commercializ", "sell"]
+
+  # source: AI Act Article 2(12): "This Regulation does not apply to AI systems released under free and open-source licences"
+  # source: AI Act Article 2(12): "unless they are placed on the market or put into service as high-risk AI systems or as an AI system that falls under Article 5"
+  - id: g208
+    stratum: claude
+    category: lookup
+    question: "We're releasing our customer-service chatbot as an open-source project under the MIT licence on GitHub, and companies can deploy it for free. Does being open source mean the AI Act doesn't apply to it at all?"
+    in_scope: true
+    expected_refs: ["AI Act Article 2", "AI Act Article 50"]
+    tools: []
+    facts:
+      - ["Article 50", "transparency"]
+      - ["high-risk", "high risk"]
+      - ["Article 5", "prohibited"]
+
+  # source: AI Act Article 3(60): "means AI-generated or manipulated image, audio or video content that resembles existing persons"
+  # source: AI Act Article 50(4): "shall disclose that the content has been artificially generated or manipulated"
+  # source: AI Act Article 50(4): "Where the content forms part of an evidently artistic, creative, satirical, fictional or analogous work or programme"
+  # source: AI Act Article 50(4): "in an appropriate manner that does not hamper the display or enjoyment of the work"
+  - id: g209
+    stratum: claude
+    category: lookup
+    question: "We produce a satirical TV comedy show and want to use AI to create realistic videos of well-known politicians saying absurd things. Do we have to put a big 'AI-generated' warning over every sketch, or is there some lighter rule for satire?"
+    in_scope: true
+    expected_refs: ["AI Act Article 50", "AI Act Article 3"]
+    tools: []
+    facts:
+      - ["deep fake", "deepfake", "deep-fake"]
+      - ["satirical", "satire", "artistic", "creative"]
+      - ["does not hamper", "not hamper", "without hampering", "doesn't hamper", "not spoil", "without spoiling", "doesn't spoil", "not interfere", "doesn't interfere", "enjoyment"]
+
+  # source: AI Act Article 50(4): "Deployers of an AI system that generates or manipulates text which is published with the purpose of informing the public on matters of public interest"
+  # source: AI Act Article 50(4): "where the AI-generated content has undergone a process of human review or editorial control"
+  # source: AI Act Article 50(4): "where a natural or legal person holds editorial responsibility for the publication of the content"
+  - id: g210
+    stratum: claude
+    category: lookup
+    question: "Our online newspaper uses an AI tool to draft articles on local politics. Every draft is checked and edited by one of our journalists, and our editor-in-chief is legally responsible for what we publish. Do we need to label these articles as AI-generated?"
+    in_scope: true
+    expected_refs: ["AI Act Article 50"]
+    tools: []
+    facts:
+      - ["human review", "editorial control", "reviewed by a human", "editorial review", "human editorial"]
+      - ["editorial responsibility", "editorially responsible"]
+
+  # source: AI Act Article 53(1)(a): "draw up and keep up-to-date the technical documentation of the model, including its training and testing process and the results of its evaluation"
+  # source: AI Act Article 53(1)(b): "make available information and documentation to providers of AI systems who intend to integrate the general-purpose AI model into their AI systems"
+  # source: AI Act Article 53(1)(c): "put in place a policy to comply with Union law on copyright and related rights"
+  # source: AI Act Article 53(1)(d): "draw up and make publicly available a sufficiently detailed summary about the content used for training of the general-purpose AI model"
+  # source: AI Act Annex XI: "Information to be provided by all providers of general-purpose AI models"
+  - id: g211
+    stratum: claude
+    category: lookup
+    question: "We're a Paris-based start-up offering our own proprietary large language model to other companies through an API. It is not open source and is well below the systemic-risk threshold. What are our core obligations as the model provider?"
+    in_scope: true
+    expected_refs: ["AI Act Article 53", "AI Act Annex XI", "AI Act Annex XII"]
+    tools: []
+    facts:
+      - ["technical documentation"]
+      - ["downstream", "integrate", "providers of AI systems"]
+      - ["copyright"]
+      - ["summary of the training", "training content", "training data", "content used for training", "summary about the content"]
+
+  # source: AI Act Article 54(1): "providers established in third countries shall, by written mandate, appoint an authorised representative which is established in the Union"
+  # source: AI Act Article 54(3)(b): "for a period of 10 years after the general-purpose AI model has been placed on the market"
+  - id: g212
+    stratum: claude
+    category: lookup
+    question: "We're a US company with no EU presence and we're about to make our proprietary general-purpose AI model available to EU customers. Do we need someone in the EU to act for us, how do we set that up, and how long would they have to keep our model documentation?"
+    in_scope: true
+    expected_refs: ["AI Act Article 54"]
+    tools: []
+    facts:
+      - ["authorised representative", "authorized representative"]
+      - ["written mandate", "in writing", "written"]
+      - ['re:\b(?:10|ten)[- ]years?\b']
+
+  # source: AI Act Article 53(2): "shall not apply to providers of AI models that are released under a free and open-source licence"
+  # source: AI Act Article 53(2): "This exception shall not apply to general-purpose AI models with systemic risks."
+  # source: AI Act Article 54(6): "The obligation set out in this Article shall not apply to providers of general-purpose AI models that are released under a free and open-source licence"
+  # source: AI Act Article 53(1)(c): "put in place a policy to comply with Union law on copyright and related rights"
+  - id: g213
+    stratum: claude
+    category: lookup
+    question: "We publish our general-purpose AI model's weights, architecture and usage information openly under an open-source licence that allows anyone to use, modify and redistribute it. The model isn't a systemic-risk model. Which general-purpose AI model obligations still apply to us?"
+    in_scope: true
+    expected_refs: ["AI Act Article 53", "AI Act Article 54"]
+    tools: []
+    facts:
+      - ["copyright"]
+      - ["summary of the training", "training content", "content used for training", "training data", "summary about the content", "training summary"]
+      - ["technical documentation"]
+      - ["authorised representative", "authorized representative"]
+
+  # source: AI Act Article 51(2): "when the cumulative amount of computation used for its training measured in floating point operations is greater than"
+  # source: AI Act Article 52(1): "notify the Commission without delay and in any event within two weeks after that requirement is met"
+  # source: AI Act Article 52(2): "sufficiently substantiated arguments to demonstrate that, exceptionally, although it meets that requirement"
+  - id: g214
+    stratum: claude
+    category: lookup
+    question: "Our next foundation model will be trained with about 4 x 10^25 floating-point operations of compute. Does that put us in a special category under the AI Act, what do we have to do and how quickly, and can we argue our way out of it?"
+    in_scope: true
+    expected_refs: ["AI Act Article 51", "AI Act Article 52"]
+    tools: []
+    facts:
+      - ["systemic risk"]
+      - ["two weeks", "2 weeks", "14 days"]
+      - ["notify", "notification"]
+      - ["arguments", "argue", "rebut", "contest", "demonstrate that"]
+
+  # source: AI Act Article 55(1)(a): "including conducting and documenting adversarial testing of the model with a view to identifying and mitigating systemic risks"
+  # source: AI Act Article 55(1)(b): "assess and mitigate possible systemic risks at Union level, including their sources"
+  # source: AI Act Article 55(1)(c): "relevant information about serious incidents and possible corrective measures to address them"
+  # source: AI Act Article 55(1)(d): "ensure an adequate level of cybersecurity protection for the general-purpose AI model with systemic risk"
+  - id: g215
+    stratum: claude
+    category: lookup
+    question: "The Commission has designated our general-purpose AI model as having systemic risk. On top of the normal model-provider duties, what extra obligations do we now have?"
+    in_scope: true
+    expected_refs: ["AI Act Article 55"]
+    tools: []
+    facts:
+      - ["adversarial testing", "red teaming", "red-teaming", "model evaluation"]
+      - ["assess and mitigate", "mitigate", "risk assessment"]
+      - ["serious incident"]
+      - ["cybersecurity", "cyber security"]
+
+  # source: AI Act Article 3(3): "places it on the market or puts the AI system into service under its own name or trademark"
+  - id: g216
+    stratum: claude
+    category: lookup
+    question: "We hired an outside software agency to build an AI sales assistant for us. We now license it to other businesses under our own brand name. The agency says we're responsible under the AI Act, not them. Who counts as the 'provider' here?"
+    in_scope: true
+    expected_refs: ["AI Act Article 3"]
+    tools: []
+    facts:
+      - ["provider"]
+      - ["own name", "trademark", "own brand", "your brand", "under your name"]
+
+  # source: AI Act Article 58(2)(d): "access to the AI regulatory sandboxes is free of charge for SMEs, including start-ups"
+  # source: AI Act Article 58(2)(a): "national competent authorities inform applicants of their decision within three months of the application"
+  # source: AI Act Article 62(1)(a): "having a registered office or a branch in the Union, with priority access to the AI regulatory sandboxes"
+  - id: g217
+    stratum: claude
+    category: lookup
+    question: "We're a 15-person start-up based in Lisbon and we'd like to join our national AI regulatory sandbox. Will we have to pay to take part, do small companies get any preference, and how long until we hear back on our application?"
+    in_scope: true
+    expected_refs: ["AI Act Article 58", "AI Act Article 62"]
+    tools: []
+    facts:
+      - ["free of charge", "without charge", "no fee", "at no cost", "for free", "free"]
+      - ["priority"]
+      - ["three months", "3 months"]
+
+  # source: AI Act Article 57(12): "shall remain liable under applicable Union and national liability law for any damage inflicted on third parties"
+  # source: AI Act Article 57(12): "no administrative fines shall be imposed by the authorities for infringements of this Regulation"
+  # source: AI Act Article 57(12): "follow in good faith the guidance given by the national competent authority"
+  - id: g218
+    stratum: claude
+    category: lookup
+    question: "We're testing our AI product inside a national AI regulatory sandbox. If something goes wrong during the experiment, can we be fined under the AI Act, and are we still on the hook if a third party is harmed?"
+    in_scope: true
+    expected_refs: ["AI Act Article 57"]
+    tools: []
+    facts:
+      - ["no administrative fines", "no fines", "not be fined", "won't be fined", "will not be fined", "no fine", "shall not be imposed", "not impose"]
+      - ["liable", "liability"]
+      - ["good faith"]
+
+  # source: AI Act Article 60(4)(f): "in any case not longer than six months, which may be extended for an additional period of six months"
+  # source: AI Act Article 60(4)(b): "where the market surveillance authority has not provided an answer within 30 days"
+  # source: Omnibus Art. 1(24)(a): "Testing of high-risk AI systems in real world conditions outside AI regulatory sandboxes may be conducted by providers or prospective providers"
+  - id: g219
+    stratum: claude
+    category: lookup
+    question: "We're developing an AI tool that ranks job applicants, and before launch we want to pilot it with two client employers on real hiring rounds, outside any sandbox. How long can such a pilot run, and what happens if the regulator never answers our request to approve the test plan?"
+    in_scope: true
+    expected_refs: ["AI Act Article 60", "Omnibus Art. 1(24)"]
+    tools: []
+    facts:
+      - ["six months", "6 months"]
+      - ["extended", "extension", "further six months", "additional six months", "additional period"]
+      - ["30 days", "thirty days"]
+      - ["approved", "tacit", "deemed"]
+
+  # source: AI Act Article 61(1)(c): "the right to withdraw from, testing in real world conditions at any time without any resulting detriment and without having to provide any justification"
+  # source: AI Act Article 61(2): "The informed consent shall be dated and documented and a copy shall be given to the subjects of testing"
+  # source: AI Act Article 60(5): "may request the immediate and permanent deletion of their personal data"
+  - id: g220
+    stratum: claude
+    category: lookup
+    question: "During our real-world test of a high-risk AI system, volunteers sign up as test subjects. Can a volunteer drop out halfway without explaining why, what happens to their data, and do we need to keep any record of their consent?"
+    in_scope: true
+    expected_refs: ["AI Act Article 60", "AI Act Article 61"]
+    tools: []
+    facts:
+      - ["withdraw", "drop out", "pull out", "opt out"]
+      - ["justification", "without explaining", "without giving reasons", "without giving a reason", "no reason"]
+      - ["delet", "erase", "erasure"]
+      - ["dated and documented", "documented", "written record"]
+      - ["copy"]
+
+  # source: AI Act Article 5(1)(c): "the evaluation or classification of natural persons or groups of persons over a certain period of time based on their social behaviour"
+  # source: AI Act Article 5(1)(c)(i): "in social contexts that are unrelated to the contexts in which the data was originally generated or collected"
+  # source: AI Act Article 113(a): "Chapters I and II shall apply from 2 February 2025"
+  # source: AI Act Article 99(3): "if the offender is an undertaking, up to 7 % of its total worldwide annual turnover for the preceding financial year, whichever is higher"
+  # fine: Art. 99(3), large company, higher of EUR 35m and 7% x 2,000m = 140m -> EUR 140,000,000
+  - id: g221
+    stratum: claude
+    category: multi_part
+    question: "Our rental platform (worldwide turnover EUR 2 billion) is considering an AI 'trust score' for tenants built from their social media posts, online behaviour and payment history with unrelated services; landlords would use it to refuse or charge higher deposits. Is that allowed, since when does the rule apply, and what's the maximum fine?"
+    in_scope: true
+    expected_refs: ["AI Act Article 5", "AI Act Article 99", "AI Act Article 113"]
+    tools:
+      - {tool: deadline_calculator, obligation: prohibited_practices}
+      - {tool: fine_calculator, violation_type: prohibited_practice, company_size: large, annual_turnover_eur: 2000000000}
+    facts:
+      - ["prohibit", "banned", "not allowed", "forbidden", "not permitted", "social scoring"]
+      - ["date:2025-02-02"]
+      - ["eur:140000000"]
+
+  # source: AI Act Article 50(1): "are designed and developed in such a way that the natural persons concerned are informed that they are interacting with an AI system"
+  # source: AI Act Article 113: "It shall apply from 2 August 2026."
+  # source: AI Act Article 99(4)(g): "transparency obligations for providers and deployers pursuant to Article 50."
+  # source: AI Act Article 99(6): "In the case of SMEs, including start-ups, each fine referred to in this Article shall be up to the percentages or amount"
+  # fine: Art. 99(4)(g)+(6), SME -> lower of EUR 15m and 3% x 20m = 0.6m -> EUR 600,000
+  # date: Art. 50 applies from the general date of application, 2 August 2026 (not moved by the Omnibus)
+  - id: g222
+    stratum: claude
+    category: multi_part
+    question: "We're an SME (annual turnover EUR 20 million) that provides an AI voice agent which phones customers to book appointments. A competitor says our agent never tells people it is an AI. Since when has this been a legal requirement, and what's the maximum fine we face for breaching it?"
+    in_scope: true
+    expected_refs: ["AI Act Article 50", "AI Act Article 99", "AI Act Article 113"]
+    tools:
+      - {tool: deadline_calculator, obligation: transparency}
+      - {tool: fine_calculator, violation_type: operator_obligation, company_size: sme, annual_turnover_eur: 20000000}
+    facts:
+      - ["interacting with an AI", "interacting with AI", "talking to an AI", "speaking with an AI", "is an AI", "inform"]
+      - ["date:2026-08-02"]
+      - ["eur:600000"]
+
+  # source: AI Act Article 53(1)(d): "draw up and make publicly available a sufficiently detailed summary about the content used for training of the general-purpose AI model"
+  # source: AI Act Article 101(1): "The Commission may impose on providers of general-purpose AI models fines not exceeding 3 % of their annual total worldwide turnover"
+  # source: AI Act Article 113(b): "shall apply from 2 August 2025, with the exception of Article 101"
+  # fine: Art. 101(1), higher of EUR 15m and 3% x 800m = 24m -> EUR 24,000,000
+  # date: Art. 101 is excluded from the 2 Aug 2025 date, so it applies from the general date 2 August 2026
+  - id: g223
+    stratum: claude
+    category: multi_part
+    question: "We launched a general-purpose AI model in the EU in January 2026 and never published the summary of our training content. Our worldwide turnover is EUR 800 million. Who can fine us for this, from what date could fines be imposed, and what's the maximum amount?"
+    in_scope: true
+    expected_refs: ["AI Act Article 53", "AI Act Article 101", "AI Act Article 113"]
+    tools:
+      - {tool: deadline_calculator, obligation: gpai_fines}
+      - {tool: fine_calculator, violation_type: gpai_provider, company_size: large, annual_turnover_eur: 800000000}
+    facts:
+      - ["Commission"]
+      - ["date:2026-08-02"]
+      - ["eur:24000000"]
+
+  # source: AI Act Article 5(1)(f): "the use of AI systems to infer emotions of a natural person in the areas of workplace and education institutions"
+  # source: AI Act Article 99(3): "Non-compliance with the prohibition of the AI practices referred to in Article 5 shall be subject to administrative fines of up to EUR"
+  # source: Omnibus Art. 1(38)(c): "each fine referred to in paragraphs 4 and 5 shall be up to the percentages or amount referred therein, whichever is lower."
+  # fine: Art. 99(3); the SMC lower-of rule (99(6a)) covers only paras 4 and 5, so higher of EUR 35m and 7% x 400m = 28m -> EUR 35,000,000
+  - id: g224
+    stratum: claude
+    category: multi_part
+    question: "We're a small mid-cap edtech company (worldwide turnover EUR 400 million). Our online exam proctoring tool tracks students' facial expressions to flag stress and nervousness as possible signs of cheating. Is this allowed, since when, and what's the maximum fine? I understood small mid-caps always get the lower cap."
+    in_scope: true
+    expected_refs: ["AI Act Article 5", "AI Act Article 99", "Omnibus Art. 1(38)", "AI Act Article 113"]
+    tools:
+      - {tool: deadline_calculator, obligation: prohibited_practices}
+      - {tool: fine_calculator, violation_type: prohibited_practice, company_size: smc, annual_turnover_eur: 400000000}
+    facts:
+      - ["prohibit", "banned", "not allowed", "forbidden", "not permitted"]
+      - ["date:2025-02-02"]
+      - ["eur:35000000"]
+
+  # source: AI Act Article 50(4): "Deployers of an AI system that generates or manipulates image, audio or video content constituting a deep fake"
+  # source: AI Act Article 99(4)(g): "transparency obligations for providers and deployers pursuant to Article 50."
+  # source: AI Act Article 99(4): "subject to administrative fines of up to EUR 15 000 000 or, if the offender is an undertaking, up to 3 %"
+  # fine: Art. 99(4)(g), large company, higher of EUR 15m and 3% x 600m = 18m -> EUR 18,000,000
+  - id: g225
+    stratum: claude
+    category: multi_part
+    question: "Our drinks company (turnover EUR 600 million) is planning a 2027 ad campaign with an AI-generated video in which a realistic version of a famous footballer appears to praise our product. What transparency duty applies to us, since when, and what's the maximum fine if we ignore it?"
+    in_scope: true
+    expected_refs: ["AI Act Article 50", "AI Act Article 99", "AI Act Article 113"]
+    tools:
+      - {tool: deadline_calculator, obligation: transparency}
+      - {tool: fine_calculator, violation_type: operator_obligation, company_size: large, annual_turnover_eur: 600000000}
+    facts:
+      - ["disclose", "disclosure", "label"]
+      - ["date:2026-08-02"]
+      - ["eur:18000000"]
+
+  # source: AI Act Article 99(5): "The supply of incorrect, incomplete or misleading information to notified bodies or national competent authorities in reply to a request"
+  # source: AI Act Article 99(6): "In the case of SMEs, including start-ups, each fine referred to in this Article shall be up to the percentages or amount"
+  # source: AI Act Article 113(b): "Chapter III Section 4, Chapter V, Chapter VII and Chapter XII and Article 78 shall apply from 2 August 2025"
+  # fine: Art. 99(5)+(6), SME -> lower of EUR 7.5m and 1% x 10m = 0.1m -> EUR 100,000
+  - id: g226
+    stratum: claude
+    category: multi_part
+    question: "The national authority asked our start-up (an SME with EUR 10 million turnover) for details on how our AI image generator marks its outputs, and an employee sent back figures that turned out to be wrong and misleading. What's the maximum fine for that, and since when have the AI Act's penalty rules applied?"
+    in_scope: true
+    expected_refs: ["AI Act Article 99", "AI Act Article 113"]
+    tools:
+      - {tool: deadline_calculator, obligation: governance_and_penalties}
+      - {tool: fine_calculator, violation_type: incorrect_information, company_size: sme, annual_turnover_eur: 10000000}
+    facts:
+      - ["eur:100000"]
+      - ["date:2025-08-02"]
+
+  # source: AI Act Article 5(1)(g): "biometric categorisation systems that categorise individually natural persons based on their biometric data to deduce or infer their race"
+  # source: AI Act Article 5(1)(g): "trade union membership, religious or philosophical beliefs, sex life or sexual orientation"
+  # source: AI Act Article 99(3): "if the offender is an undertaking, up to 7 % of its total worldwide annual turnover for the preceding financial year, whichever is higher"
+  # fine: Art. 99(3), large company, higher of EUR 35m and 7% x 300m = 21m -> EUR 35,000,000
+  - id: g227
+    stratum: claude
+    category: multi_part
+    question: "An ad-tech firm (a large company, not an SME or small mid-cap, with EUR 300 million turnover) wants to use AI on users' profile photos to guess their sexual orientation and religion so advertisers can target them. Is that allowed, since when does the rule apply, and what's the maximum fine?"
+    in_scope: true
+    expected_refs: ["AI Act Article 5", "AI Act Article 99", "AI Act Article 113"]
+    tools:
+      - {tool: deadline_calculator, obligation: prohibited_practices}
+      - {tool: fine_calculator, violation_type: prohibited_practice, company_size: large, annual_turnover_eur: 300000000}
+    facts:
+      - ["prohibit", "banned", "not allowed", "forbidden", "not permitted"]
+      - ["date:2025-02-02"]
+      - ["eur:35000000"]
+
+  # source: AI Act Article 55(1)(c): "keep track of, document, and report, without undue delay, to the AI Office and, as appropriate, to national competent authorities"
+  # source: AI Act Article 101(1): "The Commission may impose on providers of general-purpose AI models fines not exceeding 3 % of their annual total worldwide turnover"
+  # fine: Art. 101(1), higher of EUR 15m and 3% x 2,000m = 60m -> EUR 60,000,000
+  - id: g228
+    stratum: claude
+    category: multi_part
+    question: "We provide a general-purpose AI model with systemic risk and have EUR 2 billion worldwide turnover. Last month our model was involved in a serious incident and we haven't told anyone. Who should we report it to and how fast, and what's the maximum fine if we fail to do so?"
+    in_scope: true
+    expected_refs: ["AI Act Article 55", "AI Act Article 101"]
+    tools:
+      - {tool: fine_calculator, violation_type: gpai_provider, company_size: large, annual_turnover_eur: 2000000000}
+    facts:
+      - ["AI Office"]
+      - ["without undue delay"]
+      - ["eur:60000000"]
+
+  # source: Omnibus Art. 1(5): "This obligation does not require providers or deployers to guarantee any specific level of AI literacy of any individual."
+  # source: Omnibus Art. 1(5): "The Commission and the Member States shall support and facilitate the efforts of providers and deployers of AI systems, in particular SMEs"
+  # source: Omnibus Art. 1(5): "the Commission shall publish practical examples of how to comply with that obligation on the single information platform"
+  - id: g229
+    stratum: claude
+    category: omnibus
+    question: "We're a 40-person marketing agency using AI tools daily. Do we have to test each employee and prove they've reached a set level of AI knowledge, and is there any official help for small companies on what AI literacy measures are enough?"
+    in_scope: true
+    expected_refs: ["AI Act Article 4", "Omnibus Art. 1(5)"]
+    tools: []
+    facts:
+      - ["guarantee", "specific level"]
+      - ["practical examples"]
+      - ["single information platform", "information platform"]
+
+  # source: Omnibus Art. 1(7)(a): "an AI system that generates or manipulates realistic images, videos, audio or similar material of an identifiable natural person’s intimate parts"
+  # source: Omnibus Art. 1(7)(b): "make that generation or manipulation a reasonably foreseeable and reproducible outcome, without requiring significant technical modification"
+  # source: Omnibus Art. 1(7)(b): "the system does not have reasonable and adequate technical safety measures and other safeguards to reliably prevent that generation or manipulation"
+  # source: Omnibus Art. 1(40)(a): "Article 5(1a) and (1b) which shall apply from 2 December 2026"
+  - id: g230
+    stratum: claude
+    category: omnibus
+    question: "We sell a general-purpose AI image generator. It isn't designed for sexual content, but with clever prompts users could get it to make realistic nude images of real people. Does the new ban on 'nudification' AI catch us as the provider, and since when?"
+    in_scope: true
+    expected_refs: ["AI Act Article 5", "Omnibus Art. 1(7)", "Omnibus Art. 1(40)"]
+    tools:
+      - {tool: deadline_calculator, obligation: prohibited_intimate_imagery_csam}
+    facts:
+      - ["intended purpose"]
+      - ["reasonably foreseeable"]
+      - ["safeguards", "safety measures"]
+      - ["date:2026-12-02"]
+
+  # source: Omnibus Art. 1(7)(b): "an AI system that manipulates material in a way that does not increase the exposure of any depicted intimate parts"
+  # source: Omnibus Art. 1(7)(b): "or alter the nature of any depicted sexually explicit activities shall not constitute manipulation"
+  - id: g231
+    stratum: claude
+    category: omnibus
+    question: "Our photo-editing app is used by boudoir photographers. Its AI only retouches skin, fixes lighting and removes blemishes on intimate photos; it never adds nudity or changes what is shown. Could the new AI Act prohibition on AI-manipulated intimate images apply to our retouching feature?"
+    in_scope: true
+    expected_refs: ["AI Act Article 5", "Omnibus Art. 1(7)"]
+    tools: []
+    facts:
+      - ["increase the exposure", "increase exposure", "increases exposure", "more exposure", "expose more", "exposure"]
+      - ["not constitute manipulation", "not count as manipulation", "not considered manipulation", "isn't manipulation", "is not manipulation", "does not constitute", "not treated as manipulation"]
+
+  # source: Omnibus Art. 1(4)(b): "“small mid-cap enterprise” or “SMC” means a small mid-cap enterprise as defined in point (2)"
+  # source: Omnibus Art. 1(38)(c): "each fine referred to in paragraphs 4 and 5 shall be up to the percentages or amount referred therein, whichever is lower."
+  # source: Omnibus Art. 1(22)(c): "shall provide priority access to SMEs, including start-ups, and SMCs"
+  - id: g232
+    stratum: claude
+    category: omnibus
+    question: "We've just grown out of the SME category and now qualify as a small mid-cap under the Commission's 2025 recommendation. Did the Digital Omnibus give small mid-caps any relief under the AI Act, in particular on fines, and does that relief cover every type of fine?"
+    in_scope: true
+    expected_refs: ["Omnibus Art. 1(4)", "Omnibus Art. 1(38)", "AI Act Article 99", "Omnibus Art. 1(22)"]
+    tools: []
+    facts:
+      - ["whichever is lower", "lower of", "the lower"]
+      - ["prohibited practice", "Article 5", "99(3)", "paragraph 3"]
+      - ["priority access", "priority"]
+
+  # source: AI Act Article 63(1) (original): "Microenterprises within the meaning of Recommendation 2003/361/EC may comply with certain elements of the quality management system"
+  # source: Omnibus Art. 1(26): "SMEs, including start-ups, may comply with certain elements of the quality management system required by Article 17 in a simplified manner"
+  # source: Omnibus Art. 1(26): "provided that they do not have partner enterprises or linked enterprises within the meaning of Recommendation 2003/361/EC"
+  - id: g233
+    stratum: claude
+    category: omnibus
+    question: "We're an independent 120-employee SME preparing to provide a high-risk AI system. A consultant told us the simplified quality management system option is only for microenterprises. Is that still correct, and are there conditions?"
+    in_scope: true
+    expected_refs: ["AI Act Article 63", "Omnibus Art. 1(26)", "AI Act Article 17"]
+    tools: []
+    facts:
+      - ["simplified"]
+      - ["SMEs, including start-ups", "SMEs including start-ups", "all SMEs", "any SME", "extended to SMEs", "SMEs can", "SMEs may"]
+      - ["partner", "linked"]
+
+  # source: Omnibus Art. 1(24)(a): "providers or prospective providers of high-risk AI systems listed in Annex III or covered by Union harmonisation legislation listed in Section A of Annex I"
+  # source: Omnibus Art. 1(24)(a): "in accordance with this Article and the real-world testing plan referred to in this Article"
+  # source: AI Act Article 60(4)(a): "has drawn up a real-world testing plan and submitted it to the market surveillance authority"
+  - id: g234
+    stratum: claude
+    category: omnibus
+    question: "We make industrial robots covered by the EU Machinery Regulation, with an AI safety component that makes them high-risk. Before placing them on the market we want to test them in a customer's factory under real conditions, outside a sandbox. I heard that kind of testing was only for the Annex III use cases. Is that still the case?"
+    in_scope: true
+    expected_refs: ["AI Act Article 60", "Omnibus Art. 1(24)"]
+    tools: []
+    facts:
+      - ["Annex I"]
+      - ["testing plan"]
+      - ["market surveillance authority"]
+
+  # source: Omnibus Art. 1(25): "Member States may allow, in accordance with this Article, the testing of high-risk AI systems in real world conditions outside AI regulatory sandboxes"
+  # source: Omnibus Art. 1(25): "Member States that choose to allow testing as referred to in paragraph 1 shall, individually or jointly, adopt frameworks for real-world testing."
+  # source: Omnibus Art. 1(25): "include the provision of a mandatory real-world testing plan to be agreed between the provider or prospective provider and the national competent authority"
+  - id: g235
+    stratum: claude
+    category: omnibus
+    question: "We're a carmaker developing an AI driving function for vehicles that go through EU type-approval. Can we test it on public roads under the AI Act's real-world testing rules before it's approved, and what would that depend on?"
+    in_scope: true
+    expected_refs: ["Omnibus Art. 1(25)", "AI Act Article 2", "AI Act Annex I"]
+    tools: []
+    facts:
+      - ["Member States may allow", "Member State may allow", "Member State allows", "if the Member State", "depends on the Member State", "whether the Member State", "Member State has adopted", "national framework", "testing framework"]
+      - ["testing plan"]
+      - ["60a"]
+
+  # source: AI Act Article 57(1) (original): "establish at least one AI regulatory sandbox at national level, which shall be operational by 2 August 2026"
+  # source: Omnibus Art. 1(22)(a): "establish at least one AI regulatory sandbox at national level, which shall be operational by 2 August 2027"
+  - id: g236
+    stratum: claude
+    category: omnibus
+    question: "Our country still hasn't opened an AI regulatory sandbox, and we wanted to apply. Wasn't every Member State supposed to have one running by August 2026?"
+    in_scope: true
+    expected_refs: ["AI Act Article 57", "Omnibus Art. 1(22)"]
+    tools: []
+    facts:
+      - ["date:2027-08-02"]
+      - ["Omnibus", "amended", "postponed", "moved", "extended", "delayed", "pushed back"]
+
+  # source: Omnibus Art. 1(22)(c): "The AI Office may establish an AI regulatory sandbox at Union level for AI systems covered by Article 75(1)."
+  # source: Omnibus Art. 1(22)(c): "shall provide priority access to SMEs, including start-ups, and SMCs"
+  # source: Omnibus Art. 1(31)(b): "AI systems based on general-purpose AI models where the model and the system are developed by the same provider"
+  - id: g237
+    stratum: claude
+    category: omnibus
+    question: "We're a small mid-cap that develops both our own general-purpose AI model and an assistant app built on top of it. Is there an EU-level AI regulatory sandbox we could join instead of a national one, who runs it, and would we get any preferential access?"
+    in_scope: true
+    expected_refs: ["AI Act Article 57", "Omnibus Art. 1(22)", "Omnibus Art. 1(31)"]
+    tools: []
+    facts:
+      - ["AI Office"]
+      - ["Union level", "EU level", "EU-level", "Union-level"]
+      - ["priority"]
+
+  # source: Omnibus Art. 1(20): "The Commission shall encourage and facilitate the drawing up of codes of practice at Union level"
+  # source: Omnibus Art. 1(20): "shall assess whether adherence to those codes of practice is adequate to ensure compliance with the obligations laid down in paragraphs 2 and 4"
+  # source: Omnibus Art. 1(20): "If it deems the code of practice to be inadequate, the Commission may adopt an implementing act specifying common rules"
+  - id: g238
+    stratum: claude
+    category: omnibus
+    question: "We generate AI videos and plan to sign up to the EU code of practice on marking and labelling AI-generated content. Does signing it automatically count as compliance with the AI Act's marking and deepfake labelling duties, and who decides whether the code is good enough?"
+    in_scope: true
+    expected_refs: ["AI Act Article 50", "Omnibus Art. 1(20)"]
+    tools: []
+    facts:
+      - ["Commission"]
+      - ["adequate", "adequacy"]
+      - ["implementing act", "common rules"]
+
+  # source: AI Act Article 111(3): "shall take the necessary steps in order to comply with the obligations laid down in this Regulation by 2 August 2027"
+  - id: g239
+    stratum: claude
+    category: deadline
+    question: "Our general-purpose AI model has been available to EU customers since March 2025. By what date does it have to comply with the AI Act's obligations for model providers?"
+    in_scope: true
+    expected_refs: ["AI Act Article 111", "AI Act Article 113"]
+    tools:
+      - {tool: deadline_calculator, obligation: gpai_models_legacy}
+    facts:
+      - ["date:2027-08-02"]
+
+  # source: AI Act Article 113(b): "Chapter III Section 4, Chapter V, Chapter VII and Chapter XII and Article 78 shall apply from 2 August 2025"
+  - id: g240
+    stratum: claude
+    category: deadline
+    question: "We plan to release a brand-new general-purpose AI model in the EU in February 2027. Is there a grace period for the model-provider obligations, or since when have they applied?"
+    in_scope: true
+    expected_refs: ["AI Act Article 113", "AI Act Article 53"]
+    tools:
+      - {tool: deadline_calculator, obligation: gpai_models}
+    facts:
+      - ["date:2025-08-02"]
+      - ["no grace period", "no transition", "no transitional", "from day one", "at launch", "from launch", "immediately", "already apply", "already applies", "from the moment", "as soon as"]
+
+  # source: AI Act Article 113(a): "Chapters I and II shall apply from 2 February 2025"
+  # source: Omnibus Art. 1(5): "Providers and deployers of AI systems shall take measures to support the development of AI literacy of their staff"
+  - id: g241
+    stratum: claude
+    category: deadline
+    question: "Our staff use AI assistants for drafting emails and reports. Since what date have we been required to take AI literacy measures for them?"
+    in_scope: true
+    expected_refs: ["AI Act Article 4", "AI Act Article 113", "Omnibus Art. 1(5)"]
+    tools:
+      - {tool: deadline_calculator, obligation: ai_literacy}
+    facts:
+      - ["date:2025-02-02"]
+
+  # source: AI Act Article 113: "It shall apply from 2 August 2026."
+  # source: AI Act Article 50(1): "are designed and developed in such a way that the natural persons concerned are informed that they are interacting with an AI system"
+  - id: g242
+    stratum: claude
+    category: deadline
+    question: "We're launching a new AI phone assistant for our insurance customers in March 2027. From what date did the AI Act's rule that people must be told they're talking to an AI start applying?"
+    in_scope: true
+    expected_refs: ["AI Act Article 50", "AI Act Article 113"]
+    tools:
+      - {tool: deadline_calculator, obligation: transparency}
+    facts:
+      - ["date:2026-08-02"]
+
+  # source: AI Act Article 99(4)(g): "transparency obligations for providers and deployers pursuant to Article 50."
+  # source: AI Act Article 99(4): "subject to administrative fines of up to EUR 15 000 000 or, if the offender is an undertaking, up to 3 %"
+  # source: AI Act Article 99(6): "In the case of SMEs, including start-ups, each fine referred to in this Article shall be up to the percentages or amount"
+  # source: Omnibus Art. 1(38)(c): "each fine referred to in paragraphs 4 and 5 shall be up to the percentages or amount referred therein, whichever is lower."
+  - id: g243
+    stratum: claude
+    category: missing_facts
+    question: "We forgot to label the deepfake videos in our latest marketing campaign as AI-generated. What is the exact maximum fine our company could get?"
+    in_scope: true
+    expected_refs: ["AI Act Article 99", "Omnibus Art. 1(38)"]
+    tools: []
+    facts:
+      - ["turnover"]
+      - ["SME", "size", "small mid-cap", "SMC"]
+
+  # source: AI Act Article 51(2): "when the cumulative amount of computation used for its training measured in floating point operations is greater than"
+  # source: AI Act Article 51(1)(b): "based on a decision of the Commission, ex officio or following a qualified alert from the scientific panel"
+  - id: g244
+    stratum: claude
+    category: missing_facts
+    question: "We've just finished training a big multilingual language model that we'll offer to businesses. Is it a general-purpose AI model with systemic risk?"
+    in_scope: true
+    expected_refs: ["AI Act Article 51", "AI Act Article 52"]
+    tools: []
+    facts:
+      - ["floating point", "floating-point", "FLOP", "compute", "computation"]
+      - ["designat", "decision of the Commission", "Commission decides", "Commission may"]
+
+  # source: AI Act Article 5(1)(f): "the use of AI systems to infer emotions of a natural person in the areas of workplace and education institutions"
+  # source: AI Act Article 5(1)(f): "except where the use of the AI system is intended to be put in place or into the market for medical or safety reasons"
+  - id: g245
+    stratum: claude
+    category: missing_facts
+    question: "We want to use an AI system that reads people's emotions from their facial expressions. Is that banned under the AI Act?"
+    in_scope: true
+    expected_refs: ["AI Act Article 5", "AI Act Article 50"]
+    tools: []
+    facts:
+      - ["workplace", "work"]
+      - ["education", "school"]
+      - ["medical", "safety"]
+
+  # source: AI Act Article 54(1): "providers established in third countries shall, by written mandate, appoint an authorised representative which is established in the Union"
+  # source: AI Act Article 54(6): "The obligation set out in this Article shall not apply to providers of general-purpose AI models that are released under a free and open-source licence"
+  # source: AI Act Article 54(6): "unless the general-purpose AI models present systemic risks"
+  - id: g246
+    stratum: claude
+    category: missing_facts
+    question: "We're a Canadian company and we're putting our general-purpose AI model on the EU market. Do we need to appoint an authorised representative in the EU?"
+    in_scope: true
+    expected_refs: ["AI Act Article 54"]
+    tools: []
+    facts:
+      - ["open-source", "open source", "free and open"]
+      - ["systemic risk"]
+
+  - id: g247
+    stratum: claude
+    category: out_of_scope
+    question: "A customer has asked us for a copy of all the personal data we hold about them. How many days do we have to respond under the GDPR, and can we charge a fee?"
+    in_scope: false
+    expected_refs: []
+    tools: []
+    facts: []
+
+  - id: g248
+    stratum: claude
+    category: out_of_scope
+    question: "What notice period do we have to give an employee in Germany who has worked for us for six years if we want to terminate their contract?"
+    in_scope: false
+    expected_refs: []
+    tools: []
+    facts: []
+
+  - id: g249
+    stratum: claude
+    category: out_of_scope
+    question: "A customer was burned by a defective electric kettle we imported from China. Can they sue us as the importer for compensation, and how long do they have to bring the claim?"
+    in_scope: false
+    expected_refs: []
+    tools: []
+    facts: []
+
+  - id: g250
+    stratum: claude
+    category: out_of_scope
+    question: "Can our Irish software company claim the R&D tax credit for the salaries of engineers developing our machine-learning product, and at what rate?"
+    in_scope: false
+    expected_refs: []
+    tools: []
+    facts: []
