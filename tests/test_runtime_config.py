@@ -36,7 +36,9 @@ def test_invalid_changes_are_rejected_atomically(settings, prompt_texts, msg):
     assert get_settings().rerank_k == rc._DEFAULT_SETTINGS["rerank_k"]
 
 
-def test_config_api_and_guide():
+def test_config_api_and_guide(monkeypatch):
+    from aiact.config import base_settings
+    monkeypatch.setattr(base_settings(), "allow_runtime_config", True)
     from fastapi.testclient import TestClient
 
     from aiact.api.server import SITE, app
@@ -113,6 +115,8 @@ async def test_a_request_keeps_its_revision():
 
 
 def test_chat_reports_revision_and_works_after_a_change(monkeypatch):
+    from aiact.config import base_settings
+    monkeypatch.setattr(base_settings(), "allow_runtime_config", True)
     import json
 
     from fastapi.testclient import TestClient
@@ -145,3 +149,29 @@ def test_health_requires_a_populated_index(monkeypatch):
         monkeypatch.setattr(server, "get_store", lambda n=count: SimpleNamespace(count=lambda: n))
         response = client.get("/health")
         assert response.status_code == status and response.json()["llm"] == "dummy"
+
+
+def test_runtime_config_is_disabled_by_default(monkeypatch):
+    from aiact.config import Settings
+    monkeypatch.delenv('ALLOW_RUNTIME_CONFIG', raising=False)
+    assert Settings(_env_file=None).allow_runtime_config is False
+
+
+def test_config_writes_require_optional_token(monkeypatch):
+    from fastapi.testclient import TestClient
+    from pydantic import SecretStr
+
+    from aiact.api.server import app
+    from aiact.config import base_settings
+    monkeypatch.setattr(base_settings(), 'allow_runtime_config', True)
+    monkeypatch.setattr(base_settings(), 'runtime_config_token', SecretStr('test-only-secret'))
+    client = TestClient(app)
+    assert client.get('/config').status_code == 200
+    assert 'test-only-secret' not in client.get('/config').text
+    for method, path in [('put', '/config'), ('post', '/config/reset')]:
+        request = getattr(client, method)
+        assert request(path, json={}).status_code == 401
+        assert request(path, json={}, headers={'Authorization': 'Bearer wrong'}).status_code == 401
+        assert request(path, json={}, headers={'Authorization': 'Bearer test-only-secret'}).status_code == 200
+    monkeypatch.setattr(base_settings(), 'allow_runtime_config', False)
+    assert client.post('/config/reset', headers={'Authorization': 'Bearer test-only-secret'}).status_code == 403

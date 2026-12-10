@@ -13,6 +13,7 @@ x-app: &app
     OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://host.docker.internal:11434}
     OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen3.5:9b}
     GRADE_MODE: ${GRADE_MODE:-reranker}
+    # Explicit opt-in for the loopback-bound local demo; production defaults to read-only.
     ALLOW_RUNTIME_CONFIG: ${ALLOW_RUNTIME_CONFIG:-true}
     QUOTE_CLAIMS: ${QUOTE_CLAIMS:-false}
     FASTEMBED_CACHE: /models

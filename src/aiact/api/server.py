@@ -10,11 +10,12 @@ from __future__ import annotations
 
 import asyncio
 import json
+import secrets
 import time
 from contextlib import asynccontextmanager
 from datetime import date
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, Header, HTTPException
 from fastapi.responses import JSONResponse, RedirectResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
@@ -66,15 +67,20 @@ async def get_config() -> dict:
     return {"editable": base_settings().allow_runtime_config, **runtime_config.snapshot()}
 
 
-def _check_editable() -> None:
+def _check_editable(authorization: str | None) -> None:
     if not base_settings().allow_runtime_config:
         raise HTTPException(403, "runtime configuration is disabled (ALLOW_RUNTIME_CONFIG=false)")
 
+    token = base_settings().runtime_config_token
+    if token and not secrets.compare_digest(
+            (authorization or "").encode(), f"Bearer {token.get_secret_value()}".encode()):
+        raise HTTPException(401, "valid configuration bearer token required")
+
 
 @app.put("/config")
-async def put_config(update: ConfigUpdate) -> dict:
+async def put_config(update: ConfigUpdate, authorization: str | None = Header(default=None)) -> dict:
     """Change prompts and settings for all following requests (in memory, process-wide)."""
-    _check_editable()
+    _check_editable(authorization)
     try:
         changed = runtime_config.apply(update.settings, update.prompts)
     except runtime_config.ConfigError as e:
@@ -83,8 +89,8 @@ async def put_config(update: ConfigUpdate) -> dict:
 
 
 @app.post("/config/reset")
-async def reset_config() -> dict:
-    _check_editable()
+async def reset_config(authorization: str | None = Header(default=None)) -> dict:
+    _check_editable(authorization)
     runtime_config.reset()
     return runtime_config.snapshot()
 

@@ -4,6 +4,7 @@ from contextvars import ContextVar
 from functools import lru_cache
 from pathlib import Path
 
+from pydantic import SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -47,7 +48,8 @@ class Settings(BaseSettings):
     rerank_floor: float = 1.0  # reranker mode: minimum cross-encoder logit to keep a passage
     today: str | None = None  # freeze "today" (ISO date) for reproducible evaluation
     # Disable to make the configuration read-only.
-    allow_runtime_config: bool = True
+    allow_runtime_config: bool = False
+    runtime_config_token: SecretStr | None = None
 
     raw_dir: Path = ROOT / "data" / "raw"
 

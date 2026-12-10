@@ -8,7 +8,8 @@ verifier all see the same configuration even if someone changes it meanwhile. Th
 answer reports the revision it used.
 
 Changes are process-wide and in memory: a restart restores the defaults. Enabled by
-default for local testing; ALLOW_RUNTIME_CONFIG=false makes it read-only.
+opt-in for local testing via ALLOW_RUNTIME_CONFIG=true; the default is read-only.
+RUNTIME_CONFIG_TOKEN optionally requires a bearer token on write endpoints.
 """
 
 from __future__ import annotations
