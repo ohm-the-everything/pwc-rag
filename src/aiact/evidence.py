@@ -48,6 +48,19 @@ def citation_valid(cited: str, labels: set[str] | dict[str, str]) -> bool:
     return False
 
 
+def _search_passages(passages: list[dict], seen: set):
+    base = [p for p in passages if not p.get("linked")][:MAX_PASSAGES_PER_SEARCH]
+    linked = [p for p in passages if p.get("linked")][:MAX_LINKED_PER_SEARCH]
+    for p in base + linked:
+        if p["id"] in seen:
+            continue
+        seen.add(p["id"])
+        title = f" ({p['title']})" if p.get("title") and p["doc_type"] != "amendment" else ""
+        weak = " (low relevance)" if p.get("weak") else ""
+        text = p["text"][:EVIDENCE_CHARS]
+        yield p["citation"], text, f"[{p['citation']}]{title}{weak}\n{text}"
+
+
 def build_evidence(results: list[dict]) -> tuple[str, dict[str, str]]:
     """Render subtask results as labelled evidence blocks. Returns the text and the valid
     labels, each mapped to the evidence text shown under it."""
@@ -63,15 +76,7 @@ def build_evidence(results: list[dict]) -> tuple[str, dict[str, str]]:
             labels[label] = labels.get(label, "") + "\n" + text
             blocks.append(f"[{label}] {text}")
             continue
-        passages = out.get("passages", [])
-        base = [p for p in passages if not p.get("linked")][:MAX_PASSAGES_PER_SEARCH]
-        linked = [p for p in passages if p.get("linked")][:MAX_LINKED_PER_SEARCH]
-        for p in base + linked:
-            if p["id"] in seen:
-                continue
-            seen.add(p["id"])
-            labels[p["citation"]] = labels.get(p["citation"], "") + "\n" + p["text"][:EVIDENCE_CHARS]
-            title = f" ({p['title']})" if p.get("title") and p["doc_type"] != "amendment" else ""
-            weak = " (low relevance)" if p.get("weak") else ""
-            blocks.append(f"[{p['citation']}]{title}{weak}\n{p['text'][:EVIDENCE_CHARS]}")
+        for label, text, block in _search_passages(out.get("passages", []), seen):
+            labels[label] = labels.get(label, "") + "\n" + text
+            blocks.append(block)
     return "\n\n".join(blocks), labels
