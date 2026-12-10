@@ -13,6 +13,7 @@ analysis is built on.
 from __future__ import annotations
 
 import contextvars
+import logging
 import time
 from dataclasses import asdict, dataclass
 from typing import TypeVar
@@ -53,6 +54,12 @@ def start_recording() -> list[CallStats]:
 
 
 def _record(stats: CallStats) -> None:
+    s = get_settings()
+    cap = {"Draft": s.max_tokens_claims, "text": s.max_tokens_text}.get(stats.schema, s.max_tokens_structured)
+    if stats.prompt_tokens + cap >= .9 * s.llm_num_ctx:
+        logging.getLogger(__name__).warning(
+            "LLM prompt_tokens=%s plus output cap=%s approaches context num_ctx=%s",
+            stats.prompt_tokens, cap, s.llm_num_ctx)
     calls = _calls.get()
     if calls is not None:
         calls.append(stats)

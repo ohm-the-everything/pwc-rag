@@ -26,6 +26,7 @@ from typing import NotRequired, TypedDict
 from langgraph.graph import END, START, StateGraph
 
 from aiact.config import get_settings
+from aiact.evidence import passage_groups
 from aiact.graph import prompts
 from aiact.graph.state import Grades, RagState, Rewrite
 from aiact.graph.tracing import traced
@@ -70,18 +71,11 @@ async def retrieve(state: RagState) -> dict:
 def _with_list_continuations(ranked: list[Passage], k: int, floor: float) -> list[Passage]:
     """Keep an open list and its next chunk together within the passage budget."""
     by_id = {p.id: p for p in ranked}
-    selected = {}
-    for p in ranked:
-        selected.setdefault(p.id, p)
-        prefix, _, part = p.id.rpartition(":")
-        if p.text.rstrip().endswith(":") and part.isdecimal():
-            following = by_id.get(f"{prefix}:{int(part) + 1}")
-            if following and following.rerank_score is not None and following.rerank_score >= floor:
-                selected.pop(following.id, None)
-                selected[following.id] = following
-        if len(selected) >= k:
-            break
-    return list(selected.values())[:k]
+    selected = []
+    for group in passage_groups([p.to_dict() for p in ranked], floor):
+        if len(selected) + len(group) <= k:
+            selected.extend(by_id[p["id"]] for p in group)
+    return selected
 
 
 @traced("rerank", "rag")

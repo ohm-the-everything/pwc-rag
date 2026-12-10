@@ -93,3 +93,13 @@ def test_rerank_keeps_an_open_list_with_its_own_continuation():
 def test_heading_lookup_keeps_distinct_content_words():
     assert heading_words("What are the obligations for AI system providers?") == {
         "obligation", "provider"}
+
+
+def test_open_list_at_budget_edge_is_never_separated():
+    from dataclasses import replace
+    p = Passage(id='chunk:0', citation='AI Act Article 5', ref='Article 5', source='ai_act',
+                doc_type='article', title='', text='ordinary', score=1, rerank_score=5, amends=[])
+    ranked = [p, replace(p, id='chunk:10', text='The following:'),
+              replace(p, id='chunk:11', text='(a) first item')]
+    top = _with_list_continuations(ranked, k=2, floor=1)
+    assert ('chunk:10' in [p.id for p in top]) == ('chunk:11' in [p.id for p in top])

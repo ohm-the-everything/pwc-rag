@@ -3,7 +3,8 @@
 import json
 import re
 
-MAX_PASSAGES_PER_SEARCH = 4
+from aiact.config import get_settings
+
 MAX_LINKED_PER_SEARCH = 4  # linked amendments / base articles
 # The longest bundled chunk is 1,501 characters. A shorter cut once dropped Art. 99(6a).
 EVIDENCE_CHARS = 1600
@@ -48,35 +49,84 @@ def citation_valid(cited: str, labels: set[str] | dict[str, str]) -> bool:
     return False
 
 
-def _search_passages(passages: list[dict], seen: set):
-    base = [p for p in passages if not p.get("linked")][:MAX_PASSAGES_PER_SEARCH]
-    linked = [p for p in passages if p.get("linked")][:MAX_LINKED_PER_SEARCH]
-    for p in base + linked:
-        if p["id"] in seen:
+def passage_groups(passages: list[dict], floor: float = float("-inf")) -> list[list[dict]]:
+    """Treat a list lead-in and its available continuation as one selection unit."""
+    by_id = {p["id"]: p for p in passages}
+    pairs = {}
+    for p in passages:
+        prefix, _, part = p["id"].rpartition(":")
+        following = by_id.get(f"{prefix}:{int(part) + 1}") if part.isdecimal() else None
+        if p["text"].rstrip().endswith(":") and following is not None:
+            score = following.get("rerank_score")
+            if score is None or score >= floor:
+                pairs[p["id"]] = pairs[following["id"]] = [p, following]
+    seen, groups = set(), []
+    for p in passages:
+        group = pairs.get(p["id"], [p])
+        if any(item["id"] in seen for item in group):
             continue
-        seen.add(p["id"])
-        title = f" ({p['title']})" if p.get("title") and p["doc_type"] != "amendment" else ""
-        weak = " (low relevance)" if p.get("weak") else ""
-        text = p["text"][:EVIDENCE_CHARS]
-        yield p["citation"], text, f"[{p['citation']}]{title}{weak}\n{text}"
+        groups.append(group)
+        seen.update(item["id"] for item in group)
+    return groups
+
+
+def _search_passages(passages: list[dict]):
+    for linked, cap in [(False, get_settings().rerank_k), (True, MAX_LINKED_PER_SEARCH)]:
+        selected = 0
+        for group in passage_groups([p for p in passages if bool(p.get("linked")) == linked]):
+            if selected + len(group) > cap:
+                continue
+            selected += len(group)
+            blocks = []
+            for p in group:
+                title = f" ({p['title']})" if p.get("title") and p["doc_type"] != "amendment" else ""
+                weak = " (low relevance)" if p.get("weak") else ""
+                text = p["text"][:EVIDENCE_CHARS]
+                blocks.append((p["id"], p["citation"], text, f"[{p['citation']}]{title}{weak}\n{text}"))
+            yield blocks
+
+
+def evidence_budget_chars() -> int:
+    s = get_settings()
+    output = max(s.max_tokens_claims, s.max_tokens_text, s.max_tokens_structured)
+    # Reserve both generation and a previous draft/quotes for verifier/repair, plus
+    # 1,536 tokens for instructions, question and schema. Conservative legal-text
+    # estimate: 3 chars/token. Ollama's measured prompt count is monitored separately.
+    return max(0, s.llm_num_ctx - 2 * output - 1536) * 3
 
 
 def build_evidence(results: list[dict]) -> tuple[str, dict[str, str]]:
-    """Render subtask results as labelled evidence blocks. Returns the text and the valid
-    labels, each mapped to the evidence text shown under it."""
-    blocks, labels, seen = [], {}, set()
-    for r in sorted(results, key=lambda r: r["id"]):
+    """Bound evidence across all rounds; prefer recent rounds, tools, then top ranks.
+    Select whole groups, then display in stable subtask order. Labels contain exactly
+    the text shown, never discarded passages."""
+    candidates = []
+    for r in results:
+        out = r.get("output") or {}
         if r.get("error"):
-            blocks.append(f"(subtask '{r['query']}' failed: {r['error']})")
-            continue
-        out = r.get("output", {})
-        if r["kind"] in TOOL_LABELS:
+            groups = [[(None, None, "", f"(subtask '{r['query']}' failed: {r['error']})")]]
+        elif r["kind"] in TOOL_LABELS:
             label = TOOL_LABELS[r["kind"]]
             text = out.get("explanation", json.dumps(out))
-            labels[label] = labels.get(label, "") + "\n" + text
-            blocks.append(f"[{label}] {text}")
+            groups = [[(None, label, text, f"[{label}] {text}")]]
+        else:
+            groups = _search_passages(out.get("passages", []))
+        for rank, group in enumerate(groups):
+            priority = (-r.get("round", 0), r["kind"] not in TOOL_LABELS, rank, r["id"])
+            candidates.append((priority, r["id"], rank, group))
+    remaining, seen, chosen = evidence_budget_chars(), set(), []
+    for _, rid, rank, group in sorted(candidates):
+        if any(pid in seen for pid, *_ in group if pid is not None):
             continue
-        for label, text, block in _search_passages(out.get("passages", []), seen):
-            labels[label] = labels.get(label, "") + "\n" + text
+        cost = sum(len(block) + 2 for _, _, _, block in group)
+        if cost > remaining:
+            continue
+        remaining -= cost
+        seen.update(pid for pid, *_ in group if pid is not None)
+        chosen.append((rid, rank, group))
+    blocks, labels = [], {}
+    for _, _, group in sorted(chosen):
+        for _, label, text, block in group:
             blocks.append(block)
+            if label is not None:
+                labels[label] = labels.get(label, "") + "\n" + text
     return "\n\n".join(blocks), labels
