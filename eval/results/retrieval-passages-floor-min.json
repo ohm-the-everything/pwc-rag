@@ -1,0 +1,5649 @@
+{
+ "warnings": [
+  "Omnibus Art. 1(40)(b)(i): matched at Article 1(40)(b)",
+  "Omnibus Art. 1(38)(c): matched at Article 1(38)",
+  "Omnibus Art. 1(40)(b)(ii): matched at Article 1(40)(b)",
+  "Omnibus Art. 1(5) (revised Article 4(1)): matched at Article 1(5)",
+  "Omnibus Art. 1(5) (revised Article 4(1)): matched at Article 1(5)",
+  "Omnibus Art. 1(39)(b): matched at Article 1(39)",
+  "Omnibus Art. 1(8) (Article 6(1a)): matched at Article 1(8)",
+  "Omnibus Art. 1(8) (Article 6(1b)): matched at Article 1(8)",
+  "AI Act Article 27(1)(a)\u2013(f): matched at Article 27(1)",
+  "AI Act Article 113 (second paragraph): matched at Article 113",
+  "Omnibus Art. 1(38)(c): matched at Article 1(38)",
+  "Omnibus Art. 1(4)(b), inserting AI Act Article 3(14b): matched at Article 1(4)",
+  "Omnibus Art. 1(12)(b), revising AI Act Article 25(4): matched at Article 1(12)",
+  "Omnibus Art. 1(38)(b): matched at Article 1(38)",
+  "Omnibus Art. 1(38)(c), inserting AI Act Article 99(6a): matched at Article 1(38)",
+  "Omnibus Art. 1(38)(c), inserting AI Act Article 99(6a): matched at Article 1(38)",
+  "AI Act Article 3(2): matched at Article 3",
+  "Omnibus Art. 1(40)(b)(i): matched at Article 1(40)(b)"
+ ],
+ "results": {
+  "baseline": {
+   "arm": {
+    "name": "baseline",
+    "dense": "BAAI/bge-small-en-v1.5",
+    "query_prefix": "",
+    "doc_prefix": "",
+    "rerank": "Xenova/ms-marco-MiniLM-L-6-v2",
+    "floor": null
+   },
+   "floor": 1.0,
+   "per_question": {
+    "dev/question": {
+     "q01": {
+      "cand": 0.25,
+      "top": 0.0,
+      "mrr": 0.06666666666666667,
+      "evidence": 0.0,
+      "complete": 0.0,
+      "writer": 0.0,
+      "passages": 0.0,
+      "kchars": 0.0
+     },
+     "q02": {
+      "cand": 1.0,
+      "top": 0.0,
+      "mrr": 0.16666666666666666,
+      "evidence": 0.0,
+      "complete": 0.0,
+      "writer": 0.0,
+      "passages": 8.0,
+      "kchars": 5.726
+     },
+     "q03": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 0.0,
+      "complete": 0.0,
+      "writer": 0.0,
+      "passages": 0.0,
+      "kchars": 0.0
+     },
+     "q04": {
+      "cand": 0.5,
+      "top": 0.0,
+      "mrr": 0.06666666666666667,
+      "evidence": 0.0,
+      "complete": 0.0,
+      "writer": 0.0,
+      "passages": 0.0,
+      "kchars": 0.0
+     },
+     "q05": {
+      "cand": 0.0,
+      "top": 0.0,
+      "mrr": 0.0,
+      "evidence": 0.0,
+      "complete": 0.0,
+      "writer": 0.0,
+      "passages": 0.0,
+      "kchars": 0.0
+     },
+     "q06": {
+      "cand": 0.5,
+      "top": 0.5,
+      "mrr": 0.25,
+      "evidence": 0.5,
+      "complete": 0.0,
+      "writer": 0.5,
+      "passages": 7.0,
+      "kchars": 7.449
+     },
+     "q07": {
+      "cand": 1.0,
+      "top": 0.5,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 7.0,
+      "kchars": 5.039
+     },
+     "q08": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 6.0,
+      "kchars": 6.683
+     },
+     "q09": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 6.0,
+      "kchars": 5.926
+     },
+     "q10": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 0.5,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 6.0,
+      "kchars": 7.104
+     },
+     "q11": {
+      "cand": 0.5,
+      "top": 0.5,
+      "mrr": 0.5,
+      "evidence": 0.0,
+      "complete": 0.0,
+      "writer": 0.0,
+      "passages": 1.0,
+      "kchars": 1.272
+     },
+     "q12": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 5.0,
+      "kchars": 4.686
+     },
+     "q13": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 0.3333333333333333,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 7.0,
+      "kchars": 7.0
+     },
+     "q14": {
+      "cand": 1.0,
+      "top": 0.5,
+      "mrr": 0.25,
+      "evidence": 0.0,
+      "complete": 0.0,
+      "writer": 0.0,
+      "passages": 1.0,
+      "kchars": 0.416
+     },
+     "q15": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 5.0,
+      "kchars": 5.535
+     },
+     "q16": {
+      "cand": 1.0,
+      "top": 0.5,
+      "mrr": 0.3333333333333333,
+      "evidence": 0.5,
+      "complete": 0.0,
+      "writer": 0.5,
+      "passages": 7.0,
+      "kchars": 7.232
+     }
+    },
+    "dev/planner": {
+     "q01": {
+      "cand": 0.6979166666666667,
+      "top": 0.24479166666666666,
+      "mrr": 0.9168244949494949,
+      "evidence": 0.23958333333333331,
+      "complete": 0.0,
+      "writer": 0.23958333333333331,
+      "passages": 5.708333333333334,
+      "kchars": 5.332427083333333
+     },
+     "q02": {
+      "cand": 1.0,
+      "top": 0.9767441860465116,
+      "mrr": 0.48643410852713176,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 7.930232558139535,
+      "kchars": 7.561348837209303
+     },
+     "q03": {
+      "cand": 1.0,
+      "top": 0.6860465116279071,
+      "mrr": 0.6998062015503876,
+      "evidence": 0.6511627906976745,
+      "complete": 0.6511627906976745,
+      "writer": 0.6511627906976745,
+      "passages": 4.325581395348838,
+      "kchars": 5.020941860465117
+     },
+     "q04": {
+      "cand": 0.9840425531914894,
+      "top": 0.9787234042553191,
+      "mrr": 0.9698581560283687,
+      "evidence": 0.9680851063829787,
+      "complete": 0.9680851063829787,
+      "writer": 0.9680851063829787,
+      "passages": 4.776595744680851,
+      "kchars": 5.849585106382978
+     },
+     "q05": {
+      "cand": 0.6857142857142855,
+      "top": 0.6799999999999997,
+      "mrr": 0.41619047619047633,
+      "evidence": 0.6514285714285714,
+      "complete": 0.6514285714285714,
+      "writer": 0.6514285714285714,
+      "passages": 5.314285714285714,
+      "kchars": 5.3370000000000015
+     },
+     "q06": {
+      "cand": 0.5,
+      "top": 0.1076923076923077,
+      "mrr": 0.14752747252747253,
+      "evidence": 0.31538461538461543,
+      "complete": 0.0,
+      "writer": 0.1076923076923077,
+      "passages": 6.061538461538461,
+      "kchars": 7.238907692307691
+     },
+     "q07": {
+      "cand": 1.0,
+      "top": 0.6726190476190476,
+      "mrr": 0.5119047619047619,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 7.0,
+      "kchars": 6.568119047619048
+     },
+     "q08": {
+      "cand": 1.0000000000000002,
+      "top": 1.0000000000000002,
+      "mrr": 0.5975609756097562,
+      "evidence": 0.19512195121951217,
+      "complete": 0.19512195121951217,
+      "writer": 0.19512195121951217,
+      "passages": 1.9512195121951221,
+      "kchars": 2.353170731707317
+     },
+     "q09": {
+      "cand": 1.0,
+      "top": 0.9772727272727273,
+      "mrr": 0.5704545454545454,
+      "evidence": 0.9772727272727273,
+      "complete": 0.9772727272727273,
+      "writer": 0.9772727272727273,
+      "passages": 5.863636363636363,
+      "kchars": 5.647818181818181
+     },
+     "q10": {
+      "cand": 1.0000000000000002,
+      "top": 0.6666666666666667,
+      "mrr": 0.44500487329434696,
+      "evidence": 0.6666666666666667,
+      "complete": 0.6666666666666667,
+      "writer": 0.6666666666666667,
+      "passages": 3.596491228070175,
+      "kchars": 3.83880701754386
+     },
+     "q11": {
+      "cand": 0.5,
+      "top": 0.4880952380952381,
+      "mrr": 0.5137362637362637,
+      "evidence": 0.4880952380952381,
+      "complete": 0.0,
+      "writer": 0.4880952380952381,
+      "passages": 5.857142857142858,
+      "kchars": 6.154357142857143
+     },
+     "q12": {
+      "cand": 0.9999999999999999,
+      "top": 0.9318181818181817,
+      "mrr": 0.9285714285714284,
+      "evidence": 0.9318181818181817,
+      "complete": 0.9318181818181817,
+      "writer": 0.9318181818181817,
+      "passages": 5.363636363636364,
+      "kchars": 5.730772727272727
+     },
+     "q13": {
+      "cand": 1.0,
+      "top": 0.9761904761904763,
+      "mrr": 0.3736772486772487,
+      "evidence": 0.9761904761904763,
+      "complete": 0.9761904761904763,
+      "writer": 0.9761904761904763,
+      "passages": 5.726190476190476,
+      "kchars": 5.7594642857142855
+     },
+     "q14": {
+      "cand": 1.0,
+      "top": 0.8522727272727273,
+      "mrr": 0.3380681818181818,
+      "evidence": 0.29545454545454547,
+      "complete": 0.011363636363636364,
+      "writer": 0.29545454545454547,
+      "passages": 2.4545454545454546,
+      "kchars": 2.4661477272727272
+     },
+     "q15": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 4.249999999999999,
+      "kchars": 4.714964285714285
+     },
+     "q16": {
+      "cand": 0.9806201550387598,
+      "top": 0.6162790697674418,
+      "mrr": 0.7705795496493172,
+      "evidence": 0.41860465116279066,
+      "complete": 0.10077519379844961,
+      "writer": 0.41860465116279066,
+      "passages": 3.96124031007752,
+      "kchars": 4.738271317829457
+     }
+    },
+    "heldout/question": {
+     "h01": {
+      "cand": 0.5,
+      "top": 0.0,
+      "mrr": 0.1111111111111111,
+      "evidence": 0.0,
+      "complete": 0.0,
+      "writer": 0.0,
+      "passages": 0.0,
+      "kchars": 0.0
+     },
+     "h02": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 0.0,
+      "complete": 0.0,
+      "writer": 0.0,
+      "passages": 0.0,
+      "kchars": 0.0
+     },
+     "h03": {
+      "cand": 0.5,
+      "top": 0.5,
+      "mrr": 0.3333333333333333,
+      "evidence": 0.0,
+      "complete": 0.0,
+      "writer": 0.0,
+      "passages": 0.0,
+      "kchars": 0.0
+     },
+     "h04": {
+      "cand": 0.0,
+      "top": 0.0,
+      "mrr": 0.0,
+      "evidence": 0.0,
+      "complete": 0.0,
+      "writer": 0.0,
+      "passages": 7.0,
+      "kchars": 7.46
+     },
+     "h05": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 0.2,
+      "evidence": 0.0,
+      "complete": 0.0,
+      "writer": 0.0,
+      "passages": 0.0,
+      "kchars": 0.0
+     },
+     "h06": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 0.0,
+      "complete": 0.0,
+      "writer": 0.0,
+      "passages": 0.0,
+      "kchars": 0.0
+     },
+     "h07": {
+      "cand": 0.0,
+      "top": 0.0,
+      "mrr": 0.0,
+      "evidence": 0.0,
+      "complete": 0.0,
+      "writer": 0.0,
+      "passages": 0.0,
+      "kchars": 0.0
+     },
+     "h08": {
+      "cand": 0.0,
+      "top": 0.0,
+      "mrr": 0.0,
+      "evidence": 0.0,
+      "complete": 0.0,
+      "writer": 0.0,
+      "passages": 0.0,
+      "kchars": 0.0
+     },
+     "h09": {
+      "cand": 1.0,
+      "top": 0.0,
+      "mrr": 0.06666666666666667,
+      "evidence": 0.0,
+      "complete": 0.0,
+      "writer": 0.0,
+      "passages": 0.0,
+      "kchars": 0.0
+     },
+     "h10": {
+      "cand": 0.5,
+      "top": 0.5,
+      "mrr": 1.0,
+      "evidence": 0.5,
+      "complete": 0.0,
+      "writer": 0.5,
+      "passages": 3.0,
+      "kchars": 3.803
+     },
+     "h11": {
+      "cand": 1.0,
+      "top": 0.0,
+      "mrr": 0.1111111111111111,
+      "evidence": 0.0,
+      "complete": 0.0,
+      "writer": 0.0,
+      "passages": 0.0,
+      "kchars": 0.0
+     },
+     "h12": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 1.0,
+      "kchars": 1.504
+     },
+     "h13": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 0.5,
+      "evidence": 0.0,
+      "complete": 0.0,
+      "writer": 0.0,
+      "passages": 0.0,
+      "kchars": 0.0
+     },
+     "h14": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 0.3333333333333333,
+      "evidence": 0.0,
+      "complete": 0.0,
+      "writer": 0.0,
+      "passages": 1.0,
+      "kchars": 0.439
+     },
+     "h15": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 0.0,
+      "complete": 0.0,
+      "writer": 0.0,
+      "passages": 0.0,
+      "kchars": 0.0
+     },
+     "h16": {
+      "cand": 0.5,
+      "top": 0.5,
+      "mrr": 0.5,
+      "evidence": 0.0,
+      "complete": 0.0,
+      "writer": 0.0,
+      "passages": 0.0,
+      "kchars": 0.0
+     },
+     "h17": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 0.5,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 5.0,
+      "kchars": 6.076
+     },
+     "h18": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 0.2,
+      "evidence": 0.0,
+      "complete": 0.0,
+      "writer": 0.0,
+      "passages": 1.0,
+      "kchars": 1.37
+     },
+     "h19": {
+      "cand": 1.0,
+      "top": 0.5,
+      "mrr": 0.5,
+      "evidence": 0.5,
+      "complete": 0.0,
+      "writer": 0.5,
+      "passages": 5.0,
+      "kchars": 6.483
+     },
+     "h20": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 1.0,
+      "kchars": 0.431
+     },
+     "h21": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 0.5,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 5.0,
+      "kchars": 5.26
+     },
+     "h22": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 0.3333333333333333,
+      "evidence": 0.0,
+      "complete": 0.0,
+      "writer": 0.0,
+      "passages": 0.0,
+      "kchars": 0.0
+     },
+     "h23": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 1.0,
+      "kchars": 0.947
+     },
+     "h24": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 2.0,
+      "kchars": 2.433
+     },
+     "h25": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 0.0,
+      "complete": 0.0,
+      "writer": 0.0,
+      "passages": 0.0,
+      "kchars": 0.0
+     },
+     "h26": {
+      "cand": 1.0,
+      "top": 0.5,
+      "mrr": 0.2,
+      "evidence": 0.0,
+      "complete": 0.0,
+      "writer": 0.0,
+      "passages": 0.0,
+      "kchars": 0.0
+     },
+     "h27": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 0.5,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 3.0,
+      "kchars": 3.241
+     },
+     "h28": {
+      "cand": 0.0,
+      "top": 0.0,
+      "mrr": 0.0,
+      "evidence": 0.0,
+      "complete": 0.0,
+      "writer": 0.0,
+      "passages": 0.0,
+      "kchars": 0.0
+     },
+     "h29": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 0.5,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 4.0,
+      "kchars": 5.524
+     },
+     "h30": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 0.25,
+      "evidence": 0.0,
+      "complete": 0.0,
+      "writer": 0.0,
+      "passages": 2.0,
+      "kchars": 2.651
+     },
+     "h31": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 8.0,
+      "kchars": 6.697
+     },
+     "h32": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 2.0,
+      "kchars": 2.04
+     },
+     "h33": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 4.0,
+      "kchars": 4.465
+     },
+     "h34": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 0.25,
+      "evidence": 0.0,
+      "complete": 0.0,
+      "writer": 0.0,
+      "passages": 2.0,
+      "kchars": 2.782
+     },
+     "h35": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 0.5,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 4.0,
+      "kchars": 4.887
+     },
+     "h36": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 4.0,
+      "kchars": 5.255
+     },
+     "h37": {
+      "cand": 1.0,
+      "top": 0.0,
+      "mrr": 0.14285714285714285,
+      "evidence": 0.0,
+      "complete": 0.0,
+      "writer": 0.0,
+      "passages": 2.0,
+      "kchars": 3.007
+     },
+     "h38": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 5.0,
+      "kchars": 6.127
+     },
+     "h39": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 0.0,
+      "complete": 0.0,
+      "writer": 0.0,
+      "passages": 0.0,
+      "kchars": 0.0
+     },
+     "h40": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 0.0,
+      "complete": 0.0,
+      "writer": 0.0,
+      "passages": 0.0,
+      "kchars": 0.0
+     },
+     "h41": {
+      "cand": 0.0,
+      "top": 0.0,
+      "mrr": 0.0,
+      "evidence": 0.0,
+      "complete": 0.0,
+      "writer": 0.0,
+      "passages": 0.0,
+      "kchars": 0.0
+     },
+     "h42": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 6.0,
+      "kchars": 6.209
+     },
+     "h43": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 0.0,
+      "complete": 0.0,
+      "writer": 0.0,
+      "passages": 0.0,
+      "kchars": 0.0
+     },
+     "h44": {
+      "cand": 0.5,
+      "top": 0.5,
+      "mrr": 1.0,
+      "evidence": 0.0,
+      "complete": 0.0,
+      "writer": 0.0,
+      "passages": 0.0,
+      "kchars": 0.0
+     },
+     "h45": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 0.0,
+      "complete": 0.0,
+      "writer": 0.0,
+      "passages": 0.0,
+      "kchars": 0.0
+     },
+     "h46": {
+      "cand": 0.0,
+      "top": 0.0,
+      "mrr": 0.0,
+      "evidence": 0.0,
+      "complete": 0.0,
+      "writer": 0.0,
+      "passages": 0.0,
+      "kchars": 0.0
+     },
+     "h51": {
+      "cand": 1.0,
+      "top": 0.25,
+      "mrr": 1.0,
+      "evidence": 0.0,
+      "complete": 0.0,
+      "writer": 0.0,
+      "passages": 0.0,
+      "kchars": 0.0
+     },
+     "h52": {
+      "cand": 0.75,
+      "top": 0.75,
+      "mrr": 0.5,
+      "evidence": 0.0,
+      "complete": 0.0,
+      "writer": 0.0,
+      "passages": 0.0,
+      "kchars": 0.0
+     }
+    },
+    "external/question": {
+     "x01": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 0.3333333333333333,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 6.0,
+      "kchars": 6.723
+     },
+     "x02": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 0.5,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 6.0,
+      "kchars": 5.316
+     },
+     "x03": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 0.3333333333333333,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 6.0,
+      "kchars": 6.97
+     },
+     "x04": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 5.0,
+      "kchars": 5.833
+     },
+     "x05": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 5.0,
+      "kchars": 5.402
+     },
+     "x06": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 2.0,
+      "kchars": 2.039
+     },
+     "x07": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 5.0,
+      "kchars": 5.34
+     },
+     "x08": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 7.0,
+      "kchars": 7.526
+     },
+     "x09": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 3.0,
+      "kchars": 2.832
+     },
+     "x10": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 0.5,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 6.0,
+      "kchars": 7.285
+     },
+     "x11": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 6.0,
+      "kchars": 6.466
+     },
+     "x12": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 6.0,
+      "kchars": 6.786
+     },
+     "x13": {
+      "cand": 1.0,
+      "top": 0.0,
+      "mrr": 0.16666666666666666,
+      "evidence": 0.0,
+      "complete": 0.0,
+      "writer": 0.0,
+      "passages": 5.0,
+      "kchars": 4.079
+     },
+     "x14": {
+      "cand": 0.0,
+      "top": 0.0,
+      "mrr": 0.0,
+      "evidence": 0.0,
+      "complete": 0.0,
+      "writer": 0.0,
+      "passages": 5.0,
+      "kchars": 3.86
+     },
+     "x15": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 5.0,
+      "kchars": 6.661
+     },
+     "x16": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 5.0,
+      "kchars": 5.431
+     },
+     "x17": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 2.0,
+      "kchars": 2.525
+     },
+     "x18": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 5.0,
+      "kchars": 5.703
+     },
+     "x19": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 0.5,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 5.0,
+      "kchars": 6.362
+     },
+     "x20": {
+      "cand": 1.0,
+      "top": 0.0,
+      "mrr": 0.125,
+      "evidence": 0.0,
+      "complete": 0.0,
+      "writer": 0.0,
+      "passages": 6.0,
+      "kchars": 7.189
+     }
+    }
+   },
+   "summary": {
+    "dev/question": {
+     "cand": 0.796875,
+     "top": 0.59375,
+     "mrr": 0.5291666666666667,
+     "evidence": 0.5,
+     "complete": 0.4375,
+     "writer": 0.5,
+     "passages": 4.125,
+     "kchars": 4.00425,
+     "n": 16
+    },
+    "dev/planner": {
+     "cand": 0.8967683537882001,
+     "top": 0.7409507631869512,
+     "mrr": 0.6053874211555739,
+     "evidence": 0.6734293034442069,
+     "complete": 0.5706178313649297,
+     "writer": 0.6604485342134377,
+     "passages": 5.008791860801317,
+     "kchars": 5.269506440315466,
+     "n": 16
+    },
+    "heldout/question": {
+     "cand": 0.8177083333333334,
+     "top": 0.7083333333333334,
+     "mrr": 0.583994708994709,
+     "evidence": 0.3333333333333333,
+     "complete": 0.3125,
+     "writer": 0.3333333333333333,
+     "passages": 1.625,
+     "kchars": 1.8560625,
+     "n": 48
+    },
+    "external/question": {
+     "cand": 0.95,
+     "top": 0.85,
+     "mrr": 0.7229166666666667,
+     "evidence": 0.85,
+     "complete": 0.85,
+     "writer": 0.85,
+     "passages": 5.05,
+     "kchars": 5.5164,
+     "n": 20
+    }
+   }
+  },
+  "floor:off": {
+   "arm": {
+    "name": "floor:off",
+    "dense": "BAAI/bge-small-en-v1.5",
+    "query_prefix": "",
+    "doc_prefix": "",
+    "rerank": "Xenova/ms-marco-MiniLM-L-6-v2",
+    "floor": null
+   },
+   "floor": null,
+   "per_question": {
+    "dev/question": {
+     "q01": {
+      "cand": 0.25,
+      "top": 0.0,
+      "mrr": 0.06666666666666667,
+      "evidence": 0.0,
+      "complete": 0.0,
+      "writer": 0.0,
+      "passages": 6.0,
+      "kchars": 7.515
+     },
+     "q02": {
+      "cand": 1.0,
+      "top": 0.0,
+      "mrr": 0.16666666666666666,
+      "evidence": 0.0,
+      "complete": 0.0,
+      "writer": 0.0,
+      "passages": 8.0,
+      "kchars": 5.726
+     },
+     "q03": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 5.0,
+      "kchars": 6.528
+     },
+     "q04": {
+      "cand": 0.5,
+      "top": 0.0,
+      "mrr": 0.06666666666666667,
+      "evidence": 0.0,
+      "complete": 0.0,
+      "writer": 0.0,
+      "passages": 5.0,
+      "kchars": 5.848
+     },
+     "q05": {
+      "cand": 0.0,
+      "top": 0.0,
+      "mrr": 0.0,
+      "evidence": 0.0,
+      "complete": 0.0,
+      "writer": 0.0,
+      "passages": 6.0,
+      "kchars": 5.117
+     },
+     "q06": {
+      "cand": 0.5,
+      "top": 0.5,
+      "mrr": 0.25,
+      "evidence": 0.5,
+      "complete": 0.0,
+      "writer": 0.5,
+      "passages": 7.0,
+      "kchars": 7.449
+     },
+     "q07": {
+      "cand": 1.0,
+      "top": 0.5,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 7.0,
+      "kchars": 5.039
+     },
+     "q08": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 6.0,
+      "kchars": 6.683
+     },
+     "q09": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 6.0,
+      "kchars": 5.926
+     },
+     "q10": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 0.5,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 6.0,
+      "kchars": 7.104
+     },
+     "q11": {
+      "cand": 0.5,
+      "top": 0.5,
+      "mrr": 0.5,
+      "evidence": 0.5,
+      "complete": 0.0,
+      "writer": 0.5,
+      "passages": 6.0,
+      "kchars": 7.469
+     },
+     "q12": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 5.0,
+      "kchars": 4.686
+     },
+     "q13": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 0.3333333333333333,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 7.0,
+      "kchars": 7.0
+     },
+     "q14": {
+      "cand": 1.0,
+      "top": 0.5,
+      "mrr": 0.25,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 7.0,
+      "kchars": 7.103
+     },
+     "q15": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 6.0,
+      "kchars": 6.938
+     },
+     "q16": {
+      "cand": 1.0,
+      "top": 0.5,
+      "mrr": 0.3333333333333333,
+      "evidence": 0.5,
+      "complete": 0.0,
+      "writer": 0.5,
+      "passages": 7.0,
+      "kchars": 7.232
+     }
+    },
+    "dev/planner": {
+     "q01": {
+      "cand": 0.6979166666666667,
+      "top": 0.24479166666666666,
+      "mrr": 0.9168244949494949,
+      "evidence": 0.24479166666666666,
+      "complete": 0.0,
+      "writer": 0.24479166666666666,
+      "passages": 5.9375,
+      "kchars": 5.628427083333334
+     },
+     "q02": {
+      "cand": 1.0,
+      "top": 0.9767441860465116,
+      "mrr": 0.48643410852713176,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 7.930232558139535,
+      "kchars": 7.561348837209303
+     },
+     "q03": {
+      "cand": 1.0,
+      "top": 0.6860465116279071,
+      "mrr": 0.6998062015503876,
+      "evidence": 0.6860465116279071,
+      "complete": 0.6860465116279071,
+      "writer": 0.6860465116279071,
+      "passages": 5.627906976744186,
+      "kchars": 6.735093023255814
+     },
+     "q04": {
+      "cand": 0.9840425531914894,
+      "top": 0.9787234042553191,
+      "mrr": 0.9698581560283687,
+      "evidence": 0.9893617021276596,
+      "complete": 0.9893617021276596,
+      "writer": 0.9893617021276596,
+      "passages": 5.042553191489361,
+      "kchars": 6.167010638297872
+     },
+     "q05": {
+      "cand": 0.6857142857142855,
+      "top": 0.6799999999999997,
+      "mrr": 0.41619047619047633,
+      "evidence": 0.6799999999999997,
+      "complete": 0.6799999999999997,
+      "writer": 0.6799999999999997,
+      "passages": 6.748571428571429,
+      "kchars": 6.969594285714286
+     },
+     "q06": {
+      "cand": 0.5,
+      "top": 0.1076923076923077,
+      "mrr": 0.14752747252747253,
+      "evidence": 0.31538461538461543,
+      "complete": 0.0,
+      "writer": 0.1076923076923077,
+      "passages": 6.061538461538461,
+      "kchars": 7.238907692307691
+     },
+     "q07": {
+      "cand": 1.0,
+      "top": 0.6726190476190476,
+      "mrr": 0.5119047619047619,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 7.0,
+      "kchars": 6.568119047619048
+     },
+     "q08": {
+      "cand": 1.0000000000000002,
+      "top": 1.0000000000000002,
+      "mrr": 0.5975609756097562,
+      "evidence": 1.0000000000000002,
+      "complete": 1.0000000000000002,
+      "writer": 1.0000000000000002,
+      "passages": 5.195121951219513,
+      "kchars": 5.744097560975609
+     },
+     "q09": {
+      "cand": 1.0,
+      "top": 0.9772727272727273,
+      "mrr": 0.5704545454545454,
+      "evidence": 0.9772727272727273,
+      "complete": 0.9772727272727273,
+      "writer": 0.9772727272727273,
+      "passages": 6.0,
+      "kchars": 5.808977272727272
+     },
+     "q10": {
+      "cand": 1.0000000000000002,
+      "top": 0.6666666666666667,
+      "mrr": 0.44500487329434696,
+      "evidence": 0.6666666666666667,
+      "complete": 0.6666666666666667,
+      "writer": 0.6666666666666667,
+      "passages": 6.035087719298246,
+      "kchars": 6.667622807017543
+     },
+     "q11": {
+      "cand": 0.5,
+      "top": 0.4880952380952381,
+      "mrr": 0.5137362637362637,
+      "evidence": 0.5,
+      "complete": 0.0,
+      "writer": 0.5,
+      "passages": 6.000000000000001,
+      "kchars": 6.333928571428571
+     },
+     "q12": {
+      "cand": 0.9999999999999999,
+      "top": 0.9318181818181817,
+      "mrr": 0.9285714285714284,
+      "evidence": 0.9318181818181817,
+      "complete": 0.9318181818181817,
+      "writer": 0.9318181818181817,
+      "passages": 5.363636363636364,
+      "kchars": 5.730772727272727
+     },
+     "q13": {
+      "cand": 1.0,
+      "top": 0.9761904761904763,
+      "mrr": 0.3736772486772487,
+      "evidence": 0.9761904761904763,
+      "complete": 0.9761904761904763,
+      "writer": 0.9761904761904763,
+      "passages": 5.726190476190476,
+      "kchars": 5.7594642857142855
+     },
+     "q14": {
+      "cand": 1.0,
+      "top": 0.8522727272727273,
+      "mrr": 0.3380681818181818,
+      "evidence": 0.8579545454545454,
+      "complete": 0.7840909090909091,
+      "writer": 0.8579545454545454,
+      "passages": 5.852272727272728,
+      "kchars": 6.124443181818181
+     },
+     "q15": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 5.5,
+      "kchars": 6.171833333333333
+     },
+     "q16": {
+      "cand": 0.9806201550387598,
+      "top": 0.6162790697674418,
+      "mrr": 0.7705795496493172,
+      "evidence": 0.6162790697674418,
+      "complete": 0.28682170542635654,
+      "writer": 0.6162790697674418,
+      "passages": 5.131782945736435,
+      "kchars": 6.370434108527132
+     }
+    },
+    "heldout/question": {
+     "h01": {
+      "cand": 0.5,
+      "top": 0.0,
+      "mrr": 0.1111111111111111,
+      "evidence": 0.0,
+      "complete": 0.0,
+      "writer": 0.0,
+      "passages": 5.0,
+      "kchars": 6.192
+     },
+     "h02": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 6.0,
+      "kchars": 6.993
+     },
+     "h03": {
+      "cand": 0.5,
+      "top": 0.5,
+      "mrr": 0.3333333333333333,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 0.5,
+      "passages": 6.0,
+      "kchars": 6.933
+     },
+     "h04": {
+      "cand": 0.0,
+      "top": 0.0,
+      "mrr": 0.0,
+      "evidence": 0.0,
+      "complete": 0.0,
+      "writer": 0.0,
+      "passages": 7.0,
+      "kchars": 7.46
+     },
+     "h05": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 0.2,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 5.0,
+      "kchars": 5.458
+     },
+     "h06": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 6.0,
+      "kchars": 6.181
+     },
+     "h07": {
+      "cand": 0.0,
+      "top": 0.0,
+      "mrr": 0.0,
+      "evidence": 0.0,
+      "complete": 0.0,
+      "writer": 0.0,
+      "passages": 7.0,
+      "kchars": 6.93
+     },
+     "h08": {
+      "cand": 0.0,
+      "top": 0.0,
+      "mrr": 0.0,
+      "evidence": 0.0,
+      "complete": 0.0,
+      "writer": 0.0,
+      "passages": 6.0,
+      "kchars": 6.132
+     },
+     "h09": {
+      "cand": 1.0,
+      "top": 0.0,
+      "mrr": 0.06666666666666667,
+      "evidence": 0.0,
+      "complete": 0.0,
+      "writer": 0.0,
+      "passages": 5.0,
+      "kchars": 6.455
+     },
+     "h10": {
+      "cand": 0.5,
+      "top": 0.5,
+      "mrr": 1.0,
+      "evidence": 0.5,
+      "complete": 0.0,
+      "writer": 0.5,
+      "passages": 6.0,
+      "kchars": 7.075
+     },
+     "h11": {
+      "cand": 1.0,
+      "top": 0.0,
+      "mrr": 0.1111111111111111,
+      "evidence": 0.0,
+      "complete": 0.0,
+      "writer": 0.0,
+      "passages": 5.0,
+      "kchars": 3.532
+     },
+     "h12": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 5.0,
+      "kchars": 6.092
+     },
+     "h13": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 0.5,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 6.0,
+      "kchars": 6.64
+     },
+     "h14": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 0.3333333333333333,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 7.0,
+      "kchars": 7.028
+     },
+     "h15": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 6.0,
+      "kchars": 6.696
+     },
+     "h16": {
+      "cand": 0.5,
+      "top": 0.5,
+      "mrr": 0.5,
+      "evidence": 0.5,
+      "complete": 0.0,
+      "writer": 0.5,
+      "passages": 6.0,
+      "kchars": 5.63
+     },
+     "h17": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 0.5,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 5.0,
+      "kchars": 6.076
+     },
+     "h18": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 0.2,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 5.0,
+      "kchars": 6.645
+     },
+     "h19": {
+      "cand": 1.0,
+      "top": 0.5,
+      "mrr": 0.5,
+      "evidence": 0.5,
+      "complete": 0.0,
+      "writer": 0.5,
+      "passages": 5.0,
+      "kchars": 6.483
+     },
+     "h20": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 5.0,
+      "kchars": 5.095
+     },
+     "h21": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 0.5,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 5.0,
+      "kchars": 5.26
+     },
+     "h22": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 0.3333333333333333,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 6.0,
+      "kchars": 6.712
+     },
+     "h23": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 5.0,
+      "kchars": 5.152
+     },
+     "h24": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 6.0,
+      "kchars": 5.683
+     },
+     "h25": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 6.0,
+      "kchars": 4.468
+     },
+     "h26": {
+      "cand": 1.0,
+      "top": 0.5,
+      "mrr": 0.2,
+      "evidence": 0.5,
+      "complete": 0.0,
+      "writer": 0.5,
+      "passages": 6.0,
+      "kchars": 6.897
+     },
+     "h27": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 0.5,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 5.0,
+      "kchars": 5.402
+     },
+     "h28": {
+      "cand": 0.0,
+      "top": 0.0,
+      "mrr": 0.0,
+      "evidence": 0.0,
+      "complete": 0.0,
+      "writer": 0.0,
+      "passages": 5.0,
+      "kchars": 6.91
+     },
+     "h29": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 0.5,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 5.0,
+      "kchars": 6.664
+     },
+     "h30": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 0.25,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 5.0,
+      "kchars": 6.664
+     },
+     "h31": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 8.0,
+      "kchars": 6.697
+     },
+     "h32": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 5.0,
+      "kchars": 4.934
+     },
+     "h33": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 6.0,
+      "kchars": 5.22
+     },
+     "h34": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 0.25,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 5.0,
+      "kchars": 5.752
+     },
+     "h35": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 0.5,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 5.0,
+      "kchars": 5.779
+     },
+     "h36": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 6.0,
+      "kchars": 7.367
+     },
+     "h37": {
+      "cand": 1.0,
+      "top": 0.0,
+      "mrr": 0.14285714285714285,
+      "evidence": 0.0,
+      "complete": 0.0,
+      "writer": 0.0,
+      "passages": 6.0,
+      "kchars": 7.464
+     },
+     "h38": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 5.0,
+      "kchars": 6.127
+     },
+     "h39": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 6.0,
+      "kchars": 7.091
+     },
+     "h40": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 5.0,
+      "kchars": 7.037
+     },
+     "h41": {
+      "cand": 0.0,
+      "top": 0.0,
+      "mrr": 0.0,
+      "evidence": 0.0,
+      "complete": 0.0,
+      "writer": 0.0,
+      "passages": 5.0,
+      "kchars": 6.321
+     },
+     "h42": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 6.0,
+      "kchars": 6.209
+     },
+     "h43": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 7.0,
+      "kchars": 7.52
+     },
+     "h44": {
+      "cand": 0.5,
+      "top": 0.5,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 0.5,
+      "passages": 5.0,
+      "kchars": 6.669
+     },
+     "h45": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 5.0,
+      "kchars": 2.359
+     },
+     "h46": {
+      "cand": 0.0,
+      "top": 0.0,
+      "mrr": 0.0,
+      "evidence": 0.0,
+      "complete": 0.0,
+      "writer": 0.0,
+      "passages": 5.0,
+      "kchars": 6.127
+     },
+     "h51": {
+      "cand": 1.0,
+      "top": 0.25,
+      "mrr": 1.0,
+      "evidence": 0.5,
+      "complete": 0.0,
+      "writer": 0.5,
+      "passages": 7.0,
+      "kchars": 7.228
+     },
+     "h52": {
+      "cand": 0.75,
+      "top": 0.75,
+      "mrr": 0.5,
+      "evidence": 0.75,
+      "complete": 0.0,
+      "writer": 0.5,
+      "passages": 6.0,
+      "kchars": 7.379
+     }
+    },
+    "external/question": {
+     "x01": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 0.3333333333333333,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 6.0,
+      "kchars": 6.723
+     },
+     "x02": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 0.5,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 6.0,
+      "kchars": 5.316
+     },
+     "x03": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 0.3333333333333333,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 6.0,
+      "kchars": 6.97
+     },
+     "x04": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 5.0,
+      "kchars": 5.833
+     },
+     "x05": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 5.0,
+      "kchars": 5.402
+     },
+     "x06": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 5.0,
+      "kchars": 5.402
+     },
+     "x07": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 5.0,
+      "kchars": 5.34
+     },
+     "x08": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 7.0,
+      "kchars": 7.526
+     },
+     "x09": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 5.0,
+      "kchars": 4.556
+     },
+     "x10": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 0.5,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 6.0,
+      "kchars": 7.285
+     },
+     "x11": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 6.0,
+      "kchars": 6.466
+     },
+     "x12": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 6.0,
+      "kchars": 6.786
+     },
+     "x13": {
+      "cand": 1.0,
+      "top": 0.0,
+      "mrr": 0.16666666666666666,
+      "evidence": 0.0,
+      "complete": 0.0,
+      "writer": 0.0,
+      "passages": 5.0,
+      "kchars": 4.079
+     },
+     "x14": {
+      "cand": 0.0,
+      "top": 0.0,
+      "mrr": 0.0,
+      "evidence": 0.0,
+      "complete": 0.0,
+      "writer": 0.0,
+      "passages": 5.0,
+      "kchars": 3.86
+     },
+     "x15": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 5.0,
+      "kchars": 6.624
+     },
+     "x16": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 5.0,
+      "kchars": 5.431
+     },
+     "x17": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 5.0,
+      "kchars": 6.103
+     },
+     "x18": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 5.0,
+      "kchars": 5.703
+     },
+     "x19": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 0.5,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 5.0,
+      "kchars": 6.362
+     },
+     "x20": {
+      "cand": 1.0,
+      "top": 0.0,
+      "mrr": 0.125,
+      "evidence": 0.0,
+      "complete": 0.0,
+      "writer": 0.0,
+      "passages": 6.0,
+      "kchars": 7.189
+     }
+    }
+   },
+   "summary": {
+    "dev/question": {
+     "cand": 0.796875,
+     "top": 0.59375,
+     "mrr": 0.5291666666666667,
+     "evidence": 0.65625,
+     "complete": 0.5625,
+     "writer": 0.65625,
+     "passages": 6.25,
+     "kchars": 6.4601875,
+     "n": 16
+    },
+    "dev/planner": {
+     "cand": 0.8967683537882001,
+     "top": 0.7409507631869512,
+     "mrr": 0.6053874211555739,
+     "evidence": 0.7776103851860555,
+     "complete": 0.6861418050138053,
+     "writer": 0.7646296159552862,
+     "passages": 5.947024674989796,
+     "kchars": 6.3487546535345,
+     "n": 16
+    },
+    "heldout/question": {
+     "cand": 0.8177083333333334,
+     "top": 0.7083333333333334,
+     "mrr": 0.583994708994709,
+     "evidence": 0.734375,
+     "complete": 0.6666666666666666,
+     "writer": 0.7083333333333334,
+     "passages": 5.645833333333333,
+     "kchars": 6.225375,
+     "n": 48
+    },
+    "external/question": {
+     "cand": 0.95,
+     "top": 0.85,
+     "mrr": 0.7229166666666667,
+     "evidence": 0.85,
+     "complete": 0.85,
+     "writer": 0.85,
+     "passages": 5.45,
+     "kchars": 5.9478,
+     "n": 20
+    }
+   }
+  },
+  "rr:minilm-l12+floor:off": {
+   "arm": {
+    "name": "rr:minilm-l12+floor:off",
+    "dense": "BAAI/bge-small-en-v1.5",
+    "query_prefix": "",
+    "doc_prefix": "",
+    "rerank": "Xenova/ms-marco-MiniLM-L-12-v2",
+    "floor": null
+   },
+   "floor": null,
+   "per_question": {
+    "dev/question": {
+     "q01": {
+      "cand": 0.25,
+      "top": 0.0,
+      "mrr": 0.07142857142857142,
+      "evidence": 0.0,
+      "complete": 0.0,
+      "writer": 0.0,
+      "passages": 5.0,
+      "kchars": 6.285
+     },
+     "q02": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 0.5,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 8.0,
+      "kchars": 7.383
+     },
+     "q03": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 5.0,
+      "kchars": 6.922
+     },
+     "q04": {
+      "cand": 0.5,
+      "top": 0.0,
+      "mrr": 0.058823529411764705,
+      "evidence": 0.0,
+      "complete": 0.0,
+      "writer": 0.0,
+      "passages": 6.0,
+      "kchars": 7.201
+     },
+     "q05": {
+      "cand": 0.0,
+      "top": 0.0,
+      "mrr": 0.0,
+      "evidence": 0.0,
+      "complete": 0.0,
+      "writer": 0.0,
+      "passages": 7.0,
+      "kchars": 7.048
+     },
+     "q06": {
+      "cand": 0.5,
+      "top": 0.5,
+      "mrr": 0.25,
+      "evidence": 0.5,
+      "complete": 0.0,
+      "writer": 0.5,
+      "passages": 7.0,
+      "kchars": 7.635
+     },
+     "q07": {
+      "cand": 1.0,
+      "top": 0.5,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 7.0,
+      "kchars": 5.039
+     },
+     "q08": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 6.0,
+      "kchars": 6.683
+     },
+     "q09": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 6.0,
+      "kchars": 6.648
+     },
+     "q10": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 0.5,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 6.0,
+      "kchars": 7.104
+     },
+     "q11": {
+      "cand": 0.5,
+      "top": 0.5,
+      "mrr": 0.3333333333333333,
+      "evidence": 0.5,
+      "complete": 0.0,
+      "writer": 0.5,
+      "passages": 6.0,
+      "kchars": 7.219
+     },
+     "q12": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 5.0,
+      "kchars": 4.686
+     },
+     "q13": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 0.3333333333333333,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 6.0,
+      "kchars": 7.329
+     },
+     "q14": {
+      "cand": 1.0,
+      "top": 0.5,
+      "mrr": 0.5,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 0.5,
+      "passages": 6.0,
+      "kchars": 6.609
+     },
+     "q15": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 6.0,
+      "kchars": 6.471
+     },
+     "q16": {
+      "cand": 1.0,
+      "top": 0.5,
+      "mrr": 0.3333333333333333,
+      "evidence": 0.5,
+      "complete": 0.0,
+      "writer": 0.5,
+      "passages": 6.0,
+      "kchars": 7.379
+     }
+    },
+    "dev/planner": {
+     "q01": {
+      "cand": 0.6979166666666667,
+      "top": 0.32031249999999994,
+      "mrr": 0.9164186507936507,
+      "evidence": 0.32031249999999994,
+      "complete": 0.0,
+      "writer": 0.32031249999999994,
+      "passages": 5.958333333333333,
+      "kchars": 5.76125
+     },
+     "q02": {
+      "cand": 1.0,
+      "top": 0.9767441860465116,
+      "mrr": 0.939922480620155,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 7.930232558139535,
+      "kchars": 7.552511627906977
+     },
+     "q03": {
+      "cand": 1.0,
+      "top": 0.6744186046511629,
+      "mrr": 0.694548474781033,
+      "evidence": 0.6744186046511629,
+      "complete": 0.6627906976744187,
+      "writer": 0.6744186046511629,
+      "passages": 5.651162790697675,
+      "kchars": 6.349046511627907
+     },
+     "q04": {
+      "cand": 0.9840425531914894,
+      "top": 0.9840425531914894,
+      "mrr": 0.9654255319148936,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 5.053191489361701,
+      "kchars": 5.968265957446809
+     },
+     "q05": {
+      "cand": 0.6857142857142855,
+      "top": 0.6857142857142855,
+      "mrr": 0.31000000000000005,
+      "evidence": 0.7199999999999998,
+      "complete": 0.7199999999999998,
+      "writer": 0.6857142857142855,
+      "passages": 6.628571428571429,
+      "kchars": 7.25916
+     },
+     "q06": {
+      "cand": 0.5,
+      "top": 0.23846153846153847,
+      "mrr": 0.15986475063398137,
+      "evidence": 0.44615384615384623,
+      "complete": 0.0,
+      "writer": 0.23846153846153847,
+      "passages": 5.907692307692308,
+      "kchars": 7.057999999999999
+     },
+     "q07": {
+      "cand": 1.0,
+      "top": 0.6607142857142856,
+      "mrr": 0.5119047619047619,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 7.0476190476190474,
+      "kchars": 6.810702380952381
+     },
+     "q08": {
+      "cand": 1.0000000000000002,
+      "top": 1.0000000000000002,
+      "mrr": 0.378048780487805,
+      "evidence": 1.0000000000000002,
+      "complete": 1.0000000000000002,
+      "writer": 1.0000000000000002,
+      "passages": 5.146341463414635,
+      "kchars": 5.823536585365853
+     },
+     "q09": {
+      "cand": 1.0,
+      "top": 0.9772727272727273,
+      "mrr": 0.9678030303030303,
+      "evidence": 0.9772727272727273,
+      "complete": 0.9772727272727273,
+      "writer": 0.9772727272727273,
+      "passages": 6.0,
+      "kchars": 5.949545454545454
+     },
+     "q10": {
+      "cand": 1.0000000000000002,
+      "top": 0.6403508771929824,
+      "mrr": 0.4400167084377611,
+      "evidence": 0.6403508771929824,
+      "complete": 0.6403508771929824,
+      "writer": 0.6403508771929824,
+      "passages": 6.008771929824561,
+      "kchars": 6.644271929824561
+     },
+     "q11": {
+      "cand": 0.5,
+      "top": 0.4880952380952381,
+      "mrr": 0.24146825396825394,
+      "evidence": 0.4880952380952381,
+      "complete": 0.0,
+      "writer": 0.4880952380952381,
+      "passages": 5.976190476190476,
+      "kchars": 6.31302380952381
+     },
+     "q12": {
+      "cand": 0.9999999999999999,
+      "top": 0.9318181818181817,
+      "mrr": 0.9283685064935063,
+      "evidence": 0.9318181818181817,
+      "complete": 0.9318181818181817,
+      "writer": 0.9318181818181817,
+      "passages": 5.284090909090909,
+      "kchars": 5.807738636363637
+     },
+     "q13": {
+      "cand": 1.0,
+      "top": 0.9761904761904763,
+      "mrr": 0.3819444444444444,
+      "evidence": 0.9761904761904763,
+      "complete": 0.9761904761904763,
+      "writer": 0.9761904761904763,
+      "passages": 5.726190476190476,
+      "kchars": 5.918273809523809
+     },
+     "q14": {
+      "cand": 1.0,
+      "top": 0.5625,
+      "mrr": 0.3541666666666666,
+      "evidence": 0.5625,
+      "complete": 0.125,
+      "writer": 0.5625,
+      "passages": 5.78409090909091,
+      "kchars": 6.1928636363636365
+     },
+     "q15": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 5.511904761904762,
+      "kchars": 6.182940476190477
+     },
+     "q16": {
+      "cand": 0.9806201550387598,
+      "top": 0.9224806201550388,
+      "mrr": 0.9121447028423773,
+      "evidence": 0.9224806201550388,
+      "complete": 0.8682170542635659,
+      "writer": 0.9224806201550388,
+      "passages": 5.124031007751939,
+      "kchars": 6.393899224806201
+     }
+    },
+    "heldout/question": {
+     "h01": {
+      "cand": 0.5,
+      "top": 0.0,
+      "mrr": 0.125,
+      "evidence": 0.0,
+      "complete": 0.0,
+      "writer": 0.0,
+      "passages": 5.0,
+      "kchars": 6.786
+     },
+     "h02": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 0.5,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 5.0,
+      "kchars": 6.886
+     },
+     "h03": {
+      "cand": 0.5,
+      "top": 0.5,
+      "mrr": 0.2,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 0.5,
+      "passages": 6.0,
+      "kchars": 6.56
+     },
+     "h04": {
+      "cand": 0.0,
+      "top": 0.0,
+      "mrr": 0.0,
+      "evidence": 0.0,
+      "complete": 0.0,
+      "writer": 0.0,
+      "passages": 7.0,
+      "kchars": 7.46
+     },
+     "h05": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 0.25,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 5.0,
+      "kchars": 5.458
+     },
+     "h06": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 0.3333333333333333,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 6.0,
+      "kchars": 6.285
+     },
+     "h07": {
+      "cand": 0.0,
+      "top": 0.0,
+      "mrr": 0.0,
+      "evidence": 0.0,
+      "complete": 0.0,
+      "writer": 0.0,
+      "passages": 6.0,
+      "kchars": 7.0
+     },
+     "h08": {
+      "cand": 0.0,
+      "top": 0.0,
+      "mrr": 0.0,
+      "evidence": 0.0,
+      "complete": 0.0,
+      "writer": 0.0,
+      "passages": 5.0,
+      "kchars": 5.641
+     },
+     "h09": {
+      "cand": 1.0,
+      "top": 0.0,
+      "mrr": 0.07692307692307693,
+      "evidence": 0.0,
+      "complete": 0.0,
+      "writer": 0.0,
+      "passages": 6.0,
+      "kchars": 6.922
+     },
+     "h10": {
+      "cand": 0.5,
+      "top": 0.5,
+      "mrr": 1.0,
+      "evidence": 0.5,
+      "complete": 0.0,
+      "writer": 0.5,
+      "passages": 6.0,
+      "kchars": 6.988
+     },
+     "h11": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 0.5,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 7.0,
+      "kchars": 6.927
+     },
+     "h12": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 7.0,
+      "kchars": 7.562
+     },
+     "h13": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 0.5,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 6.0,
+      "kchars": 6.64
+     },
+     "h14": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 0.5,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 7.0,
+      "kchars": 7.23
+     },
+     "h15": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 6.0,
+      "kchars": 6.483
+     },
+     "h16": {
+      "cand": 0.5,
+      "top": 0.5,
+      "mrr": 0.5,
+      "evidence": 0.5,
+      "complete": 0.0,
+      "writer": 0.5,
+      "passages": 7.0,
+      "kchars": 7.46
+     },
+     "h17": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 0.3333333333333333,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 5.0,
+      "kchars": 5.891
+     },
+     "h18": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 0.2,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 5.0,
+      "kchars": 6.645
+     },
+     "h19": {
+      "cand": 1.0,
+      "top": 0.5,
+      "mrr": 1.0,
+      "evidence": 0.5,
+      "complete": 0.0,
+      "writer": 0.5,
+      "passages": 5.0,
+      "kchars": 6.193
+     },
+     "h20": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 5.0,
+      "kchars": 5.095
+     },
+     "h21": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 0.5,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 5.0,
+      "kchars": 4.748
+     },
+     "h22": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 0.25,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 5.0,
+      "kchars": 5.924
+     },
+     "h23": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 5.0,
+      "kchars": 5.521
+     },
+     "h24": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 6.0,
+      "kchars": 6.052
+     },
+     "h25": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 6.0,
+      "kchars": 3.052
+     },
+     "h26": {
+      "cand": 1.0,
+      "top": 0.5,
+      "mrr": 0.5,
+      "evidence": 0.5,
+      "complete": 0.0,
+      "writer": 0.5,
+      "passages": 7.0,
+      "kchars": 7.312
+     },
+     "h27": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 0.5,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 5.0,
+      "kchars": 5.402
+     },
+     "h28": {
+      "cand": 0.0,
+      "top": 0.0,
+      "mrr": 0.0,
+      "evidence": 0.0,
+      "complete": 0.0,
+      "writer": 0.0,
+      "passages": 5.0,
+      "kchars": 6.119
+     },
+     "h29": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 0.5,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 6.0,
+      "kchars": 7.36
+     },
+     "h30": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 0.2,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 5.0,
+      "kchars": 6.664
+     },
+     "h31": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 8.0,
+      "kchars": 6.697
+     },
+     "h32": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 5.0,
+      "kchars": 4.934
+     },
+     "h33": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 6.0,
+      "kchars": 5.22
+     },
+     "h34": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 0.3333333333333333,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 5.0,
+      "kchars": 6.056
+     },
+     "h35": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 0.5,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 5.0,
+      "kchars": 5.779
+     },
+     "h36": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 6.0,
+      "kchars": 7.367
+     },
+     "h37": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 0.5,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 6.0,
+      "kchars": 7.411
+     },
+     "h38": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 6.0,
+      "kchars": 6.773
+     },
+     "h39": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 6.0,
+      "kchars": 7.443
+     },
+     "h40": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 6.0,
+      "kchars": 7.397
+     },
+     "h41": {
+      "cand": 0.0,
+      "top": 0.0,
+      "mrr": 0.0,
+      "evidence": 0.0,
+      "complete": 0.0,
+      "writer": 0.0,
+      "passages": 5.0,
+      "kchars": 5.21
+     },
+     "h42": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 6.0,
+      "kchars": 5.848
+     },
+     "h43": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 7.0,
+      "kchars": 7.52
+     },
+     "h44": {
+      "cand": 0.5,
+      "top": 0.5,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 0.5,
+      "passages": 5.0,
+      "kchars": 6.628
+     },
+     "h45": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 5.0,
+      "kchars": 2.771
+     },
+     "h46": {
+      "cand": 0.0,
+      "top": 0.0,
+      "mrr": 0.0,
+      "evidence": 0.0,
+      "complete": 0.0,
+      "writer": 0.0,
+      "passages": 5.0,
+      "kchars": 5.055
+     },
+     "h51": {
+      "cand": 1.0,
+      "top": 0.25,
+      "mrr": 0.25,
+      "evidence": 0.25,
+      "complete": 0.0,
+      "writer": 0.25,
+      "passages": 7.0,
+      "kchars": 7.025
+     },
+     "h52": {
+      "cand": 0.75,
+      "top": 0.5,
+      "mrr": 1.0,
+      "evidence": 0.75,
+      "complete": 0.0,
+      "writer": 0.75,
+      "passages": 6.0,
+      "kchars": 7.197
+     }
+    },
+    "external/question": {
+     "x01": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 0.3333333333333333,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 6.0,
+      "kchars": 6.723
+     },
+     "x02": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 0.5,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 6.0,
+      "kchars": 4.79
+     },
+     "x03": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 0.25,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 6.0,
+      "kchars": 6.97
+     },
+     "x04": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 5.0,
+      "kchars": 5.833
+     },
+     "x05": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 5.0,
+      "kchars": 5.402
+     },
+     "x06": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 5.0,
+      "kchars": 5.48
+     },
+     "x07": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 5.0,
+      "kchars": 5.34
+     },
+     "x08": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 7.0,
+      "kchars": 7.378
+     },
+     "x09": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 5.0,
+      "kchars": 4.556
+     },
+     "x10": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 0.5,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 6.0,
+      "kchars": 6.701
+     },
+     "x11": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 6.0,
+      "kchars": 6.483
+     },
+     "x12": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 6.0,
+      "kchars": 6.241
+     },
+     "x13": {
+      "cand": 1.0,
+      "top": 0.5,
+      "mrr": 0.25,
+      "evidence": 0.5,
+      "complete": 0.0,
+      "writer": 0.5,
+      "passages": 5.0,
+      "kchars": 5.064
+     },
+     "x14": {
+      "cand": 0.0,
+      "top": 0.0,
+      "mrr": 0.0,
+      "evidence": 0.0,
+      "complete": 0.0,
+      "writer": 0.0,
+      "passages": 5.0,
+      "kchars": 3.248
+     },
+     "x15": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 6.0,
+      "kchars": 7.571
+     },
+     "x16": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 5.0,
+      "kchars": 4.927
+     },
+     "x17": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 5.0,
+      "kchars": 6.825
+     },
+     "x18": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 0.3333333333333333,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 5.0,
+      "kchars": 5.703
+     },
+     "x19": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 0.5,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 5.0,
+      "kchars": 5.961
+     },
+     "x20": {
+      "cand": 1.0,
+      "top": 0.0,
+      "mrr": 0.14285714285714285,
+      "evidence": 0.0,
+      "complete": 0.0,
+      "writer": 0.0,
+      "passages": 6.0,
+      "kchars": 7.308
+     }
+    }
+   },
+   "summary": {
+    "dev/question": {
+     "cand": 0.796875,
+     "top": 0.65625,
+     "mrr": 0.555015756302521,
+     "evidence": 0.71875,
+     "complete": 0.625,
+     "writer": 0.6875,
+     "passages": 6.125,
+     "kchars": 6.7275624999999994,
+     "n": 16
+    },
+    "dev/planner": {
+     "cand": 0.8967683537882001,
+     "top": 0.7524447546564949,
+     "mrr": 0.63137785901827,
+     "evidence": 0.7912245669706034,
+     "complete": 0.681352500900772,
+     "writer": 0.776100940596977,
+     "passages": 5.921150930554606,
+     "kchars": 6.374064377527595,
+     "n": 16
+    },
+    "heldout/question": {
+     "cand": 0.8177083333333334,
+     "top": 0.7447916666666666,
+     "mrr": 0.584415064102564,
+     "evidence": 0.7708333333333334,
+     "complete": 0.7083333333333334,
+     "writer": 0.75,
+     "passages": 5.770833333333333,
+     "kchars": 6.304104166666667,
+     "n": 48
+    },
+    "external/question": {
+     "cand": 0.95,
+     "top": 0.875,
+     "mrr": 0.6904761904761905,
+     "evidence": 0.875,
+     "complete": 0.85,
+     "writer": 0.875,
+     "passages": 5.5,
+     "kchars": 5.9252,
+     "n": 20
+    }
+   }
+  },
+  "floor:-10": {
+   "arm": {
+    "name": "floor:-10",
+    "dense": "BAAI/bge-small-en-v1.5",
+    "query_prefix": "",
+    "doc_prefix": "",
+    "rerank": "Xenova/ms-marco-MiniLM-L-6-v2",
+    "floor": -10.0
+   },
+   "floor": -10.0,
+   "per_question": {
+    "dev/question": {
+     "q01": {
+      "cand": 0.25,
+      "top": 0.0,
+      "mrr": 0.06666666666666667,
+      "evidence": 0.0,
+      "complete": 0.0,
+      "writer": 0.0,
+      "passages": 6.0,
+      "kchars": 7.515
+     },
+     "q02": {
+      "cand": 1.0,
+      "top": 0.0,
+      "mrr": 0.16666666666666666,
+      "evidence": 0.0,
+      "complete": 0.0,
+      "writer": 0.0,
+      "passages": 8.0,
+      "kchars": 5.726
+     },
+     "q03": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 5.0,
+      "kchars": 6.528
+     },
+     "q04": {
+      "cand": 0.5,
+      "top": 0.0,
+      "mrr": 0.06666666666666667,
+      "evidence": 0.0,
+      "complete": 0.0,
+      "writer": 0.0,
+      "passages": 5.0,
+      "kchars": 5.848
+     },
+     "q05": {
+      "cand": 0.0,
+      "top": 0.0,
+      "mrr": 0.0,
+      "evidence": 0.0,
+      "complete": 0.0,
+      "writer": 0.0,
+      "passages": 6.0,
+      "kchars": 5.117
+     },
+     "q06": {
+      "cand": 0.5,
+      "top": 0.5,
+      "mrr": 0.25,
+      "evidence": 0.5,
+      "complete": 0.0,
+      "writer": 0.5,
+      "passages": 7.0,
+      "kchars": 7.449
+     },
+     "q07": {
+      "cand": 1.0,
+      "top": 0.5,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 7.0,
+      "kchars": 5.039
+     },
+     "q08": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 6.0,
+      "kchars": 6.683
+     },
+     "q09": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 6.0,
+      "kchars": 5.926
+     },
+     "q10": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 0.5,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 6.0,
+      "kchars": 7.104
+     },
+     "q11": {
+      "cand": 0.5,
+      "top": 0.5,
+      "mrr": 0.5,
+      "evidence": 0.5,
+      "complete": 0.0,
+      "writer": 0.5,
+      "passages": 6.0,
+      "kchars": 7.469
+     },
+     "q12": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 5.0,
+      "kchars": 4.686
+     },
+     "q13": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 0.3333333333333333,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 7.0,
+      "kchars": 7.0
+     },
+     "q14": {
+      "cand": 1.0,
+      "top": 0.5,
+      "mrr": 0.25,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 7.0,
+      "kchars": 7.103
+     },
+     "q15": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 6.0,
+      "kchars": 6.938
+     },
+     "q16": {
+      "cand": 1.0,
+      "top": 0.5,
+      "mrr": 0.3333333333333333,
+      "evidence": 0.5,
+      "complete": 0.0,
+      "writer": 0.5,
+      "passages": 7.0,
+      "kchars": 7.232
+     }
+    },
+    "dev/planner": {
+     "q01": {
+      "cand": 0.6979166666666667,
+      "top": 0.24479166666666666,
+      "mrr": 0.9168244949494949,
+      "evidence": 0.24479166666666666,
+      "complete": 0.0,
+      "writer": 0.24479166666666666,
+      "passages": 5.9375,
+      "kchars": 5.628427083333334
+     },
+     "q02": {
+      "cand": 1.0,
+      "top": 0.9767441860465116,
+      "mrr": 0.48643410852713176,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 7.930232558139535,
+      "kchars": 7.561348837209303
+     },
+     "q03": {
+      "cand": 1.0,
+      "top": 0.6860465116279071,
+      "mrr": 0.6998062015503876,
+      "evidence": 0.6860465116279071,
+      "complete": 0.6860465116279071,
+      "writer": 0.6860465116279071,
+      "passages": 5.627906976744186,
+      "kchars": 6.735093023255814
+     },
+     "q04": {
+      "cand": 0.9840425531914894,
+      "top": 0.9787234042553191,
+      "mrr": 0.9698581560283687,
+      "evidence": 0.9893617021276596,
+      "complete": 0.9893617021276596,
+      "writer": 0.9893617021276596,
+      "passages": 4.989361702127659,
+      "kchars": 6.0935212765957445
+     },
+     "q05": {
+      "cand": 0.6857142857142855,
+      "top": 0.6799999999999997,
+      "mrr": 0.41619047619047633,
+      "evidence": 0.6799999999999997,
+      "complete": 0.6799999999999997,
+      "writer": 0.6799999999999997,
+      "passages": 6.748571428571429,
+      "kchars": 6.969594285714286
+     },
+     "q06": {
+      "cand": 0.5,
+      "top": 0.1076923076923077,
+      "mrr": 0.14752747252747253,
+      "evidence": 0.31538461538461543,
+      "complete": 0.0,
+      "writer": 0.1076923076923077,
+      "passages": 6.061538461538461,
+      "kchars": 7.238907692307691
+     },
+     "q07": {
+      "cand": 1.0,
+      "top": 0.6726190476190476,
+      "mrr": 0.5119047619047619,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 7.0,
+      "kchars": 6.568119047619048
+     },
+     "q08": {
+      "cand": 1.0000000000000002,
+      "top": 1.0000000000000002,
+      "mrr": 0.5975609756097562,
+      "evidence": 1.0000000000000002,
+      "complete": 1.0000000000000002,
+      "writer": 1.0000000000000002,
+      "passages": 5.195121951219513,
+      "kchars": 5.744097560975609
+     },
+     "q09": {
+      "cand": 1.0,
+      "top": 0.9772727272727273,
+      "mrr": 0.5704545454545454,
+      "evidence": 0.9772727272727273,
+      "complete": 0.9772727272727273,
+      "writer": 0.9772727272727273,
+      "passages": 6.0,
+      "kchars": 5.808977272727272
+     },
+     "q10": {
+      "cand": 1.0000000000000002,
+      "top": 0.6666666666666667,
+      "mrr": 0.44500487329434696,
+      "evidence": 0.6666666666666667,
+      "complete": 0.6666666666666667,
+      "writer": 0.6666666666666667,
+      "passages": 6.035087719298246,
+      "kchars": 6.667622807017543
+     },
+     "q11": {
+      "cand": 0.5,
+      "top": 0.4880952380952381,
+      "mrr": 0.5137362637362637,
+      "evidence": 0.5,
+      "complete": 0.0,
+      "writer": 0.5,
+      "passages": 6.000000000000001,
+      "kchars": 6.333928571428571
+     },
+     "q12": {
+      "cand": 0.9999999999999999,
+      "top": 0.9318181818181817,
+      "mrr": 0.9285714285714284,
+      "evidence": 0.9318181818181817,
+      "complete": 0.9318181818181817,
+      "writer": 0.9318181818181817,
+      "passages": 5.363636363636364,
+      "kchars": 5.730772727272727
+     },
+     "q13": {
+      "cand": 1.0,
+      "top": 0.9761904761904763,
+      "mrr": 0.3736772486772487,
+      "evidence": 0.9761904761904763,
+      "complete": 0.9761904761904763,
+      "writer": 0.9761904761904763,
+      "passages": 5.726190476190476,
+      "kchars": 5.7594642857142855
+     },
+     "q14": {
+      "cand": 1.0,
+      "top": 0.8522727272727273,
+      "mrr": 0.3380681818181818,
+      "evidence": 0.8579545454545454,
+      "complete": 0.7840909090909091,
+      "writer": 0.8579545454545454,
+      "passages": 5.852272727272728,
+      "kchars": 6.124443181818181
+     },
+     "q15": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 5.5,
+      "kchars": 6.171833333333333
+     },
+     "q16": {
+      "cand": 0.9806201550387598,
+      "top": 0.6162790697674418,
+      "mrr": 0.7705795496493172,
+      "evidence": 0.6162790697674418,
+      "complete": 0.28682170542635654,
+      "writer": 0.6162790697674418,
+      "passages": 5.131782945736435,
+      "kchars": 6.370434108527132
+     }
+    },
+    "heldout/question": {
+     "h01": {
+      "cand": 0.5,
+      "top": 0.0,
+      "mrr": 0.1111111111111111,
+      "evidence": 0.0,
+      "complete": 0.0,
+      "writer": 0.0,
+      "passages": 5.0,
+      "kchars": 6.192
+     },
+     "h02": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 6.0,
+      "kchars": 6.993
+     },
+     "h03": {
+      "cand": 0.5,
+      "top": 0.5,
+      "mrr": 0.3333333333333333,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 0.5,
+      "passages": 6.0,
+      "kchars": 6.933
+     },
+     "h04": {
+      "cand": 0.0,
+      "top": 0.0,
+      "mrr": 0.0,
+      "evidence": 0.0,
+      "complete": 0.0,
+      "writer": 0.0,
+      "passages": 7.0,
+      "kchars": 7.46
+     },
+     "h05": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 0.2,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 5.0,
+      "kchars": 5.458
+     },
+     "h06": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 6.0,
+      "kchars": 6.181
+     },
+     "h07": {
+      "cand": 0.0,
+      "top": 0.0,
+      "mrr": 0.0,
+      "evidence": 0.0,
+      "complete": 0.0,
+      "writer": 0.0,
+      "passages": 7.0,
+      "kchars": 6.93
+     },
+     "h08": {
+      "cand": 0.0,
+      "top": 0.0,
+      "mrr": 0.0,
+      "evidence": 0.0,
+      "complete": 0.0,
+      "writer": 0.0,
+      "passages": 6.0,
+      "kchars": 6.132
+     },
+     "h09": {
+      "cand": 1.0,
+      "top": 0.0,
+      "mrr": 0.06666666666666667,
+      "evidence": 0.0,
+      "complete": 0.0,
+      "writer": 0.0,
+      "passages": 5.0,
+      "kchars": 6.455
+     },
+     "h10": {
+      "cand": 0.5,
+      "top": 0.5,
+      "mrr": 1.0,
+      "evidence": 0.5,
+      "complete": 0.0,
+      "writer": 0.5,
+      "passages": 6.0,
+      "kchars": 7.075
+     },
+     "h11": {
+      "cand": 1.0,
+      "top": 0.0,
+      "mrr": 0.1111111111111111,
+      "evidence": 0.0,
+      "complete": 0.0,
+      "writer": 0.0,
+      "passages": 5.0,
+      "kchars": 3.532
+     },
+     "h12": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 5.0,
+      "kchars": 6.092
+     },
+     "h13": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 0.5,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 6.0,
+      "kchars": 6.64
+     },
+     "h14": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 0.3333333333333333,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 7.0,
+      "kchars": 7.028
+     },
+     "h15": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 6.0,
+      "kchars": 6.696
+     },
+     "h16": {
+      "cand": 0.5,
+      "top": 0.5,
+      "mrr": 0.5,
+      "evidence": 0.5,
+      "complete": 0.0,
+      "writer": 0.5,
+      "passages": 6.0,
+      "kchars": 5.63
+     },
+     "h17": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 0.5,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 5.0,
+      "kchars": 6.076
+     },
+     "h18": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 0.2,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 5.0,
+      "kchars": 6.645
+     },
+     "h19": {
+      "cand": 1.0,
+      "top": 0.5,
+      "mrr": 0.5,
+      "evidence": 0.5,
+      "complete": 0.0,
+      "writer": 0.5,
+      "passages": 5.0,
+      "kchars": 6.483
+     },
+     "h20": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 5.0,
+      "kchars": 5.095
+     },
+     "h21": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 0.5,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 5.0,
+      "kchars": 5.26
+     },
+     "h22": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 0.3333333333333333,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 6.0,
+      "kchars": 6.712
+     },
+     "h23": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 5.0,
+      "kchars": 5.152
+     },
+     "h24": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 6.0,
+      "kchars": 5.683
+     },
+     "h25": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 6.0,
+      "kchars": 4.468
+     },
+     "h26": {
+      "cand": 1.0,
+      "top": 0.5,
+      "mrr": 0.2,
+      "evidence": 0.5,
+      "complete": 0.0,
+      "writer": 0.5,
+      "passages": 6.0,
+      "kchars": 6.897
+     },
+     "h27": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 0.5,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 5.0,
+      "kchars": 5.402
+     },
+     "h28": {
+      "cand": 0.0,
+      "top": 0.0,
+      "mrr": 0.0,
+      "evidence": 0.0,
+      "complete": 0.0,
+      "writer": 0.0,
+      "passages": 5.0,
+      "kchars": 6.91
+     },
+     "h29": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 0.5,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 5.0,
+      "kchars": 6.664
+     },
+     "h30": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 0.25,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 5.0,
+      "kchars": 6.664
+     },
+     "h31": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 8.0,
+      "kchars": 6.697
+     },
+     "h32": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 5.0,
+      "kchars": 4.934
+     },
+     "h33": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 6.0,
+      "kchars": 5.22
+     },
+     "h34": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 0.25,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 5.0,
+      "kchars": 5.752
+     },
+     "h35": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 0.5,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 5.0,
+      "kchars": 5.779
+     },
+     "h36": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 6.0,
+      "kchars": 7.367
+     },
+     "h37": {
+      "cand": 1.0,
+      "top": 0.0,
+      "mrr": 0.14285714285714285,
+      "evidence": 0.0,
+      "complete": 0.0,
+      "writer": 0.0,
+      "passages": 6.0,
+      "kchars": 7.464
+     },
+     "h38": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 5.0,
+      "kchars": 6.127
+     },
+     "h39": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 6.0,
+      "kchars": 7.091
+     },
+     "h40": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 5.0,
+      "kchars": 7.037
+     },
+     "h41": {
+      "cand": 0.0,
+      "top": 0.0,
+      "mrr": 0.0,
+      "evidence": 0.0,
+      "complete": 0.0,
+      "writer": 0.0,
+      "passages": 5.0,
+      "kchars": 6.321
+     },
+     "h42": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 6.0,
+      "kchars": 6.209
+     },
+     "h43": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 7.0,
+      "kchars": 7.52
+     },
+     "h44": {
+      "cand": 0.5,
+      "top": 0.5,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 0.5,
+      "passages": 5.0,
+      "kchars": 6.669
+     },
+     "h45": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 5.0,
+      "kchars": 2.359
+     },
+     "h46": {
+      "cand": 0.0,
+      "top": 0.0,
+      "mrr": 0.0,
+      "evidence": 0.0,
+      "complete": 0.0,
+      "writer": 0.0,
+      "passages": 5.0,
+      "kchars": 6.127
+     },
+     "h51": {
+      "cand": 1.0,
+      "top": 0.25,
+      "mrr": 1.0,
+      "evidence": 0.5,
+      "complete": 0.0,
+      "writer": 0.5,
+      "passages": 7.0,
+      "kchars": 7.228
+     },
+     "h52": {
+      "cand": 0.75,
+      "top": 0.75,
+      "mrr": 0.5,
+      "evidence": 0.75,
+      "complete": 0.0,
+      "writer": 0.5,
+      "passages": 7.0,
+      "kchars": 6.985
+     }
+    },
+    "external/question": {
+     "x01": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 0.3333333333333333,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 6.0,
+      "kchars": 6.723
+     },
+     "x02": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 0.5,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 6.0,
+      "kchars": 5.316
+     },
+     "x03": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 0.3333333333333333,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 6.0,
+      "kchars": 6.97
+     },
+     "x04": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 5.0,
+      "kchars": 5.833
+     },
+     "x05": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 5.0,
+      "kchars": 5.402
+     },
+     "x06": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 5.0,
+      "kchars": 5.402
+     },
+     "x07": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 5.0,
+      "kchars": 5.34
+     },
+     "x08": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 7.0,
+      "kchars": 7.526
+     },
+     "x09": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 5.0,
+      "kchars": 4.556
+     },
+     "x10": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 0.5,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 6.0,
+      "kchars": 7.285
+     },
+     "x11": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 6.0,
+      "kchars": 6.466
+     },
+     "x12": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 6.0,
+      "kchars": 6.786
+     },
+     "x13": {
+      "cand": 1.0,
+      "top": 0.0,
+      "mrr": 0.16666666666666666,
+      "evidence": 0.0,
+      "complete": 0.0,
+      "writer": 0.0,
+      "passages": 5.0,
+      "kchars": 4.079
+     },
+     "x14": {
+      "cand": 0.0,
+      "top": 0.0,
+      "mrr": 0.0,
+      "evidence": 0.0,
+      "complete": 0.0,
+      "writer": 0.0,
+      "passages": 5.0,
+      "kchars": 3.86
+     },
+     "x15": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 5.0,
+      "kchars": 6.624
+     },
+     "x16": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 5.0,
+      "kchars": 5.431
+     },
+     "x17": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 5.0,
+      "kchars": 6.103
+     },
+     "x18": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 5.0,
+      "kchars": 5.703
+     },
+     "x19": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 0.5,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 5.0,
+      "kchars": 6.362
+     },
+     "x20": {
+      "cand": 1.0,
+      "top": 0.0,
+      "mrr": 0.125,
+      "evidence": 0.0,
+      "complete": 0.0,
+      "writer": 0.0,
+      "passages": 6.0,
+      "kchars": 7.189
+     }
+    }
+   },
+   "summary": {
+    "dev/question": {
+     "cand": 0.796875,
+     "top": 0.59375,
+     "mrr": 0.5291666666666667,
+     "evidence": 0.65625,
+     "complete": 0.5625,
+     "writer": 0.65625,
+     "passages": 6.25,
+     "kchars": 6.4601875,
+     "n": 16
+    },
+    "dev/planner": {
+     "cand": 0.8967683537882001,
+     "top": 0.7409507631869512,
+     "mrr": 0.6053874211555739,
+     "evidence": 0.7776103851860555,
+     "complete": 0.6861418050138053,
+     "writer": 0.7646296159552862,
+     "passages": 5.94370020690469,
+     "kchars": 6.344161568428118,
+     "n": 16
+    },
+    "heldout/question": {
+     "cand": 0.8177083333333334,
+     "top": 0.7083333333333334,
+     "mrr": 0.583994708994709,
+     "evidence": 0.734375,
+     "complete": 0.6666666666666666,
+     "writer": 0.7083333333333334,
+     "passages": 5.666666666666667,
+     "kchars": 6.2171666666666665,
+     "n": 48
+    },
+    "external/question": {
+     "cand": 0.95,
+     "top": 0.85,
+     "mrr": 0.7229166666666667,
+     "evidence": 0.85,
+     "complete": 0.85,
+     "writer": 0.85,
+     "passages": 5.45,
+     "kchars": 5.9478,
+     "n": 20
+    }
+   }
+  },
+  "rr:minilm-l12+floor:-10": {
+   "arm": {
+    "name": "rr:minilm-l12+floor:-10",
+    "dense": "BAAI/bge-small-en-v1.5",
+    "query_prefix": "",
+    "doc_prefix": "",
+    "rerank": "Xenova/ms-marco-MiniLM-L-12-v2",
+    "floor": -10.0
+   },
+   "floor": -10.0,
+   "per_question": {
+    "dev/question": {
+     "q01": {
+      "cand": 0.25,
+      "top": 0.0,
+      "mrr": 0.07142857142857142,
+      "evidence": 0.0,
+      "complete": 0.0,
+      "writer": 0.0,
+      "passages": 5.0,
+      "kchars": 6.285
+     },
+     "q02": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 0.5,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 8.0,
+      "kchars": 7.383
+     },
+     "q03": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 5.0,
+      "kchars": 6.922
+     },
+     "q04": {
+      "cand": 0.5,
+      "top": 0.0,
+      "mrr": 0.058823529411764705,
+      "evidence": 0.0,
+      "complete": 0.0,
+      "writer": 0.0,
+      "passages": 6.0,
+      "kchars": 7.201
+     },
+     "q05": {
+      "cand": 0.0,
+      "top": 0.0,
+      "mrr": 0.0,
+      "evidence": 0.0,
+      "complete": 0.0,
+      "writer": 0.0,
+      "passages": 7.0,
+      "kchars": 7.048
+     },
+     "q06": {
+      "cand": 0.5,
+      "top": 0.5,
+      "mrr": 0.25,
+      "evidence": 0.5,
+      "complete": 0.0,
+      "writer": 0.5,
+      "passages": 7.0,
+      "kchars": 7.635
+     },
+     "q07": {
+      "cand": 1.0,
+      "top": 0.5,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 7.0,
+      "kchars": 5.039
+     },
+     "q08": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 6.0,
+      "kchars": 6.683
+     },
+     "q09": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 6.0,
+      "kchars": 6.648
+     },
+     "q10": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 0.5,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 6.0,
+      "kchars": 7.104
+     },
+     "q11": {
+      "cand": 0.5,
+      "top": 0.5,
+      "mrr": 0.3333333333333333,
+      "evidence": 0.5,
+      "complete": 0.0,
+      "writer": 0.5,
+      "passages": 6.0,
+      "kchars": 7.219
+     },
+     "q12": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 5.0,
+      "kchars": 4.686
+     },
+     "q13": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 0.3333333333333333,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 6.0,
+      "kchars": 7.329
+     },
+     "q14": {
+      "cand": 1.0,
+      "top": 0.5,
+      "mrr": 0.5,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 0.5,
+      "passages": 6.0,
+      "kchars": 6.609
+     },
+     "q15": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 6.0,
+      "kchars": 6.471
+     },
+     "q16": {
+      "cand": 1.0,
+      "top": 0.5,
+      "mrr": 0.3333333333333333,
+      "evidence": 0.5,
+      "complete": 0.0,
+      "writer": 0.5,
+      "passages": 6.0,
+      "kchars": 7.379
+     }
+    },
+    "dev/planner": {
+     "q01": {
+      "cand": 0.6979166666666667,
+      "top": 0.32031249999999994,
+      "mrr": 0.9164186507936507,
+      "evidence": 0.32031249999999994,
+      "complete": 0.0,
+      "writer": 0.32031249999999994,
+      "passages": 5.958333333333333,
+      "kchars": 5.76125
+     },
+     "q02": {
+      "cand": 1.0,
+      "top": 0.9767441860465116,
+      "mrr": 0.939922480620155,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 7.930232558139535,
+      "kchars": 7.552511627906977
+     },
+     "q03": {
+      "cand": 1.0,
+      "top": 0.6744186046511629,
+      "mrr": 0.694548474781033,
+      "evidence": 0.6744186046511629,
+      "complete": 0.6627906976744187,
+      "writer": 0.6744186046511629,
+      "passages": 5.651162790697675,
+      "kchars": 6.349046511627907
+     },
+     "q04": {
+      "cand": 0.9840425531914894,
+      "top": 0.9840425531914894,
+      "mrr": 0.9654255319148936,
+      "evidence": 0.9893617021276596,
+      "complete": 0.9893617021276596,
+      "writer": 0.9893617021276596,
+      "passages": 4.989361702127659,
+      "kchars": 5.88968085106383
+     },
+     "q05": {
+      "cand": 0.6857142857142855,
+      "top": 0.6857142857142855,
+      "mrr": 0.31000000000000005,
+      "evidence": 0.7199999999999998,
+      "complete": 0.7199999999999998,
+      "writer": 0.6857142857142855,
+      "passages": 6.628571428571429,
+      "kchars": 7.25916
+     },
+     "q06": {
+      "cand": 0.5,
+      "top": 0.23846153846153847,
+      "mrr": 0.15986475063398137,
+      "evidence": 0.44615384615384623,
+      "complete": 0.0,
+      "writer": 0.23846153846153847,
+      "passages": 5.907692307692308,
+      "kchars": 7.057999999999999
+     },
+     "q07": {
+      "cand": 1.0,
+      "top": 0.6607142857142856,
+      "mrr": 0.5119047619047619,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 7.0476190476190474,
+      "kchars": 6.810702380952381
+     },
+     "q08": {
+      "cand": 1.0000000000000002,
+      "top": 1.0000000000000002,
+      "mrr": 0.378048780487805,
+      "evidence": 1.0000000000000002,
+      "complete": 1.0000000000000002,
+      "writer": 1.0000000000000002,
+      "passages": 5.146341463414635,
+      "kchars": 5.823536585365853
+     },
+     "q09": {
+      "cand": 1.0,
+      "top": 0.9772727272727273,
+      "mrr": 0.9678030303030303,
+      "evidence": 0.9772727272727273,
+      "complete": 0.9772727272727273,
+      "writer": 0.9772727272727273,
+      "passages": 6.0,
+      "kchars": 5.949545454545454
+     },
+     "q10": {
+      "cand": 1.0000000000000002,
+      "top": 0.6403508771929824,
+      "mrr": 0.4400167084377611,
+      "evidence": 0.6403508771929824,
+      "complete": 0.6403508771929824,
+      "writer": 0.6403508771929824,
+      "passages": 6.008771929824561,
+      "kchars": 6.644271929824561
+     },
+     "q11": {
+      "cand": 0.5,
+      "top": 0.4880952380952381,
+      "mrr": 0.24146825396825394,
+      "evidence": 0.4880952380952381,
+      "complete": 0.0,
+      "writer": 0.4880952380952381,
+      "passages": 5.976190476190476,
+      "kchars": 6.31302380952381
+     },
+     "q12": {
+      "cand": 0.9999999999999999,
+      "top": 0.9318181818181817,
+      "mrr": 0.9283685064935063,
+      "evidence": 0.9318181818181817,
+      "complete": 0.9318181818181817,
+      "writer": 0.9318181818181817,
+      "passages": 5.284090909090909,
+      "kchars": 5.807738636363637
+     },
+     "q13": {
+      "cand": 1.0,
+      "top": 0.9761904761904763,
+      "mrr": 0.3819444444444444,
+      "evidence": 0.9761904761904763,
+      "complete": 0.9761904761904763,
+      "writer": 0.9761904761904763,
+      "passages": 5.726190476190476,
+      "kchars": 5.918273809523809
+     },
+     "q14": {
+      "cand": 1.0,
+      "top": 0.5625,
+      "mrr": 0.3541666666666666,
+      "evidence": 0.5625,
+      "complete": 0.125,
+      "writer": 0.5625,
+      "passages": 5.78409090909091,
+      "kchars": 6.1928636363636365
+     },
+     "q15": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 5.511904761904762,
+      "kchars": 6.182940476190477
+     },
+     "q16": {
+      "cand": 0.9806201550387598,
+      "top": 0.9224806201550388,
+      "mrr": 0.9121447028423773,
+      "evidence": 0.9224806201550388,
+      "complete": 0.8682170542635659,
+      "writer": 0.9224806201550388,
+      "passages": 5.124031007751939,
+      "kchars": 6.393899224806201
+     }
+    },
+    "heldout/question": {
+     "h01": {
+      "cand": 0.5,
+      "top": 0.0,
+      "mrr": 0.125,
+      "evidence": 0.0,
+      "complete": 0.0,
+      "writer": 0.0,
+      "passages": 0.0,
+      "kchars": 0.0
+     },
+     "h02": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 0.5,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 5.0,
+      "kchars": 6.886
+     },
+     "h03": {
+      "cand": 0.5,
+      "top": 0.5,
+      "mrr": 0.2,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 0.5,
+      "passages": 6.0,
+      "kchars": 6.56
+     },
+     "h04": {
+      "cand": 0.0,
+      "top": 0.0,
+      "mrr": 0.0,
+      "evidence": 0.0,
+      "complete": 0.0,
+      "writer": 0.0,
+      "passages": 7.0,
+      "kchars": 7.46
+     },
+     "h05": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 0.25,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 5.0,
+      "kchars": 5.458
+     },
+     "h06": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 0.3333333333333333,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 6.0,
+      "kchars": 6.285
+     },
+     "h07": {
+      "cand": 0.0,
+      "top": 0.0,
+      "mrr": 0.0,
+      "evidence": 0.0,
+      "complete": 0.0,
+      "writer": 0.0,
+      "passages": 6.0,
+      "kchars": 7.105
+     },
+     "h08": {
+      "cand": 0.0,
+      "top": 0.0,
+      "mrr": 0.0,
+      "evidence": 0.0,
+      "complete": 0.0,
+      "writer": 0.0,
+      "passages": 0.0,
+      "kchars": 0.0
+     },
+     "h09": {
+      "cand": 1.0,
+      "top": 0.0,
+      "mrr": 0.07692307692307693,
+      "evidence": 0.0,
+      "complete": 0.0,
+      "writer": 0.0,
+      "passages": 6.0,
+      "kchars": 6.922
+     },
+     "h10": {
+      "cand": 0.5,
+      "top": 0.5,
+      "mrr": 1.0,
+      "evidence": 0.5,
+      "complete": 0.0,
+      "writer": 0.5,
+      "passages": 6.0,
+      "kchars": 6.988
+     },
+     "h11": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 0.5,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 7.0,
+      "kchars": 6.927
+     },
+     "h12": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 7.0,
+      "kchars": 7.562
+     },
+     "h13": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 0.5,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 6.0,
+      "kchars": 6.64
+     },
+     "h14": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 0.5,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 7.0,
+      "kchars": 7.23
+     },
+     "h15": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 6.0,
+      "kchars": 6.483
+     },
+     "h16": {
+      "cand": 0.5,
+      "top": 0.5,
+      "mrr": 0.5,
+      "evidence": 0.5,
+      "complete": 0.0,
+      "writer": 0.5,
+      "passages": 7.0,
+      "kchars": 7.46
+     },
+     "h17": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 0.3333333333333333,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 5.0,
+      "kchars": 5.891
+     },
+     "h18": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 0.2,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 5.0,
+      "kchars": 6.645
+     },
+     "h19": {
+      "cand": 1.0,
+      "top": 0.5,
+      "mrr": 1.0,
+      "evidence": 0.5,
+      "complete": 0.0,
+      "writer": 0.5,
+      "passages": 5.0,
+      "kchars": 6.193
+     },
+     "h20": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 5.0,
+      "kchars": 5.095
+     },
+     "h21": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 0.5,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 5.0,
+      "kchars": 4.748
+     },
+     "h22": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 0.25,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 5.0,
+      "kchars": 5.924
+     },
+     "h23": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 5.0,
+      "kchars": 5.521
+     },
+     "h24": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 6.0,
+      "kchars": 6.052
+     },
+     "h25": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 6.0,
+      "kchars": 3.052
+     },
+     "h26": {
+      "cand": 1.0,
+      "top": 0.5,
+      "mrr": 0.5,
+      "evidence": 0.5,
+      "complete": 0.0,
+      "writer": 0.5,
+      "passages": 7.0,
+      "kchars": 7.312
+     },
+     "h27": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 0.5,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 5.0,
+      "kchars": 5.402
+     },
+     "h28": {
+      "cand": 0.0,
+      "top": 0.0,
+      "mrr": 0.0,
+      "evidence": 0.0,
+      "complete": 0.0,
+      "writer": 0.0,
+      "passages": 5.0,
+      "kchars": 6.119
+     },
+     "h29": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 0.5,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 6.0,
+      "kchars": 7.36
+     },
+     "h30": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 0.2,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 5.0,
+      "kchars": 6.664
+     },
+     "h31": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 8.0,
+      "kchars": 6.697
+     },
+     "h32": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 5.0,
+      "kchars": 4.934
+     },
+     "h33": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 6.0,
+      "kchars": 5.22
+     },
+     "h34": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 0.3333333333333333,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 5.0,
+      "kchars": 6.056
+     },
+     "h35": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 0.5,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 5.0,
+      "kchars": 5.779
+     },
+     "h36": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 6.0,
+      "kchars": 7.367
+     },
+     "h37": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 0.5,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 6.0,
+      "kchars": 7.411
+     },
+     "h38": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 6.0,
+      "kchars": 6.773
+     },
+     "h39": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 6.0,
+      "kchars": 7.443
+     },
+     "h40": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 6.0,
+      "kchars": 7.397
+     },
+     "h41": {
+      "cand": 0.0,
+      "top": 0.0,
+      "mrr": 0.0,
+      "evidence": 0.0,
+      "complete": 0.0,
+      "writer": 0.0,
+      "passages": 5.0,
+      "kchars": 5.21
+     },
+     "h42": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 6.0,
+      "kchars": 5.848
+     },
+     "h43": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 7.0,
+      "kchars": 7.52
+     },
+     "h44": {
+      "cand": 0.5,
+      "top": 0.5,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 0.5,
+      "passages": 5.0,
+      "kchars": 6.628
+     },
+     "h45": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 5.0,
+      "kchars": 2.771
+     },
+     "h46": {
+      "cand": 0.0,
+      "top": 0.0,
+      "mrr": 0.0,
+      "evidence": 0.0,
+      "complete": 0.0,
+      "writer": 0.0,
+      "passages": 5.0,
+      "kchars": 5.055
+     },
+     "h51": {
+      "cand": 1.0,
+      "top": 0.25,
+      "mrr": 0.25,
+      "evidence": 0.25,
+      "complete": 0.0,
+      "writer": 0.25,
+      "passages": 7.0,
+      "kchars": 7.025
+     },
+     "h52": {
+      "cand": 0.75,
+      "top": 0.5,
+      "mrr": 1.0,
+      "evidence": 0.75,
+      "complete": 0.0,
+      "writer": 0.75,
+      "passages": 6.0,
+      "kchars": 7.197
+     }
+    },
+    "external/question": {
+     "x01": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 0.3333333333333333,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 6.0,
+      "kchars": 6.723
+     },
+     "x02": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 0.5,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 6.0,
+      "kchars": 4.79
+     },
+     "x03": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 0.25,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 6.0,
+      "kchars": 6.97
+     },
+     "x04": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 5.0,
+      "kchars": 5.833
+     },
+     "x05": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 5.0,
+      "kchars": 5.402
+     },
+     "x06": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 5.0,
+      "kchars": 5.48
+     },
+     "x07": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 5.0,
+      "kchars": 5.34
+     },
+     "x08": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 7.0,
+      "kchars": 7.378
+     },
+     "x09": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 5.0,
+      "kchars": 4.556
+     },
+     "x10": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 0.5,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 6.0,
+      "kchars": 6.701
+     },
+     "x11": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 6.0,
+      "kchars": 6.483
+     },
+     "x12": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 6.0,
+      "kchars": 6.241
+     },
+     "x13": {
+      "cand": 1.0,
+      "top": 0.5,
+      "mrr": 0.25,
+      "evidence": 0.5,
+      "complete": 0.0,
+      "writer": 0.5,
+      "passages": 5.0,
+      "kchars": 5.064
+     },
+     "x14": {
+      "cand": 0.0,
+      "top": 0.0,
+      "mrr": 0.0,
+      "evidence": 0.0,
+      "complete": 0.0,
+      "writer": 0.0,
+      "passages": 5.0,
+      "kchars": 3.248
+     },
+     "x15": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 6.0,
+      "kchars": 7.571
+     },
+     "x16": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 5.0,
+      "kchars": 4.927
+     },
+     "x17": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 1.0,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 5.0,
+      "kchars": 6.825
+     },
+     "x18": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 0.3333333333333333,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 5.0,
+      "kchars": 5.703
+     },
+     "x19": {
+      "cand": 1.0,
+      "top": 1.0,
+      "mrr": 0.5,
+      "evidence": 1.0,
+      "complete": 1.0,
+      "writer": 1.0,
+      "passages": 5.0,
+      "kchars": 5.961
+     },
+     "x20": {
+      "cand": 1.0,
+      "top": 0.0,
+      "mrr": 0.14285714285714285,
+      "evidence": 0.0,
+      "complete": 0.0,
+      "writer": 0.0,
+      "passages": 6.0,
+      "kchars": 7.308
+     }
+    }
+   },
+   "summary": {
+    "dev/question": {
+     "cand": 0.796875,
+     "top": 0.65625,
+     "mrr": 0.555015756302521,
+     "evidence": 0.71875,
+     "complete": 0.625,
+     "writer": 0.6875,
+     "passages": 6.125,
+     "kchars": 6.7275624999999994,
+     "n": 16
+    },
+    "dev/planner": {
+     "cand": 0.8967683537882001,
+     "top": 0.7524447546564949,
+     "mrr": 0.63137785901827,
+     "evidence": 0.7905596733535821,
+     "complete": 0.6806876072837508,
+     "writer": 0.7754360469799557,
+     "passages": 5.917161568852478,
+     "kchars": 6.369152808378658,
+     "n": 16
+    },
+    "heldout/question": {
+     "cand": 0.8177083333333334,
+     "top": 0.7447916666666666,
+     "mrr": 0.584415064102564,
+     "evidence": 0.7708333333333334,
+     "complete": 0.7083333333333334,
+     "writer": 0.75,
+     "passages": 5.5625,
+     "kchars": 6.047395833333333,
+     "n": 48
+    },
+    "external/question": {
+     "cand": 0.95,
+     "top": 0.875,
+     "mrr": 0.6904761904761905,
+     "evidence": 0.875,
+     "complete": 0.85,
+     "writer": 0.875,
+     "passages": 5.5,
+     "kchars": 5.9252,
+     "n": 20
+    }
+   }
+  }
+ },
+ "gold": {
+  "dev": {
+   "q01": [
+    "AI Act Annex III(4)",
+    "AI Act Article 6(2)",
+    "Omnibus Art. 1(40)",
+    "AI Act Article 99(4)"
+   ],
+   "q02": [
+    "3 of 8 [AI Act Article 5(1)(a) ...]"
+   ],
+   "q03": [
+    "AI Act Article 99(3)",
+    "AI Act Article 99(6)"
+   ],
+   "q04": [
+    "AI Act Article 99(4)",
+    "Omnibus Art. 1(38)"
+   ],
+   "q05": [
+    "Omnibus Art. 1(38)"
+   ],
+   "q06": [
+    "AI Act Article 6(1)",
+    "Omnibus Art. 1(40)"
+   ],
+   "q07": [
+    "AI Act Article 4",
+    "Omnibus Art. 1(5)"
+   ],
+   "q08": [
+    "AI Act Article 111(3)"
+   ],
+   "q09": [
+    "AI Act Article 50(1)"
+   ],
+   "q10": [
+    "AI Act Annex III(5)(b)"
+   ],
+   "q11": [
+    "Omnibus Art. 1(7)",
+    "Omnibus Art. 1(40)"
+   ],
+   "q12": [
+    "AI Act Article 26(2)"
+   ],
+   "q13": [
+    "AI Act Article 27(1)"
+   ],
+   "q14": [
+    "AI Act Article 50(2)",
+    "Omnibus Art. 1(39)"
+   ],
+   "q15": [
+    "AI Act Article 101(1)"
+   ],
+   "q16": [
+    "AI Act Article 99(3)",
+    "AI Act Article 99(4)"
+   ]
+  },
+  "heldout": {
+   "h01": [
+    "AI Act Annex III(4)(a)",
+    "AI Act Article 6(2)",
+    "Omnibus Art. 1(40)(b)(i)",
+    "AI Act Article 99(4)(a)"
+   ],
+   "h02": [
+    "AI Act Article 99(3)",
+    "AI Act Article 99(6)"
+   ],
+   "h03": [
+    "AI Act Article 99(4)(e)",
+    "Omnibus Art. 1(38)(c)"
+   ],
+   "h04": [
+    "Omnibus Art. 1(40)(b)(ii)",
+    "AI Act Annex I Section A(11)"
+   ],
+   "h05": [
+    "Omnibus Art. 1(5) (revised Article 4(1))"
+   ],
+   "h06": [
+    "AI Act Article 111(3)"
+   ],
+   "h07": [
+    "AI Act Article 50(1)"
+   ],
+   "h08": [
+    "AI Act Annex III(5)(b)"
+   ],
+   "h09": [
+    "AI Act Article 26(2)"
+   ],
+   "h10": [
+    "AI Act Article 27(1)",
+    "AI Act Article 27(2)"
+   ],
+   "h11": [
+    "AI Act Article 50(2)",
+    "Omnibus Art. 1(39)(b)"
+   ],
+   "h12": [
+    "AI Act Article 101(1)"
+   ],
+   "h13": [
+    "AI Act Article 50(4)"
+   ],
+   "h14": [
+    "AI Act Article 50(4)"
+   ],
+   "h15": [
+    "AI Act Article 50(2)"
+   ],
+   "h16": [
+    "AI Act Article 50(3)",
+    "AI Act Article 50(5)"
+   ],
+   "h17": [
+    "AI Act Article 51(1)(b)",
+    "AI Act Article 52(4)"
+   ],
+   "h18": [
+    "AI Act Article 52(1)"
+   ],
+   "h19": [
+    "AI Act Article 53(1)(c)",
+    "AI Act Article 53(2)"
+   ],
+   "h20": [
+    "AI Act Article 54(1)"
+   ],
+   "h21": [
+    "AI Act Article 55(1)(c)"
+   ],
+   "h22": [
+    "AI Act Annex III(1)(a)"
+   ],
+   "h23": [
+    "AI Act Annex III(3)(a)"
+   ],
+   "h24": [
+    "AI Act Article 6(3)"
+   ],
+   "h25": [
+    "Omnibus Art. 1(8) (Article 6(1a))"
+   ],
+   "h26": [
+    "AI Act Article 16(c)",
+    "AI Act Article 26(4)"
+   ],
+   "h27": [
+    "AI Act Article 26(6)"
+   ],
+   "h28": [
+    "AI Act Article 26(7)"
+   ],
+   "h29": [
+    "AI Act Article 27(1)(a)\u2013(f)"
+   ],
+   "h30": [
+    "Omnibus Art. 1(13)(a)"
+   ],
+   "h31": [
+    "AI Act Article 43(2)"
+   ],
+   "h32": [
+    "AI Act Article 48(2)"
+   ],
+   "h33": [
+    "AI Act Article 49(2)"
+   ],
+   "h34": [
+    "AI Act Article 26(8)"
+   ],
+   "h35": [
+    "Omnibus Art. 1(22)(a)"
+   ],
+   "h36": [
+    "AI Act Article 57(12)"
+   ],
+   "h37": [
+    "AI Act Article 58(2)(d)"
+   ],
+   "h38": [
+    "AI Act Article 59(1)(e)"
+   ],
+   "h39": [
+    "AI Act Article 99(5)"
+   ],
+   "h40": [
+    "AI Act Article 99(4)(g)"
+   ],
+   "h41": [
+    "AI Act Article 113 (second paragraph)"
+   ],
+   "h42": [
+    "AI Act Article 111(1)"
+   ],
+   "h43": [
+    "AI Act Article 99(4)(d)"
+   ],
+   "h44": [
+    "AI Act Article 99(5)",
+    "Omnibus Art. 1(38)(c)"
+   ],
+   "h45": [
+    "AI Act Annex III(5)(b)"
+   ],
+   "h46": [
+    "AI Act Article 111(3)"
+   ],
+   "h51": [
+    "Omnibus Art. 1(4)(b), inserting AI Act Article 3(14b)",
+    "Omnibus Art. 1(12)(b), revising AI Act Article 25(4)",
+    "Omnibus Art. 1(38)(b)",
+    "AI Act Article 99(4)"
+   ],
+   "h52": [
+    "AI Act Article 5(1)(e)",
+    "AI Act Article 99(3)",
+    "AI Act Article 99(6)",
+    "Omnibus Art. 1(38)(c), inserting AI Act Article 99(6a)"
+   ]
+  },
+  "external": {
+   "x01": [
+    "AI Act Article 2(3)"
+   ],
+   "x02": [
+    "AI Act Article 3(2)"
+   ],
+   "x03": [
+    "Omnibus Art. 1(5)"
+   ],
+   "x04": [
+    "AI Act Article 18(1)"
+   ],
+   "x05": [
+    "AI Act Article 12(1)"
+   ],
+   "x06": [
+    "AI Act Article 19(1)"
+   ],
+   "x07": [
+    "AI Act Article 14(2)"
+   ],
+   "x08": [
+    "AI Act Article 44(2)"
+   ],
+   "x09": [
+    "AI Act Article 67(1)"
+   ],
+   "x10": [
+    "Omnibus Art. 1(22)(a)"
+   ],
+   "x11": [
+    "AI Act Article 99(10)"
+   ],
+   "x12": [
+    "AI Act Article 60(4)(f)"
+   ],
+   "x13": [
+    "AI Act Article 70(9)",
+    "AI Act Article 74(9)"
+   ],
+   "x14": [
+    "Omnibus Art. 1(40)(b)"
+   ],
+   "x15": [
+    "AI Act Article 21(2)"
+   ],
+   "x16": [
+    "AI Act Article 26(7)"
+   ],
+   "x17": [
+    "AI Act Article 23(4)"
+   ],
+   "x18": [
+    "AI Act Article 53(1)(d)"
+   ],
+   "x19": [
+    "AI Act Article 55(1)(c)"
+   ],
+   "x20": [
+    "AI Act Article 9(2)"
+   ]
+  }
+ }
+}

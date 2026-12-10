@@ -1147,3 +1147,48 @@ and writer output from 316 to 383 tokens/question. Mean writer time rose from
 - Six new regression cases cover list continuation, focused and amendment-aware
   reranking, separated fine tiers, and the two rubric corrections. All 92 tests and
   the Ruff check passed.
+
+## Passage-level retrieval eval and model bake-off (10 December 2026)
+
+`eval/retrieval_eval.py` runs the agent's retrieval path without the LLM and scores
+gold *chunks*, not articles. The dev gold sits in `eval/gold_passages.yaml` (paragraph
+level, with quotes; "any three of the Article 5(1) practices" for q02). The held-out and
+external gold comes from their `# source:` comments. Dev questions replay the 157 distinct
+search queries the planner wrote in the saved runs, weighted by frequency. The final
+metric, **writer**, is gold among the passages the writer is actually shown, after the
+per-search caps and the context budget of `src/aiact/evidence.py`. The selection rule was
+fixed before the run: arms are chosen on dev planner queries; held-out and external are
+reported only. Codex (gpt-6-astra) reviewed the harness twice. Its fixes corrected three
+dev gold labels, made the floor calibration weighted and tie-aware, and moved the context
+metrics to what the writer receives.
+
+Results on dev planner queries (baseline: bge-small, MiniLM-L6, floor 1.0):
+
+- **Embeddings do not matter here.** None of nine models (bge-base and bge-large with
+  instructions, arctic-m, nomic-v1.5, granite-small-r2, gte-base, mxbai-large,
+  Qwen3-Embedding-0.6B) moved evidence by more than ±0.01; candidate recall@20 is
+  0.89–0.92 for all of them. The deterministic query layer (BM25 with breadcrumbs,
+  explicit references, headings) carries first-stage recall.
+- **Reranker swaps give small gains.** MiniLM-L12: +0.04 evidence (CI above zero).
+  bge-reranker-v2-m3 is best on held-out top@5 (+0.07, 7 wins / 2 losses), but its dev CI
+  includes zero and it is ~30x slower. With no reranker, ranking is worse (external top@5
+  −0.20).
+- **The floor is the main loss.** The 1.0 floor drops gold passages the reranker already
+  ranked in its top 5:
+
+  | Floor | gold to writer | passages / search | characters / search |
+  |---|---|---|---|
+  | 1.0 | 0.660 | 5.0 | 5.3k |
+  | 0.5 / 0 | 0.724 | 5.2 / 5.4 | 5.5k / 5.7k |
+  | −2 | 0.747 | 5.8 | 6.2k |
+  | none (−10 equivalent) | 0.765 (8 wins / 0 losses) | 5.9 | 6.3k |
+
+  On raw held-out questions the 1.0 floor is harsher still (writer 0.333 vs 0.708 with
+  no floor): a whole case description scores below it even when the right passage ranks
+  first. The graph never reranks on the raw question, so this overstates the production
+  effect.
+
+Retrieval cannot price what the floor also does: it triggers the retry loop, and it keeps
+weak passages from the writer. Floors −2 and none therefore go into the end-to-end A/B
+(`docs/AB_PLAN.md`) next to 1.0, decided on held-out novel fully correct answers, with
+refusals checked.

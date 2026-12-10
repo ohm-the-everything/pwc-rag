@@ -122,6 +122,9 @@ EMBEDDINGS = [
 FLOORS = [Arm(f"floor:{f:g}", floor=f) for f in (0.5, 0.0, -2.0)] + [
     Arm("floor:off", floor=float("-inf")),
     Arm("rr:minilm-l12+floor:off", rerank="Xenova/ms-marco-MiniLM-L-12-v2", floor=float("-inf")),
+    # -10 is the lowest floor the settings accept (RERANK_FLOOR): the A/B's "off" arm
+    Arm("floor:-10", floor=-10.0),
+    Arm("rr:minilm-l12+floor:-10", rerank="Xenova/ms-marco-MiniLM-L-12-v2", floor=-10.0),
 ]
 GROUPS = {"rerankers": RERANKERS, "embeddings": EMBEDDINGS, "floors": FLOORS}
 

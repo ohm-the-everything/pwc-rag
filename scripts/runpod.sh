@@ -4,7 +4,9 @@
 #   scripts/runpod.sh status                 balance, spend rate, pods
 #   scripts/runpod.sh up                     deploy an Ollama pod (GPU fallback list), print its URL
 #   scripts/runpod.sh ready <pod-id>         wait for Ollama, pull the model, print its digest
-#   scripts/runpod.sh eval <pod-id> <prefix> <grounded|free-text> <first> <last> [concurrency]
+#   scripts/runpod.sh eval <pod-id> <prefix> <grounded|free-text> <first> <last> [concurrency] [questions.yaml]
+#     Arms are environment variables read by the eval, e.g. RERANK_FLOOR=-2 (see docs/AB_PLAN.md);
+#     the run's settings are recorded in each result's meta.
 #                                            repeated eval runs; checks each run used the mode
 #   scripts/runpod.sh watchdog [budget-usd] [max-seconds]
 #                                            terminate all pods at the budget or time limit
@@ -82,7 +84,7 @@ cmd_ready() {
 
 cmd_eval() {
   local id="${1:?pod id}" prefix="${2:?tag prefix}" mode="${3:?grounded|free-text}"
-  local first="${4:?first run}" last="${5:?last run}" conc="${6:-8}"
+  local first="${4:?first run}" last="${5:?last run}" conc="${6:-8}" questions="${7:-eval/questions.yaml}"
   [[ "$mode" == grounded || "$mode" == free-text ]] || die "mode must be grounded or free-text"
   local gpu
   gpu=$(gql '{ myself { pods { id machine { gpuDisplayName } } } }' \
@@ -93,13 +95,19 @@ cmd_eval() {
   for r in $(seq "$first" "$last"); do
     local tag="${prefix}-${mode}-r${r}" t0; t0=$(date +%s)
     uv run python eval/run_eval.py agent "--${mode}" --concurrency "$conc" --tag "$tag" \
+      --questions "$questions" \
       > "$STATE_DIR/${tag}.log" 2>&1 || { echo "$tag FAILED, see $STATE_DIR/${tag}.log"; continue; }
-    python3 - "$tag" "$mode" "$(( $(date +%s) - t0 ))" <<'PY'
+    python3 - "$tag" "$mode" "$(( $(date +%s) - t0 ))" "$questions" <<'PY'
 import json, sys
-tag, mode, secs = sys.argv[1:]
-d = json.load(open(f"eval/results/agent-{tag}.json"))
+from pathlib import Path
+tag, mode, secs, questions = sys.argv[1:]
+# run_eval.py names non-default question sets agent-<stem>-<tag>.json
+q = Path(questions)
+dataset = "" if q.resolve() == Path("eval/questions.yaml").resolve() else f"-{q.stem}"
+d = json.load(open(f"eval/results/agent{dataset}-{tag}.json"))
 ok = d["meta"]["grounded"] == (mode == "grounded")  # the run really used the mode asked for
-print(f"{tag} {secs}s mode_ok={ok} correct={d['summary']['fully_correct_n']}/16 errors={d['summary']['errors']}")
+s = d["summary"]
+print(f"{tag} {secs}s mode_ok={ok} correct={s['fully_correct_n']}/{s['n_in_scope']} errors={s['errors']}")
 if not ok:
     sys.exit("MODE MISMATCH: stop and investigate")
 PY
