@@ -44,3 +44,49 @@ def test_aggregate_scores_available_rows_and_checks_refusals(tmp_path):
     assert "sample (n=2)" in report
     assert "| q1 | 1/1 |" in report
     assert "| q2 | 0/1 ⚠ |" in report
+
+
+def test_aggregate_skips_rescored_runs(tmp_path):
+    run = {'summary': {}, 'rows': [{'id': 'q1', 'category': 'lookup', 'fully_correct': True}]}
+    for name in ['run.json', 'run.rescored.json']:
+        (tmp_path / name).write_text(json.dumps(run))
+    script = Path(__file__).parents[1] / 'eval/aggregate_runs.py'
+    report = subprocess.check_output([sys.executable, script, f'A={tmp_path}/*.json'], text=True)
+    assert 'A (n=1)' in report
+
+
+def test_paired_report_and_provenance(tmp_path):
+    script = Path(__file__).parents[1] / 'eval/aggregate_runs.py'
+    def save(name, passed, sha='same'):
+        run = {'meta': {'questions_file': 'heldout.yaml', 'questions_sha256': sha},
+               'summary': {}, 'rows': [
+                   {'id': f'h{i:02}', 'category': 'lookup', 'fully_correct': passed,
+                    'stratum': 'paraphrase' if i < 4 else 'novel'} for i in range(1, 7)]}
+        (tmp_path / f'{name}.json').write_text(json.dumps(run))
+    save('a', False)
+    save('b', True)
+    cmd = [sys.executable, script, f'A={tmp_path}/a.json', f'B={tmp_path}/b.json']
+    report = subprocess.check_output(cmd, text=True)
+    assert 'paired B - A' in report
+    assert '95% CI [1.000, 1.000]' in report
+    assert 'sign-test p=0.03125' in report
+    assert 'paraphrase' in report and 'novel' in report
+    assert 'flipped: h01, h02, h03, h04, h05, h06' in report
+    save('b', True, 'different')
+    failed = subprocess.run(cmd, text=True, capture_output=True)
+    assert failed.returncode != 0 and 'rescore' in failed.stderr.lower()
+    save('b', True, None)
+    failed = subprocess.run(cmd, text=True, capture_output=True)
+    assert failed.returncode != 0 and 'rescore' in failed.stderr.lower()
+
+
+def test_paired_statistics_use_questions_not_individual_runs(monkeypatch):
+    monkeypatch.syspath_prepend(str(Path(__file__).parents[1] / 'eval'))
+    import aggregate_runs as agg
+    runs = [{'rows': [{'id': 'q1', 'category': 'lookup', 'fully_correct': value}]} for value in [True, False]]
+    rates, _ = agg.pass_rates(runs)
+    assert rates == {'q1': .5}
+    summary = agg.paired_summary({'q1': 0, 'q2': 1}, {'q1': 1, 'q2': 0}, ['q1', 'q2'])
+    assert 'delta=0.000' in summary and '95% CI [-1.000, 1.000]' in summary
+    assert 'sign-test p=1;' in summary
+    assert 'flipped: none' in agg.paired_summary(rates, rates, ['q1'])

@@ -8,8 +8,11 @@ repeats; this shows how much.
 
 import glob
 import json
+import math
+import random
 import statistics as stats
 import sys
+from itertools import combinations
 from pathlib import Path
 
 HERE = Path(__file__).parent
@@ -30,6 +33,8 @@ METRICS = [  # (key, label, format)
 def load(pattern: str) -> list[dict]:
     runs = []
     for path in sorted(glob.glob(str(HERE / pattern))):
+        if path.endswith(".rescored.json") and not pattern.endswith(".rescored.json"):
+            continue
         data = json.loads(Path(path).read_text())
         if "rows" in data and "summary" in data:
             runs.append(data)
@@ -46,6 +51,61 @@ def num(v):
     return v if isinstance(v, (int, float)) else None
 
 
+def rubric(run):
+    meta = run.get("meta", {})
+    return meta.get("rescore_questions", meta)
+
+
+def pass_rates(runs):
+    scores, strata = {}, {}
+    for run in runs:
+        for row in run["rows"]:
+            qid = row["id"]
+            value = row.get("guard_ok") if row["category"] == "out_of_scope" else row.get("fully_correct")
+            if value is not None:
+                scores.setdefault(qid, []).append(value)
+                stratum = row.get("stratum", "unstratified")
+                if qid in strata and strata[qid] != stratum:
+                    raise SystemExit("inconsistent strata; rescore all runs first")
+                strata[qid] = stratum
+    return {qid: stats.mean(values) for qid, values in scores.items()}, strata
+
+
+def paired_summary(a, b, ids):
+    differences = [b[q] - a[q] for q in ids]
+    rng = random.Random(0)
+    boot = sorted(stats.mean(rng.choices(differences, k=len(ids))) for _ in range(10000))
+    # Exact two-sided sign test on per-question pass-rate differences; ties excluded.
+    positive = sum(d > 0 for d in differences)
+    negative = sum(d < 0 for d in differences)
+    n = positive + negative
+    p = min(1.0, 2 * sum(math.comb(n, k) for k in range(min(positive, negative) + 1)) / 2**n)
+    flipped = [q for q in ids if (a[q] > .5) != (b[q] > .5)]
+    return (f"n={len(ids)}, delta={stats.mean(differences):.3f}, "
+            f"95% CI [{boot[249]:.3f}, {boot[9749]:.3f}], sign-test p={p:.5g}; "
+            f"flipped: {', '.join(flipped) or 'none'}")
+
+
+def paired_reports(groups):
+    out = ["", "Paired bootstrap over questions (10,000 samples, seed 0); "
+           "sign test on pass-rate differences; flips use strict majority (>50%)."]
+    for (an, ar), (bn, br) in combinations(groups.items(), 2):
+        hashes = {rubric(r).get("questions_sha256") for r in ar + br}
+        if None in hashes or len(hashes) != 1:
+            raise SystemExit("Cannot compare missing/different questions_sha256 rubrics; rescore all runs first")
+        a, sa = pass_rates(ar)
+        b, sb = pass_rates(br)
+        if not a or a.keys() != b.keys() or sa != sb:
+            raise SystemExit("Cannot pair different scored questions/strata; rescore a common question set first")
+        name = rubric(ar[0]).get("questions_file", "set")
+        strata = {"all": sorted(a)}
+        for stratum in sorted(set(sa.values()) - {"unstratified"}):
+            strata[stratum] = sorted(q for q in a if sa[q] == stratum)
+        for stratum, ids in strata.items():
+            out.append(f"{name} / {stratum}: paired {bn} - {an}: " + paired_summary(a, b, ids))
+    return out
+
+
 def main() -> None:
     groups = {}
     for arg in sys.argv[1:]:
@@ -55,6 +115,11 @@ def main() -> None:
     if not groups:
         sys.exit("usage: aggregate_runs.py NAME=GLOB [NAME=GLOB ...]")
 
+    for name, runs in groups.items():
+        hashes = {rubric(r).get("questions_sha256") for r in runs}
+        if len(hashes) > 1:
+            sys.exit(f"{name}: mixed rubrics; rescore all runs first")
+    paired = paired_reports(groups) if len(groups) > 1 else []
     out = ["| metric | " + " | ".join(f"{g} (n={len(r)})" for g, r in groups.items()) + " |",
            "|---|" + "---|" * len(groups)]
     for key, label, fmt in METRICS:
@@ -84,7 +149,7 @@ def main() -> None:
             ok = [score for score in scores if score is not None]
             cells.append((f"{sum(ok)}/{len(ok)}" + ("" if all(ok) else " ⚠")) if ok else "–")
         out.append(f"| {qid} | " + " | ".join(cells) + " |")
-    print("\n".join(out))
+    print("\n".join(out + paired))
 
 
 if __name__ == "__main__":
