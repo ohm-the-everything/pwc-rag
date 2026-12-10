@@ -1,7 +1,9 @@
-"""LLM access behind one small interface, with two backends:
+"""LLM access behind one small interface, with three backends:
 
 * OllamaLLM - a local open-weight model (default qwen3.5:9b) through langchain-ollama.
   Structured calls use Ollama's JSON-schema constrained decoding.
+* OpenAILLM - an OpenAI-compatible HTTP server (vLLM / SGLang) over httpx.AsyncClient,
+  using response_format json_schema for structured calls.
 * DummyLLM  - deterministic, rule-based stand-in so the stack, tests and CI run
   without a model (allowed by the assignment).
 
@@ -18,6 +20,7 @@ import time
 from dataclasses import asdict, dataclass
 from typing import TypeVar
 
+import httpx
 from langchain_core.messages import HumanMessage, SystemMessage
 from pydantic import BaseModel, ValidationError
 
@@ -73,6 +76,12 @@ def had_truncated_call(schema: type[BaseModel]) -> bool:
 _RAISE = object()
 
 
+def _structured_cap(schema: type[BaseModel], s: Settings) -> int:
+    from aiact.graph.state import Draft
+
+    return s.max_tokens_claims if schema is Draft else s.max_tokens_structured
+
+
 class LLM:
     name = "base"
 
@@ -112,6 +121,7 @@ class OllamaLLM(LLM):
                       keep_alive="30m", client_kwargs={"timeout": s.llm_timeout_s})
         self._chat = ChatOllama(**common, num_predict=s.max_tokens_text)
         self._factory = lambda fmt, cap: ChatOllama(**common, format=fmt, num_predict=cap)
+        self._s = s
         self._max_tokens_structured = s.max_tokens_structured
         self._max_tokens_claims = s.max_tokens_claims
         self._schema_models: dict[type, object] = {}
@@ -134,12 +144,11 @@ class OllamaLLM(LLM):
         return st
 
     async def _structured(self, system, user, schema, ctx):
-        from aiact.graph.state import Draft
-
         model = self._schema_models.get(schema)
         if model is None:
-            cap = self._max_tokens_claims if schema is Draft else self._max_tokens_structured
-            model = self._schema_models[schema] = self._factory(schema.model_json_schema(), cap)
+            model = self._schema_models[schema] = self._factory(
+                schema.model_json_schema(), _structured_cap(schema, self._s)
+            )
         wall, t0 = time.time(), time.perf_counter()
         msg = await model.ainvoke([SystemMessage(system), HumanMessage(user)])
         _record(self._stats("structured", schema.__name__, msg, time.perf_counter() - t0, wall))
@@ -165,6 +174,106 @@ def cut_to_last_sentence(text: str) -> str:
     sentence end, whichever is later."""
     cut = max(text.rfind("\n"), *(text.rfind(p) for p in (". ", ".\n", "! ", "? ")))
     return text[: cut + 1].rstrip() if cut > len(text) // 2 else text
+
+
+# --------------------------------------------------------------------------- OpenAI (vLLM)
+
+
+class OpenAILLM(LLM):
+    """OpenAI-compatible /v1/chat/completions client over httpx (targets vLLM / SGLang)."""
+
+    def __init__(self, s: Settings, transport: httpx.AsyncBaseTransport | None = None):
+        self.name = f"openai:{s.openai_model}"
+        self._s = s
+        self._base_url = s.openai_base_url.rstrip("/")
+        client_kwargs: dict = {
+            "timeout": httpx.Timeout(s.llm_timeout_s, connect=30.0),
+            "limits": httpx.Limits(max_connections=128, max_keepalive_connections=64),
+        }
+        if transport is not None:
+            client_kwargs["transport"] = transport
+        self._client = httpx.AsyncClient(**client_kwargs)
+
+    def _headers(self) -> dict[str, str]:
+        # Explicit User-Agent required by RunPod's Cloudflare proxy (rejects python-httpx).
+        headers = {"User-Agent": "eval-client/1.0"}
+        if self._s.openai_api_key and self._s.openai_api_key.get_secret_value():
+            headers["Authorization"] = f"Bearer {self._s.openai_api_key.get_secret_value()}"
+        return headers
+
+    def _payload(
+        self,
+        system: str,
+        user: str,
+        max_tokens: int,
+        schema: type[BaseModel] | None = None,
+    ) -> dict:
+        body: dict = {
+            "model": self._s.openai_model,
+            "messages": [
+                {"role": "system", "content": system},
+                {"role": "user", "content": user},
+            ],
+            "temperature": self._s.llm_temperature,
+            "max_tokens": max_tokens,
+            "chat_template_kwargs": {"enable_thinking": self._s.openai_enable_thinking},
+        }
+        if self._s.llm_temperature == 0.0:
+            body["seed"] = 0
+        if schema is not None:
+            # Omit strict: true so Pydantic optional defaults and discriminated unions
+            # pass vLLM/SGLang grammar compilers cleanly.
+            body["response_format"] = {
+                "type": "json_schema",
+                "json_schema": {
+                    "name": schema.__name__,
+                    "schema": schema.model_json_schema(),
+                },
+            }
+        return body
+
+    async def _post(self, payload: dict) -> dict:
+        r = await self._client.post(
+            f"{self._base_url}/chat/completions",
+            headers=self._headers(),
+            json=payload,
+        )
+        r.raise_for_status()
+        return r.json()
+
+    @staticmethod
+    def _stats(kind: str, schema: str, data: dict, latency: float, started_at: float) -> CallStats:
+        usage = data.get("usage") or {}
+        choices = data.get("choices") or [{}]
+        stop_reason = (choices[0].get("finish_reason") if choices else None) or ""
+        return CallStats(
+            kind=kind,
+            schema=schema,
+            latency_s=latency,
+            prompt_tokens=usage.get("prompt_tokens", 0) or 0,
+            completion_tokens=usage.get("completion_tokens", 0) or 0,
+            started_at=started_at,
+            stop_reason=stop_reason,
+        )
+
+    async def _structured(self, system: str, user: str, schema: type[T], ctx: dict | None) -> T:
+        payload = self._payload(system, user, _structured_cap(schema, self._s), schema)
+        wall, t0 = time.time(), time.perf_counter()
+        data = await self._post(payload)
+        _record(self._stats("structured", schema.__name__, data, time.perf_counter() - t0, wall))
+        content = ((data.get("choices") or [{}])[0].get("message") or {}).get("content") or ""
+        return schema.model_validate_json(content)
+
+    async def text(self, system: str, user: str, ctx: dict | None = None) -> str:
+        payload = self._payload(system, user, self._s.max_tokens_text)
+        wall, t0 = time.time(), time.perf_counter()
+        data = await self._post(payload)
+        st = self._stats("text", "text", data, time.perf_counter() - t0, wall)
+        _record(st)
+        content = (((data.get("choices") or [{}])[0].get("message") or {}).get("content") or "").strip()
+        if st.stop_reason == "length":
+            content = cut_to_last_sentence(content) + TRUNCATED_NOTE
+        return content
 
 
 # --------------------------------------------------------------------------- Dummy
@@ -200,11 +309,30 @@ def get_llm() -> LLM:
     """The LLM client for the current settings. Clients bind temperature and output caps,
     so there is one per distinct combination (runtime configuration can change them)."""
     s = get_settings()
-    key = (s.llm_backend, s.ollama_base_url, s.ollama_model, s.llm_temperature,
-           s.llm_num_ctx, s.llm_timeout_s, s.max_tokens_text, s.max_tokens_structured,
-           s.max_tokens_claims)
+    key = (
+        s.llm_backend,
+        s.ollama_base_url,
+        s.ollama_model,
+        s.openai_base_url,
+        s.openai_model,
+        s.openai_api_key,
+        s.openai_enable_thinking,
+        s.llm_temperature,
+        s.llm_num_ctx,
+        s.llm_timeout_s,
+        s.max_tokens_text,
+        s.max_tokens_structured,
+        s.max_tokens_claims,
+    )
     if key not in _LLMS:
-        _LLMS[key] = DummyLLM() if s.llm_backend == "dummy" else OllamaLLM(s)
+        if s.llm_backend == "dummy":
+            _LLMS[key] = DummyLLM()
+        elif s.llm_backend == "openai":
+            _LLMS[key] = OpenAILLM(s)
+        elif s.llm_backend == "ollama":
+            _LLMS[key] = OllamaLLM(s)
+        else:
+            raise ValueError(f"Unknown llm_backend: {s.llm_backend!r}")
     return _LLMS[key]
 
 

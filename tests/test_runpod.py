@@ -8,7 +8,7 @@ from pathlib import Path
 SCRIPT = Path(__file__).parents[1] / 'scripts/runpod.sh'
 
 
-def run_fake(tmp_path, replies, command, extra=''):
+def run_fake(tmp_path, replies, command, extra='', env=None):
     queue = tmp_path / 'queue.json'
     queue.write_text(json.dumps(replies))
     fake = tmp_path / 'fake.py'
@@ -36,7 +36,7 @@ sleep() { :; }
     key.write_text('test-only-key')
     marker = tmp_path / 'current_pod'
     marker.write_text('pod1')
-    result = subprocess.run(['bash', str(harness)], env={**os.environ,
+    result = subprocess.run(['bash', str(harness)], env={**os.environ, **(env or {}),
         'RUNPOD_KEY_FILE': str(key), 'STATE_DIR': str(tmp_path),
         'FAKE': str(fake), 'QUEUE': str(queue)}, capture_output=True, text=True, timeout=10)
     return result, json.loads(queue.read_text()), marker
@@ -131,3 +131,72 @@ def test_watchdog_time_limit_is_checked_after_failed_poll(tmp_path):
     result, remaining, _ = run_fake(tmp_path, replies, 'cmd_watchdog 5 2', extra)
     assert result.returncode == 0, result.stderr
     assert not remaining and 'STOPPED: time limit' in result.stdout
+
+
+def test_up_vllm_graphql_payload(tmp_path):
+    captured = tmp_path / 'query.txt'
+    extra = f'''
+gql() {{
+  printf '%s' "$1" > "{captured}"
+  echo '{{"data":{{"podFindAndDeployOnDemand":{{"id":"vllm1","costPerHr":1.09,"machine":{{"gpuDisplayName":"NVIDIA L40S"}}}}}}}}'
+}}
+'''
+    result, _, marker = run_fake(
+        tmp_path, [], 'cmd_up; echo "URL=$(url vllm1)"', extra, env={'BACKEND': 'vllm'}
+    )
+    assert result.returncode == 0, result.stderr
+    assert marker.read_text().strip() == 'vllm1'
+    assert 'URL=https://vllm1-8000.proxy.runpod.net' in result.stdout
+    q = captured.read_text()
+    assert 'imageName: "vllm/vllm-openai:v0.35.0"' in q
+    assert 'ports: "8000/http"' in q
+    assert 'containerDiskInGb: 50' in q
+    assert 'HF_HUB_ENABLE_HF_TRANSFER' in q
+    for flag in (
+        '--model Qwen/Qwen3.5-9B',
+        '--max-model-len 8192',
+        '--language-model-only',
+        '--structured-outputs-config {\\"backend\\":\\"auto\\"}',
+    ):
+        assert flag in q
+    # RunPod passes dockerArgs without a shell, so no literal quotes may reach vLLM
+    assert "'" not in q.split('dockerArgs:')[1].split(', env:')[0]
+
+
+def test_ready_vllm_health_and_warmup(tmp_path):
+    mock_curl = tmp_path / 'mock_curl.py'
+    mock_curl.write_text('''import json, os, sys
+args = sys.argv[1:]
+url = next(a for a in args if a.startswith("http"))
+if url.endswith("/health"):
+    sys.exit(0)
+if url.endswith("/version"):
+    print(json.dumps({"version": "0.19.0"}))
+elif url.endswith("/v1/models"):
+    print(json.dumps({"data": [{"id": "Qwen/Qwen3.5-9B"}]}))
+elif url.endswith("/v1/chat/completions"):
+    content = os.environ["MOCK_WARMUP_CONTENT"]
+    print(json.dumps({"choices": [{"message": {"content": content}}]}))
+else:
+    sys.exit(22)
+''')
+    extra = f'curl() {{ python3 "{mock_curl}" "$@"; }}'
+
+    ok_res, _, _ = run_fake(
+        tmp_path, [], 'cmd_ready pod1', extra,
+        env={'BACKEND': 'vllm', 'MOCK_WARMUP_CONTENT': '{"in_scope": true}'},
+    )
+    assert ok_res.returncode == 0, ok_res.stderr
+    assert 'https://pod1-8000.proxy.runpod.net' in ok_res.stdout
+
+    think_res, _, _ = run_fake(
+        tmp_path, [], 'cmd_ready pod1', extra,
+        env={'BACKEND': 'vllm', 'MOCK_WARMUP_CONTENT': '<think>oops</think>{"in_scope": true}'},
+    )
+    assert think_res.returncode != 0
+
+    bad_json_res, _, _ = run_fake(
+        tmp_path, [], 'cmd_ready pod1', extra,
+        env={'BACKEND': 'vllm', 'MOCK_WARMUP_CONTENT': 'not-json'},
+    )
+    assert bad_json_res.returncode != 0

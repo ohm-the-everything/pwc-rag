@@ -94,7 +94,9 @@ def snapshot() -> dict:
         "prompts": {name: {"text": rev.prompts[name], "default": prompts.DEFAULTS[name],
                            "purpose": purpose, "node": node, "placeholders": sorted(ph)}
                     for name, (purpose, node, ph) in PROMPTS.items()},
-        "fixed": {"llm": get_llm().name, "ollama_base_url": s.ollama_base_url,
+        "fixed": {"llm": get_llm().name, "llm_backend": s.llm_backend,
+                  "ollama_base_url": s.ollama_base_url,
+                  **({"openai_base_url": s.openai_base_url} if s.llm_backend == "openai" else {}),
                   "collection": s.collection, "dense_model": s.dense_model,
                   "sparse_model": s.sparse_model, "rerank_model": s.rerank_model,
                   "today": s.today},

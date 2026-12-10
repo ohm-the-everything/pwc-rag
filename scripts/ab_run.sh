@@ -36,7 +36,7 @@ for r in $(seq "$FIRST" "$LAST"); do
     for arm in $ARMS; do
       prefix="ab-$(tr '[:upper:]' '[:lower:]' <<< "$arm")"
       echo "== run $r, $qs, arm $arm ($(date +%H:%M:%S))"
-      env $(arm_env "$arm") "$ROOT/scripts/runpod.sh" eval "$POD" "$prefix" "$MODE" "$r" "$r" 8 "$qs"
+      env $(arm_env "$arm") "$ROOT/scripts/runpod.sh" eval "$POD" "$prefix" "$MODE" "$r" "$r" "${CONCURRENCY:-8}" "$qs"
     done
   done
 done

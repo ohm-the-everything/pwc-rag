@@ -2,8 +2,8 @@
 # RunPod control for GPU eval runs. Every step that went wrong by hand is scripted here.
 #
 #   scripts/runpod.sh status                 balance, spend rate, pods
-#   scripts/runpod.sh up                     deploy an Ollama pod (GPU fallback list), print its URL
-#   scripts/runpod.sh ready <pod-id>         wait for Ollama, pull the model, print its digest
+#   scripts/runpod.sh up                     deploy an Ollama or vLLM pod (BACKEND=ollama|vllm), print its URL
+#   scripts/runpod.sh ready <pod-id>         wait for server, verify model, run warm-up check
 #   scripts/runpod.sh eval <pod-id> <prefix> <grounded|free-text> <first> <last> [concurrency] [questions.yaml]
 #     Arms are environment variables read by the eval, e.g. RERANK_FLOOR=-2 (see docs/AB_PLAN.md);
 #     EVAL_ROOT=<checkout> runs that checkout's eval/run_eval.py (results land in its eval/results);
@@ -24,14 +24,27 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 KEY_FILE="${RUNPOD_KEY_FILE:-$HOME/.config/runpod/api_key}"
 API=https://api.runpod.io/graphql
-MODEL="${MODEL:-qwen3.5:9b}"
-# cheapest suitable first; the model needs ~7 GB VRAM, 8 parallel slots fit in 24 GB
-# secure cloud first: a community 4090 once ran the model on CPU (size_vram 0)
-GPUS="${GPUS:-SECURE:NVIDIA GeForce RTX 4090,SECURE:NVIDIA RTX A6000,SECURE:NVIDIA L40S,COMMUNITY:NVIDIA GeForce RTX 4090,SECURE:NVIDIA GeForce RTX 3090}"
+BACKEND="${BACKEND:-ollama}"
+VLLM_IMAGE="${VLLM_IMAGE:-vllm/vllm-openai:v0.35.0}"
+VLLM_DTYPE="${VLLM_DTYPE:-bf16}"
+VLLM_MAX_NUM_SEQS="${VLLM_MAX_NUM_SEQS:-64}"
+VLLM_GPU_MEM_UTIL="${VLLM_GPU_MEM_UTIL:-0.90}"
+VLLM_STRUCTURED_BACKEND="${VLLM_STRUCTURED_BACKEND:-auto}"
+VLLM_GPUS="${VLLM_GPUS:-SECURE:NVIDIA H100 PCIe,SECURE:NVIDIA H100 NVL,SECURE:NVIDIA RTX PRO 6000 Blackwell Server Edition,SECURE:NVIDIA L40S,SECURE:NVIDIA H200}"
 STATE_DIR="${STATE_DIR:-$HOME/.config/runpod}"
 UA="eval-client/1.0"  # the pod proxy (Cloudflare) rejects Python's default user agent
 
 die() { echo "error: $*" >&2; exit 1; }
+[[ "$BACKEND" == ollama || "$BACKEND" == vllm ]] || die "BACKEND must be ollama or vllm (got $BACKEND)"
+if [ "$BACKEND" = "vllm" ]; then
+  MODEL="${MODEL:-${VLLM_MODEL:-Qwen/Qwen3.5-9B}}"
+  GPUS="${GPUS:-$VLLM_GPUS}"
+else
+  MODEL="${MODEL:-qwen3.5:9b}"
+  # cheapest suitable first; the model needs ~7 GB VRAM, 8 parallel slots fit in 24 GB
+  # secure cloud first: a community 4090 once ran the model on CPU (size_vram 0)
+  GPUS="${GPUS:-SECURE:NVIDIA GeForce RTX 4090,SECURE:NVIDIA RTX A6000,SECURE:NVIDIA L40S,COMMUNITY:NVIDIA GeForce RTX 4090,SECURE:NVIDIA GeForce RTX 3090}"
+fi
 [ -r "$KEY_FILE" ] || die "no API key at $KEY_FILE (save it with: pbpaste | tr -d '[:space:]' > $KEY_FILE; chmod 600 $KEY_FILE)"
 
 gql() {  # gql '<graphql>' -> JSON; the bearer header travels only over stdin
@@ -41,7 +54,13 @@ gql() {  # gql '<graphql>' -> JSON; the bearer header travels only over stdin
     curl -sS --fail-with-body -m 60 -H "Content-Type: application/json" -H @- "$API" -d "$payload"
 }
 jget() { python3 -c "import json,sys; d=json.load(sys.stdin); print(eval(sys.argv[1]))" "$1"; }
-url() { echo "https://$1-11434.proxy.runpod.net"; }
+url() {
+  if [ "$BACKEND" = "vllm" ]; then
+    echo "https://$1-8000.proxy.runpod.net"
+  else
+    echo "https://$1-11434.proxy.runpod.net"
+  fi
+}
 
 cmd_status() {
   gql '{ myself { clientBalance currentSpendPerHr pods { id name desiredStatus costPerHr machine { gpuDisplayName } } } }' \
@@ -49,11 +68,36 @@ cmd_status() {
 }
 
 cmd_up() {
+  local docker_args="" vllm_dtype=""
+  if [ "$BACKEND" = "vllm" ]; then
+    case "$VLLM_DTYPE" in
+      bf16) vllm_dtype=bfloat16 ;;
+      fp8*) vllm_dtype=auto ;;
+      *) vllm_dtype="$VLLM_DTYPE" ;;
+    esac
+    docker_args=$(python3 -c '
+import json, sys
+model, dtype, mem, seqs, sb = sys.argv[1:]
+args = (
+    f"--model {model} --host 0.0.0.0 --port 8000 --dtype {dtype} "
+    f"--max-model-len 8192 --language-model-only --enable-prefix-caching "
+    f"--gpu-memory-utilization {mem} --max-num-seqs {seqs} "
+    # RunPod passes dockerArgs without a shell: no quotes, and JSON without spaces.
+    # Thinking is turned off per request (chat_template_kwargs), not by a server flag.
+    "--structured-outputs-config " + json.dumps({"backend": sb}, separators=(",", ":"))
+)
+print(json.dumps(args))
+' "$MODEL" "$vllm_dtype" "$VLLM_GPU_MEM_UTIL" "$VLLM_MAX_NUM_SEQS" "$VLLM_STRUCTURED_BACKEND")
+  fi
   local IFS=','
   for spec in $GPUS; do
     local cloud="${spec%%:*}" gpu="${spec#*:}"
     local r
-    r=$(gql "mutation { podFindAndDeployOnDemand(input: { cloudType: $cloud, gpuCount: 1, gpuTypeId: \"$gpu\", name: \"aiact-eval-ollama\", imageName: \"ollama/ollama:latest\", containerDiskInGb: 30, volumeInGb: 0, ports: \"11434/http\", env: [{key:\"OLLAMA_HOST\",value:\"0.0.0.0\"},{key:\"OLLAMA_NUM_PARALLEL\",value:\"${OLLAMA_PARALLEL:-8}\"},{key:\"OLLAMA_KEEP_ALIVE\",value:\"60m\"},{key:\"OLLAMA_CONTEXT_LENGTH\",value:\"8192\"}] }) { id costPerHr machine { gpuDisplayName } } }")
+    if [ "$BACKEND" = "vllm" ]; then
+      r=$(gql "mutation { podFindAndDeployOnDemand(input: { cloudType: $cloud, gpuCount: 1, gpuTypeId: \"$gpu\", name: \"aiact-eval-vllm\", imageName: \"$VLLM_IMAGE\", containerDiskInGb: 50, volumeInGb: 0, ports: \"8000/http\", dockerArgs: $docker_args, env: [{key:\"HF_HUB_ENABLE_HF_TRANSFER\",value:\"1\"}] }) { id costPerHr machine { gpuDisplayName } } }")
+    else
+      r=$(gql "mutation { podFindAndDeployOnDemand(input: { cloudType: $cloud, gpuCount: 1, gpuTypeId: \"$gpu\", name: \"aiact-eval-ollama\", imageName: \"ollama/ollama:latest\", containerDiskInGb: 30, volumeInGb: 0, ports: \"11434/http\", env: [{key:\"OLLAMA_HOST\",value:\"0.0.0.0\"},{key:\"OLLAMA_NUM_PARALLEL\",value:\"${OLLAMA_PARALLEL:-8}\"},{key:\"OLLAMA_KEEP_ALIVE\",value:\"60m\"},{key:\"OLLAMA_CONTEXT_LENGTH\",value:\"8192\"}] }) { id costPerHr machine { gpuDisplayName } } }")
+    fi
     if echo "$r" | grep -q '"id"'; then
       local id; id=$(echo "$r" | jget 'd["data"]["podFindAndDeployOnDemand"]["id"]')
       echo "$r" | jget '"deployed %s on %s at $%s/h" % (d["data"]["podFindAndDeployOnDemand"]["id"], d["data"]["podFindAndDeployOnDemand"]["machine"]["gpuDisplayName"], d["data"]["podFindAndDeployOnDemand"]["costPerHr"])'
@@ -67,8 +111,49 @@ cmd_up() {
   die "no GPU available from the list; try later or set GPUS"
 }
 
+cmd_ready_vllm() {
+  local u="$1"
+  for _ in $(seq 1 72); do
+    curl -sf -m 10 -A "$UA" "$u/health" >/dev/null && break; sleep 10
+  done
+  curl -sf -m 10 -A "$UA" "$u/health" >/dev/null || die "vLLM not up after 12 min"
+  echo "vllm $(curl -sf -m 10 -A "$UA" "$u/version")"
+  curl -sf -m 10 -A "$UA" "$u/v1/models" | python3 -c '
+import json, sys
+d = json.load(sys.stdin)
+ids = [m["id"] for m in d.get("data", [])]
+assert sys.argv[1] in ids, f"{sys.argv[1]} not in {ids}"
+' "$MODEL" || die "model $MODEL not served by $u/v1/models"
+  local warmup_req
+  warmup_req=$(python3 -c 'import json,sys; print(json.dumps({
+    "model": sys.argv[1],
+    "messages": [{"role": "user", "content": "Is the EU AI Act about AI?"}],
+    "temperature": 0.0,
+    "max_tokens": 32,
+    "chat_template_kwargs": {"enable_thinking": False},
+    "response_format": {"type": "json_schema", "json_schema": {
+      "name": "GuardDecision",
+      "schema": {"type": "object", "properties": {"in_scope": {"type": "boolean"}}, "required": ["in_scope"]}
+    }}
+  }))' "$MODEL")
+  curl -sf -m 120 -A "$UA" -H "Content-Type: application/json" \
+    "$u/v1/chat/completions" -d "$warmup_req" | python3 -c '
+import json, sys
+d = json.load(sys.stdin)
+content = d["choices"][0]["message"]["content"]
+assert "<think>" not in content, f"thinking leaked: {content!r}"
+parsed = json.loads(content)
+assert isinstance(parsed, dict) and isinstance(parsed.get("in_scope"), bool), f"unexpected JSON: {parsed!r}"
+' || die "vLLM warm-up failed"
+  echo "ready: $u ($MODEL)"
+}
+
 cmd_ready() {
   local id="${1:?pod id}" u; u=$(url "$id")
+  if [ "$BACKEND" = "vllm" ]; then
+    cmd_ready_vllm "$u"
+    return
+  fi
   for _ in $(seq 1 60); do
     curl -s -m 10 -A "$UA" "$u/api/version" | grep -q version && break; sleep 10
   done
@@ -89,16 +174,27 @@ cmd_ready() {
 }
 
 cmd_eval() {
+  local default_conc=8
+  [ "$BACKEND" = "vllm" ] && default_conc=32
   local id="${1:?pod id}" prefix="${2:?tag prefix}" mode="${3:?grounded|free-text}"
-  local first="${4:?first run}" last="${5:?last run}" conc="${6:-8}" questions="${7:-eval/questions.yaml}"
+  local first="${4:?first run}" last="${5:?last run}" conc="${6:-$default_conc}" questions="${7:-eval/questions.yaml}"
   [[ "$mode" == grounded || "$mode" == free-text ]] || die "mode must be grounded or free-text"
   local gpu
   gpu=$(gql '{ myself { pods { id machine { gpuDisplayName } } } }' \
         | jget "next((p['machine']['gpuDisplayName'] for p in d['data']['myself']['pods'] if p['id']=='$id'), '?')")
   # EVAL_ROOT: run another checkout's eval (A/B "before" worktree) with this wrapper
   cd "${EVAL_ROOT:-$ROOT}"
-  export OLLAMA_BASE_URL; OLLAMA_BASE_URL=$(url "$id")
-  export EVAL_HARDWARE="RunPod $gpu, Ollama, $MODEL GGUF"
+  if [ "$BACKEND" = "vllm" ]; then
+    export LLM_BACKEND=openai
+    export OPENAI_BASE_URL="$(url "$id")/v1"
+    export OPENAI_MODEL="$MODEL"
+    export EVAL_ENGINE=vllm
+    export EVAL_PRECISION="${VLLM_DTYPE:-bf16}"
+    export EVAL_HARDWARE="RunPod $gpu, vLLM, $MODEL ${VLLM_DTYPE:-bf16}"
+  else
+    export OLLAMA_BASE_URL; OLLAMA_BASE_URL=$(url "$id")
+    export EVAL_HARDWARE="RunPod $gpu, Ollama, $MODEL GGUF"
+  fi
   for r in $(seq "$first" "$last"); do
     local tag="${prefix}-${mode}-r${r}" t0; t0=$(date +%s)
     uv run python eval/run_eval.py agent "--${mode}" --concurrency "$conc" --tag "$tag" \
