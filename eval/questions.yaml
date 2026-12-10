@@ -24,6 +24,7 @@
 #
 # NOTE: these 18 questions were used to develop the system (each change was checked
 # against them), so they are a development set, not a held-out test set.
+# Use heldout.yaml only for reporting. See docs/HELDOUT_REVIEW.md for the rubric policy.
 
 as_of: "2026-12-08"
 questions:

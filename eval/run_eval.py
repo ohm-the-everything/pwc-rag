@@ -5,7 +5,7 @@
   uv run python eval/run_eval.py baseline             # single-shot RAG, same LLM, for comparison
   uv run python eval/run_eval.py rescore eval/results/agent-*.json   # re-score saved answers
 
-Results go to eval/results/<mode>[-<tag>].json, with a `meta` block (start/end time,
+Results go to eval/results/<mode>[-<questions stem>][-<tag>].json, with a `meta` block (start/end time,
 git commit, model and digest, settings, question-set hash); a summary is printed.
 
 Scoring (per in-scope question):
@@ -46,8 +46,8 @@ HERE = Path(__file__).parent
 OUT = HERE / "results"
 QUESTIONS = HERE / "questions.yaml"
 
-def load() -> tuple[str, list[dict]]:
-    data = yaml.safe_load(QUESTIONS.read_text())
+def load(questions: Path = QUESTIONS) -> tuple[str, list[dict]]:
+    data = yaml.safe_load(questions.read_text())
     return data["as_of"], data["questions"]
 
 
@@ -289,11 +289,15 @@ def summarise(rows: list[dict]) -> dict:
 # --------------------------------------------------------------------------- provenance
 
 
+def question_source(questions: Path) -> dict:
+    return {"questions_file": os.path.relpath(questions.resolve(), HERE),
+            "questions_sha256": hashlib.sha256(questions.read_bytes()).hexdigest()}
+
+
 def provenance(started: datetime) -> dict:
     s = get_settings()
     meta = {"started_at": started.isoformat(timespec="seconds"),
             "finished_at": datetime.now().astimezone().isoformat(timespec="seconds"),
-            "questions_sha256": hashlib.sha256(QUESTIONS.read_bytes()).hexdigest()[:12],
             "concurrency": CONCURRENCY, "grounded": GROUNDED,
             # where the LLM ran, e.g. "Mac mini M6" or "RunPod RTX 4090" (EVAL_HARDWARE)
             "hardware": os.environ.get("EVAL_HARDWARE"),
@@ -322,13 +326,11 @@ def provenance(started: datetime) -> dict:
 # --------------------------------------------------------------------------- rescore
 
 
-def rescore(paths: list[str]) -> None:
+def rescore(paths: list[str], questions: Path | None = None) -> None:
     """Re-score saved answers with the current rubric: facts, contradictions, tool
     arguments from the planner trace, first-pass verifier acceptance, and invalid
-    citations against the labels the synthesizer was shown. Evidence recall is kept as
-    recorded. Writes <file>.rescored.json next to each input."""
-    as_of, qs = load()
-    by_id = {q["id"]: q for q in qs}
+    citations against the labels the synthesizer was shown. Refresh recall where the
+    labels were saved. Writes <file>.rescored.json next to each input."""
     for path in paths:
         if path.endswith(".rescored.json"):
             print(f"skip {path} (already a re-score)")
@@ -337,23 +339,33 @@ def rescore(paths: list[str]) -> None:
         rows = data.get("rows", [])
         if not rows:
             continue
+        meta = data.get("meta", {})
+        rubric = questions or HERE / meta.get("questions_file", QUESTIONS.name)
+        as_of, qs = load(rubric)
+        by_id = {q["id"]: q for q in qs}
         missing = sorted({r["id"] for r in rows} - set(by_id))
         if missing:
-            raise SystemExit(f"{path}: question ids not in {QUESTIONS.name}: {missing}")
+            raise SystemExit(f"{path}: question ids not in {rubric}: {missing}")
         for r in rows:
             q = by_id[r["id"]]
+            r["category"] = q["category"]
             trace = r.get("trace") or []
             synth = [e for e in trace if e.get("node") == "synthesizer"]
             r["citation_check"] = "label"
             if any((x.get("output") or {}).get("passages") for x in r.get("results") or []):
                 _, labels = build_evidence(r["results"])  # evidence text saved (Run 11 onwards)
                 r["citation_check"] = "paragraph"
-            elif synth:
-                labels = set((synth[-1].get("detail") or {}).get("labels", []))
+            elif synth and "labels" in (synth[-1].get("detail") or {}):
+                labels = set(synth[-1]["detail"]["labels"])
             elif r.get("evidence_labels") is not None:
                 labels = set(r["evidence_labels"])
             else:
                 labels = None
+            if labels is not None:
+                r["evidence_recall"] = ref_recall(q["expected_refs"], sorted(labels))
+            if r.get("results") is not None and all("passages" in x for x in r["results"]):
+                retrieved = [p["citation"] for x in r["results"] for p in x.get("passages", [])]
+                r["retrieved_recall"] = ref_recall(q["expected_refs"], retrieved)
             in_scope = r.get("in_scope", q["in_scope"] if r.get("guard_ok") else not q["in_scope"])
             r.update(score_row(q, r["answer"], r.get("citations", []), trace, labels, in_scope,
                                r.get("results"), as_of))
@@ -364,9 +376,14 @@ def rescore(paths: list[str]) -> None:
                     r["first_pass_accept"] = first
                     r["verifier_path"] = (["accept"] if first else ["revise", r["verifier_action"]])
         out = {"summary": summarise(rows), "rows": rows,
-               "meta": data.get("meta", {}) | {"rescored_at": datetime.now().astimezone()
+               "meta": meta | {"rescore_questions": question_source(rubric),
+                               "rescored_at": datetime.now().astimezone()
                                                .isoformat(timespec="seconds")}}
-        dest = Path(path).with_suffix(".rescored.json")
+        src = Path(path)
+        stem = src.stem
+        if rubric.resolve() != QUESTIONS.resolve() and f"-{rubric.stem}-" not in f"-{stem}-":
+            stem += f"-{rubric.stem}"
+        dest = src.with_name(f"{stem}.rescored.json")
         dest.write_text(json.dumps(out, indent=2, default=str))
         s = out["summary"]
         print(f"{Path(path).stem:24} fully_correct={s['fully_correct_n']}/{s['n_in_scope']} "
@@ -378,6 +395,8 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("mode", choices=["agent", "baseline", "retrieval", "rescore"])
     ap.add_argument("files", nargs="*", help="rescore: result files")
+    ap.add_argument("--questions", type=Path,
+                    help="rubric YAML (default: eval/questions.yaml, or saved provenance for rescore)")
     ap.add_argument("--tag", default="")
     ap.add_argument("--only", nargs="*", help="question ids")
     g = ap.add_mutually_exclusive_group()
@@ -387,27 +406,30 @@ def main() -> None:
                    help="quote-backed claims off for every question")
     ap.add_argument("--concurrency", type=int, default=1,
                     help="agent mode: questions in flight at once (latency then includes queueing)")
-    a = ap.parse_args()
+    a = ap.parse_intermixed_args()
     global GROUNDED, CONCURRENCY
     GROUNDED, CONCURRENCY = a.grounded, max(1, a.concurrency)
     if a.mode == "rescore":
-        rescore(a.files)
+        rescore(a.files, a.questions)
         return
     started = datetime.now().astimezone()
-    as_of, qs = load()
+    questions = a.questions or QUESTIONS
+    source = question_source(questions)
+    as_of, qs = load(questions)
     if a.only:
         if unknown := set(a.only) - {q["id"] for q in qs}:
             ap.error(f"unknown question ids: {', '.join(sorted(unknown))}")
         qs = [q for q in qs if q["id"] in a.only]
     OUT.mkdir(exist_ok=True)
-    name = a.mode + (f"-{a.tag}" if a.tag else "")
+    dataset = f"-{questions.stem}" if questions.resolve() != QUESTIONS.resolve() else ""
+    name = a.mode + dataset + (f"-{a.tag}" if a.tag else "")
     if a.mode == "retrieval":
         out = {"retrieval": run_retrieval(qs)}
     else:
         rows = asyncio.run(run_agent(as_of, qs) if a.mode == "agent" else run_baseline(as_of, qs))
         out = {"summary": summarise(rows), "rows": rows}
         print(json.dumps(out["summary"], indent=2))
-    out["meta"] = provenance(started)
+    out["meta"] = provenance(started) | source
     (OUT / f"{name}.json").write_text(json.dumps(out, indent=2, default=str))
     print(f"saved {OUT / (name + '.json')}")
 

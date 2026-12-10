@@ -171,6 +171,13 @@ for structured calls, 700 for the answer).
 Omnibus-specific, one with missing facts) and 2 out-of-scope traps. Each has gold
 provisions, expected tool calls with arguments, required facts, and checks for known
 wrong statements, such as a fine cap paired with the wrong percentage (rubric v3).
+
+For report-only evaluation, pass `--questions eval/heldout.yaml` to the agent or
+baseline. The 50-question set has separate `-heldout` result filenames. Rescoring
+uses the recorded question file unless overridden with `--questions`. Never use the
+held-out set to tune prompts or retrieval. After a rubric fix, rescore all runs on
+that set. [Held-out review sheet](docs/HELDOUT_REVIEW.md)
+
 Metrics are computed per node and end to end (`eval/run_eval.py`). Run 15 used the
 quote-backed writer. The table compares it with two controls on the same questions,
 scored with rubric v3:
