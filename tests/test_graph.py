@@ -38,10 +38,14 @@ class FakeStore:
     def match_headings(self, question):
         return []
 
+    def provision_chunks(self, source, provision, limit=24):
+        return []
+
 
 @pytest.fixture(autouse=True)
 def fake_store(monkeypatch):
     monkeypatch.setattr(rag_subgraph, "get_store", lambda: FakeStore())
+    monkeypatch.setattr(main_graph, "get_store", lambda: FakeStore())
 
 
 async def test_full_path_multi_part_question():
@@ -51,7 +55,7 @@ async def test_full_path_multi_part_question():
     assert kinds == ["deadline", "fine", "search"]
     nodes = [e["node"] for e in out["trace"]]
     for n in ("guard", "planner", "run_subtask", "retrieve", "rerank", "link_amendments",
-              "grade", "synthesizer", "verifier"):
+              "grade", "complete_evidence", "synthesizer", "verifier"):
         assert n in nodes
     search = next(r for r in out["results"] if r["kind"] == "search")
     assert any(p.get("linked") for p in search["output"]["passages"])  # amendment joined

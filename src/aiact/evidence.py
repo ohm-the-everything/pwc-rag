@@ -95,10 +95,11 @@ def evidence_budget_chars() -> int:
     return max(0, s.llm_num_ctx - 2 * output - 1536) * 3
 
 
-def build_evidence(results: list[dict]) -> tuple[str, dict[str, str]]:
+def select_evidence(results: list[dict]) -> list[tuple[int, int, list]]:
     """Bound evidence across all rounds; prefer recent rounds, tools, then top ranks.
-    Select whole groups, then display in stable subtask order. Labels contain exactly
-    the text shown, never discarded passages."""
+    Whole groups only, each passage once, within the context budget. Returns the chosen
+    (result id, rank, blocks) in stable subtask order; a block is
+    (passage id or None, label or None, text, rendered block)."""
     candidates = []
     for r in results:
         out = r.get("output") or {}
@@ -111,7 +112,10 @@ def build_evidence(results: list[dict]) -> tuple[str, dict[str, str]]:
         else:
             groups = _search_passages(out.get("passages", []))
         for rank, group in enumerate(groups):
-            priority = (-r.get("round", 0), r["kind"] not in TOOL_LABELS, rank, r["id"])
+            # completion results (rank_offset 1) tie with each search's second passage;
+            # the lower result id (the planner's search) wins the tie
+            priority = (-r.get("round", 0), r["kind"] not in TOOL_LABELS,
+                        rank + r.get("rank_offset", 0), r["id"])
             candidates.append((priority, r["id"], rank, group))
     remaining, seen, chosen = evidence_budget_chars(), set(), []
     for _, rid, rank, group in sorted(candidates):
@@ -123,8 +127,19 @@ def build_evidence(results: list[dict]) -> tuple[str, dict[str, str]]:
         remaining -= cost
         seen.update(pid for pid, *_ in group if pid is not None)
         chosen.append((rid, rank, group))
+    return sorted(chosen)
+
+
+def shown_passage_ids(results: list[dict]) -> set[str]:
+    """IDs of the passages the writer is shown for these results."""
+    return {pid for _, _, group in select_evidence(results) for pid, *_ in group if pid}
+
+
+def build_evidence(results: list[dict]) -> tuple[str, dict[str, str]]:
+    """The evidence text and its labels. Labels contain exactly the text shown, never
+    discarded passages (see select_evidence)."""
     blocks, labels = [], {}
-    for _, _, group in sorted(chosen):
+    for _, _, group in select_evidence(results):
         for _, label, text, block in group:
             blocks.append(block)
             if label is not None:

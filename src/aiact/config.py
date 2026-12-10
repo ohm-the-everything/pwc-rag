@@ -45,6 +45,9 @@ class Settings(BaseSettings):
     quote_claims: bool = False  # grounded facts: claims with verbatim quotes, checked by code (opt-in; see EVAL_JOURNAL "Repeated runs")
     max_revisions: int = 1  # corrective loops after the verifier (replan or repair)
     max_subtasks: int = 4
+    # deterministic evidence completion before the writer (named provisions, tool legal
+    # bases, whole enumerated lists); off for the ablation
+    complete_evidence: bool = True
     use_reranker: bool = True
     grade_mode: str = "reranker"  # reranker | llm | off
     rerank_floor: float = 1.0  # reranker mode: minimum cross-encoder logit to keep a passage

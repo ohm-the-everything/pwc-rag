@@ -1,12 +1,15 @@
-"""Main agent graph: guard, plan, execute in parallel, synthesize, verify.
+"""Main agent graph: guard, plan, execute in parallel, complete evidence, synthesize, verify.
 
   START -> guard -(out of scope)-> refuse -> END
-              \\-(in scope)-> planner =Send=> run_subtask (x N, parallel) -> synthesizer -> verifier
-                               ^                                                ^          |
-                               |                                                |          |
-                               +---- replan: evidence missing ------------------+----------+
-                                                        repair: wording unsupported --------+
-                                                                                accept -> END
+              \\-(in scope)-> planner =Send=> run_subtask (x N, parallel) -> complete_evidence -> synthesizer -> verifier
+                               ^                                                                    ^          |
+                               |                                                                    |          |
+                               +---- replan: evidence missing --------------------------------------+----------+
+                                                                            repair: wording unsupported --------+
+                                                                                                    accept -> END
+
+complete_evidence is deterministic (no LLM): named provisions, tool legal bases and whole
+enumerated lists the searches missed (aiact.graph.completion).
 """
 
 from __future__ import annotations
@@ -30,6 +33,7 @@ from aiact.evidence import (
     extract_citations,
 )
 from aiact.graph import prompts
+from aiact.graph.completion import complete
 from aiact.graph.rag_subgraph import rag_graph
 from aiact.graph.state import (
     AgentState,
@@ -265,6 +269,18 @@ async def run_subtask(state: SubtaskState, config: RunnableConfig) -> dict:
     return {"results": [result], "trace": trace,
             "_detail": {"id": state["id"], "kind": st.kind, "tool": result.get("tool"),
                         "error": result.get("error")}}
+
+
+@traced("complete_evidence")
+async def complete_evidence(state: AgentState) -> dict:
+    """Close gaps code can see before the writer runs (see aiact.graph.completion)."""
+    if not get_settings().complete_evidence:
+        return {}
+    results = sorted(state.get("results", []), key=lambda r: r["id"])
+    extra, detail = await asyncio.to_thread(
+        complete, get_store(), state["question"], results,
+        max((r["id"] for r in results), default=-1) + 1, state.get("round", 0))
+    return {"results": extra, "_detail": detail | {"added_results": len(extra)}}
 
 
 # --------------------------------------------------------------------------- synthesize
@@ -583,6 +599,7 @@ def build_graph(checkpointer=None):
     g.add_node("refuse", refuse)
     g.add_node("planner", planner)
     g.add_node("run_subtask", run_subtask)
+    g.add_node("complete_evidence", complete_evidence)
     g.add_node("synthesizer", synthesizer)
     g.add_node("verifier", verifier)
 
@@ -590,7 +607,8 @@ def build_graph(checkpointer=None):
     g.add_conditional_edges("guard", after_guard, ["planner", "refuse"])
     g.add_edge("refuse", END)
     g.add_conditional_edges("planner", fan_out, ["run_subtask"])
-    g.add_edge("run_subtask", "synthesizer")
+    g.add_edge("run_subtask", "complete_evidence")
+    g.add_edge("complete_evidence", "synthesizer")
     g.add_edge("synthesizer", "verifier")
     g.add_conditional_edges("verifier", after_verify, ["planner", "synthesizer", END])
     return g.compile(checkpointer=checkpointer, name="aiact_agent")

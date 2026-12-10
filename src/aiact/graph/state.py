@@ -131,6 +131,7 @@ class SubtaskResult(TypedDict, total=False):
     args: dict
     output: dict
     error: str
+    rank_offset: int  # evidence ranking: completion results rank with each search's second
 
 
 class AgentState(TypedDict, total=False):

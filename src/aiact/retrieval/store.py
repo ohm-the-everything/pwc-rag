@@ -9,7 +9,7 @@ import threading
 import time
 import uuid
 from collections import Counter
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from functools import cached_property, lru_cache
 
 from fastembed import SparseTextEmbedding, TextEmbedding
@@ -34,6 +34,8 @@ class Passage:
     text: str
     amends: list[str]
     point: str = ""
+    references: list[str] = field(default_factory=list)  # provisions the chunk holds
+    section: str = ""  # annex section ("A" in Annex I Section A)
     score: float = 0.0
     rerank_score: float | None = None
     relevant: bool | None = None
@@ -42,7 +44,8 @@ class Passage:
     def from_point(cls, point) -> Passage:
         p = point.payload
         return cls(id=p["id"], citation=p["citation"], ref=p["ref"], source=p["source"],
-                   point=p.get("point", ""),
+                   point=p.get("point", ""), references=p.get("references", []),
+                   section=p.get("section", ""),
                    doc_type=p["doc_type"], title=p.get("title", ""), text=p["text"],
                    amends=p.get("amends", []), score=float(getattr(point, "score", 0.0) or 0.0))
 
@@ -134,8 +137,8 @@ class Store:
             vectors_config={DENSE: models.VectorParams(size=dim, distance=models.Distance.COSINE)},
             sparse_vectors_config={SPARSE: models.SparseVectorParams(modifier=models.Modifier.IDF)},
         )
-        for field in ("source", "doc_type", "ref", "amends", "references"):
-            self.client.create_payload_index(target, field, "keyword")
+        for name in ("source", "doc_type", "ref", "amends", "references"):
+            self.client.create_payload_index(target, name, "keyword")
         points = [
             models.PointStruct(
                 id=i,
@@ -229,6 +232,24 @@ class Store:
             points, _ = self.client.scroll(self.s.collection, scroll_filter=flt, limit=limit)
         return [Passage.from_point(p) for p in points]
 
+    def provision_chunks(self, source: str, provision: str, limit: int = 24) -> list[Passage]:
+        """Every chunk holding a provision ("Article 5(1)", "Annex III", "Article 1(40)"),
+        in document order. A sub-division the chunks do not resolve falls back to its
+        parent ("Article 113(c)(i)" -> "Article 113(c)")."""
+        key = provision
+        while True:
+            flt = models.Filter(must=[
+                models.FieldCondition(key="source", match=models.MatchValue(value=source)),
+                models.FieldCondition(key="references", match=models.MatchValue(value=key)),
+            ])
+            with self._lock:
+                points, _ = self.client.scroll(self.s.collection, scroll_filter=flt, limit=limit)
+            if points or "(" not in key:
+                break
+            key = key[:key.rindex("(")].strip()
+        found = [Passage.from_point(p) for p in points]
+        return sorted(found, key=_document_order)
+
     def lookup_reference(self, ref: Reference, question: str, limit: int) -> list[Passage]:
         """Use exact provision keys; rank within the source for regulation-only references."""
         source = models.FieldCondition(key="source", match=models.MatchValue(value=ref.source))
@@ -304,6 +325,13 @@ class Store:
                 key="citation", match=models.MatchValue(value=citation))])
             points, _ = self.client.scroll(collection, scroll_filter=flt, limit=200)
         return "\n".join(p.payload["text"] for p in sorted(points, key=lambda p: p.payload["part"])) or None
+
+
+def _document_order(p: Passage) -> tuple:
+    """Annex points by section and number, then chunk part ("ai_act:article-5:3" -> 3)."""
+    part = p.id.rpartition(":")[2]
+    point = int(p.point) if p.point.isdecimal() else 0
+    return (p.source, p.ref, p.section, point, int(part) if part.isdecimal() else 0)
 
 
 @lru_cache
