@@ -125,22 +125,26 @@ def deadline_calculator(obligation: Obligation, reference_date: date | None = No
     return compute_deadline(obligation, reference_date)
 
 
+def _deadline_status(kind: str, days: int) -> tuple[str, str, str]:
+    remaining = "1 day" if days == 1 else f"{days} days"
+    if kind == "applies":
+        status = "already applies" if days <= 0 else f"applies in {remaining}"
+        return "application_date", "applies from", status
+    status = "deadline passed" if days < 0 else f"{remaining} left to comply"
+    return "compliance_deadline", "must comply by", status
+
+
 def compute_deadline(obligation: Obligation, reference_date: date | None = None) -> dict:
     when, original, what, basis, kind = SCHEDULE[obligation]
     ref = reference_date or date.today()
     days = (when - ref).days
-    if kind == "applies":
-        status = "already applies" if days <= 0 else f"applies in {days} days"
-        verb = "applies from"
-    else:
-        status = "deadline passed" if days < 0 else f"{days} days left to comply"
-        verb = "must comply by"
+    date_kind, verb, status = _deadline_status(kind, days)
     changed = (f" The Omnibus postponed this from {original:%-d %B %Y}." if original else "")
     note = NOTES.get(obligation)
     return {
         "obligation": obligation,
         "description": what,
-        "kind": "application_date" if kind == "applies" else "compliance_deadline",
+        "kind": date_kind,
         "applies_from": when.isoformat(),
         "original_date": original.isoformat() if original else None,
         "changed_by_omnibus": original is not None,

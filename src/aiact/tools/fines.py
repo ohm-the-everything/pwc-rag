@@ -50,21 +50,27 @@ def eur(x: float) -> str:
     return f"EUR {x:,.0f}" if float(x).is_integer() else f"EUR {x:,.2f}"
 
 
+def _relief_basis(violation_type: ViolationType, company_size: CompanySize) -> str | None:
+    if violation_type == "gpai_provider":
+        return None
+    if company_size == "sme":
+        return "Art. 99(6) AI Act (SMEs)"
+    if company_size == "smc" and violation_type != "prohibited_practice":
+        return "Art. 99(6a) AI Act, inserted by Omnibus Art. 1(38)"
+    return None
+
+
 def compute_fine(violation_type: ViolationType, annual_turnover_eur: float,
                  company_size: CompanySize = "large") -> FineResult:
     tier = TIERS[violation_type]
     fixed, pct_cap = tier["fixed"], round(tier["pct"] * annual_turnover_eur, 2)
     basis = [tier["basis"]]
-
-    lower = False
-    if violation_type != "gpai_provider":
-        if company_size == "sme":
-            lower, basis = True, basis + ["Art. 99(6) AI Act (SMEs)"]
-        elif company_size == "smc" and violation_type != "prohibited_practice":
-            lower, basis = True, basis + ["Art. 99(6a) AI Act, inserted by Omnibus Art. 1(38)"]
-
-    amount = min(fixed, pct_cap) if lower else max(fixed, pct_cap)
-    rule = "lower" if lower else "higher"
+    relief = _relief_basis(violation_type, company_size)
+    if relief:
+        basis.append(relief)
+        amount, rule = min(fixed, pct_cap), "lower"
+    else:
+        amount, rule = max(fixed, pct_cap), "higher"
     note = ""
     if company_size == "smc" and violation_type == "prohibited_practice":
         note = " The Omnibus SMC relief (Art. 99(6a)) covers only paragraphs 4 and 5, not Art. 5 breaches."
