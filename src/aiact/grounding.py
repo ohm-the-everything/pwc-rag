@@ -196,7 +196,7 @@ _CONTRAST = re.compile(r"\b(?:not|unlike|rather than|instead|whereas|while|excep
 def tier_of_article(article: int, paragraph: str | None) -> str | None:
     if article == 99:
         return {"3": "prohibited_practice", "4": "operator_obligation",
-                "5": "incorrect_information"}.get(paragraph or "")
+                "5": "incorrect_information"}.get(paragraph)
     if article == 101:
         return "gpai_provider"
     if article == 5:
@@ -219,6 +219,16 @@ def cap_pairs(text: str) -> set[tuple[float, float]]:
     return pairs
 
 
+def _cited_tiers(text: str) -> dict[str, str]:
+    tiers = {}
+    for article, paragraph in _ARTICLE.findall(text):
+        tier = tier_of_article(int(article), paragraph)
+        if tier:
+            label = f"Article {article}" + (f"({paragraph})" if paragraph else "")
+            tiers[label] = tier
+    return tiers
+
+
 def tier_misattributions(answer: str) -> list[str]:
     """Sentences that state exactly one known fine-cap pair and tie it only to provisions
     of other tiers, e.g. 'EUR 35,000,000 or 7% for breaching Article 26 [AI Act Article
@@ -229,16 +239,16 @@ def tier_misattributions(answer: str) -> list[str]:
         if _CONTRAST.search(t):
             continue
         pairs = cap_pairs(s)
-        known = {p for p in pairs if p in TIER_PAIRS}
-        if len(pairs) != 1 or not known:
+        if len(pairs) != 1:
             continue
-        pair = known.pop()
-        tiers = {tier_of_article(int(a), p or None) for a, p in _ARTICLE.findall(t)} - {None}
-        if tiers and not (tiers & TIER_PAIRS[pair]):
-            arts = ", ".join(sorted({f"Article {a}" + (f"({p})" if p else "")
-                                     for a, p in _ARTICLE.findall(t)
-                                     if tier_of_article(int(a), p or None)}))
-            out.append(f"fine cap 'EUR {pair[0]:,.0f} or {pair[1]:g}%' is not the tier "
+        pair = pairs.pop()
+        if pair not in TIER_PAIRS:
+            continue
+        tiers = _cited_tiers(t)
+        if tiers and TIER_PAIRS[pair].isdisjoint(tiers.values()):
+            amount, percent = pair
+            arts = ", ".join(sorted(tiers))
+            out.append(f"fine cap 'EUR {amount:,.0f} or {percent:g}%' is not the tier "
                        f"for {arts}")
     return out
 
