@@ -129,21 +129,27 @@ def score_row(q: dict, answer: str, citations: list[str], trace: list[dict],
     """Metrics that can be recomputed from a saved row (used by run and rescore)."""
     body = answer_body(answer)
     fscore, missed = facts_score(q["facts"], body, q.get("min_fact_groups"))
-    contra = contradictions(q, body) if q["in_scope"] else []
     path = verifier_path(trace)
     invalid = ([c for c in citations if not citation_valid(c, labels)]
                if labels is not None else None)
+    if q["in_scope"]:
+        contra = contradictions(q, body)
+        correct = fscore == 1.0 and not contra
+        figures = grounding(q, body, results, as_of)
+        tiers = tier_misattributions(body)
+        tools = tool_scores(q["tools"], trace) if trace else None
+    else:
+        contra, figures, tiers = [], [], []
+        correct = in_scope is False
+        tools = None
     return {
         "guard_ok": in_scope == q["in_scope"],
         "facts": fscore, "missed_facts": missed, "contradictions": contra,
-        "fully_correct": (fscore == 1.0 and not contra) if q["in_scope"] else in_scope is False,
+        "fully_correct": correct,
         "citation_recall": ref_recall(q["expected_refs"], citations),
         "invalid_citations": invalid,
-        # grounding: figures with no source (None: evidence text not saved), and fine caps
-        # tied to a provision of another penalty tier
-        "ungrounded_figures": grounding(q, body, results, as_of) if q["in_scope"] else [],
-        "tier_misattributions": tier_misattributions(body) if q["in_scope"] else [],
+        "ungrounded_figures": figures, "tier_misattributions": tiers,
         "verifier_path": path,
         "first_pass_accept": (path[0] == "accept") if path else None,
-        "tools": tool_scores(q["tools"], trace) if q["in_scope"] and trace else None,
+        "tools": tools,
     }
