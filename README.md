@@ -10,8 +10,8 @@ Everything runs locally on an open-weight model (`qwen3.5:9b` via Ollama), with 
 > Prototype for a take-home assignment. Not legal advice.
 
 **Documentation.** The same documents are available as a website, with a one-page
-mental model to start from: run the API and open http://localhost:8000/guide/, or open
-`docs/site/index.html` directly (rebuild with `uv run python docs/build_site.py`).
+mental model to start from: https://ohm-the-everything.github.io/pwc-rag/ (see
+[Documentation website](#documentation-website) below).
 
 | Document | Contents |
 |---|---|
@@ -23,6 +23,22 @@ mental model to start from: run the API and open http://localhost:8000/guide/, o
 | [docs/LOADTEST.md](docs/LOADTEST.md) | load-test method, latency results, bottleneck analysis, optimisations |
 | [docs/DESIGN.md](docs/DESIGN.md) | the original design note and the external design review |
 | [docs/REVIEW.md](docs/REVIEW.md) | final independent review of code and docs, and how each finding was handled |
+
+## Documentation website
+
+The documents above are also published as a website on GitHub Pages:
+**https://ohm-the-everything.github.io/pwc-rag/**. It starts with a one-page mental
+model of the system, then has a page for each document.
+
+- **Source.** `docs/build_site.py` renders the Markdown documents into static HTML in
+  `docs/site/`, and that output is committed to the repository.
+- **Publishing.** The workflow `.github/workflows/pages.yml` uploads `docs/site/` to
+  GitHub Pages on every push to `main` that changes it. It can also be started by hand
+  from the Actions tab.
+- **Updating.** After editing a document, run `uv run python docs/build_site.py`, commit
+  `docs/site/` together with the Markdown change, and push to `main`.
+- **Offline.** The same pages are served by the API at http://localhost:8000/guide/, or
+  can be opened from `docs/site/index.html` without any server.
 
 ---
 

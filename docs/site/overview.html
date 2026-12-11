@@ -8,7 +8,7 @@
 <header class="top"><button id="menu" aria-label="Menu">☰</button>
 <a class="brand" href="index.html">⚖️ EU AI Act <span>assistant</span></a>
 <span class="tag">LangGraph · local LLM · docs</span><span class="spacer"></span>
-<span class="meta">built 2026-12-11 08:07</span></header>
+<span class="meta">built 2026-12-11 09:07</span></header>
 <div class="layout">
 <nav class="side" id="side"><div class="group">Start</div><a href="index.html">Start here</a><div class="group">Use</div><a href="overview.html" class="active">Overview & results</a><a href="user-guide.html">User guide</a><div class="group">Understand</div><a href="technical-spec.html">Technical specification</a><a href="design.html">Design</a><a href="technologies.html">Technologies & trade-offs</a><div class="group">Evidence</div><a href="eval-journal.html">Eval journal</a><a href="loadtest.html">Load test</a><a href="review.html">External review</a></nav>
 <main><article><h1>EU AI Act compliance assistant: an agentic RAG prototype</h1>
@@ -22,8 +22,8 @@ Everything runs locally on an open-weight model (<code>qwen3.5:9b</code> via Oll
 <p>Prototype for a take-home assignment. Not legal advice.</p>
 </blockquote>
 <p><strong>Documentation.</strong> The same documents are available as a website, with a one-page
-mental model to start from: run the API and open http://localhost:8000/guide/, or open
-<code>docs/site/index.html</code> directly (rebuild with <code>uv run python docs/build_site.py</code>).</p>
+mental model to start from: https://ohm-the-everything.github.io/pwc-rag/ (see
+<a href="#documentation-website">Documentation website</a> below).</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -66,6 +66,21 @@ mental model to start from: run the API and open http://localhost:8000/guide/, o
 </tr>
 </tbody>
 </table></div>
+<h2 id="documentation-website">Documentation website <a class="header-anchor" href="#documentation-website">#</a></h2>
+<p>The documents above are also published as a website on GitHub Pages:
+<strong>https://ohm-the-everything.github.io/pwc-rag/</strong>. It starts with a one-page mental
+model of the system, then has a page for each document.</p>
+<ul>
+<li><strong>Source.</strong> <code>docs/build_site.py</code> renders the Markdown documents into static HTML in
+<code>docs/site/</code>, and that output is committed to the repository.</li>
+<li><strong>Publishing.</strong> The workflow <code>.github/workflows/pages.yml</code> uploads <code>docs/site/</code> to
+GitHub Pages on every push to <code>main</code> that changes it. It can also be started by hand
+from the Actions tab.</li>
+<li><strong>Updating.</strong> After editing a document, run <code>uv run python docs/build_site.py</code>, commit
+<code>docs/site/</code> together with the Markdown change, and push to <code>main</code>.</li>
+<li><strong>Offline.</strong> The same pages are served by the API at http://localhost:8000/guide/, or
+can be opened from <code>docs/site/index.html</code> without any server.</li>
+</ul>
 <hr />
 <h2 id="for-graders-a-15-minute-path">For graders: a 15-minute path <a class="header-anchor" href="#for-graders-a-15-minute-path">#</a></h2>
 <p>Read in this order:</p>
@@ -835,7 +850,7 @@ changes. Next: generate the tool tables from the consolidated text, with tests.<
 conversation state, but it is not wired in.</li>
 </ul>
 <div class="pager"><a class="prev" href="index.html"><small>← Previous</small>Start here</a><a class="next" href="user-guide.html"><small>Next →</small>User guide</a></div></article></main>
-<aside class="toc"><div class="title">On this page</div><a class="h2" href="#for-graders-a-15-minute-path">For graders: a 15-minute path #</a><a class="h2" href="#1-problem-and-goal">1. Problem and goal #</a><a class="h2" href="#2-architecture">2. Architecture #</a><a class="h3" href="#design-decisions">Design decisions #</a><a class="h3" href="#model-choice">Model choice #</a><a class="h2" href="#3-results">3. Results #</a><a class="h3" href="#functional-evaluation-18-questions-gold-labelled">Functional evaluation (18 questions, gold-labelled) #</a><a class="h3" href="#end-to-end-ab-before-and-after-the-review-work">End-to-end A/B: before and after the review work #</a><a class="h3" href="#load-test-and-bottleneck">Load test and bottleneck #</a><a class="h2" href="#4-quick-start">4. Quick start #</a><a class="h2" href="#5-repository-layout">5. Repository layout #</a><a class="h2" href="#6-limitations-and-next-steps">6. Limitations and next steps #</a></aside>
+<aside class="toc"><div class="title">On this page</div><a class="h2" href="#documentation-website">Documentation website #</a><a class="h2" href="#for-graders-a-15-minute-path">For graders: a 15-minute path #</a><a class="h2" href="#1-problem-and-goal">1. Problem and goal #</a><a class="h2" href="#2-architecture">2. Architecture #</a><a class="h3" href="#design-decisions">Design decisions #</a><a class="h3" href="#model-choice">Model choice #</a><a class="h2" href="#3-results">3. Results #</a><a class="h3" href="#functional-evaluation-18-questions-gold-labelled">Functional evaluation (18 questions, gold-labelled) #</a><a class="h3" href="#end-to-end-ab-before-and-after-the-review-work">End-to-end A/B: before and after the review work #</a><a class="h3" href="#load-test-and-bottleneck">Load test and bottleneck #</a><a class="h2" href="#4-quick-start">4. Quick start #</a><a class="h2" href="#5-repository-layout">5. Repository layout #</a><a class="h2" href="#6-limitations-and-next-steps">6. Limitations and next steps #</a></aside>
 </div>
 <script>document.getElementById('menu').onclick=()=>document.getElementById('side').classList.toggle('open');</script>
 </body></html>
