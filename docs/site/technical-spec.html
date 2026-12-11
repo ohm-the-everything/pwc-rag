@@ -8,7 +8,7 @@
 <header class="top"><button id="menu" aria-label="Menu">☰</button>
 <a class="brand" href="index.html">⚖️ EU AI Act <span>assistant</span></a>
 <span class="tag">LangGraph · local LLM · docs</span><span class="spacer"></span>
-<span class="meta">built 2026-12-11 09:15</span></header>
+<span class="meta">built 2026-12-11 10:29</span></header>
 <div class="layout">
 <nav class="side" id="side"><div class="group">Start</div><a href="index.html">Start here</a><div class="group"><img class="nav-ico" src="img/icon-use.svg" alt="Use section" width="16" height="16">Use</div><a href="overview.html">Overview & results</a><a href="user-guide.html">User guide</a><div class="group"><img class="nav-ico" src="img/icon-understand.svg" alt="Understand section" width="16" height="16">Understand</div><a href="technical-spec.html" class="active">Technical specification</a><a href="design.html">Design</a><a href="technologies.html">Technologies & trade-offs</a><div class="group"><img class="nav-ico" src="img/icon-eval.svg" alt="Evidence section" width="16" height="16">Evidence</div><a href="eval-journal.html">Eval journal</a><a href="loadtest.html">Load test</a><a href="review.html">External review</a></nav>
 <main><article><h1>Technical specification</h1>
@@ -853,6 +853,16 @@ other prompts are sent verbatim, so braces are allowed there.</p>
 <td><code>COMPLETE_EVIDENCE</code></td>
 <td><code>true</code></td>
 <td>run the deterministic evidence completion node; <code>false</code> for the ablation</td>
+</tr>
+<tr>
+<td><code>QUESTION_SEARCH</code></td>
+<td><code>true</code></td>
+<td>on the first plan, add a search with the user's question when the plan has room (<code>add_question_search</code>)</td>
+</tr>
+<tr>
+<td><code>GUARD_ACT_TERMS</code></td>
+<td><code>true</code></td>
+<td>the guard keeps any question that names an AI Act role or procedure (<code>names_act_terms</code>)</td>
 </tr>
 <tr>
 <td><code>ALLOW_RUNTIME_CONFIG</code></td>

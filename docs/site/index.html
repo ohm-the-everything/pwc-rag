@@ -8,7 +8,7 @@
 <header class="top"><button id="menu" aria-label="Menu">☰</button>
 <a class="brand" href="index.html">⚖️ EU AI Act <span>assistant</span></a>
 <span class="tag">LangGraph · local LLM · docs</span><span class="spacer"></span>
-<span class="meta">built 2026-12-11 09:15</span></header>
+<span class="meta">built 2026-12-11 10:29</span></header>
 <div class="layout">
 <nav class="side" id="side"><div class="group">Start</div><a href="index.html" class="active">Start here</a><div class="group"><img class="nav-ico" src="img/icon-use.svg" alt="Use section" width="16" height="16">Use</div><a href="overview.html">Overview & results</a><a href="user-guide.html">User guide</a><div class="group"><img class="nav-ico" src="img/icon-understand.svg" alt="Understand section" width="16" height="16">Understand</div><a href="technical-spec.html">Technical specification</a><a href="design.html">Design</a><a href="technologies.html">Technologies & trade-offs</a><div class="group"><img class="nav-ico" src="img/icon-eval.svg" alt="Evidence section" width="16" height="16">Evidence</div><a href="eval-journal.html">Eval journal</a><a href="loadtest.html">Load test</a><a href="review.html">External review</a></nav>
 <main><article><section class="hero">
@@ -24,7 +24,7 @@
 
 <div class="cards stats">
   <div class="stat"><b>15 / 16</b><span>development questions fully correct by the automatic rubric in one run with quote-backed claims (Run 15, older code); 13 / 16 correct on a human read of every answer</span></div>
-  <div class="stat"><b>36.6–38.0 / 48</b><span>held-out questions fully correct in the default free-text mode (repeated runs, step 7 A/B); 18–27% of these answers carry a "not verified" note and 9–13% cite a provision the writer was not shown</span></div>
+  <div class="stat"><b>38.4 / 48</b><span>held-out questions fully correct in the default free-text mode (mean of 5 runs, step 8), against 31.6 for plain RAG on the same retriever; 18% of agent answers carry a "not verified" note and 11% cite a provision the writer was not shown</span></div>
   <div class="stat"><b>0 / 16</b><span>answers stating an amount, percentage or date found in no source (code check, Run 15); 0 / 16 with a citation not in the evidence</span></div>
   <div class="stat"><b>3–4.5 / min</b><span>questions per minute on one machine at 4 users (load test, free-text mode; 1 to 4 model slots)</span></div>
 </div>

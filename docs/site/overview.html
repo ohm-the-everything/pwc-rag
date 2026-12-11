@@ -8,7 +8,7 @@
 <header class="top"><button id="menu" aria-label="Menu">☰</button>
 <a class="brand" href="index.html">⚖️ EU AI Act <span>assistant</span></a>
 <span class="tag">LangGraph · local LLM · docs</span><span class="spacer"></span>
-<span class="meta">built 2026-12-11 09:15</span></header>
+<span class="meta">built 2026-12-11 10:29</span></header>
 <div class="layout">
 <nav class="side" id="side"><div class="group">Start</div><a href="index.html">Start here</a><div class="group"><img class="nav-ico" src="img/icon-use.svg" alt="Use section" width="16" height="16">Use</div><a href="overview.html" class="active">Overview & results</a><a href="user-guide.html">User guide</a><div class="group"><img class="nav-ico" src="img/icon-understand.svg" alt="Understand section" width="16" height="16">Understand</div><a href="technical-spec.html">Technical specification</a><a href="design.html">Design</a><a href="technologies.html">Technologies & trade-offs</a><div class="group"><img class="nav-ico" src="img/icon-eval.svg" alt="Evidence section" width="16" height="16">Evidence</div><a href="eval-journal.html">Eval journal</a><a href="loadtest.html">Load test</a><a href="review.html">External review</a></nav>
 <main><article><h1>EU AI Act compliance assistant: an agentic RAG prototype</h1>
@@ -185,6 +185,11 @@ typed arguments.</li>
 claim support, and either accepts the answer, re-plans to fetch missing evidence, or
 sends it back for repair.</li>
 </ul>
+<p>With the same model, retriever and reranker, plain RAG got 31.6 of 48 held-out questions
+fully correct, against 38.4 for the agent; about one plain-RAG answer in six stated a
+figure not in any source (none for the agent). On simple one-article lookups, plain RAG
+is about as accurate and 7–9 times faster.
+See <a href="#agent-or-plain-rag-measured">Agent or plain RAG</a> below.</p>
 <h2 id="2-architecture">2. Architecture <a class="header-anchor" href="#2-architecture">#</a></h2>
 <pre><code>                         ┌──────────┐  out of scope   ┌────────┐
   question ───────────▶  │  guard   │ ──────────────▶ │ refuse │ ──▶ END
@@ -268,6 +273,19 @@ sends it back for repair.</li>
 <h3 id="design-decisions">Design decisions <a class="header-anchor" href="#design-decisions">#</a></h3>
 <ul>
 <li>
+<p><strong>Structure-aware ingestion, versioned index.</strong> The two regulations are parsed from
+the EUR-Lex text into 798 chunks that follow the legal structure: an article split at
+its numbered paragraphs, one annex point, one recital, or one Omnibus amendment point
+tagged with the provisions it amends. Every chunk carries a citable label
+(<code>AI Act Annex III(4)</code>). Each build writes to a new Qdrant collection named after a
+SHA-256 fingerprint of the models and chunk texts, so an unchanged corpus is not
+re-embedded. An alias then switches to it in one call, so readers never see a
+half-built index. Adding a source means adding a parser to <code>load_corpus</code>
+(<code>src/aiact/ingest/parse.py</code>); the rest of the pipeline (payload, vectors, versioned
+build) is shared. A full rebuild takes 35–45 s here; a larger corpus would need
+incremental upserts. Details: <a href="technical-spec.html">technical spec §3</a>.</p>
+</li>
+<li>
 <p><strong>Plan-and-execute, not a free tool-calling loop.</strong> A 9B model handles one structured
 decision at a time well, but often picks the wrong tool or loops in an open-ended ReAct
 loop. Every LLM decision here is a JSON-schema-constrained call (Ollama <code>format=</code>), and
@@ -334,6 +352,92 @@ citation</li>
 explicit list of unverified claims.</p>
 </li>
 <li>
+<p><a id="agent-or-plain-rag-measured"></a><strong>Agent or plain RAG: measured.</strong> The brief
+asks for an agentic architecture; to test whether it pays for its cost, step 8
+compared three systems on all 90 questions (5 interleaved rounds each, rented GPUs,
+free-text mode). All three used the same model, retriever and reranker. &quot;Plain RAG&quot; is
+one retrieval on the question and one writer call, with no guard, planner, tools,
+evidence completion or verifier.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>mean of 5 rounds</th>
+<th>agent before fixes</th>
+<th><strong>agent, shipped</strong></th>
+<th>plain RAG</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>dev, fully correct (of 16)</td>
+<td>15.8</td>
+<td><strong>15.6</strong></td>
+<td>8.2</td>
+</tr>
+<tr>
+<td>held-out, fully correct (of 48)</td>
+<td>37.8</td>
+<td><strong>38.4</strong></td>
+<td>31.6</td>
+</tr>
+<tr>
+<td>external benchmark, fully correct (of 20)</td>
+<td>12.8</td>
+<td><strong>16.6</strong></td>
+<td>15.6</td>
+</tr>
+<tr>
+<td>held-out answers stating a figure found in no source</td>
+<td>0%</td>
+<td><strong>0%</strong></td>
+<td>16%</td>
+</tr>
+<tr>
+<td>held-out answers citing a provision not in the evidence</td>
+<td>8.7%</td>
+<td>10.8%</td>
+<td>13.8%</td>
+</tr>
+<tr>
+<td>held-out median latency / LLM calls per question</td>
+<td>21 s / 4.2</td>
+<td>26 s / 4.8</td>
+<td>3 s / 1.0</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Where the agent wins:</strong> fines, dates, amendments and multi-part questions. On
+held-out questions the shipped agent is ahead by 0.21 per question (paired
+bootstrap, 95% CI [0.07, 0.35]). Plain RAG invents an amount or date in about one
+answer in six; the agent's code checks remove those.</li>
+<li><strong>Where it does not:</strong> simple one-article lookups. On the external benchmark, which
+is mostly such questions, plain RAG beat the agent before fixes (15.6 vs 12.8; not
+significant). Two agent faults caused most of the gap. The guard refused an
+importer's storage and transport question as off-topic. The planner's rewritten
+query named the wrong article for the regulatory-sandbox date, so the Omnibus
+amendment was never retrieved.</li>
+<li><strong>Routing simple questions to plain RAG was rejected.</strong> We simulated sending every
+single-search plan to plain RAG, using the recorded answers. It gained on external
+(64 → 73 of 100 answers) but lost on dev (89 → 85 of 90) and held-out (209 → 192 of
+260). Many questions look simple but still need amendment linking or the verifier.</li>
+<li><strong>Two fixes instead.</strong> The guard can no longer refuse a question that names an AI
+Act role or procedure, such as importer, deployer or notified body
+(<code>GUARD_ACT_TERMS</code>). The planner also searches with the user's own question, as
+plain RAG does, when the plan has room (<code>QUESTION_SEARCH</code>). External rose to 16.6
+(+0.19 per question, CI [0.04, 0.36]), and dev and held-out did not change. Both
+fixes were derived from external failures, so part of that gain is in-sample;
+held-out is the cleaner test. The extra search costs about 0.5 LLM calls and 5 s at
+the median on held-out questions.</li>
+<li><strong>Conclusion.</strong> Beyond meeting the brief, the agent is more accurate than plain RAG
+on held-out questions and avoids invented figures, at the cost of about 4–5 LLM
+calls and 7–9 times the latency per question. A production system could route simple
+lookups to a cheaper path, but only with a better signal than &quot;the plan has one
+search&quot;.</li>
+</ul>
+<p>Journal: &quot;Agent versus plain RAG (step 8)&quot;.</p>
+</li>
+<li>
 <p><strong>Observability built in.</strong> A <code>@traced</code> wrapper records each node's wall time and every
 LLM call's prompt/completion tokens, prefill, decode and residual (queue + HTTP) time.
 The UI and the load-test analysis read the same trace.</p>
@@ -383,7 +487,12 @@ the recorded question file unless overridden with <code>--questions</code>. Neve
 to tune prompts or retrieval. After a rubric fix, rescore all runs on that set.
 <code>Held-out review sheet</code> · <code>External review sheet</code></p>
 <p>Metrics are computed per node and end to end (<code>eval/run_eval.py</code>).</p>
-<p><strong>Current system, repeated runs (step 7 A/B, <code>eval/results/ab-step7-summary.md</code>).</strong>
+<p><strong>Shipped system (step 8).</strong> 5 rounds on all sets, free text: dev 15.6 of 16, held-out
+38.4 of 48, external 16.6 of 20. On held-out, 10.8% of answers cite a provision not in
+the evidence and 17.8% carry a &quot;not verified&quot; note. The comparison with plain RAG is in
+<a href="#agent-or-plain-rag-measured">Agent or plain RAG</a>. The step 7 tables below cover the
+code before the architecture-review and step 8 fixes.</p>
+<p><strong>Earlier system, repeated runs (step 7 A/B, <code>eval/results/ab-step7-summary.md</code>).</strong>
 Default mode (free text), GGUF model on rented GPUs, rescored with the current rubric.
 &quot;Final&quot; is commit 78facc2, 5 interleaved rounds on five GPU types; &quot;final + planner fix&quot;
 adds the Annex III/Annex I planner rule and has only 3 runs on one pod. The duration
@@ -826,11 +935,13 @@ held-out questions were written by one person, the held-out set after developmen
 The 20 external questions come verbatim from a published benchmark (arXiv 2603.09435,
 CC BY 4.0). Scores are keyword rubrics checked by human reads, not an LLM judge. Next:
 a second author for the held-out set, and human or LLM-judge scoring of claim support.</li>
-<li><strong>No plain-RAG baseline on the report-only sets:</strong> the single-shot RAG baseline was
-only run on the 18 development questions (<code>baseline-v2</code>, older code). The case for the
-agent over plain RAG on held-out and external questions is therefore not measured;
-amendment linking, which is a deterministic join, could also be added to plain RAG.
-Next: run a single-shot baseline with amendment linking on the same commit and sets.</li>
+<li><strong>Plain-RAG baseline without amendment linking:</strong> step 8 measured plain RAG on all
+three sets (see &quot;Agent or plain RAG&quot;). That baseline does not join amendments.
+Amendment linking is a deterministic join and could be added to plain RAG, which would
+narrow the gap on amendment questions. Next: an arm with plain RAG plus amendment
+linking.</li>
+<li><strong>External set no longer fully independent:</strong> the step 8 fixes were derived from
+external failures (x10, x17), so later external scores are partly in-sample.</li>
 <li><strong>Answers that go out unverified:</strong> on held-out questions, 18–27% of default-mode
 answers carry a &quot;not verified&quot; note and 9–13% cite a provision the writer was not
 shown (step 7 A/B).</li>

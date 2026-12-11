@@ -1438,3 +1438,52 @@ A second change was tried and dropped: telling the planner to name an article in
 | dev set (questions.yaml), fully correct | not run locally | 16/16 in all 3 runs |
 
 The dev set result matches arm A and is not below the step 7 fix (15.7 of 16 on pods), though the hardware differs. Unresolved: the invented article number on d08. It would need a change to how explicit article references in a query are trusted, which is a larger change than this one and was left for later. Raw runs of the dropped variant are in `eval/results/durfix-v1/`.
+
+
+## Agent versus plain RAG (step 8, 11 December 2026, 09:20–10:25)
+
+Goal: measure whether the multi-step agent beats plain RAG on the same retriever and model, beyond satisfying the brief. Step 7 had measured plain RAG on the dev questions only, with older code.
+
+Setup: two RTX 4090 pods (secure cloud, USD 0.89/h each), Ollama with `qwen3.5:9b` GGUF digest `56671c2ab938`, the same build as steps 4–7. Free-text mode, all three sets (18 dev, 52 held-out, 20 external), 5 rounds per arm, arms interleaved per set (`scripts/ab_run.sh`):
+
+* G: the agent on `arch-fixes` (1494abf), the code after the architecture review.
+* H: plain RAG (`run_eval.py baseline`): hybrid retrieval and cross-encoder rerank on the question, then one synthesizer call. No guard, planner, tools, amendment linking, evidence completion or verifier.
+* J: G plus two fixes found while analysing G against H (branch `routing-fixes`, d00669b), run after G and H on one of the two pods.
+
+Cost: about USD 1.25; RunPod total about USD 11.3 of the USD 25 cap.
+
+Fully correct (in scope), mean of 5 rounds, and other per-answer rates:
+
+| | G agent | J agent + fixes | H plain RAG |
+|---|---|---|---|
+| dev (of 16) | 15.8 | 15.6 | 8.2 |
+| held-out (of 48) | 37.8 | 38.4 | 31.6 |
+| external (of 20) | 12.8 | 16.6 | 15.6 |
+| held-out facts covered | 86% | 90% | 79% |
+| held-out answers with a figure found in no source | 0% | 0% | 15.8% |
+| dev answers with a figure found in no source | 1.3% | 0% | 12.5% |
+| held-out answers with an invalid citation | 8.7% | 10.8% | 13.8% |
+| held-out verifier give-ups ("not verified" note) | 20.0% | 17.8% | – |
+| held-out p50 latency | 20.6 s | 26.0 s | 2.9 s |
+| held-out LLM calls per question | 4.22 | 4.77 | 1.00 |
+
+Paired bootstrap over questions (10,000 samples), pass rate per question:
+
+* H − G: dev −0.53 [−0.76, −0.31]; held-out −0.20 [−0.35, −0.05]; external +0.14 [−0.06, +0.35], not significant.
+* H − J: dev −0.52 [−0.72, −0.31]; held-out −0.21 [−0.35, −0.07]; external −0.05 [−0.16, +0.02].
+* J − G: dev −0.01 [−0.07, +0.03]; held-out +0.01 [−0.07, +0.09]; external +0.19 [+0.04, +0.36].
+
+The paired "all" comparisons include the out-of-scope questions, which plain RAG cannot refuse (q17, q18, h47–h50). The fully-correct counts in the table are in scope only.
+
+Where G lost to H on the external set: x17 (importers' storage and transport duties) was refused by the guard in all 5 runs. On x10 (when sandboxes must be operational) the planner searched "Article 113 … sandboxes", the Omnibus amendment of Article 57 was never retrieved, and in 4 runs the answer gave the unamended 2 August 2026 (in the fifth the guard refused the question). Plain RAG searched with the question itself and found the amendment. x15 and x20 lost required facts in the agent's shorter answers. In the other direction, x14 (a date) was right in all agent runs via the deadline calculator and wrong in all plain-RAG runs.
+
+Routing simulation (no new runs): for each recorded answer of G whose plan was a single search with no tool, the plain-RAG answer of the same round was substituted. Fully correct over all 450 answers fell from 362 to 350: external 64 → 73 of 100, dev 89 → 85 of 90, held-out 209 → 192 of 260. Lost held-out questions included h07, h08, h17, h19, h23 and h37, single-search plans that still needed amendment linking, evidence completion or the verifier. Routing on plan shape was therefore not built.
+
+Fixes in J, each behind a setting for ablation:
+
+* `GUARD_ACT_TERMS`: the guard's refusal is overridden when the question names an AI Act role or procedure (importer, deployer, distributor, authorised representative, notified body, conformity assessment, CE marking, GPAI, regulatory sandbox, the regulation numbers). "AI system" and "AI" alone are not on the list, so "How do I deploy an AI system on Kubernetes?" is still refused. The guard prompt also names operators' practical duties (storage, transport, records).
+* `QUESTION_SEARCH`: on the first plan, a search with the user's question is added when the plan has fewer than 4 subtasks and does not already contain it. Replans are unchanged.
+
+Result: external rose from 12.8 to 16.6 (x10, x15, x17 and x20 flipped to mostly correct), with dev and held-out unchanged within noise. Both fixes were derived from external failures, so the external gain is partly in-sample, and the external set is no longer independent for later work. Held-out, where J − G is +0.01, is the clean test. Cost: on held-out about 0.55 more LLM calls per question and 5 s more at the median. Invalid citations on held-out moved from 8.7% to 10.8%, within the range of the step 7 arms (8.7–13.3%).
+
+Conclusion: on fines, dates, amendments and multi-part questions, the agent beats plain RAG and states no unsourced figures (plain RAG does so in about one answer in six), while on simple single-article lookups plain RAG is about as accurate and 7–9 times faster. Result files: `eval/results/*-ab-{g,h,j}-free-text-r{1..5}.json`.

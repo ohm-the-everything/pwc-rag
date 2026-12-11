@@ -376,6 +376,8 @@ The HTML documentation (`docs/site/`), static files. `GET /` redirects there.
 | `USE_RERANKER` | `true` | ablation switch |
 | `TODAY` | unset | freeze the as-of date |
 | `COMPLETE_EVIDENCE` | `true` | run the deterministic evidence completion node; `false` for the ablation |
+| `QUESTION_SEARCH` | `true` | on the first plan, add a search with the user's question when the plan has room (`add_question_search`) |
+| `GUARD_ACT_TERMS` | `true` | the guard keeps any question that names an AI Act role or procedure (`names_act_terms`) |
 | `ALLOW_RUNTIME_CONFIG` | `false` | allow `PUT /config` and `POST /config/reset`; Docker Compose sets it to `true` for the local demo |
 | `RUNTIME_CONFIG_TOKEN` | unset | when set, `PUT /config` and `POST /config/reset` require `Authorization: Bearer <token>` |
 | `FEEDBACK_PATH` (UI) | `data/feedback/feedback.jsonl` | Test bench feedback file |

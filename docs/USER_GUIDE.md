@@ -320,6 +320,8 @@ likely to change:
 | `ALLOW_RUNTIME_CONFIG` | `false` (Compose: `true`) | `true` to allow editing prompts and settings in the UI/API |
 | `RUNTIME_CONFIG_TOKEN` | unset | when set, configuration changes need this bearer token |
 | `COMPLETE_EVIDENCE` | `true` | `false` to switch off deterministic evidence completion (ablation) |
+| `QUESTION_SEARCH` | `true` | also search with the user's own question alongside the planner's queries; `false` for the ablation |
+| `GUARD_ACT_TERMS` | `true` | never refuse a question that names an AI Act role or procedure (importer, deployer, notified body…); `false` for the ablation |
 | `QUOTE_CLAIMS` | `false` | server default for **Grounded facts**: each claim comes with a verbatim quote checked by code; `false` for the free-text writer (about 40% fewer output tokens, faster). Each question can override it: the Grounded facts toggle in the UI, or `"grounded": true/false` in the API |
 | `FEEDBACK_PATH` | `data/feedback/feedback.jsonl` | where the Test bench saves tester verdicts |
 
