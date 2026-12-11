@@ -4,6 +4,7 @@ API (GET/PUT /config). Changes apply to all following requests until reset or re
 from __future__ import annotations
 
 import difflib
+import os
 
 import httpx
 import streamlit as st
@@ -20,16 +21,31 @@ def get_config() -> dict | None:
         return None
 
 
+def _auth_headers() -> dict[str, str]:
+    """The API's write token (RUNTIME_CONFIG_TOKEN), when one is set for both services."""
+    token = os.environ.get("RUNTIME_CONFIG_TOKEN", "").strip()
+    return {"Authorization": f"Bearer {token}"} if token else {}
+
+
+def _json(r: httpx.Response) -> dict:
+    try:
+        body = r.json()
+    except ValueError:  # a proxy or crash page, not the API's JSON
+        return {}
+    return body if isinstance(body, dict) else {}
+
+
 def put_config(body: dict, path: str = "/config", method: str = "PUT") -> bool:
     try:
-        r = httpx.request(method, f"{API_URL}{path}", json=body, timeout=10)
+        r = httpx.request(method, f"{API_URL}{path}", json=body, timeout=10,
+                          headers=_auth_headers())
     except Exception as e:
         st.error(str(e))
         return False
     if r.status_code != 200:
-        st.error(r.json().get("detail", r.text))
+        st.error(f"HTTP {r.status_code}: {_json(r).get('detail') or r.text[:300]}")
         return False
-    changed = r.json().get("changed")
+    changed = _json(r).get("changed")
     st.toast("Saved: " + ", ".join(changed) if changed else "Reset to defaults"
              if path.endswith("reset") else "Nothing changed")
     return True

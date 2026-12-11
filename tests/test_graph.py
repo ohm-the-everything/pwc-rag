@@ -199,7 +199,7 @@ def test_planner_invented_turnover_is_not_used():
     assert main_graph.validate_plan([st], "Compare €1bn turnover and €2bn turnover", 4)[0].violation_type is None
 
 
-async def test_replan_searches_the_gap_without_repeating_successful_tools(monkeypatch):
+async def test_replan_searches_the_question_and_gap_without_repeating_successful_tools(monkeypatch):
     from aiact.graph.state import Verdict
     from aiact.llm import DummyLLM
 
@@ -218,8 +218,39 @@ async def test_replan_searches_the_gap_without_repeating_successful_tools(monkey
     out = await main_graph.graph.ainvoke({"question": "What fine for an SME at €0 turnover?"})
     assert [r["kind"] for r in sorted(out["results"], key=lambda r: r["id"])] == ["search", "fine", "search"]
     assert next(r for r in out["results"] if r["kind"] == "fine")["output"]["max_fine_eur"] == 0
-    assert out["plan"][0]["query"] == "Article 6 classification"
+    # the planner re-proposed only done work, and the question was already searched:
+    # search with the question plus the gap (not the gap's prose alone)
+    assert out["plan"][0]["query"] == "What fine for an SME at €0 turnover? Article 6 classification"
     assert out["verdict"]["action"] == "accept" and out["round"] == 1
+
+
+async def test_problems_found_with_missing_evidence_reach_the_rewrite_after_replan(monkeypatch):
+    from aiact.graph.state import Verdict
+    from aiact.llm import DummyLLM
+
+    class Both(DummyLLM):
+        checks = 0
+        writer_prompts: list[str] = []
+
+        async def _structured(self, system, user, schema, ctx):
+            if schema is Verdict:
+                self.checks += 1
+                if self.checks == 1:
+                    return Verdict(grounded=False, missing_evidence="Article 6 classification",
+                                   unsupported_claims=["the fine stated is not the Article 99 tier"])
+                return Verdict(grounded=True)
+            return await super()._structured(system, user, schema, ctx)
+
+        async def text(self, system, user, ctx=None):
+            self.writer_prompts.append(user)
+            return await super().text(system, user, ctx)
+
+    llm = Both()
+    monkeypatch.setattr(main_graph, "get_llm", lambda: llm)
+    out = await main_graph.graph.ainvoke({"question": "What fine for an SME at €0 turnover?"})
+    assert out["round"] == 1 and len(llm.writer_prompts) == 2
+    assert "Article 99 tier" not in llm.writer_prompts[0]
+    assert "the fine stated is not the Article 99 tier" in llm.writer_prompts[1]
 
 
 async def test_verifier_distinguishes_empty_findings_from_missing_evidence(monkeypatch):

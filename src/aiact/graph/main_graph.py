@@ -202,9 +202,14 @@ async def planner(state: AgentState) -> dict:
     if replanning:  # only new work: never re-run a subtask that already succeeded
         done_keys = {r["key"] for r in succeeded if r.get("key")}
         subtasks = [t for t in subtasks if subtask_key(t) not in done_keys]
-        if not subtasks:  # nothing new planned: search for what the verifier said is missing
-            gap = (verdict.get("missing_evidence") or state["question"])[:300]
-            subtasks = [Subtask(kind="search", query=gap)]
+        if not subtasks:
+            # Nothing new planned: search with the question. The verifier's complaint is
+            # prose, not a query, and retrieved poorly (EVAL_JOURNAL, q14); it is added
+            # only when the question itself was already searched.
+            query = state["question"]
+            if subtask_key(Subtask(kind="search", query=query)) in done_keys:
+                query = f"{query} {verdict.get('missing_evidence') or ''}".strip()
+            subtasks = [Subtask(kind="search", query=query[:300])]
     return {"plan": [st.model_dump() for st in subtasks],
             "_detail": {"replan": replanning,
                         "subtasks": [st.model_dump(exclude_none=True) for st in subtasks]}}
@@ -342,25 +347,32 @@ def _repair_note(verdict: dict, previous: str) -> str:
             "mention the fact checker.")
 
 
+def _is_grounded(state: AgentState) -> bool:
+    """Resolve answer mode: per-question `grounded` flag overrides `quote_claims`."""
+    grounded = state.get("grounded")
+    return get_settings().quote_claims if grounded is None else grounded
+
+
 @traced("synthesizer")
 async def synthesizer(state: AgentState) -> dict:
-    evidence, labels = build_evidence(state.get("results", []))
+    grounded = _is_grounded(state)
+    evidence, labels = build_evidence(state.get("results", []), grounded=grounded)
     user = f"Question: {state['question']}\n\nEVIDENCE:\n{evidence}"
     verdict = state.get("verdict") or {}
     repairing = verdict.get("action") == "repair"
-    if repairing:
+    # A replan fetches missing evidence, but the verifier may also have found errors in
+    # the answer (a wrong citation or figure): the rewrite after the replan must fix them.
+    carried = verdict.get("action") == "replan" and bool(verdict.get("unsupported_claims"))
+    if repairing or carried:
         previous = state.get("answer", "")
         if state.get("claims"):
             previous = "\n".join(f"{i}. [{c['source']}] quote: \"{c['quote']}\" claim: {c['text']}"
                                  for i, c in enumerate(state["claims"], 1))
         user += _repair_note(verdict, previous)
     ctx = {"results": state.get("results", [])}
-    detail = {"evidence_chars": len(evidence), "labels": sorted(labels), "repair": repairing}
-
-    grounded = state.get("grounded")
-    if grounded is None:
-        grounded = get_settings().quote_claims
-    detail["grounded"] = grounded
+    detail = {"evidence_chars": len(evidence), "labels": sorted(labels), "repair": repairing,
+              "carried_problems": len(verdict.get("unsupported_claims") or []) if carried else 0,
+              "grounded": grounded}
     if grounded:
         draft = await get_llm().structured(
             prompts.SYNTHESIZER_CLAIMS.format(today=state["today"]), user, Draft, ctx=ctx,
@@ -496,7 +508,7 @@ async def verifier(state: AgentState) -> dict:
     accept, replan (evidence missing -> planner) or repair (wording -> synthesizer)."""
     s = get_settings()
     results = state.get("results", [])
-    evidence, labels = build_evidence(results)
+    evidence, labels = build_evidence(results, grounded=_is_grounded(state))
     answer, cited = state["answer"], state.get("citations", [])
 
     invalid = [c for c in cited if not citation_valid(c, labels)]

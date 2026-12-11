@@ -4,10 +4,7 @@
 #                                         see docs/USER_GUIDE.md section 4 for the steps
 # Ports are published on 127.0.0.1 only: the API and Qdrant have no authentication.
 
-x-app: &app
-  build: .
-  image: aiact-agent:latest
-  environment:
+x-env: &env
     QDRANT_URL: http://qdrant:6333
     LLM_BACKEND: ${LLM_BACKEND:-ollama}
     OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://host.docker.internal:11434}
@@ -16,7 +13,14 @@ x-app: &app
     # Explicit opt-in for the loopback-bound local demo; production defaults to read-only.
     ALLOW_RUNTIME_CONFIG: ${ALLOW_RUNTIME_CONFIG:-true}
     QUOTE_CLAIMS: ${QUOTE_CLAIMS:-false}
+    # Optional bearer token for PUT /config; the UI sends it when set.
+    RUNTIME_CONFIG_TOKEN: ${RUNTIME_CONFIG_TOKEN:-}
     FASTEMBED_CACHE: /models
+
+x-app: &app
+  build: .
+  image: aiact-agent:latest
+  environment: *env
   extra_hosts:
     - "host.docker.internal:host-gateway"
 
@@ -51,6 +55,9 @@ services:
     <<: *app
     command: ["streamlit", "run", "ui/app.py", "--server.address=0.0.0.0", "--server.port=8501"]
     environment:
+      # A service's own environment map replaces the shared one, so merge it back in:
+      # the Test bench scores evidence with the same settings as the API.
+      <<: *env
       API_URL: http://api:8000
       PUBLIC_API_URL: http://localhost:8000  # what the browser uses for the docs link
     volumes: ["./data/feedback:/app/data/feedback"]  # Test bench feedback lands on the host

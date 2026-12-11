@@ -40,9 +40,11 @@ Read in this order:
    `src/aiact/graph/rag_subgraph.py` (the RAG subgraph), `src/aiact/graph/completion.py`
    (deterministic evidence completion) and `src/aiact/tools/` (fines and deadlines).
 
-These checks need no GPU and no LLM; all but the first need the index
-(`uv run python -m aiact.ingest.build_index`: about 35 s on the M6 mini, plus a one-time
-model download):
+These checks need no GPU and no LLM. The two eval scripts do not use the served index
+(`data/qdrant`, built by `uv run python -m aiact.ingest.build_index` in about 35 s on the
+M6 mini): `eval/retrieval_eval.py` builds its own index under `data/bakeoff/` for every
+embedding it tests, and `eval/plan_replay.py` uses the baseline one there, building it
+if it is missing. The first run downloads the retrieval models.
 
 | check | command | what it shows |
 |---|---|---|
@@ -61,8 +63,9 @@ and the API container reached the host's Ollama at `host.docker.internal:11434`.
 The answer-quality evaluation needs the model (Ollama with `qwen3.5:9b`):
 `uv run python eval/run_eval.py agent` scores the 18 development questions; add
 `--questions eval/heldout.yaml` (52) or `--questions eval/external.yaml` (20) for the
-report-only sets, and compare runs with `eval/compare.py`, which gives per-question
-paired differences with bootstrap confidence intervals.
+report-only sets. `eval/compare.py` prints runs side by side (aggregate metrics only);
+`eval/aggregate_runs.py` gives the mean and spread of repeated runs and the
+per-question paired differences with bootstrap confidence intervals.
 
 **What to keep in mind when reading the numbers.**
 * The 18 development questions were used throughout development, so scores on them are
@@ -242,9 +245,35 @@ the recorded question file unless overridden with `--questions`. Never use eithe
 to tune prompts or retrieval. After a rubric fix, rescore all runs on that set.
 [Held-out review sheet](docs/HELDOUT_REVIEW.md) · [External review sheet](docs/EXTERNAL_REVIEW.md)
 
-Metrics are computed per node and end to end (`eval/run_eval.py`). Run 15 used the
-quote-backed writer. The table compares it with two controls on the same questions,
-scored with rubric v3:
+Metrics are computed per node and end to end (`eval/run_eval.py`).
+
+**Current system, repeated runs (step 7 A/B, `eval/results/ab-step7-summary.md`).**
+Default mode (free text), GGUF model on rented GPUs, rescored with the current rubric.
+"Final" is commit 78facc2, 5 interleaved rounds on five GPU types; "final + planner fix"
+adds the Annex III/Annex I planner rule and has only 3 runs on one pod. The duration
+rule added after it (journal, "Duration questions") was tested locally on dev and its
+own development set only.
+
+| | dev (16 in scope) | held-out (48 in scope, never tuned on) | external (20) |
+|---|---|---|---|
+| fully correct, final | 14.8 | 36.6 | 12.6 |
+| fully correct, final + planner fix | 15.7 | 38.0 | 11.7 |
+| answers with invalid citations, final / fix | 5.0% / 2.1% | 13.3% / 9.0% | 14.0% / 11.7% |
+| answers returned with a "not verified" caveat (verifier give-ups), final / fix | 7.5% / 2.1% | 26.7% / 18.2% | 23.2% / 21.1% |
+| required facts covered, final / fix | 97% / 99% | 84% / 87% | 81% / 82% |
+
+On the sets nothing was tuned on, 9–14% of answers cite a provision the writer was not
+shown, and 18–27% go out with a "not verified" note. Across the
+five held-out arms of the A/B (before, final, two floor variants, fix) these rates range
+8.7–13.3% and 18.2–26.7%. In the opt-in quote-backed mode (held-out, 3 runs) invalid
+citations fall to 0% and give-ups to 20.6%. Dev scores are optimistic: every change was
+checked against those questions.
+
+**Earlier single runs on dev only (Runs 7, 9 and 15, older code).** These are the runs
+the development decisions were made on; they predate amendment-linking fixes, evidence
+completion and the A/B, and Run 15 used the quote-backed writer, which is no longer the
+default. The table compares it with two controls on the same questions, scored with
+rubric v3:
 
 | | single-shot RAG | agent, LLM grading (Run 7) | **agent, quote-backed (Run 15)** |
 |---|---|---|---|
@@ -332,13 +361,14 @@ BM25 0.75 / 0.53; hybrid RRF 0.72 / **0.61**; hybrid + cross-encoder **0.78** / 
 ### End-to-end A/B: before and after the review work
 
 Five runs per arm on rented GPUs (`docs/AB_PLAN.md`, journal "End-to-end A/B on rented
-GPUs"). Fully correct, free text, mean of 5 runs (fix: 3 runs):
+GPUs"). Fully correct, free text, mean of 5 interleaved rounds on five GPU types; the
+planner-fix column is 3 runs on a single pod, so it is not measured the same way:
 
-| set | before review (`ab-before`) | final, floor 1.0 | final, no floor | final + planner fix |
+| set | before review (`ab-before`) | final, floor 1.0 | final, no floor | final + planner fix (3 runs, 1 pod) |
 |---|---|---|---|---|
-| held-out (of 48, never tuned on) | 35.2 | 36.6 | 37.8 | **38.0** |
+| held-out (of 48, never tuned on) | 35.2 | 36.6 | 37.8 | 38.0 |
 | dev (of 16) | 16.0 | 14.8 | 14.8 | 15.7 |
-| external benchmark (of 20) | **14.4** | 12.6 | 12.8 | 11.7 |
+| external benchmark (of 20) | 14.4 | 12.6 | 12.8 | 11.7 |
 
 * On held-out the final system is ahead in every comparison, but no difference is
   significant at 5 runs (final − before on novel questions: +0.037, 95% CI
@@ -347,8 +377,14 @@ GPUs"). Fully correct, free text, mean of 5 runs (fix: 3 runs):
 * The rerank floor stays at 1.0: no lower floor met the decision rule fixed before the
   run.
 * The A/B found a planner regression (a CV-screening tool treated as an Annex I product),
-  caused by a review fix that removed a prompt example. It is fixed with a one-sentence
-  rule.
+  caused by a review fix that removed a prompt example. A one-sentence rule fixes it on
+  dev, but against the final arm it also drops five questions that were mostly correct
+  (held-out h35, h43; external x13, x16, x20) to 0 or 1 of 3 runs, while it gains on
+  h23, h41, x04 and x10. The per-question table is in the journal; the fix arm still
+  needs the same 5 rounds as the others.
+* The held-out "novel" comparison (n = 38) includes four out-of-scope refusal questions
+  that every arm always passes, and the bootstrap resamples questions only, not rounds
+  or GPU types; both make the intervals somewhat narrower than they should be.
 * On the external benchmark no version beats the old system. The causes are recorded in
   the journal but not tuned against.
 
@@ -386,10 +422,11 @@ Second round (2026-12-10, current code), number of parallel slots in Ollama:
   answers). Parallel slots turn queueing into shared decoding: with 4 slots the machine
   decodes 38% more tokens per second in total, throughput rises 30% and p50 falls 28%,
   and the first visible step comes after 1.1 s instead of 9.2 s. The tail stays where it
-  was. A second slot also makes a single user 1.6 s faster per request (paired, 95% CI
-  0.5–2.8 s), because a request's parallel subtasks can overlap. Recommended:
-  `OLLAMA_NUM_PARALLEL=4` (best of those measured at 4 users; one user was measured
-  at 1 and 2 slots only).
+  was. For one user, the 2-slot run was 1.6 s faster per request, but its LLM calls
+  never overlapped; most of the difference comes from the verifier asking for fewer
+  revisions in that run, so it is run-to-run variation, not a slot effect.
+  Recommended for several users: `OLLAMA_NUM_PARALLEL=4` (best of those measured at
+  4 users). Memory and swap at 4 slots were not measured.
 
 ## 4. Quick start
 
@@ -398,7 +435,7 @@ Second round (2026-12-10, current code), number of parallel slots in Ollama:
 brew install uv ollama && brew services start ollama && ollama pull qwen3.5:9b
 uv sync --all-extras
 uv run python -m aiact.ingest.build_index
-uv run uvicorn aiact.api.server:app --port 8000 &
+uv run uvicorn aiact.api.server:app --port 8000 &   # add ALLOW_RUNTIME_CONFIG=true to edit prompts/settings in the UI
 uv run streamlit run ui/app.py                      # http://localhost:8501
 
 # Docker Compose (Ollama on the host; Colima or Docker Desktop)
@@ -436,7 +473,7 @@ src/aiact/
 ui/app.py, views/         Streamlit UI: Ask, Test bench, Configuration, Docs
 ui/scenarios.yaml         exploratory test scenarios with expected answers
 eval/                     questions.yaml (dev), heldout.yaml, external.yaml, run_eval.py, compare.py,
-                          retrieval_eval.py + gold_passages.yaml, plan_replay.py, results/
+                          aggregate_runs.py, retrieval_eval.py + gold_passages.yaml, plan_replay.py, results/
 loadtest/                 run_load.py, analyze.py, run_all.sh, sweep.sh, results/
 tests/                    parser, tools, graph paths (dummy LLM, fake store)
 data/raw/                 the two regulations as fetched from EUR-Lex (Markdown)
@@ -451,10 +488,20 @@ docs/build_site.py        → docs/site/: the same docs as an HTML site (served 
   The 20 external questions come verbatim from a published benchmark (arXiv 2603.09435,
   CC BY 4.0). Scores are keyword rubrics checked by human reads, not an LLM judge. Next:
   a second author for the held-out set, and human or LLM-judge scoring of claim support.
+* **No plain-RAG baseline on the report-only sets:** the single-shot RAG baseline was
+  only run on the 18 development questions (`baseline-v2`, older code). The case for the
+  agent over plain RAG on held-out and external questions is therefore not measured;
+  amendment linking, which is a deterministic join, could also be added to plain RAG.
+  Next: run a single-shot baseline with amendment linking on the same commit and sets.
+* **Answers that go out unverified:** on held-out questions, 18–27% of default-mode
+  answers carry a "not verified" note and 9–13% cite a provision the writer was not
+  shown (step 7 A/B).
 * **The rerank floor drops some needed passages:** the passage-level eval shows that the
   reranker's score floor (1.0) removes gold passages more often than it removes noise.
-  Lower floors (−2, and none) are the arms of the planned A/B in
-  [docs/AB_PLAN.md](docs/AB_PLAN.md); the default stays until answer quality decides.
+  Lower floors (−2, and none) were tested in the end-to-end A/B: none was significantly
+  better on held-out questions, so the floor stays at 1.0. Three reranker arms met the
+  pre-registered replacement rule in the retrieval bake-off but were not adopted; the
+  journal gives the reasons.
 * **Context budget:** evidence is capped at about 7,700 characters for the 8k context.
   When a plan already fills it, completed provisions can push out lower-ranked
   passages (held-out h51 in the replay, with no rerank floor only).

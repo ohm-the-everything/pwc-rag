@@ -119,6 +119,11 @@ SCHEDULE: dict[str, tuple[date, date | None, str, str, str]] = {
 }
 
 
+def _day(d) -> str:
+    """'2 August 2026'. (strftime's %-d is not portable: Windows rejects it.)"""
+    return f"{d.day} {d:%B %Y}"
+
+
 class DeadlineInput(BaseModel):
     obligation: Obligation = Field(description="Which obligation or system category")
     reference_date: date | None = Field(
@@ -147,7 +152,7 @@ def compute_deadline(obligation: Obligation, reference_date: date | None = None)
     ref = reference_date or date.today()
     days = (when - ref).days
     date_kind, verb, status = _deadline_status(kind, days)
-    changed = (f" The Omnibus {'postponed' if when > original else 'advanced'} this from {original:%-d %B %Y}." if original else "")
+    changed = (f" The Omnibus {'postponed' if when > original else 'advanced'} this from {_day(original)}." if original else "")
     note = NOTES.get(obligation)
     return {
         "obligation": obligation,
@@ -161,6 +166,6 @@ def compute_deadline(obligation: Obligation, reference_date: date | None = None)
         "status": status,
         "legal_basis": basis,
         "note": note,
-        "explanation": f"{what}: {verb} {when:%-d %B %Y} ({status} as of {ref:%-d %B %Y})."
+        "explanation": f"{what}: {verb} {_day(when)} ({status} as of {_day(ref)})."
                        f"{changed} Basis: {basis}." + (f" Note: {note}" if note else ""),
     }

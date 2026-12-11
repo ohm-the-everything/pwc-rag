@@ -6,6 +6,12 @@
 > same workload with 1 to 4 parallel decode slots at the model server. Both use the
 > free-text writer, the default. Quote-backed claims (`QUOTE_CLAIMS=true`) raise output
 > tokens per question from about 400 to about 700; they were not load-tested.
+>
+> **Also not measured:** the Docker Compose stack under load (all runs were native,
+> with embedded Qdrant and the Colima VM stopped); memory use and swap at each slot
+> count; open-loop arrivals (every run is closed-loop); and answer quality or
+> truncation under load. "Queue + HTTP" is one residual: Ollama does not report queue
+> wait separately.
 
 ## 1. Method
 
@@ -244,21 +250,34 @@ machine's total decode rate. Full tables per LLM step: `loadtest/results/sweep/r
 4. **The tail does not improve.** p99 stays at 133–140 s for every slot count. The
    slowest requests are long multi-part answers whose own decoding slows down when it is
    shared: the synthesizer call takes 24 s with 1 slot and 34 s with 4.
-5. **A second slot also helps a single user.** One user's request runs its subtasks in
-   parallel, and their calls can overlap. Paired by question (the same 50 questions in
-   the same order), 2 slots are 1.6 s faster per request on average, 95% CI [−2.8 s,
-   −0.5 s], faster for 33 of 50 questions; p50 19.3 → 16.4 s. Section 2 expected the
-   opposite but had not measured it.
+5. **One user was 1.6 s faster with 2 slots, but not because calls overlapped.**
+   Paired by question (the same 50 questions in the same order), the 2-slot run is
+   1.6 s faster per request on average, 95% CI [−2.8 s, −0.5 s], faster for 33 of 50
+   questions; p50 19.3 → 16.4 s. The traces show that the second slot was almost never
+   used: in `c1-par1` no two LLM calls of a request overlapped, and in `c1-par2` one
+   pair did, for 4 ms. With reranker grading, a search subtask makes no LLM call (only
+   the rare query rewrite does), so parallel subtasks have nothing to overlap at the
+   model server. The difference comes from the answers taking different paths: the
+   verifier sent 16 answers back for revision in `c1-par1` and 12 in `c1-par2`, and
+   there were 6 query rewrites against 5. Five requests that needed fewer LLM calls in
+   the 2-slot run (4 instead of 5 or 6) account for −1.17 s of the −1.59 s mean
+   difference; the other 45 requests, with the same calls, were 0.47 s faster on
+   average, a difference these data do not explain. This is run-to-run variation in the
+   verifier's decisions, not an effect of the slot count. One run per setting cannot
+   separate the two; repeated runs would be needed.
 6. **Nothing outside the model moved.** Time outside LLM calls stays below 1 s per
    request at the median in all runs (0.4–0.9 s). The bottleneck is still the model
    server: 97–99% of request time has an LLM call in flight.
 
-**Recommendation.** Run Ollama with 4 slots on this machine (`OLLAMA_NUM_PARALLEL=4`):
-the best of the settings measured at 4 users, with no worse tail. One user was measured
-at 1 and 2 slots only; the second slot helped (finding 5), and 4 slots are expected to
-help a lone user no less, since its parallel subtasks then never wait for a slot. The cost is memory: each slot
-reserves its own KV cache (8k tokens, q8_0), which was not measured here. The 16 GB
-machine ran all four settings without errors.
+**Recommendation.** For several concurrent users, run Ollama with 4 slots on this
+machine (`OLLAMA_NUM_PARALLEL=4`): the best of the settings measured at 4 users, with no
+worse tail. For a single user the slot count makes no measured difference: one user was
+measured at 1 and 2 slots only, and the difference between them is not caused by the
+slots (finding 5). The cost is memory: each slot reserves its own KV cache (8k tokens,
+q8_0). Memory use and swap were not measured at any slot count, and the runs were made
+with the 4 GB Colima VM stopped, so it is not known whether 4 slots fit next to the
+Docker Compose stack (Mode B). The 16 GB machine ran all four settings natively without
+errors.
 
 **Comparison with the first round.** At 1 slot the current code is slower for one user
 (p50 19.3 s against 15.2 s) and about as fast under load (66.0 s against 66.2 s). Its
@@ -268,9 +287,13 @@ different days, not a controlled comparison.
 
 **Caveat.** Between 16:15 and 16:21, during `c4-par1`, the pod A/B evaluation started on
 the same Mac (retrieval for 8 parallel questions, two index builds), then was stopped
-until the sweep ended. Its LLM calls went to a rented GPU, not to this machine. The time
+until the sweep ended. Its LLM calls went to a rented GPU, not to this machine. Over the whole run, the time
 outside LLM calls in `c4-par1` (0.71 s at the median) is no higher than in the other
-4-user runs, so the overlap did not visibly change the result.
+4-user runs (0.87–0.92 s). Inside the overlap, though, it was higher: the 22 requests
+that were in flight between 16:15 and 16:21 had a median of 0.85 s outside LLM calls
+(maximum 3.40 s), against 0.68 s (maximum 1.92 s) for the other 78. The model server
+itself was not shared, so the effect on throughput is likely small, but `c4-par1`, the
+1-slot baseline of every 4-user comparison above, was not re-run on an idle machine.
 
 **Reproduce:** `bash loadtest/sweep.sh` (about 2.3 hours), then
 `LOADTEST_RESULTS=loadtest/results/sweep uv run python loadtest/analyze.py c1-par1 c1-par2 c4-par1 c4-par2 c4-par3 c4-par4`.

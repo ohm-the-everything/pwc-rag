@@ -41,10 +41,10 @@ HERE = Path(__file__).parent
 FLOORS = {"floor 1.0": 1.0, "floor -2": -2.0, "floor -10": -10.0}
 
 
-def saved_plans(results: Path = rev.OUT) -> dict[str, Counter]:
+def saved_plans(results: Path = rev.OUT, run_list: Path | None = None) -> dict[str, Counter]:
     """First-round planner subtasks per question id, as JSON keys, over saved runs."""
     out: dict[str, Counter] = defaultdict(Counter)
-    for path in sorted(results.glob("agent-*.json")):
+    for path in rev.run_files(results, run_list):
         try:
             rows = json.loads(path.read_text()).get("rows", [])
         except (json.JSONDecodeError, AttributeError):
@@ -106,11 +106,13 @@ def score(gold, results, store, question) -> dict:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--tag", default="")
+    ap.add_argument("--run-list", type=Path,
+                    help="file naming the saved agent runs to read plans from")
     args = ap.parse_args()
     s0 = get_settings()
     chunks = load_corpus(s0.raw_dir)
     gold, _ = rev.load_gold(chunks)
-    plans = saved_plans()
+    plans = saved_plans(run_list=args.run_list)
     store = rev.open_store(rev.BASELINE, chunks)
     rag_subgraph.get_store = main_graph.get_store = lambda: store
     sets = {

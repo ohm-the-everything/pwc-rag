@@ -103,8 +103,11 @@ async def one(client: httpx.AsyncClient, url: str, q: dict, today: str, t_start:
                                server_latency_s=ev["latency_s"], in_scope=ev["in_scope"],
                                action=(ev.get("verdict") or {}).get("action"),
                                rounds=ev.get("round", 0),
-                               # every executed subtask, all rounds (plan holds the last round only)
-                               n_subtasks=len(ev.get("results", [])), trace=ev["trace"],
+                               # every executed subtask, all rounds (plan holds the last round
+                               # only); results added by complete_evidence are not subtasks
+                               n_subtasks=sum(r.get("tool") != "complete_evidence"
+                                              for r in ev.get("results", [])),
+                               trace=ev["trace"],
                                rag_retries=sum((r.get("output") or {}).get("retries", 0)
                                                for r in ev.get("results", [])))
                 elif ev["type"] == "error":

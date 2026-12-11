@@ -91,3 +91,26 @@ def test_exception_lead_marks_only_omitted_source_text():
     source = f"{lead}: {item}"
     assert exception_context(item, source) == lead + ":"
     assert exception_context(item, "Scope — " + source) == "…" + lead + ":"
+
+
+@pytest.mark.parametrize(("text", "expected"), [
+    # Article 101 puts the rate first
+    ("up to 3% of its annual total worldwide turnover in the preceding financial year "
+     "or EUR 15 000 000, whichever is higher", {(15_000_000, 3)}),
+    ("turnover above EUR 100m, fines up to 3% or EUR 15m", {(15_000_000, 3)}),
+    # two tiers in one sentence, rate first: EUR 35m must not pair with 3%
+    ("7% or EUR 35m, and 3% or EUR 15m", {(35_000_000, 7), (15_000_000, 3)}),
+    # two tiers, amount first: 7% must not pair with EUR 15m
+    ("EUR 35m or 7%, or EUR 15m or 3%", {(35_000_000, 7), (15_000_000, 3)}),
+    ("EUR 35m and 7% of turnover", {(35_000_000, 7)}),
+])
+def test_cap_pairs_in_either_order_without_pairing_across_tiers(text, expected):
+    assert cap_pairs(text) == expected
+
+
+def test_sentences_do_not_end_at_legal_abbreviations():
+    from aiact.grounding import drop_ungrounded
+    answer = "Under Reg. (EU) 2024/1689 the cap is EUR 9m. See Annex VIII Sec. B for details."
+    new, removed = drop_ungrounded(answer, {("money", 9_000_000.0)})
+    assert new == "See Annex VIII Sec. B for details."
+    assert removed == ["EUR 9,000,000"]

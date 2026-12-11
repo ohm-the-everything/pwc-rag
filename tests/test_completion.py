@@ -204,3 +204,18 @@ def test_amendment_links_are_not_cut_before_the_evidence_caps():
     store.amendments_for = lambda refs: many
     links = completion.linked_amendments(store, [ART4[0]], set())
     assert len(links) == 6
+
+
+def test_list_unit_reads_paragraphs_in_numeric_order_and_past_single_chunk_ones():
+    # one chunk holds paragraphs 1, 3 and 10 (stored sorted as text); only 3 spans chunks
+    art = [_p("ai_act:article-108:0", "Article 108",
+              ["Article 108", "Article 108(1)", "Article 108(10)", "Article 108(3)"]),
+           _p("ai_act:article-108:1", "Article 108", ["Article 108", "Article 108(3)"])]
+
+    class S(Store):
+        chunks = art
+
+    seed = [dict(art[0].to_dict())]
+    unit, chunks = completion.list_unit(S(), seed)
+    assert unit == "Article 108(3)" and [c.id for c in chunks] == [a.id for a in art]
+    assert completion._paragraph_order("Article 2(5)") < completion._paragraph_order("Article 2(10)")

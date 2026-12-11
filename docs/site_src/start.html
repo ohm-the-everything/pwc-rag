@@ -7,15 +7,15 @@
 </section>
 
 <div class="cards stats">
-  <div class="stat"><b>{{FULLY_CORRECT}}</b><span>evaluation questions fully correct by the automatic rubric; {{HUMAN}} correct on a human read of every answer</span></div>
-  <div class="stat"><b>{{UNGROUNDED}}</b><span>answers stating an amount, percentage or date found in no source (code check); {{INVALID}} with a citation not in the evidence</span></div>
-  <div class="stat"><b>{{P50}}</b><span>median answer time in the evaluation, one question at a time, Mac mini M6</span></div>
-  <div class="stat"><b>3–4 / min</b><span>questions per minute on one machine (load test, measured before quote-backed claims, which add about 75% output)</span></div>
+  <div class="stat"><b>{{FULLY_CORRECT}}</b><span>development questions fully correct by the automatic rubric in one run with quote-backed claims (Run 15, older code); {{HUMAN}} correct on a human read of every answer</span></div>
+  <div class="stat"><b>36.6–38.0 / 48</b><span>held-out questions fully correct in the default free-text mode (repeated runs, step 7 A/B); 18–27% of these answers carry a "not verified" note and 9–13% cite a provision the writer was not shown</span></div>
+  <div class="stat"><b>{{UNGROUNDED}}</b><span>answers stating an amount, percentage or date found in no source (code check, Run 15); {{INVALID}} with a citation not in the evidence</span></div>
+  <div class="stat"><b>3–4.5 / min</b><span>questions per minute on one machine at 4 users (load test, free-text mode; 1 to 4 model slots)</span></div>
 </div>
 
 <blockquote><p><b>Not legal advice.</b> This is a prototype built for a take-home assignment. Its
-answers are only as good as the retrieved text, and the evaluation set is small (18
-questions).</p></blockquote>
+answers are only as good as the retrieved text, and the evaluation sets are small (18
+development, 52 held-out and 20 external questions).</p></blockquote>
 
 <h2 id="mental-model">The mental model: a small legal research team</h2>
 <p>The easiest way to understand the system is to picture a team of six that handles one
@@ -59,6 +59,7 @@ graph. Four of them think with the language model (yellow); the calculators are 
   <!-- parallel box -->
   <rect class="box" x="478" y="62" width="250" height="294" rx="14"/>
   <text class="lab" x="492" y="344">run in parallel (one per subtask)</text>
+  <text class="lab" x="492" y="374">then evidence completion (code): named provisions, tool bases, whole lists</text>
   <rect class="n" x="498" y="76" width="210" height="70" rx="12"/>
   <text class="t" x="603" y="106">🔎 search</text><text class="s" x="603" y="126">→ RAG subgraph (below)</text>
   <rect class="n tool" x="498" y="164" width="210" height="70" rx="12"/>
@@ -67,7 +68,7 @@ graph. Four of them think with the language model (yellow); the calculators are 
   <text class="t" x="603" y="282">📅 deadline calculator</text><text class="s" x="603" y="302">Art. 113 + Omnibus dates</text>
   <!-- synthesizer -->
   <rect class="n llm" x="762" y="160" width="146" height="70" rx="12"/>
-  <text class="t" x="835" y="190">📝 synthesizer</text><text class="s" x="835" y="210">quoted claims</text>
+  <text class="t" x="835" y="190">📝 synthesizer</text><text class="s" x="835" y="210">free text or quoted claims</text>
   <!-- verifier -->
   <rect class="n llm" x="944" y="160" width="160" height="70" rx="12"/>
   <text class="t" x="1024" y="190">🔍 verifier</text><text class="s" x="1024" y="210">LLM + code checks</text>
@@ -118,8 +119,10 @@ graph. Four of them think with the language model (yellow); the calculators are 
     <p>One per search, in parallel. They find the legal text and bring the Omnibus amendment with every provision it changes.</p></div></div>
   <div class="member code"><div class="ico">🧮</div><div><h4>Calculators <small>· fine & deadline tools</small></h4>
     <p>"Whichever is higher/lower", SME and SMC rules, the postponed dates. Unit-tested code, no LLM.</p></div></div>
+  <div class="member code"><div class="ico">📚</div><div><h4>Librarian <small>· complete_evidence</small></h4>
+    <p>Before the writer starts, adds what the searches missed: provisions the question names, the legal bases the calculators cite, and the whole list when the question asks for one. Code, no LLM.</p></div></div>
   <div class="member llm"><div class="ico">📝</div><div><h4>Writer <small>· synthesizer</small></h4>
-    <p>Writes the answer from the evidence only. Each statement names its source and copies a quote from it; code checks the quote really is in that source.</p></div></div>
+    <p>Writes the answer from the evidence only, with citations (the default). In the optional grounded-facts mode each statement names its source and copies a quote from it, and code checks the quote really is in that source.</p></div></div>
   <div class="member llm"><div class="ico">🔍</div><div><h4>Fact-checker <small>· verifier</small></h4>
     <p>Code checks that every citation, amount, percentage and date comes from a source, and that fine caps match their provision; the LLM checks that each claim is supported. It can send the work back once; a figure that still has no source is removed.</p></div></div>
 </div>
@@ -129,7 +132,7 @@ graph. Four of them think with the language model (yellow); the calculators are 
   <div class="principle"><h4>The model decides, code calculates</h4>
     <p>The LLM chooses <i>what</i> to look up and <i>which</i> tool to use. Fines and dates are computed by tested code, so the arithmetic and the dates themselves are exact. The model still has to pick the right tool and arguments, which the evaluation checks. A 9B model is good at one structured decision at a time, not at legal arithmetic.</p></div>
   <div class="principle"><h4>Nothing without a source</h4>
-    <p>Every statement must quote its source word for word, and every amount, percentage and date must appear in a source or a calculator result. Code checks both. A statement that fails gets one rewrite, then it is removed. What remains can still be a real quote read out of context, so the quotes are shown for you to check.</p></div>
+    <p>Every amount, percentage and date must appear in a source or a calculator result, and every citation must be a passage the writer was shown. Code checks both. In grounded-facts mode every statement must also quote its source word for word. A statement that fails gets one rewrite, then it is removed. What remains can still be a real quote read out of context, so the quotes are shown for you to check.</p></div>
   <div class="principle"><h4>Bounded effort, honest failure</h4>
     <p>One query rewrite per search, one revision per answer. What still cannot be verified is removed (ℹ️ note) or, if it is a judgement call, listed in a ⚠️ note, rather than looping or hiding it.</p></div>
 </div>
@@ -148,7 +151,8 @@ the passages with their scores, and where the time went.</p>
 <p>About <b>97% of the time is the language model</b>, and most of that is generating the
 answer text (about 37 tokens per second). Search, reranking and tools together take
 under half a second. With several users at once, questions wait in line for the single
-model: four users get about 3.3 answers per minute in total, not four times one.
+model: with one model slot, four users get about 3.3–3.4 answers per minute in total, not
+four times one; four slots raise that to about 4.5.
 Details and the measured fixes are in the <a href="loadtest.html">load test</a>.</p>
 
 <h2 id="where-next">Where to go next</h2>
@@ -157,7 +161,7 @@ Details and the measured fixes are in the <a href="loadtest.html">load test</a>.
   <a class="card" href="technical-spec.html"><h4>📐 I want to know how it works</h4><p>Graph, state, every node, the RAG subgraph, tools, API, index.</p></a>
   <a class="card" href="technologies.html"><h4>🧰 Why these technologies?</h4><p>Each choice, the alternatives, and the trade-off we accepted.</p></a>
   <a class="card" href="eval-journal.html"><h4>📈 How was it improved?</h4><p>A timed journal of every evaluation run and the change it led to.</p></a>
-  <a class="card" href="loadtest.html"><h4>⏱️ How fast is it?</h4><p>350 requests, the bottleneck, and two measured optimisations.</p></a>
+  <a class="card" href="loadtest.html"><h4>⏱️ How fast is it?</h4><p>850 requests in two rounds, the bottleneck, and the measured optimisations.</p></a>
   <a class="card" href="review.html"><h4>🔎 What did the review find?</h4><p>The external Codex review, and what was done about each finding.</p></a>
 </div>
 

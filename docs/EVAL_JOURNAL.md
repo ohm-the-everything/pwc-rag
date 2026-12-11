@@ -623,7 +623,7 @@ integration faults:
 
 **Why.** Every comparison so far rested on one run of 16 questions, where one question
 is 6 points. We rented one RTX 4090 on RunPod (USD 0.89/h, budget cap USD 15 enforced by
-`scripts/runpod_watchdog.sh`; actual spend **USD 0.25**) and ran 15 full evals there.
+a watchdog script, now `scripts/runpod.sh watchdog`; actual spend **USD 0.25**) and ran 15 full evals there.
 
 **Setup.** Same code and prompts; the LLM URL pointed at the pod (`OLLAMA_BASE_URL`);
 retrieval and reranking stayed on the Mac mini. New `--concurrency 8` runs 8 questions
@@ -1169,7 +1169,8 @@ Results on dev planner queries (baseline: bge-small, MiniLM-L6, floor 1.0):
   Qwen3-Embedding-0.6B) moved evidence by more than ±0.01; candidate recall@20 is
   0.89–0.92 for all of them. The deterministic query layer (BM25 with breadcrumbs,
   explicit references, headings) carries first-stage recall.
-- **Reranker swaps give small gains.** MiniLM-L12: +0.04 evidence (CI above zero).
+- **Reranker swaps give small gains.** MiniLM-L12: +0.04 evidence (CI above zero);
+  jina-tiny +0.08 (CI above zero); see the note on the selection rule below.
   bge-reranker-v2-m3 is best on held-out top@5 (+0.07, 7 wins / 2 losses), but its dev CI
   includes zero and it is ~30x slower. With no reranker, ranking is worse (external top@5
   −0.20).
@@ -1187,6 +1188,27 @@ Results on dev planner queries (baseline: bge-small, MiniLM-L6, floor 1.0):
   no floor): a whole case description scores below it even when the right passage ranks
   first. The graph never reranks on the raw question, so this overstates the production
   effect.
+
+**The pre-registered rule was not applied as written.** The rule (in
+`eval/retrieval_eval.py`) says an arm replaces the baseline if its dev/planner evidence
+gain has a 95% CI above zero and its held-out top@5 is not lower by more than that CI's
+half-width. Three arms meet it in `eval/results/retrieval-passages-bakeoff.md`:
+
+| arm | dev/planner evidence gain [95% CI] | half-width | held-out top@5 change |
+|---|---|---|---|
+| rr:none (no reranker) | +0.159 [+0.051, +0.291] | 0.120 | −0.078 |
+| rr:minilm-l12 | +0.042 [+0.003, +0.096] | 0.047 | +0.036 |
+| rr:jina-tiny | +0.084 [+0.008, +0.196] | 0.094 | −0.026 |
+
+None of them was adopted, and the earlier text above mentioned only MiniLM-L12. The
+reasons were judgement calls made after seeing the results, not part of the rule: with
+no reranker, external top@5 falls by 0.20 (CI [−0.40, −0.05], 0 wins / 4 losses) and
+held-out loses on 9 questions against 5 wins; jina-tiny loses on held-out (3 wins / 5
+losses) and on dev questions; MiniLM-L12's gain is the smallest and its CI nearly
+touches zero. The floor arms showed a larger effect than any reranker swap, so the floor was therefore taken to the end-to-end A/B and the reranker was left as it is.
+The latency of MiniLM-L12 and jina-tiny was not measured, so latency is not a reason
+that can be cited for them. The rule should have said what happens when several arms
+qualify, or the arms should have gone to the end-to-end A/B.
 
 Retrieval cannot price what the floor also does: it triggers the retry loop, and it keeps
 weak passages from the writer. Floors −2 and none therefore go into the end-to-end A/B
@@ -1327,8 +1349,34 @@ Verification of the kept fix, B configuration, 3 runs on one RTX PRO 6000:
 | external (of 20) | 11.7 ± 0.6 | 12.6 | 14.4 |
 
 q01 is correct in 3/3 runs, and on dev and held-out the fix matches or beats every arm
-(held-out fix − A +0.054 [−0.028, +0.141]). Held-out and external were only reported:
-the fix was chosen on dev and probes.
+in the mean (held-out fix − A +0.054 [−0.028, +0.141]). Held-out and external were only
+reported: the fix was chosen on dev and probes.
+
+Two limits on this table. First, the fix has 3 runs on one pod, while A to D have 5
+interleaved rounds on five different GPU types, so the fix column is not measured the
+same way as the others; it would need the same 5 rounds to be compared fairly. Second,
+the means hide per-question changes in both directions. Against B (passed runs out of
+scored runs):
+
+| question | B | fix | direction |
+|---|---|---|---|
+| h23 | 1/5 | 2/3 | better |
+| h41 | 0/5 | 3/3 | better |
+| h35 | 5/5 | 0/3 | worse |
+| h43 | 5/5 | 1/3 | worse |
+| x04 | 1/5 | 3/3 | better |
+| x10 | 1/5 | 2/3 | better |
+| x13 | 4/5 | 1/3 | worse |
+| x15 | 2/5 | 0/3 | worse |
+| x16 | 4/5 | 1/3 | worse |
+| x20 | 5/5 | 1/3 | worse |
+
+Five questions that B answered correctly in most runs (h35, h43, x13, x16, x20) fall to
+0 or 1 of 3 with the fix. With 3 runs each, some of this can be run-to-run variance,
+but the size of the drops on h35 and x20 is unlikely to be noise alone. The causes were
+not investigated, because both sets are report-only. This is the main reason the fix
+should be re-run over the same 5 interleaved rounds before its held-out number is
+quoted next to the others.
 
 ### External set: the final system is not better than the old one
 
@@ -1336,9 +1384,11 @@ On the 20 external benchmark questions the final arms score 12.6–12.8 and the 
 against 14.4 for A. Every CI crosses zero (fix − A −0.137 [−0.320, +0.037]), but no
 version beats A there. Per question:
 
-* **x04** (how long to keep technical documentation): the final planner calls the
-  deadline tool for Annex I instead of searching. It is the same class of planning error
-  as q01, in a question the new rule does not cover.
+* **x04** (how long to keep technical documentation): the final planner (B to D) calls
+  the deadline tool for Annex I instead of searching. It is the same class of planning
+  error as q01. The fix arm happens to pass x04 in 3/3 runs (B: 1/5), although its rule
+  is about Annex III versus Annex I and not about retention periods; a dedicated
+  duration rule came later (next section).
 * **x15:** with identical plans, some final-code runs miss the gold provision. Cause not
   yet found.
 * **x03, x07:** the final answers are shorter (about 190 against 320 output tokens on
@@ -1353,9 +1403,14 @@ On the held-out set, which nothing was tuned on, the final system is ahead of th
 one in every comparison:
 * free text: +1.4 to +2.6 questions;
 * grounded: +2.3;
-* the fix: +2.8.
+* the fix: +2.8 (3 runs on one pod, with the per-question regressions listed above).
 
-None of these is significant at 5 runs. Grounding got stricter: invalid citations are
+None of these is significant at 5 runs. The novel stratum used for these comparisons
+(n = 38) includes the four out-of-scope refusal questions h47 to h50, which every arm
+passes in every run; they add no difference and make the paired intervals slightly
+narrower than an in-scope-only comparison (n = 34) would. The bootstrap resamples
+questions only: each question's pass rate over its runs is treated as exact, and the
+variation between rounds and GPU types is not part of the intervals. Grounding got stricter: invalid citations are
 down and claims without a quote are removed. Dev shows one real regression (q01), now
 fixed. On the external set no version beats the old system. That is the honest result:
 the review work improved robustness and grounding, but at this sample size it did not

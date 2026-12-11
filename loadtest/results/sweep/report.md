@@ -31,7 +31,7 @@ LLM wall share = share of request time with >= 1 LLM call in flight (parallel ca
 | Rewrite | 6 | 0.73 | 82 | 16 | 85% |
 
 p50 latency by category: lookup 17.4s, multi_part 24.3s, omnibus 15.7s, out_of_scope 0.5s, tool 23.0s
-p50 latency by number of subtasks: 1: 14.3s, 2: 29.3s, 3: 16.4s, 4: 20.9s, 5: 36.1s
+p50 latency by number of subtasks: 1: 15.4s, 2: 29.3s, 3: 20.9s, 4: 36.1s
 
 ## c1-par2: LLM calls by step
 
@@ -44,7 +44,7 @@ p50 latency by number of subtasks: 1: 14.3s, 2: 29.3s, 3: 16.4s, 4: 20.9s, 5: 36
 | Rewrite | 5 | 0.72 | 83 | 17 | 85% |
 
 p50 latency by category: lookup 14.2s, multi_part 21.9s, omnibus 14.8s, out_of_scope 0.5s, tool 16.4s
-p50 latency by number of subtasks: 1: 14.2s, 2: 23.0s, 3: 16.3s, 4: 21.9s, 5: 35.1s
+p50 latency by number of subtasks: 1: 14.6s, 2: 16.9s, 3: 21.9s, 4: 35.1s
 
 ## c4-par1: LLM calls by step
 
@@ -57,7 +57,7 @@ p50 latency by number of subtasks: 1: 14.2s, 2: 23.0s, 3: 16.3s, 4: 21.9s, 5: 35
 | Rewrite | 7 | 14.13 | 83 | 17 | 5% |
 
 p50 latency by category: lookup 62.9s, multi_part 86.2s, omnibus 73.8s, out_of_scope 6.3s, tool 81.6s
-p50 latency by number of subtasks: 1: 59.8s, 2: 92.1s, 3: 65.1s, 4: 86.2s, 5: 62.9s, 6: 107.6s
+p50 latency by number of subtasks: 1: 60.3s, 2: 89.5s, 3: 83.3s, 4: 74.5s, 5: 107.6s
 
 ## c4-par2: LLM calls by step
 
@@ -70,7 +70,7 @@ p50 latency by number of subtasks: 1: 59.8s, 2: 92.1s, 3: 65.1s, 4: 86.2s, 5: 62
 | Rewrite | 10 | 9.85 | 83 | 18 | 12% |
 
 p50 latency by category: lookup 54.2s, multi_part 72.5s, omnibus 59.8s, out_of_scope 4.8s, tool 56.0s
-p50 latency by number of subtasks: 1: 48.6s, 2: 66.5s, 3: 51.5s, 4: 67.4s, 5: 90.9s
+p50 latency by number of subtasks: 1: 49.7s, 2: 61.8s, 3: 67.4s, 4: 90.9s
 
 ## c4-par3: LLM calls by step
 
@@ -83,7 +83,7 @@ p50 latency by number of subtasks: 1: 48.6s, 2: 66.5s, 3: 51.5s, 4: 67.4s, 5: 90
 | Rewrite | 8 | 6.89 | 83 | 18 | 17% |
 
 p50 latency by category: lookup 52.9s, multi_part 72.3s, omnibus 49.1s, out_of_scope 2.9s, tool 48.9s
-p50 latency by number of subtasks: 1: 42.2s, 2: 86.0s, 3: 47.0s, 4: 69.0s, 5: 98.4s
+p50 latency by number of subtasks: 1: 47.5s, 2: 53.6s, 3: 69.0s, 4: 98.4s
 
 ## c4-par4: LLM calls by step
 
@@ -96,4 +96,4 @@ p50 latency by number of subtasks: 1: 42.2s, 2: 86.0s, 3: 47.0s, 4: 69.0s, 5: 98
 | Rewrite | 8 | 2.06 | 82 | 18 | 76% |
 
 p50 latency by category: lookup 53.7s, multi_part 62.0s, omnibus 46.2s, out_of_scope 1.3s, tool 48.7s
-p50 latency by number of subtasks: 1: 35.6s, 2: 65.3s, 3: 46.3s, 4: 60.7s, 5: 63.1s
+p50 latency by number of subtasks: 1: 43.2s, 2: 49.0s, 3: 60.7s, 4: 63.1s

@@ -134,6 +134,7 @@ def test_chat_reports_revision_and_works_after_a_change(monkeypatch):
     assert any(e["type"] == "step" and e["graph"] == "rag" and e["branch"] for e in lines)
     final = lines[-1]
     assert final["type"] == "final" and final["answer"]
+    assert final["answer_mode"] == ("claims" if final["grounded"] else "free_text")
     assert final["config_revision"] == c.get("/config").json()["revision"] and final["config_changes"] == ["max_revisions"]
 
 
@@ -188,3 +189,14 @@ def test_invalid_environment_is_rejected_at_startup(monkeypatch, key, value):
     monkeypatch.setenv(key, value)
     with pytest.raises(ValidationError, match=key.lower()):
         Settings(_env_file=None)
+
+
+def test_final_event_reports_the_mode_the_writer_really_used():
+    from aiact.api.server import _answer_mode
+    synth = {"node": "synthesizer", "graph": "main"}
+    assert _answer_mode([]) is None
+    assert _answer_mode([{**synth, "detail": {"mode": "claims"}}]) == "claims"
+    # claims asked for, writer fell back to free text, then a repair pass in claims mode
+    fallback = {**synth, "detail": {"grounded": True, "claims_fallback": True}}
+    assert _answer_mode([fallback]) == "free_text"
+    assert _answer_mode([fallback, {**synth, "detail": {"mode": "claims"}}]) == "claims"

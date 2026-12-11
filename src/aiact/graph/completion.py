@@ -142,10 +142,17 @@ def missing_required(store: Store, question: str, results: list[dict],
     return added, notes
 
 
+def _paragraph_order(ref: str) -> tuple[int, str]:
+    """'Article 2(5)' before 'Article 2(10)': the stored references sort as text."""
+    m = re.search(r"\((\d+)([a-z]?)\)$", ref)
+    return (int(m[1]), m[2]) if m else (0, "")
+
+
 def list_unit(store: Store, passages: list[dict]) -> tuple[str, list[Passage]]:
-    """The list paragraph of the first AI Act passage (by priority) that is part of a
-    multi-chunk list: its first paragraph ("Article 5(1)") or, for an annex point, the
-    annex section it is in (the whole annex when it has no sections)."""
+    """The list unit of the first AI Act passage (by priority) that is part of a
+    multi-chunk list: the first of its paragraphs, in numeric order, that spans several
+    chunks ("Article 5(1)"), or, for an annex point, the annex section it is in (the whole
+    annex when it has no sections)."""
     for p in passages:
         if p["source"] != AI_ACT or p["doc_type"] not in ("article", "annex"):
             continue
@@ -153,15 +160,15 @@ def list_unit(store: Store, passages: list[dict]) -> tuple[str, list[Passage]]:
             unit = p["ref"] + (f" Section {p['section']}" if p.get("section") else "")
             chunks = [c for c in store.provision_chunks(AI_ACT, p["ref"])
                       if c.section == p.get("section", "")]
-        else:
-            paragraphs = [r for r in p.get("references", []) if re.fullmatch(
-                re.escape(p["ref"]) + r"\(\d+[a-z]?\)", r)]
-            if not paragraphs:
-                continue
-            unit = paragraphs[0]
+            if len(chunks) > 1:
+                return unit, chunks
+            continue
+        paragraphs = sorted((r for r in p.get("references", []) if re.fullmatch(
+            re.escape(p["ref"]) + r"\(\d+[a-z]?\)", r)), key=_paragraph_order)
+        for unit in paragraphs:
             chunks = store.provision_chunks(AI_ACT, unit)
-        if len(chunks) > 1:
-            return unit, chunks
+            if len(chunks) > 1:
+                return unit, chunks
     return "", []
 
 

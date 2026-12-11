@@ -144,7 +144,8 @@ process may open `data/qdrant`.
 | `guard` | `GuardDecision{in_scope}` | question | in_scope, today, round=0 | `after_guard`: planner \| refuse |
 | `refuse` | – | – | answer (fixed text) | → END |
 | `planner` | `Plan{subtasks: (SearchStep\|FineStep\|DeadlineStep)[1..4]}` | question, verdict (on replan), results | plan | `fan_out`: `Send("run_subtask", …)` × N |
-| `run_subtask` | – (the RAG subgraph may call the LLM) | SubtaskState | results += [1], trace += RAG events | → synthesizer (join) |
+| `run_subtask` | – (the RAG subgraph may call the LLM) | SubtaskState | results += [1], trace += RAG events | → complete_evidence (join) |
+| `complete_evidence` | – (deterministic, `graph/completion.py`) | question, results | results += up to one extra search result per kind (named provisions and tool legal bases; whole enumerated lists) | → synthesizer |
 | `synthesizer` | free text | results, verdict (on repair) | answer, citations | → verifier |
 | `verifier` | `Verdict{grounded, unsupported_claims, missing_evidence}` | question, results, answer | verdict, round, answer (caveat on give-up) | `after_verify`: planner (replan) \| synthesizer (repair) \| END |
 
@@ -232,7 +233,7 @@ When retries are spent with too little evidence, the top 2 passages are returned
 flagged `weak`, and the synthesizer marks them "(low relevance)".
 
 ### 5.4 Evidence for synthesis (`build_evidence`)
-Per search subtask: up to 4 base passages and 4 linked ones, deduplicated by chunk id,
+Per search subtask: up to `RERANK_K` (default 5) ranked passages and 4 linked ones, deduplicated by chunk id,
 each passed whole (the cap of 1,600 characters covers the longest bundled chunk),
 labelled `[citation] (title)`. Tool results are labelled `[fine_calculator]` and
 `[deadline_calculator]` with their explanation text. The labels and their texts feed
@@ -274,6 +275,7 @@ explanation`; amounts show cents only when there are any.
 | gpai_models_legacy | 2027-08-02 | must comply by | – | Art. 111(3) |
 | gpai_fines | 2026-08-02 | applies from | – | Art. 113 (Art. 101 excepted from (b)) |
 | governance_and_penalties | 2025-08-02 | applies from | – | Art. 113(b), except Art. 101 (note) |
+| sectoral_amendments | 2026-07-27 | applies from | yes (2026-08-02) | Art. 113(d), added by Omnibus Art. 1(40)(c); Articles 102 to 110 |
 | notified_bodies | 2025-08-02 | applies from | – | Art. 113(b) |
 | transparency | 2026-08-02 | applies from | – | Art. 113 |
 | transparency_watermarking_legacy | 2026-12-02 | must comply by | – (new) | Art. 111(4) (Omnibus) |
@@ -300,14 +302,17 @@ check, because the model may come up later.
 ### `POST /chat`
 Request: `{"question": str (3–2000 chars), "today": "YYYY-MM-DD" | null, "grounded": bool | null}`.
 `grounded` switches quote-backed claims on or off for this question only; null uses the
-`quote_claims` setting. The final event reports the mode used (`"grounded"`). Invalid
+`quote_claims` setting. The final event reports both the mode asked for (`"grounded"`)
+and the mode the answer really used (`"answer_mode"`: `"claims"`, `"free_text"`, or
+`null` when nothing was written, e.g. a refusal); they differ when the claims writer
+fails and falls back to free text. Invalid
 input gets FastAPI's `422` JSON (the UI shows it).
 
 Response `200`, `application/x-ndjson`, one event per line (values illustrative):
 ```json
 {"type":"step","t":0.41,"branch":"5c1e09ab","node":"retrieve","graph":"rag","ms":180.2,"llm":[],"detail":{"query":"…","hits":20,"explicit_refs":["Article 6"]}}
 {"type":"step","t":2.95,"node":"planner","graph":"main","ms":2510.0,"llm":[{"kind":"structured","schema":"Plan","latency_s":2.5,"prompt_tokens":824,"completion_tokens":71,"prompt_eval_s":0.7,"eval_s":1.8,"load_s":0.0,"overhead_s":0.0,"started_at":1796717212.4,"valid":true}],"detail":{"replan":false,"subtasks":[…]}}
-{"type":"final","answer":"…","config_revision":0,"config_changes":[],"citations":["AI Act Annex III(4)","deadline_calculator"],"verdict":{…},"in_scope":true,"plan":[…],"results":[…],"trace":[…],"round":0,"latency_s":14.2}
+{"type":"final","answer":"…","config_revision":0,"config_changes":[],"citations":["AI Act Annex III(4)","deadline_calculator"],"verdict":{…},"in_scope":true,"grounded":false,"answer_mode":"free_text","plan":[…],"results":[…],"trace":[…],"round":0,"latency_s":14.2}
 ```
 `branch` identifies the parallel subtask a RAG step belongs to (from the LangGraph
 namespace; `null` for main-graph steps). On an exception:
@@ -370,7 +375,9 @@ The HTML documentation (`docs/site/`), static files. `GET /` redirects there.
 | `MAX_SUBTASKS` | `4` | |
 | `USE_RERANKER` | `true` | ablation switch |
 | `TODAY` | unset | freeze the as-of date |
-| `ALLOW_RUNTIME_CONFIG` | `true` | allow `PUT /config` and `POST /config/reset` |
+| `COMPLETE_EVIDENCE` | `true` | run the deterministic evidence completion node; `false` for the ablation |
+| `ALLOW_RUNTIME_CONFIG` | `false` | allow `PUT /config` and `POST /config/reset`; Docker Compose sets it to `true` for the local demo |
+| `RUNTIME_CONFIG_TOKEN` | unset | when set, `PUT /config` and `POST /config/reset` require `Authorization: Bearer <token>` |
 | `FEEDBACK_PATH` (UI) | `data/feedback/feedback.jsonl` | Test bench feedback file |
 | `API_URL` / `PUBLIC_API_URL` (UI) | `http://localhost:8000` | API address for the UI server / for links in the browser |
 
@@ -391,9 +398,16 @@ The HTML documentation (`docs/site/`), static files. `GET /` redirects there.
 * **Time split:** LLM decode is the large majority of server time. Prefill runs at
   about 1,000 tok/s, while decode runs at about 35 tok/s. Retrieval + rerank take about
   0.3–0.5 s per search. Tools take under 10 ms.
-* **Load test (350 requests, 0 errors):** 1 user p50 15.2 s, 3.09 q/min; 4 users p50
-  66.2 s, 3.28 q/min (53 call-seconds of queue + HTTP residual per request); 4 users with 2 Ollama
-  slots p50 52.5 s, 3.97 q/min. 97.5% of request time has an LLM call in flight.
+* **Load test, first round (350 requests, 0 errors, commit 2b00098):** 1 user p50
+  15.2 s, 3.09 q/min; 4 users p50 66.2 s, 3.28 q/min (53 call-seconds of queue + HTTP
+  residual per request); 4 users with 2 Ollama slots p50 52.5 s, 3.97 q/min. 97.5% of
+  request time has an LLM call in flight.
+* **Load test, second round (500 requests, 0 errors, commit bd98955, current graph with
+  evidence completion):** 1 to 4 Ollama slots. At 4 users, 4 slots give p50 47.4 s and
+  4.46 q/min against 66.0 s and 3.44 q/min with 1 slot; p99 stays at 133–140 s. One user:
+  p50 19.3 s (1 slot) and 16.4 s (2 slots); most of that difference comes from fewer
+  verifier revisions in the 2-slot run, and no LLM calls overlapped, so it is not an
+  effect of the second slot (`docs/LOADTEST.md` section 3).
 * **Throughput:** bounded by Ollama slots. With 1 slot, concurrent requests queue; the
   measured mean latency is consistent with Little's law (73 s predicted, 72.6 s
   measured at 4 users).
@@ -417,9 +431,11 @@ Qdrant store and exercises the alias switch, chunk count and lookup after a rebu
 * No credentials are used. The API and Qdrant have no authentication. Compose
   publishes every port on 127.0.0.1 only; the native commands bind to localhost by
   default.
-* `/config` lets anyone who can reach the API change prompts for all users. That fits a
-  local test setup; for any shared deployment, set `ALLOW_RUNTIME_CONFIG=false` (or put
-  the endpoint behind authentication).
+* `/config` writes are off by default (`ALLOW_RUNTIME_CONFIG=false`). The Docker
+  Compose demo turns them on, and then anyone who can reach the API can change prompts
+  for all users. That fits a local test setup; for any shared deployment, leave
+  `ALLOW_RUNTIME_CONFIG=false`, or set `RUNTIME_CONFIG_TOKEN` so that writes need a
+  bearer token.
 * Test bench feedback (`data/feedback/feedback.jsonl`) stores questions and answers in
   plain text on the machine.
 * Questions and answers stay on the machine. Ollama listens on `127.0.0.1` by default,

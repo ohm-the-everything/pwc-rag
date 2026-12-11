@@ -145,7 +145,12 @@ def figure_labels(figures) -> list[str]:
     return [_label(k, x) for k, x in sorted(figures, key=str)]
 
 
-_SENTENCE_END = re.compile(r"(?<=[.!?])\s+(?=[A-Z*(\[])")
+# A sentence ends at . ! or ? before a capital, except after a legal abbreviation:
+# "Reg. (EU) 2024/1689" and "Annex VIII Sec. B" are one sentence.
+_ABBREVIATIONS = ("Art", "Arts", "Reg", "Sec", "para", "Para", "paras", "pt",
+                  "cf", "e.g", "i.e", "vs", "approx")
+_SENTENCE_END = re.compile("".join(rf"(?<!\b{re.escape(a)}\.)" for a in _ABBREVIATIONS)
+                           + r"(?<=[.!?])\s+(?=[A-Z*(\[])")
 
 
 def drop_ungrounded(answer: str, bad: set[tuple[str, object]],
@@ -184,10 +189,18 @@ TIER_PAIRS: dict[tuple[float, float], set[str]] = {
 }
 _OPERATOR_ARTICLES = {16, 22, 23, 24, 26, 31, 32, 33, 34, 50}
 _ARTICLE = re.compile(r"\bart(?:icle)?s?\.?\s*(\d+)(?:\s*\((\d+[a-z]?)\))?")
-_CAP_PAIR = re.compile(rf"((?:eur|€)\s?(?:{_NUM})(?:\s?(?:billion|bn|million|mn|m|b)\b)?)"
+_CAP_AMOUNT = rf"((?:eur|€)\s?(?:{_NUM})(?:\s?(?:billion|bn|million|mn|m|b)\b)?)"
+_CAP_PCT = rf"({_NUM})\s?(?:%|per ?cent\b)"
+# "EUR X or n%": the amount first, as Article 99 words it.
+_CAP_PAIR = re.compile(_CAP_AMOUNT
                        # Pair within the same expression. In "(€15M/€7.5M) ... (3%/1%)"
                        # proximity alone associates the last amount with the first rate.
-                       rf"[^.\n%)]{{0,90}}?(?:\)\s*(?:or\b|/)\s*[( *]*)?({_NUM})\s?(?:%|per ?cent\b)")
+                       + r"([^.\n%)]{0,90}?(?:\)\s*(?:or\b|/)\s*[( *]*)?)" + _CAP_PCT)
+# "n% of turnover or EUR X": the rate first, as Article 101 words it.
+_CAP_PAIR_REVERSED = re.compile(_CAP_PCT + r"([^.\n%€]{0,90}?\bor\b[\s*,(]*(?:up to\s*)?)"
+                                + _CAP_AMOUNT)
+_CAP_JOIN = re.compile(r"\bor\b|/")
+
 # a sentence that contrasts provisions ("unlike Article 26 ...") is not an attribution
 _CONTRAST = re.compile(r"\b(?:not|unlike|rather than|instead|whereas|while|except|exclud\w*|"
                        r"other than|apart from|compared|versus|vs)\b|n't")
@@ -212,11 +225,20 @@ def _sentences(text: str) -> list[str]:
 
 
 def cap_pairs(text: str) -> set[tuple[float, float]]:
+    """The (fixed amount, percentage) fine caps a text states, in either order: "EUR 15m or
+    3%" and "3% of turnover or EUR 15m". Each sentence is read in one direction only: rate
+    first when that gives more pairs joined by "or" than amount first. In "7% or EUR 35m,
+    and 3% or EUR 15m", reading amount first would pair EUR 35m with 3%."""
     pairs = set()
-    for m in _CAP_PAIR.finditer(_norm(text)):
-        amounts = money_in(m[1])
-        if amounts:
-            pairs.add((max(amounts), round(_number(m[2]), 4)))
+    for sentence in re.split(r"\n|(?<=[.!?;])\s+", _norm(text)):
+        forward = [(m[1], m[3], bool(_CAP_JOIN.search(m[2])))
+                   for m in _CAP_PAIR.finditer(sentence)]
+        reversed_ = [(m[3], m[1], True) for m in _CAP_PAIR_REVERSED.finditer(sentence)]
+        joined = sum(j for *_, j in forward)
+        for amount_text, pct_text, _ in (reversed_ if len(reversed_) > joined else forward):
+            amounts = money_in(amount_text)
+            if amounts:
+                pairs.add((max(amounts), round(_number(pct_text), 4)))
     return pairs
 
 

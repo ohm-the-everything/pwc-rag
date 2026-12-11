@@ -8,7 +8,7 @@
 <header class="top"><button id="menu" aria-label="Menu">☰</button>
 <a class="brand" href="index.html">⚖️ EU AI Act <span>assistant</span></a>
 <span class="tag">LangGraph · local LLM · docs</span><span class="spacer"></span>
-<span class="meta">built 2026-12-10 19:23</span></header>
+<span class="meta">built 2026-12-11 08:07</span></header>
 <div class="layout">
 <nav class="side" id="side"><div class="group">Start</div><a href="index.html">Start here</a><div class="group">Use</div><a href="overview.html">Overview & results</a><a href="user-guide.html" class="active">User guide</a><div class="group">Understand</div><a href="technical-spec.html">Technical specification</a><a href="design.html">Design</a><a href="technologies.html">Technologies & trade-offs</a><div class="group">Evidence</div><a href="eval-journal.html">Eval journal</a><a href="loadtest.html">Load test</a><a href="review.html">External review</a></nav>
 <main><article><h1>User guide</h1>
@@ -78,6 +78,12 @@ time:</p>
 <td>only to rewrite</td>
 </tr>
 <tr>
+<td>Librarian</td>
+<td><strong>complete_evidence</strong></td>
+<td>before the writer starts, adds what the searches missed: provisions the question names, the legal bases the calculators cite, and the whole list when the question asks for one</td>
+<td>no</td>
+</tr>
+<tr>
 <td>Calculators</td>
 <td><strong>fine / deadline tools</strong></td>
 <td>exact legal arithmetic and dates, written as code and unit-tested</td>
@@ -140,6 +146,10 @@ uv run python -m aiact.ingest.build_index     # ~35 s; downloads ~200 MB of ONNX
 uv run uvicorn aiact.api.server:app --port 8000      # terminal 1
 uv run streamlit run ui/app.py                       # terminal 2 → http://localhost:8501
 </code></pre>
+<p>Natively, the Configuration page is read-only unless the API is started with
+<code>ALLOW_RUNTIME_CONFIG=true</code> (for example
+<code>ALLOW_RUNTIME_CONFIG=true uv run uvicorn aiact.api.server:app --port 8000</code>). Docker
+Compose turns it on by default.</p>
 <ul>
 <li>The API warms up the retrieval models and the LLM at startup (a few seconds, plus the
 model load on the first start).</li>
@@ -348,8 +358,10 @@ request uses the revision that was live when it started, from the first node to 
 last, even if someone changes the configuration meanwhile. The answer reports its
 revision, the Test bench shows it, and saved feedback records it. <strong>A typical loop:</strong> change a prompt → re-run
 the same scenarios on the Test bench → compare → keep or reset.</p>
-<p>To make the configuration read-only (e.g. for a shared demo), start the API with
-<code>ALLOW_RUNTIME_CONFIG=false</code>.</p>
+<p>Editing needs <code>ALLOW_RUNTIME_CONFIG=true</code> on the API. The code default is <code>false</code>
+(read-only); Docker Compose sets it to <code>true</code> for the local demo. To make a Compose
+deployment read-only (e.g. a shared demo), start it with <code>ALLOW_RUNTIME_CONFIG=false</code>, or
+set <code>RUNTIME_CONFIG_TOKEN</code> so that changes need that token as a bearer token.</p>
 <h3 id="54-docs-">5.4 Docs 📘 <a class="header-anchor" href="#54-docs-">#</a></h3>
 <p>Links to this documentation as a website, served by the API at
 http://localhost:8000/guide/.</p>
@@ -378,7 +390,8 @@ curl -s -X PUT localhost:8000/config -H 'content-type: application/json' \
 curl -s -X POST localhost:8000/config/reset &gt; /dev/null
 </code></pre>
 <p><code>PUT</code> returns 422 with the reason when a change is invalid, and 403 when
-<code>ALLOW_RUNTIME_CONFIG=false</code>. Interactive API docs: http://localhost:8000/docs.</p>
+<code>ALLOW_RUNTIME_CONFIG</code> is not <code>true</code> (the native default). With <code>RUNTIME_CONFIG_TOKEN</code>
+set, add <code>-H &quot;authorization: Bearer $RUNTIME_CONFIG_TOKEN&quot;</code>. Interactive API docs: http://localhost:8000/docs.</p>
 <h2 id="7-tests-evaluation-load-test">7. Tests, evaluation, load test <a class="header-anchor" href="#7-tests-evaluation-load-test">#</a></h2>
 <p>For rented GPU runs, the runpod-eval skill uses <code>scripts/runpod.sh watchdog</code> to enforce the spend and time limits.</p>
 <pre><code class="language-bash">uv run pytest                                   # offline, no model or index needed
@@ -388,7 +401,8 @@ uv run ruff check .
 uv run python eval/run_eval.py retrieval        # retrieval ablation, no LLM, ~1 min
 uv run python eval/run_eval.py agent --tag mine # full agent, 18 questions, ~6 min
 uv run python eval/run_eval.py baseline --tag mine   # single-shot RAG control, ~2 min
-uv run python eval/compare.py agent-mine baseline-mine agent-review-fixes-2
+uv run python eval/compare.py agent-mine baseline-mine agent-review-fixes-2   # side by side
+uv run python eval/aggregate_runs.py &quot;a=results/agent-x-r*.json&quot; &quot;b=results/agent-y-r*.json&quot;  # repeated runs, paired bootstrap (patterns relative to eval/)
 uv run python eval/run_eval.py rescore eval/results/agent-*.json   # re-score saved answers
 uv run python eval/calibrate_grading.py eval/results/agent-final-llmgrade.json  # needs an LLM-graded run
 
@@ -443,8 +457,18 @@ likely to change:</p>
 </tr>
 <tr>
 <td><code>ALLOW_RUNTIME_CONFIG</code></td>
+<td><code>false</code> (Compose: <code>true</code>)</td>
+<td><code>true</code> to allow editing prompts and settings in the UI/API</td>
+</tr>
+<tr>
+<td><code>RUNTIME_CONFIG_TOKEN</code></td>
+<td>unset</td>
+<td>when set, configuration changes need this bearer token</td>
+</tr>
+<tr>
+<td><code>COMPLETE_EVIDENCE</code></td>
 <td><code>true</code></td>
-<td><code>false</code> to make prompts and settings read-only in the UI/API</td>
+<td><code>false</code> to switch off deterministic evidence completion (ablation)</td>
 </tr>
 <tr>
 <td><code>QUOTE_CLAIMS</code></td>
@@ -459,10 +483,12 @@ likely to change:</p>
 </tbody>
 </table></div>
 <p>The full list is in <code>docs/TECHNICAL_SPEC.md</code> §8.</p>
-<p>For lower latency, let Ollama serve requests in parallel. On the 16 GB Mac mini, 4
-slots measured best at 4 users (<code>docs/LOADTEST.md</code> section 3: +30% throughput, −28%
-median latency), and a second slot already helped a single user; each slot reserves its own KV cache, so
-use fewer on a machine with less memory:</p>
+<p>When several people use it at once, let Ollama serve requests in parallel. On the 16 GB
+Mac mini, 4 slots measured best at 4 users (<code>docs/LOADTEST.md</code> section 3: +30%
+throughput, −28% median latency). For a single user no gain from extra slots was shown:
+a request's LLM calls run one after another. Each slot reserves its own KV cache, and
+memory use at 4 slots was not measured, so use fewer on a machine with less memory or
+with Docker running:</p>
 <pre><code class="language-bash">brew services stop ollama
 OLLAMA_NUM_PARALLEL=4 OLLAMA_FLASH_ATTENTION=1 OLLAMA_KV_CACHE_TYPE=q8_0 ollama serve
 </code></pre>

@@ -111,13 +111,24 @@ async def health():
     return JSONResponse(body, status_code=200 if ok else 503)
 
 
+def _answer_mode(trace: list[dict]) -> str | None:
+    """The mode the last synthesizer pass actually used: "claims", or "free_text" (also
+    when claims were asked for and the writer fell back). None if nothing was written."""
+    for ev in reversed(trace):
+        if ev.get("node") == "synthesizer":
+            return "claims" if (ev.get("detail") or {}).get("mode") == "claims" else "free_text"
+    return None
+
+
 def _final(state: dict, t0: float, rev: runtime_config.Revision) -> dict:
     return {"type": "final", "answer": state.get("answer", ""),
             "config_revision": rev.id, "config_changes": list(rev.changes),
             "citations": state.get("citations", []), "verdict": state.get("verdict", {}),
             "claims": state.get("claims", []),
             "in_scope": state.get("in_scope"), "today": state.get("today"),
+            # the mode asked for (request or setting), and the mode the answer really used
             "grounded": state.get("grounded", get_settings().quote_claims),
+            "answer_mode": _answer_mode(state.get("trace", [])),
             "plan": state.get("plan", []),
             "results": state.get("results", []), "trace": state.get("trace", []),
             "round": state.get("round", 0), "latency_s": time.perf_counter() - t0}

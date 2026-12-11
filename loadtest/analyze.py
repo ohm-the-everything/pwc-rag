@@ -23,6 +23,14 @@ import numpy as np  # noqa: E402
 RES = Path(os.environ.get("LOADTEST_RESULTS", Path(__file__).parent / "results"))
 
 
+def n_subtasks(r: dict) -> int:
+    """Planned subtasks a request executed, all rounds, counted from its trace. The
+    `n_subtasks` field saved by older runs also counted the result complete_evidence adds."""
+    if r.get("trace"):
+        return sum(e["node"] == "run_subtask" and e["graph"] == "main" for e in r["trace"])
+    return r["n_subtasks"]
+
+
 def load(tag: str) -> tuple[list[dict], dict]:
     rows = [json.loads(line) for line in (RES / f"{tag}.jsonl").read_text().splitlines() if line]
     meta = json.loads((RES / f"{tag}.meta.json").read_text())
@@ -102,8 +110,8 @@ def analyse(tag: str) -> dict:
         "llm_by_schema": {k: dict(v) for k, v in llm.items()},
         "by_category": {c: pct([r["latency_s"] for r in ok if r["category"] == c], 50)
                         for c in sorted({r["category"] for r in ok})},
-        "by_subtasks": {n: pct([r["latency_s"] for r in full if r["n_subtasks"] == n], 50)
-                        for n in sorted({r["n_subtasks"] for r in full})},
+        "by_subtasks": {n: pct([r["latency_s"] for r in full if n_subtasks(r) == n], 50)
+                        for n in sorted({n_subtasks(r) for r in full})},
         "rag_retry_rate": float(np.mean([r["rag_retries"] > 0 for r in full])) if full else 0,
         "revision_rate": float(np.mean([r["rounds"] > 0 for r in full])) if full else 0,
         "_lat": lat,

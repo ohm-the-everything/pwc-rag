@@ -22,6 +22,7 @@ time:
 | Receptionist | **guard** | turns away questions that are not about EU AI regulation | yes, one short call |
 | Team lead | **planner** | splits the question into 1–4 subtasks: searches, a fine calculation, a deadline lookup | yes |
 | Researchers | **RAG subgraph** (one per search, in parallel) | find the legal text: hybrid search → rerank → attach Omnibus amendments → keep the relevant passages → rewrite the query once if too little was found | only to rewrite |
+| Librarian | **complete_evidence** | before the writer starts, adds what the searches missed: provisions the question names, the legal bases the calculators cite, and the whole list when the question asks for one | no |
 | Calculators | **fine / deadline tools** | exact legal arithmetic and dates, written as code and unit-tested | no |
 | Writer | **synthesizer** | writes the answer from the evidence with citations. Grounded facts mode also checks the verbatim quote for each statement | yes, plus code checks |
 | Fact-checker | **verifier** | checks citations, figures and claims: every amount, percentage and date must come from a source (code); can send the work back **once** (to the lead for more evidence, or to the writer for a fix); a figure that still has no source is removed | yes, plus code checks |
@@ -81,6 +82,11 @@ uv run python -m aiact.ingest.build_index     # ~35 s; downloads ~200 MB of ONNX
 uv run uvicorn aiact.api.server:app --port 8000      # terminal 1
 uv run streamlit run ui/app.py                       # terminal 2 → http://localhost:8501
 ```
+
+Natively, the Configuration page is read-only unless the API is started with
+`ALLOW_RUNTIME_CONFIG=true` (for example
+`ALLOW_RUNTIME_CONFIG=true uv run uvicorn aiact.api.server:app --port 8000`). Docker
+Compose turns it on by default.
 
 * The API warms up the retrieval models and the LLM at startup (a few seconds, plus the
   model load on the first start).
@@ -221,8 +227,12 @@ last, even if someone changes the configuration meanwhile. The answer reports it
 revision, the Test bench shows it, and saved feedback records it. **A typical loop:** change a prompt → re-run
 the same scenarios on the Test bench → compare → keep or reset.
 
-To make the configuration read-only (e.g. for a shared demo), start the API with
-`ALLOW_RUNTIME_CONFIG=false`.
+Editing needs `ALLOW_RUNTIME_CONFIG=true` on the API. The code default is `false`
+(read-only); Docker Compose sets it to `true` for the local demo. To make a Compose
+deployment read-only (e.g. a shared demo), start it with `ALLOW_RUNTIME_CONFIG=false`, or
+set `RUNTIME_CONFIG_TOKEN` so that changes need that token as a bearer token. The UI
+sends the token when the same variable is set for it (Compose passes it to both
+services), so its Configuration page keeps working.
 
 ### 5.4 Docs 📘
 
@@ -265,7 +275,8 @@ curl -s -X POST localhost:8000/config/reset > /dev/null
 ```
 
 `PUT` returns 422 with the reason when a change is invalid, and 403 when
-`ALLOW_RUNTIME_CONFIG=false`. Interactive API docs: http://localhost:8000/docs.
+`ALLOW_RUNTIME_CONFIG` is not `true` (the native default). With `RUNTIME_CONFIG_TOKEN`
+set, add `-H "authorization: Bearer $RUNTIME_CONFIG_TOKEN"`. Interactive API docs: http://localhost:8000/docs.
 
 ## 7. Tests, evaluation, load test
 
@@ -279,7 +290,8 @@ uv run ruff check .
 uv run python eval/run_eval.py retrieval        # retrieval ablation, no LLM, ~1 min
 uv run python eval/run_eval.py agent --tag mine # full agent, 18 questions, ~6 min
 uv run python eval/run_eval.py baseline --tag mine   # single-shot RAG control, ~2 min
-uv run python eval/compare.py agent-mine baseline-mine agent-review-fixes-2
+uv run python eval/compare.py agent-mine baseline-mine agent-review-fixes-2   # side by side
+uv run python eval/aggregate_runs.py "a=results/agent-x-r*.json" "b=results/agent-y-r*.json"  # repeated runs, paired bootstrap (patterns relative to eval/)
 uv run python eval/run_eval.py rescore eval/results/agent-*.json   # re-score saved answers
 uv run python eval/calibrate_grading.py eval/results/agent-final-llmgrade.json  # needs an LLM-graded run
 
@@ -305,16 +317,20 @@ likely to change:
 | `QDRANT_URL` | unset (embedded) | use a Qdrant server, e.g. `http://localhost:6333` |
 | `GRADE_MODE` | `reranker` | `llm` to grade passages with the LLM (slower, scored lower in our eval) |
 | `TODAY` | system date | freeze "today" for reproducible deadline answers |
-| `ALLOW_RUNTIME_CONFIG` | `true` | `false` to make prompts and settings read-only in the UI/API |
+| `ALLOW_RUNTIME_CONFIG` | `false` (Compose: `true`) | `true` to allow editing prompts and settings in the UI/API |
+| `RUNTIME_CONFIG_TOKEN` | unset | when set, configuration changes need this bearer token |
+| `COMPLETE_EVIDENCE` | `true` | `false` to switch off deterministic evidence completion (ablation) |
 | `QUOTE_CLAIMS` | `false` | server default for **Grounded facts**: each claim comes with a verbatim quote checked by code; `false` for the free-text writer (about 40% fewer output tokens, faster). Each question can override it: the Grounded facts toggle in the UI, or `"grounded": true/false` in the API |
 | `FEEDBACK_PATH` | `data/feedback/feedback.jsonl` | where the Test bench saves tester verdicts |
 
 The full list is in `docs/TECHNICAL_SPEC.md` §8.
 
-For lower latency, let Ollama serve requests in parallel. On the 16 GB Mac mini, 4
-slots measured best at 4 users (`docs/LOADTEST.md` section 3: +30% throughput, −28%
-median latency), and a second slot already helped a single user; each slot reserves its own KV cache, so
-use fewer on a machine with less memory:
+When several people use it at once, let Ollama serve requests in parallel. On the 16 GB
+Mac mini, 4 slots measured best at 4 users (`docs/LOADTEST.md` section 3: +30%
+throughput, −28% median latency). For a single user no gain from extra slots was shown:
+a request's LLM calls run one after another. Each slot reserves its own KV cache, and
+memory use at 4 slots was not measured, so use fewer on a machine with less memory or
+with Docker running:
 
 ```bash
 brew services stop ollama

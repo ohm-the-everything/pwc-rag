@@ -8,7 +8,7 @@
 <header class="top"><button id="menu" aria-label="Menu">☰</button>
 <a class="brand" href="index.html">⚖️ EU AI Act <span>assistant</span></a>
 <span class="tag">LangGraph · local LLM · docs</span><span class="spacer"></span>
-<span class="meta">built 2026-12-10 19:23</span></header>
+<span class="meta">built 2026-12-11 08:07</span></header>
 <div class="layout">
 <nav class="side" id="side"><div class="group">Start</div><a href="index.html">Start here</a><div class="group">Use</div><a href="overview.html">Overview & results</a><a href="user-guide.html">User guide</a><div class="group">Understand</div><a href="technical-spec.html">Technical specification</a><a href="design.html">Design</a><a href="technologies.html">Technologies & trade-offs</a><div class="group">Evidence</div><a href="eval-journal.html" class="active">Eval journal</a><a href="loadtest.html">Load test</a><a href="review.html">External review</a></nav>
 <main><article><h1>Evaluation journal: how the eval drove the design</h1>
@@ -1096,7 +1096,7 @@ in the Configuration page or the environment for speed.</li>
 <h2 id="repeated-runs-on-a-rented-gpu-2026-12-09-10051031">Repeated runs on a rented GPU (2026-12-09, 10:05–10:31) <a class="header-anchor" href="#repeated-runs-on-a-rented-gpu-2026-12-09-10051031">#</a></h2>
 <p><strong>Why.</strong> Every comparison so far rested on one run of 16 questions, where one question
 is 6 points. We rented one RTX 4090 on RunPod (USD 0.89/h, budget cap USD 15 enforced by
-<code>scripts/runpod_watchdog.sh</code>; actual spend <strong>USD 0.25</strong>) and ran 15 full evals there.</p>
+a watchdog script, now <code>scripts/runpod.sh watchdog</code>; actual spend <strong>USD 0.25</strong>) and ran 15 full evals there.</p>
 <p><strong>Setup.</strong> Same code and prompts; the LLM URL pointed at the pod (<code>OLLAMA_BASE_URL</code>);
 retrieval and reranking stayed on the Mac mini. New <code>--concurrency 8</code> runs 8 questions
 at once, and a warm-up call keeps the pod's ~100 s model load out of the timings.</p>
@@ -2454,7 +2454,8 @@ Qwen3-Embedding-0.6B) moved evidence by more than ±0.01; candidate recall@20 is
 explicit references, headings) carries first-stage recall.</p>
 </li>
 <li>
-<p><strong>Reranker swaps give small gains.</strong> MiniLM-L12: +0.04 evidence (CI above zero).
+<p><strong>Reranker swaps give small gains.</strong> MiniLM-L12: +0.04 evidence (CI above zero);
+jina-tiny +0.08 (CI above zero); see the note on the selection rule below.
 bge-reranker-v2-m3 is best on held-out top@5 (+0.07, 7 wins / 2 losses), but its dev CI
 includes zero and it is ~30x slower. With no reranker, ranking is worse (external top@5
 −0.20).</p>
@@ -2504,6 +2505,49 @@ first. The graph never reranks on the raw question, so this overstates the produ
 effect.</p>
 </li>
 </ul>
+<p><strong>The pre-registered rule was not applied as written.</strong> The rule (in
+<code>eval/retrieval_eval.py</code>) says an arm replaces the baseline if its dev/planner evidence
+gain has a 95% CI above zero and its held-out top@5 is not lower by more than that CI's
+half-width. Three arms meet it in <code>eval/results/retrieval-passages-bakeoff.md</code>:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>arm</th>
+<th>dev/planner evidence gain [95% CI]</th>
+<th>half-width</th>
+<th>held-out top@5 change</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>rr:none (no reranker)</td>
+<td>+0.159 [+0.051, +0.291]</td>
+<td>0.120</td>
+<td>−0.078</td>
+</tr>
+<tr>
+<td>rr:minilm-l12</td>
+<td>+0.042 [+0.003, +0.096]</td>
+<td>0.047</td>
+<td>+0.036</td>
+</tr>
+<tr>
+<td>rr:jina-tiny</td>
+<td>+0.084 [+0.008, +0.196]</td>
+<td>0.094</td>
+<td>−0.026</td>
+</tr>
+</tbody>
+</table></div>
+<p>None of them was adopted, and the earlier text above mentioned only MiniLM-L12. The
+reasons were judgement calls made after seeing the results, not part of the rule: with
+no reranker, external top@5 falls by 0.20 (CI [−0.40, −0.05], 0 wins / 4 losses) and
+held-out loses on 9 questions against 5 wins; jina-tiny loses on held-out (3 wins / 5
+losses) and on dev questions; MiniLM-L12's gain is the smallest and its CI nearly
+touches zero. The floor arms showed a larger effect than any reranker swap, so the floor was therefore taken to the end-to-end A/B and the reranker was left as it is.
+The latency of MiniLM-L12 and jina-tiny was not measured, so latency is not a reason
+that can be cited for them. The rule should have said what happens when several arms
+qualify, or the arms should have gone to the end-to-end A/B.</p>
 <p>Retrieval cannot price what the floor also does: it triggers the retry loop, and it keeps
 weak passages from the writer. Floors −2 and none therefore go into the end-to-end A/B
 (<code>docs/AB_PLAN.md</code>) next to 1.0, decided on held-out novel fully correct answers, with
@@ -2727,16 +2771,101 @@ copy. Probes: q01, q05 and q10 correct 3/3 each.</li>
 </tbody>
 </table></div>
 <p>q01 is correct in 3/3 runs, and on dev and held-out the fix matches or beats every arm
-(held-out fix − A +0.054 [−0.028, +0.141]). Held-out and external were only reported:
-the fix was chosen on dev and probes.</p>
+in the mean (held-out fix − A +0.054 [−0.028, +0.141]). Held-out and external were only
+reported: the fix was chosen on dev and probes.</p>
+<p>Two limits on this table. First, the fix has 3 runs on one pod, while A to D have 5
+interleaved rounds on five different GPU types, so the fix column is not measured the
+same way as the others; it would need the same 5 rounds to be compared fairly. Second,
+the means hide per-question changes in both directions. Against B (passed runs out of
+scored runs):</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>question</th>
+<th>B</th>
+<th>fix</th>
+<th>direction</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>h23</td>
+<td>1/5</td>
+<td>2/3</td>
+<td>better</td>
+</tr>
+<tr>
+<td>h41</td>
+<td>0/5</td>
+<td>3/3</td>
+<td>better</td>
+</tr>
+<tr>
+<td>h35</td>
+<td>5/5</td>
+<td>0/3</td>
+<td>worse</td>
+</tr>
+<tr>
+<td>h43</td>
+<td>5/5</td>
+<td>1/3</td>
+<td>worse</td>
+</tr>
+<tr>
+<td>x04</td>
+<td>1/5</td>
+<td>3/3</td>
+<td>better</td>
+</tr>
+<tr>
+<td>x10</td>
+<td>1/5</td>
+<td>2/3</td>
+<td>better</td>
+</tr>
+<tr>
+<td>x13</td>
+<td>4/5</td>
+<td>1/3</td>
+<td>worse</td>
+</tr>
+<tr>
+<td>x15</td>
+<td>2/5</td>
+<td>0/3</td>
+<td>worse</td>
+</tr>
+<tr>
+<td>x16</td>
+<td>4/5</td>
+<td>1/3</td>
+<td>worse</td>
+</tr>
+<tr>
+<td>x20</td>
+<td>5/5</td>
+<td>1/3</td>
+<td>worse</td>
+</tr>
+</tbody>
+</table></div>
+<p>Five questions that B answered correctly in most runs (h35, h43, x13, x16, x20) fall to
+0 or 1 of 3 with the fix. With 3 runs each, some of this can be run-to-run variance,
+but the size of the drops on h35 and x20 is unlikely to be noise alone. The causes were
+not investigated, because both sets are report-only. This is the main reason the fix
+should be re-run over the same 5 interleaved rounds before its held-out number is
+quoted next to the others.</p>
 <h3 id="external-set-the-final-system-is-not-better-than-the-old-one">External set: the final system is not better than the old one <a class="header-anchor" href="#external-set-the-final-system-is-not-better-than-the-old-one">#</a></h3>
 <p>On the 20 external benchmark questions the final arms score 12.6–12.8 and the fix 11.7,
 against 14.4 for A. Every CI crosses zero (fix − A −0.137 [−0.320, +0.037]), but no
 version beats A there. Per question:</p>
 <ul>
-<li><strong>x04</strong> (how long to keep technical documentation): the final planner calls the
-deadline tool for Annex I instead of searching. It is the same class of planning error
-as q01, in a question the new rule does not cover.</li>
+<li><strong>x04</strong> (how long to keep technical documentation): the final planner (B to D) calls
+the deadline tool for Annex I instead of searching. It is the same class of planning
+error as q01. The fix arm happens to pass x04 in 3/3 runs (B: 1/5), although its rule
+is about Annex III versus Annex I and not about retention periods; a dedicated
+duration rule came later (next section).</li>
 <li><strong>x15:</strong> with identical plans, some final-code runs miss the gold provision. Cause not
 yet found.</li>
 <li><strong>x03, x07:</strong> the final answers are shorter (about 190 against 320 output tokens on
@@ -2750,16 +2879,64 @@ one in every comparison:</p>
 <ul>
 <li>free text: +1.4 to +2.6 questions;</li>
 <li>grounded: +2.3;</li>
-<li>the fix: +2.8.</li>
+<li>the fix: +2.8 (3 runs on one pod, with the per-question regressions listed above).</li>
 </ul>
-<p>None of these is significant at 5 runs. Grounding got stricter: invalid citations are
+<p>None of these is significant at 5 runs. The novel stratum used for these comparisons
+(n = 38) includes the four out-of-scope refusal questions h47 to h50, which every arm
+passes in every run; they add no difference and make the paired intervals slightly
+narrower than an in-scope-only comparison (n = 34) would. The bootstrap resamples
+questions only: each question's pass rate over its runs is treated as exact, and the
+variation between rounds and GPU types is not part of the intervals. Grounding got stricter: invalid citations are
 down and claims without a quote are removed. Dev shows one real regression (q01), now
 fixed. On the external set no version beats the old system. That is the honest result:
 the review work improved robustness and grounding, but at this sample size it did not
 measurably raise accuracy, and it introduced planner errors that a prompt example had
 been hiding.</p>
+<h2 id="duration-questions-deadline-tool-versus-retention-periods-10-december-2026-local">Duration questions: deadline tool versus retention periods (10 December 2026, local) <a class="header-anchor" href="#duration-questions-deadline-tool-versus-retention-periods-10-december-2026-local">#</a></h2>
+<p>The step 7 A/B showed one planner mistake on the external set (x04): asked how long technical documentation must be kept, the planner called the deadline calculator, which gives the dates from which obligations apply, instead of searching the text. The external set is report-only, so a separate development set was written for this kind of question: <code>eval/dev_durations.yaml</code>, ten new questions written from the AI Act text. Eight ask for a period inside a provision (keeping the declaration of conformity or logs, the importer's copies, the serious-incident reporting limits, the length of real-world testing, and access to logs on a reasoned request); two are controls that do need the deadline calculator, so a fix cannot simply stop using it. One of them, d08 on access to logs by a competent authority, is in the same area as external question x15. External x15 is therefore no longer fully independent of this work.</p>
+<p>All runs were local on the Mac mini (Ollama with MLX), three free-text runs per set, so they compare with each other and not with the GGUF pod runs of step 7.</p>
+<p>Baseline on main (1a487ea): 29 of 30 answers fully correct. The planner added a deadline lookup to 7 of the 8 duration questions in every run. The search usually ran alongside it, so the answer still came out right, but in one run of d01 the deadline result crowded out the ten-year retention period. On d08 the planner put an invented article number (&quot;Article 34&quot;) into its search query, and Article 21 was never retrieved in any run; the answer passed on other articles that carry the same rule.</p>
+<p>Change: one sentence in the planner prompt. The &quot;deadline&quot; kind is now described as the date from which an obligation starts to apply, and not for how long something must be kept, how soon it must be reported or how long it may last, because those periods are in the legal text and need a search. No examples or lists were added.</p>
+<p>A second change was tried and dropped: telling the planner to name an article in a search query only when the question names it or it is a listed key provision. It did not stop the invented article numbers (d08 still searched &quot;Article 34&quot; or &quot;Article 28&quot;) and dev q10 failed in all three runs, once on a real wrong answer where the queries lost the topic of the question. With the deadline rule alone:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>set</th>
+<th>baseline</th>
+<th>with the rule</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>duration questions, fully correct</td>
+<td>29/30</td>
+<td>30/30</td>
+</tr>
+<tr>
+<td>duration questions with a deadline call (of 8, per run)</td>
+<td>7, 7, 7</td>
+<td>1, 2, 2</td>
+</tr>
+<tr>
+<td>controls d09 and d10 (deadline needed)</td>
+<td>6/6</td>
+<td>6/6</td>
+</tr>
+<tr>
+<td>d08 recall of Article 21</td>
+<td>0 in 3 runs</td>
+<td>0 in 3 runs</td>
+</tr>
+<tr>
+<td>dev set (questions.yaml), fully correct</td>
+<td>not run locally</td>
+<td>16/16 in all 3 runs</td>
+</tr>
+</tbody>
+</table></div>
+<p>The dev set result matches arm A and is not below the step 7 fix (15.7 of 16 on pods), though the hardware differs. Unresolved: the invented article number on d08. It would need a change to how explicit article references in a query are trusted, which is a larger change than this one and was left for later. Raw runs of the dropped variant are in <code>eval/results/durfix-v1/</code>.</p>
 <div class="pager"><a class="prev" href="technologies.html"><small>← Previous</small>Technologies & trade-offs</a><a class="next" href="loadtest.html"><small>Next →</small>Load test</a></div></article></main>
-<aside class="toc"><div class="title">On this page</div><a class="h2" href="#set-up-and-method">Set-up and method #</a><a class="h2" href="#run-0-retrieval-ablation-node-level-no-llm">Run 0: retrieval ablation (node level, no LLM) #</a><a class="h2" href="#run-1-first-end-to-end-agent-run">Run 1: first end-to-end agent run #</a><a class="h2" href="#run-2-after-the-planner-and-robustness-fixes">Run 2: after the planner and robustness fixes #</a><a class="h2" href="#run-3-after-the-verifier-fixes">Run 3: after the verifier fixes #</a><a class="h2" href="#run-4-ablation-with-llm-grading-turned-off">Run 4: ablation with LLM grading turned off #</a><a class="h2" href="#run-5-final-configuration-before-the-review">Run 5: &quot;final&quot; configuration (before the review) #</a><a class="h2" href="#runs-6-and-7-controls">Runs 6 and 7: controls #</a><a class="h2" href="#independent-review-11061110-and-fixes-11101119">Independent review (11:06–11:10) and fixes (11:10–11:19) #</a><a class="h2" href="#run-8-review-fixes-first-try-regression">Run 8: review fixes, first try (regression) #</a><a class="h2" href="#run-9-review-fixes-corrected">Run 9: review fixes, corrected #</a><a class="h2" href="#load-test-11371358">Load test (11:37–13:58) #</a><a class="h2" href="#a-bug-found-while-writing-the-docs-1500">A bug found while writing the docs (15:00) #</a><a class="h2" href="#run-10-verifier-none--fix">Run 10: verifier &quot;None. …&quot; fix #</a><a class="h2" href="#second-independent-review-15131518-and-fixes-15181524">Second independent review (15:13–15:18) and fixes (15:18–15:24) #</a><a class="h2" href="#run-11-after-the-second-review">Run 11: after the second review #</a><a class="h2" href="#grounded-figures-15451620">Grounded figures (15:45–16:20) #</a><a class="h2" href="#run-13-grounded-figures">Run 13: grounded figures #</a><a class="h2" href="#quote-backed-claims-16201650">Quote-backed claims (16:20–16:50) #</a><a class="h2" href="#run-15-quote-backed-claims-current-system">Run 15: quote-backed claims (current system) #</a><a class="h2" href="#repeated-runs-on-a-rented-gpu-2026-12-09-10051031">Repeated runs on a rented GPU (2026-12-09, 10:05–10:31) #</a><a class="h2" href="#free-text-becomes-the-default-condition-checks-for-grounded-facts-10351125">Free text becomes the default; condition checks for grounded facts (10:35–11:25) #</a><a class="h2" href="#grounded-claims-cap-and-exception-check-pod3-11171129">Grounded claims cap and exception check (pod3, 11:17–11:29) #</a><a class="h2" href="#summary">Summary #</a><a class="h2" href="#lessons">Lessons #</a><a class="h2" href="#known-remaining-failures-and-next-steps">Known remaining failures and next steps #</a><a class="h2" href="#pod4-regression-diagnosis-9-december-2026-11581224">Pod4 regression diagnosis (9 December 2026, 11:58–12:24) #</a><a class="h3" href="#scoring-and-evidence">Scoring and evidence #</a><a class="h3" href="#latency">Latency #</a><a class="h3" href="#changes-and-offline-verification">Changes and offline verification #</a><a class="h2" href="#passage-level-retrieval-eval-and-model-bake-off-10-december-2026">Passage-level retrieval eval and model bake-off (10 December 2026) #</a><a class="h2" href="#deterministic-evidence-completion-step-5-10-december-2026">Deterministic evidence completion (step 5, 10 December 2026) #</a><a class="h2" href="#end-to-end-ab-on-rented-gpus-step-7-10-december-2026-18051945">End-to-end A/B on rented GPUs (step 7, 10 December 2026, 18:05–19:45) #</a><a class="h3" href="#results-free-text-fully-correct-mean--sd-over-5-runs">Results: free text, fully correct (mean ± sd over 5 runs) #</a><a class="h3" href="#decision-on-the-rerank-floor">Decision on the rerank floor #</a><a class="h3" href="#a-regression-the-ab-found-q01-annex-iii-vs-annex-i">A regression the A/B found: q01 (Annex III vs Annex I) #</a><a class="h3" href="#external-set-the-final-system-is-not-better-than-the-old-one">External set: the final system is not better than the old one #</a><a class="h3" href="#what-the-ab-says-about-the-build-work">What the A/B says about the build work #</a></aside>
+<aside class="toc"><div class="title">On this page</div><a class="h2" href="#set-up-and-method">Set-up and method #</a><a class="h2" href="#run-0-retrieval-ablation-node-level-no-llm">Run 0: retrieval ablation (node level, no LLM) #</a><a class="h2" href="#run-1-first-end-to-end-agent-run">Run 1: first end-to-end agent run #</a><a class="h2" href="#run-2-after-the-planner-and-robustness-fixes">Run 2: after the planner and robustness fixes #</a><a class="h2" href="#run-3-after-the-verifier-fixes">Run 3: after the verifier fixes #</a><a class="h2" href="#run-4-ablation-with-llm-grading-turned-off">Run 4: ablation with LLM grading turned off #</a><a class="h2" href="#run-5-final-configuration-before-the-review">Run 5: &quot;final&quot; configuration (before the review) #</a><a class="h2" href="#runs-6-and-7-controls">Runs 6 and 7: controls #</a><a class="h2" href="#independent-review-11061110-and-fixes-11101119">Independent review (11:06–11:10) and fixes (11:10–11:19) #</a><a class="h2" href="#run-8-review-fixes-first-try-regression">Run 8: review fixes, first try (regression) #</a><a class="h2" href="#run-9-review-fixes-corrected">Run 9: review fixes, corrected #</a><a class="h2" href="#load-test-11371358">Load test (11:37–13:58) #</a><a class="h2" href="#a-bug-found-while-writing-the-docs-1500">A bug found while writing the docs (15:00) #</a><a class="h2" href="#run-10-verifier-none--fix">Run 10: verifier &quot;None. …&quot; fix #</a><a class="h2" href="#second-independent-review-15131518-and-fixes-15181524">Second independent review (15:13–15:18) and fixes (15:18–15:24) #</a><a class="h2" href="#run-11-after-the-second-review">Run 11: after the second review #</a><a class="h2" href="#grounded-figures-15451620">Grounded figures (15:45–16:20) #</a><a class="h2" href="#run-13-grounded-figures">Run 13: grounded figures #</a><a class="h2" href="#quote-backed-claims-16201650">Quote-backed claims (16:20–16:50) #</a><a class="h2" href="#run-15-quote-backed-claims-current-system">Run 15: quote-backed claims (current system) #</a><a class="h2" href="#repeated-runs-on-a-rented-gpu-2026-12-09-10051031">Repeated runs on a rented GPU (2026-12-09, 10:05–10:31) #</a><a class="h2" href="#free-text-becomes-the-default-condition-checks-for-grounded-facts-10351125">Free text becomes the default; condition checks for grounded facts (10:35–11:25) #</a><a class="h2" href="#grounded-claims-cap-and-exception-check-pod3-11171129">Grounded claims cap and exception check (pod3, 11:17–11:29) #</a><a class="h2" href="#summary">Summary #</a><a class="h2" href="#lessons">Lessons #</a><a class="h2" href="#known-remaining-failures-and-next-steps">Known remaining failures and next steps #</a><a class="h2" href="#pod4-regression-diagnosis-9-december-2026-11581224">Pod4 regression diagnosis (9 December 2026, 11:58–12:24) #</a><a class="h3" href="#scoring-and-evidence">Scoring and evidence #</a><a class="h3" href="#latency">Latency #</a><a class="h3" href="#changes-and-offline-verification">Changes and offline verification #</a><a class="h2" href="#passage-level-retrieval-eval-and-model-bake-off-10-december-2026">Passage-level retrieval eval and model bake-off (10 December 2026) #</a><a class="h2" href="#deterministic-evidence-completion-step-5-10-december-2026">Deterministic evidence completion (step 5, 10 December 2026) #</a><a class="h2" href="#end-to-end-ab-on-rented-gpus-step-7-10-december-2026-18051945">End-to-end A/B on rented GPUs (step 7, 10 December 2026, 18:05–19:45) #</a><a class="h3" href="#results-free-text-fully-correct-mean--sd-over-5-runs">Results: free text, fully correct (mean ± sd over 5 runs) #</a><a class="h3" href="#decision-on-the-rerank-floor">Decision on the rerank floor #</a><a class="h3" href="#a-regression-the-ab-found-q01-annex-iii-vs-annex-i">A regression the A/B found: q01 (Annex III vs Annex I) #</a><a class="h3" href="#external-set-the-final-system-is-not-better-than-the-old-one">External set: the final system is not better than the old one #</a><a class="h3" href="#what-the-ab-says-about-the-build-work">What the A/B says about the build work #</a><a class="h2" href="#duration-questions-deadline-tool-versus-retention-periods-10-december-2026-local">Duration questions: deadline tool versus retention periods (10 December 2026, local) #</a></aside>
 </div>
 <script>document.getElementById('menu').onclick=()=>document.getElementById('side').classList.toggle('open');</script>
 </body></html>

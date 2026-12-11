@@ -316,10 +316,23 @@ def load_gold(chunks: list[Chunk]) -> tuple[dict[str, dict], list[str]]:
 # --------------------------------------------------------------------------- queries
 
 
-def planner_queries(results: Path = OUT) -> dict[str, Counter]:
-    """Search queries the planner wrote per question id, over all saved agent runs."""
+def run_files(results: Path = OUT, run_list: Path | None = None) -> list[Path]:
+    """Saved agent runs, each counted once: a `*.rescored.json` is the same run scored
+    again, so it is skipped. `run_list` names the files to use, one per line, so a report
+    can be rebuilt from the runs that existed when it was written."""
+    if run_list:
+        names = [n.strip() for n in run_list.read_text().splitlines()
+                 if n.strip() and not n.startswith("#")]
+        paths = [results / n for n in names]
+    else:
+        paths = sorted(results.glob("agent-*.json"))
+    return [p for p in paths if not p.name.endswith(".rescored.json")]
+
+
+def planner_queries(results: Path = OUT, run_list: Path | None = None) -> dict[str, Counter]:
+    """Search queries the planner wrote per question id, over saved agent runs."""
     out: dict[str, Counter] = defaultdict(Counter)
-    for path in sorted(results.glob("agent-*.json")):
+    for path in run_files(results, run_list):
         try:
             rows = json.loads(path.read_text()).get("rows", [])
         except (json.JSONDecodeError, AttributeError):
@@ -520,6 +533,8 @@ def main() -> None:
                     help="arm groups to run next to the baseline")
     ap.add_argument("--only", nargs="*", help="arm names (e.g. rr:bge-base emb:gte-base)")
     ap.add_argument("--tag", default="")
+    ap.add_argument("--run-list", type=Path,
+                    help="file naming the saved agent runs to read planner queries from")
     args = ap.parse_args()
 
     s = get_settings()
@@ -527,7 +542,7 @@ def main() -> None:
     gold, warn = load_gold(chunks)
     for w in warn:
         print("gold:", w, file=sys.stderr)
-    queries = planner_queries()
+    queries = planner_queries(run_list=args.run_list)
     print("gold questions:", {k: len(v) for k, v in gold.items()},
           "| planner queries:", sum(len(c) for c in queries.values()), "distinct")
 

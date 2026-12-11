@@ -8,7 +8,7 @@
 <header class="top"><button id="menu" aria-label="Menu">☰</button>
 <a class="brand" href="index.html">⚖️ EU AI Act <span>assistant</span></a>
 <span class="tag">LangGraph · local LLM · docs</span><span class="spacer"></span>
-<span class="meta">built 2026-12-10 19:23</span></header>
+<span class="meta">built 2026-12-11 08:07</span></header>
 <div class="layout">
 <nav class="side" id="side"><div class="group">Start</div><a href="index.html">Start here</a><div class="group">Use</div><a href="overview.html">Overview & results</a><a href="user-guide.html">User guide</a><div class="group">Understand</div><a href="technical-spec.html" class="active">Technical specification</a><a href="design.html">Design</a><a href="technologies.html">Technologies & trade-offs</a><div class="group">Evidence</div><a href="eval-journal.html">Eval journal</a><a href="loadtest.html">Load test</a><a href="review.html">External review</a></nav>
 <main><article><h1>Technical specification</h1>
@@ -356,7 +356,14 @@ process may open <code>data/qdrant</code>.</p>
 <td>– (the RAG subgraph may call the LLM)</td>
 <td>SubtaskState</td>
 <td>results += [1], trace += RAG events</td>
-<td>→ synthesizer (join)</td>
+<td>→ complete_evidence (join)</td>
+</tr>
+<tr>
+<td><code>complete_evidence</code></td>
+<td>– (deterministic, <code>graph/completion.py</code>)</td>
+<td>question, results</td>
+<td>results += up to one extra search result per kind (named provisions and tool legal bases; whole enumerated lists)</td>
+<td>→ synthesizer</td>
 </tr>
 <tr>
 <td><code>synthesizer</code></td>
@@ -484,7 +491,7 @@ answer says that the automatic claim check was unavailable (<code>llm_checked=fa
 <p>When retries are spent with too little evidence, the top 2 passages are returned
 flagged <code>weak</code>, and the synthesizer marks them &quot;(low relevance)&quot;.</p>
 <h3 id="54-evidence-for-synthesis-build_evidence">5.4 Evidence for synthesis (<code>build_evidence</code>) <a class="header-anchor" href="#54-evidence-for-synthesis-build_evidence">#</a></h3>
-<p>Per search subtask: up to 4 base passages and 4 linked ones, deduplicated by chunk id,
+<p>Per search subtask: up to <code>RERANK_K</code> (default 5) ranked passages and 4 linked ones, deduplicated by chunk id,
 each passed whole (the cap of 1,600 characters covers the longest bundled chunk),
 labelled <code>[citation] (title)</code>. Tool results are labelled <code>[fine_calculator]</code> and
 <code>[deadline_calculator]</code> with their explanation text. The labels and their texts feed
@@ -602,6 +609,13 @@ output contains <code>max_fine_eur, rule, fixed_cap_eur, turnover_cap_eur, legal
 <td>applies from</td>
 <td>–</td>
 <td>Art. 113(b), except Art. 101 (note)</td>
+</tr>
+<tr>
+<td>sectoral_amendments</td>
+<td>2026-07-27</td>
+<td>applies from</td>
+<td>yes (2026-08-02)</td>
+<td>Art. 113(d), added by Omnibus Art. 1(40)(c); Articles 102 to 110</td>
 </tr>
 <tr>
 <td>notified_bodies</td>
@@ -833,9 +847,19 @@ other prompts are sent verbatim, so braces are allowed there.</p>
 <td>freeze the as-of date</td>
 </tr>
 <tr>
-<td><code>ALLOW_RUNTIME_CONFIG</code></td>
+<td><code>COMPLETE_EVIDENCE</code></td>
 <td><code>true</code></td>
-<td>allow <code>PUT /config</code> and <code>POST /config/reset</code></td>
+<td>run the deterministic evidence completion node; <code>false</code> for the ablation</td>
+</tr>
+<tr>
+<td><code>ALLOW_RUNTIME_CONFIG</code></td>
+<td><code>false</code></td>
+<td>allow <code>PUT /config</code> and <code>POST /config/reset</code>; Docker Compose sets it to <code>true</code> for the local demo</td>
+</tr>
+<tr>
+<td><code>RUNTIME_CONFIG_TOKEN</code></td>
+<td>unset</td>
+<td>when set, <code>PUT /config</code> and <code>POST /config/reset</code> require <code>Authorization: Bearer &lt;token&gt;</code></td>
 </tr>
 <tr>
 <td><code>FEEDBACK_PATH</code> (UI)</td>
@@ -894,9 +918,16 @@ other prompts are sent verbatim, so braces are allowed there.</p>
 <li><strong>Time split:</strong> LLM decode is the large majority of server time. Prefill runs at
 about 1,000 tok/s, while decode runs at about 35 tok/s. Retrieval + rerank take about
 0.3–0.5 s per search. Tools take under 10 ms.</li>
-<li><strong>Load test (350 requests, 0 errors):</strong> 1 user p50 15.2 s, 3.09 q/min; 4 users p50
-66.2 s, 3.28 q/min (53 call-seconds of queue + HTTP residual per request); 4 users with 2 Ollama
-slots p50 52.5 s, 3.97 q/min. 97.5% of request time has an LLM call in flight.</li>
+<li><strong>Load test, first round (350 requests, 0 errors, commit 2b00098):</strong> 1 user p50
+15.2 s, 3.09 q/min; 4 users p50 66.2 s, 3.28 q/min (53 call-seconds of queue + HTTP
+residual per request); 4 users with 2 Ollama slots p50 52.5 s, 3.97 q/min. 97.5% of
+request time has an LLM call in flight.</li>
+<li><strong>Load test, second round (500 requests, 0 errors, commit bd98955, current graph with
+evidence completion):</strong> 1 to 4 Ollama slots. At 4 users, 4 slots give p50 47.4 s and
+4.46 q/min against 66.0 s and 3.44 q/min with 1 slot; p99 stays at 133–140 s. One user:
+p50 19.3 s (1 slot) and 16.4 s (2 slots); most of that difference comes from fewer
+verifier revisions in the 2-slot run, and no LLM calls overlapped, so it is not an
+effect of the second slot (<code>docs/LOADTEST.md</code> section 3).</li>
 <li><strong>Throughput:</strong> bounded by Ollama slots. With 1 slot, concurrent requests queue; the
 measured mean latency is consistent with Little's law (73 s predicted, 72.6 s
 measured at 4 users).</li>
@@ -920,9 +951,11 @@ between concurrent revisions. The Test bench scenarios are checked against the t
 <li>No credentials are used. The API and Qdrant have no authentication. Compose
 publishes every port on 127.0.0.1 only; the native commands bind to localhost by
 default.</li>
-<li><code>/config</code> lets anyone who can reach the API change prompts for all users. That fits a
-local test setup; for any shared deployment, set <code>ALLOW_RUNTIME_CONFIG=false</code> (or put
-the endpoint behind authentication).</li>
+<li><code>/config</code> writes are off by default (<code>ALLOW_RUNTIME_CONFIG=false</code>). The Docker
+Compose demo turns them on, and then anyone who can reach the API can change prompts
+for all users. That fits a local test setup; for any shared deployment, leave
+<code>ALLOW_RUNTIME_CONFIG=false</code>, or set <code>RUNTIME_CONFIG_TOKEN</code> so that writes need a
+bearer token.</li>
 <li>Test bench feedback (<code>data/feedback/feedback.jsonl</code>) stores questions and answers in
 plain text on the machine.</li>
 <li>Questions and answers stay on the machine. Ollama listens on <code>127.0.0.1</code> by default,

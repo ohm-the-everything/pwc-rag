@@ -25,6 +25,7 @@ NODE_LABEL = {
     "link_amendments": "🔗 link Omnibus amendments",
     "grade": "✅ grade relevance",
     "rewrite": "✏️ rewrite query",
+    "complete_evidence": "🧩 complete evidence (named provisions, lists, amendments)",
     "synthesizer": "📝 synthesizer: write cited answer",
     "verifier": "🔍 verifier: check grounding",
 }
@@ -50,12 +51,14 @@ digraph G {
     rewrite [label="rewrite\\n(REWRITER)" fillcolor="#fef3c7"];
     retrieve -> rerank -> link -> grade; grade -> rewrite [label="too few"]; rewrite -> retrieve;
   }
+  complete [label="complete_evidence\\n(code, no LLM)"];
   synth [label="synthesizer\\n(SYNTHESIZER)" fillcolor="#fef3c7"];
   verifier [label="verifier\\n(VERIFIER + code checks)" fillcolor="#fef3c7"];
   answer [label="Cited answer" shape=oval fillcolor="#e0f2fe"];
   q -> guard; guard -> refuse [label="out of scope"]; guard -> planner [label="in scope"];
   planner -> search; planner -> fine; planner -> deadline; search -> retrieve [style=dotted];
-  search -> synth; fine -> synth; deadline -> synth; synth -> verifier;
+  search -> complete; fine -> complete; deadline -> complete; complete -> synth;
+  synth -> verifier;
   verifier -> answer [label="accept / give up"]; verifier -> planner [label="replan"];
   verifier -> synth [label="repair"];
 }
@@ -116,6 +119,16 @@ def describe(ev: dict) -> str:
         return f"[{d.get('grading')}] relevant: " + (", ".join(d.get("relevant", [])) or "none")
     if node == "rewrite":
         return f"new query: `{d.get('new_query')}`"
+    if node == "complete_evidence":
+        if d.get("error"):
+            return f"❌ {d['error']}"
+        added = list(d.get("required") or [])
+        if enum := d.get("enumeration"):
+            added.append(f"{enum.get('unit')}: {', '.join(enum.get('added', []))}")
+        linked = d.get("linked") or []
+        return (f"{d.get('added_results', 0)} result(s) added"
+                + (f" · {'; '.join(added)}" if added else "")
+                + (f" · linked: {', '.join(linked)}" if linked else ""))
     if node == "synthesizer":
         claims = (f" · {d['quotes_found']}/{d['claims']} quotes found" if d.get("mode") == "claims"
                   else " · free text" + (" (claims output failed)" if d.get("claims_fallback") else ""))
