@@ -6,6 +6,7 @@ import subprocess
 from pathlib import Path
 
 SCRIPT = Path(__file__).parents[1] / 'scripts/runpod.sh'
+AB_SCRIPT = Path(__file__).parents[1] / 'scripts/ab_run.sh'
 
 
 def run_fake(tmp_path, replies, command, extra=''):
@@ -131,3 +132,53 @@ def test_watchdog_time_limit_is_checked_after_failed_poll(tmp_path):
     result, remaining, _ = run_fake(tmp_path, replies, 'cmd_watchdog 5 2', extra)
     assert result.returncode == 0, result.stderr
     assert not remaining and 'STOPPED: time limit' in result.stdout
+
+
+def test_ab_run_arm_env_step8(tmp_path):
+    text = AB_SCRIPT.read_text()
+    start = text.index('arm_env() {')
+    arm_env_fn = text[start:text.index('\n}\n', start) + 3]
+    harness = tmp_path / 'arm_env.sh'
+    harness.write_text(arm_env_fn + '''
+ROOT=/repo IDX=/idx
+for arm in F G H I; do
+  echo "$arm=$(arm_env "$arm")"
+done
+F_IDX=/fidx
+echo "F_WITH_IDX=$(arm_env F)"
+''')
+    result = subprocess.run(['bash', str(harness)], capture_output=True, text=True, timeout=5)
+    assert result.returncode == 0, result.stderr
+    lines = dict(line.split('=', 1) for line in result.stdout.strip().splitlines())
+    assert lines['F'] == 'EVAL_ROOT=/repo/../pwc-rag-final QDRANT_PATH=/idx'
+    assert lines['F_WITH_IDX'] == 'EVAL_ROOT=/repo/../pwc-rag-final QDRANT_PATH=/fidx'
+    assert lines['G'] == 'QDRANT_PATH=/idx'
+    assert lines['H'] == 'QDRANT_PATH=/idx EVAL_MODE=baseline'
+    assert lines['I'] == 'QDRANT_PATH=/idx EVIDENCE_BUDGET_BY_MODE=true'
+
+
+def test_cmd_eval_passes_eval_mode(tmp_path):
+    (tmp_path / 'eval' / 'results').mkdir(parents=True)
+    (tmp_path / 'eval' / 'questions.yaml').write_text('as_of: "2026-01-01"\nquestions: []\n')
+    pods_reply = {'query': 'pods', 'body': {'data': {'myself': {'pods': [
+        {'id': 'pod1', 'machine': {'gpuDisplayName': 'RTX 4090'}}]}}}}
+    extra = '''
+export EVAL_ROOT="$STATE_DIR"
+export EVAL_MODE=baseline
+uv() {
+  echo "$*" > "$STATE_DIR/uv_args"
+  cat > "$STATE_DIR/eval/results/baseline-ab-h-free-text-r1.json" <<'JSON'
+{"meta": {}, "summary": {"fully_correct_n": 1, "n_in_scope": 2, "errors": 0}}
+JSON
+}
+'''
+    result, remaining, _ = run_fake(tmp_path, [pods_reply], 'cmd_eval pod1 ab-h free-text 1 1 8', extra)
+    assert result.returncode == 0, result.stderr
+    assert not remaining
+    uv_args = (tmp_path / 'uv_args').read_text().strip()
+    assert uv_args == 'run python eval/run_eval.py baseline --free-text --concurrency 8 --tag ab-h-free-text-r1 --questions eval/questions.yaml'
+    assert 'mode_ok=True' in result.stdout
+
+    bad = run_fake(tmp_path, [], 'EVAL_MODE=invalid cmd_eval pod1 ab-h free-text 1 1 8')
+    assert bad[0].returncode != 0
+    assert 'EVAL_MODE must be agent or baseline' in bad[0].stderr

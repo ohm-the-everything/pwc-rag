@@ -92,6 +92,8 @@ cmd_eval() {
   local id="${1:?pod id}" prefix="${2:?tag prefix}" mode="${3:?grounded|free-text}"
   local first="${4:?first run}" last="${5:?last run}" conc="${6:-8}" questions="${7:-eval/questions.yaml}"
   [[ "$mode" == grounded || "$mode" == free-text ]] || die "mode must be grounded or free-text"
+  local eval_mode="${EVAL_MODE:-agent}"
+  [[ "$eval_mode" == agent || "$eval_mode" == baseline ]] || die "EVAL_MODE must be agent or baseline"
   local gpu
   gpu=$(gql '{ myself { pods { id machine { gpuDisplayName } } } }' \
         | jget "next((p['machine']['gpuDisplayName'] for p in d['data']['myself']['pods'] if p['id']=='$id'), '?')")
@@ -101,18 +103,19 @@ cmd_eval() {
   export EVAL_HARDWARE="RunPod $gpu, Ollama, $MODEL GGUF"
   for r in $(seq "$first" "$last"); do
     local tag="${prefix}-${mode}-r${r}" t0; t0=$(date +%s)
-    uv run python eval/run_eval.py agent "--${mode}" --concurrency "$conc" --tag "$tag" \
+    uv run python eval/run_eval.py "$eval_mode" "--${mode}" --concurrency "$conc" --tag "$tag" \
       --questions "$questions" \
       > "$STATE_DIR/${tag}.log" 2>&1 || { echo "$tag FAILED, see $STATE_DIR/${tag}.log"; continue; }
-    python3 - "$tag" "$mode" "$(( $(date +%s) - t0 ))" "$questions" <<'PY'
+    python3 - "$tag" "$mode" "$(( $(date +%s) - t0 ))" "$questions" "$eval_mode" <<'PY'
 import json, sys
 from pathlib import Path
-tag, mode, secs, questions = sys.argv[1:]
-# run_eval.py names non-default question sets agent-<stem>-<tag>.json
+tag, mode, secs, questions, eval_mode = sys.argv[1:]
+# run_eval.py names non-default question sets <eval_mode>-<stem>-<tag>.json
 q = Path(questions)
 dataset = "" if q.resolve() == Path("eval/questions.yaml").resolve() else f"-{q.stem}"
-d = json.load(open(f"eval/results/agent{dataset}-{tag}.json"))
-ok = d["meta"]["grounded"] == (mode == "grounded")  # the run really used the mode asked for
+d = json.load(open(f"eval/results/{eval_mode}{dataset}-{tag}.json"))
+grounded = d["meta"].get("grounded")
+ok = True if eval_mode == "baseline" and grounded is None else grounded == (mode == "grounded")  # the run really used the mode asked for
 s = d["summary"]
 print(f"{tag} {secs}s mode_ok={ok} correct={s['fully_correct_n']}/{s['n_in_scope']} errors={s['errors']}")
 if not ok:
