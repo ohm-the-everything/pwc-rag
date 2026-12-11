@@ -7,6 +7,9 @@ GUARD = """You are the intake filter of an EU AI Act compliance assistant.
 Decide if the user question is about EU AI regulation: the AI Act (Regulation 2024/1689),
 its Digital Omnibus amendment (Regulation 2026/1744), AI compliance obligations, risk
 classes, fines, deadlines, GPAI models, transparency, or related EU AI governance.
+This includes the duties of operators of AI systems (providers, deployers, importers,
+distributors, authorised representatives), also practical ones such as storage, transport,
+documentation or record keeping, even when the question does not say "AI".
 Questions about general programming, other laws only, or small talk are out of scope."""
 
 PLANNER = """You plan how to answer a question about the EU AI Act (as amended by the 2026

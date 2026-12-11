@@ -77,12 +77,29 @@ async def guard(state: AgentState) -> dict:
     d = await get_llm().structured(
         prompts.GUARD, state["question"], GuardDecision, ctx={"question": state["question"]},
         fallback=GuardDecision(in_scope=True))
-    today = state.get("today") or get_settings().today or date.today().isoformat()
-    return {"in_scope": d.in_scope, "today": today, "round": 0, "_detail": d.model_dump()}
+    s = get_settings()
+    today = state.get("today") or s.today or date.today().isoformat()
+    in_scope = d.in_scope or (s.guard_act_terms and names_act_terms(state["question"]))
+    return {"in_scope": in_scope, "today": today, "round": 0, "_detail": d.model_dump()}
 
 
 def after_guard(state: AgentState) -> str:
     return "planner" if state["in_scope"] else "refuse"
+
+
+# Terms that only make sense under the AI Act. The guard (a small model) refused an
+# importer storage/transport question as logistics (EVAL_JOURNAL, external x17).
+# Generic words (provider, AI, model) are left out so off-topic AI questions still go.
+_ACT_TERMS = re.compile(
+    r"\b(?:AI Act|Regulation \(EU\) 2024/1689|2024/1689|Digital Omnibus|2026/1744|"
+    r"general[- ]purpose AI|GPAI|high[- ]risk AI|deployers?|importers?|"
+    r"distributors?|authori[sz]ed representatives?|notified bod(?:y|ies)|"
+    r"conformity assessments?|CE marking|post[- ]market monitoring|regulatory sandbox(?:es)?|"
+    r"AI Office|AI literacy|Annex (?:I|III)\b)", re.I)
+
+
+def names_act_terms(question: str) -> bool:
+    return bool(_ACT_TERMS.search(question))
 
 
 @traced("refuse")
@@ -183,6 +200,18 @@ def validate_plan(subtasks: list[Subtask], question: str, max_n: int) -> list[Su
     return plan or [Subtask(kind="search", query=question)]
 
 
+def add_question_search(subtasks: list[Subtask], question: str, max_n: int) -> list[Subtask]:
+    """Also search with the user's own words. The planner's rewritten query can name the
+    wrong article (it searched Article 113 for the sandbox date in Article 57), while
+    single-shot RAG on the question found it (EVAL_JOURNAL, "Agent versus plain RAG").
+    Added only when the plan has room and no search with that query yet."""
+    extra = Subtask(kind="search", query=question[:300])
+    keys = {subtask_key(t) for t in subtasks}
+    if len(subtasks) >= max_n or subtask_key(extra) in keys:
+        return subtasks
+    return [*subtasks, extra]
+
+
 @traced("planner")
 async def planner(state: AgentState) -> dict:
     s = get_settings()
@@ -199,6 +228,8 @@ async def planner(state: AgentState) -> dict:
         system, user, Plan, ctx={"question": state["question"]},
         fallback=Plan(subtasks=[SearchStep(kind="search", query=state["question"])]))
     subtasks = validate_plan(plan.to_subtasks(), state["question"], s.max_subtasks)
+    if s.question_search and not replanning:
+        subtasks = add_question_search(subtasks, state["question"], s.max_subtasks)
     if replanning:  # only new work: never re-run a subtask that already succeeded
         done_keys = {r["key"] for r in succeeded if r.get("key")}
         subtasks = [t for t in subtasks if subtask_key(t) not in done_keys]

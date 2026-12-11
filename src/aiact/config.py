@@ -49,6 +49,11 @@ class Settings(BaseSettings):
     # deterministic evidence completion before the writer (named provisions, tool legal
     # bases, whole enumerated lists); off for the ablation
     complete_evidence: bool = True
+    # also search with the user's own question next to the planner's queries (what plain
+    # RAG does; EVAL_JOURNAL "Agent versus plain RAG"); off for the ablation
+    question_search: bool = True
+    # never let the guard refuse a question that names AI Act roles or procedures
+    guard_act_terms: bool = True
     use_reranker: bool = True
     grade_mode: str = "reranker"  # reranker | llm | off
     rerank_floor: float = 1.0  # reranker mode: minimum cross-encoder logit to keep a passage

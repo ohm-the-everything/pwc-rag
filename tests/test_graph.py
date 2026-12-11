@@ -383,3 +383,25 @@ async def test_completion_failure_keeps_the_answer(monkeypatch):
     event = next(e for e in out["trace"] if e["node"] == "complete_evidence")
     assert "store down" in event["detail"]["error"]
     assert out["answer"]
+
+
+@pytest.mark.parametrize("question,expected", [
+    ("What are the obligations of importers regarding storage and transport conditions?", True),
+    ("Does the AI Act apply to deployers of chatbots?", True),
+    ("When does a notified body have to finish a conformity assessment?", True),
+    ("How do I fine-tune a Llama model on my own GPU?", False),
+    ("How do I deploy an AI system on Kubernetes?", False),
+    ("Under the GDPR alone, how long do we have to answer a customer's request?", False),
+])
+def test_guard_act_terms(question, expected):
+    assert main_graph.names_act_terms(question) is expected
+
+
+def test_question_search_added_once_and_within_limit():
+    q = "When must AI regulatory sandboxes be operational?"
+    plan = [Subtask(kind="search", query="Article 113 sandboxes")]
+    out = main_graph.add_question_search(plan, q, 4)
+    assert [t.query for t in out] == ["Article 113 sandboxes", q]
+    assert main_graph.add_question_search(out, q, 4) == out  # no duplicate
+    full = [Subtask(kind="search", query=f"Article {i}") for i in range(4)]
+    assert main_graph.add_question_search(full, q, 4) == full  # no room
