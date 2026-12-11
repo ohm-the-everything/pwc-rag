@@ -43,6 +43,7 @@ class Settings(BaseSettings):
     min_relevant: int = 2
     max_rag_retries: int = 1
     quote_claims: bool = False  # grounded facts: claims with verbatim quotes, checked by code (opt-in; see EVAL_JOURNAL "Repeated runs")
+    evidence_budget_by_mode: bool = False  # size evidence budget output reserve for the active mode (free-text vs claims)
     max_revisions: int = 1  # corrective loops after the verifier (replan or repair)
     max_subtasks: int = 4
     # deterministic evidence completion before the writer (named provisions, tool legal

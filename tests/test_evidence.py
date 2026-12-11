@@ -62,3 +62,64 @@ def test_evidence_keeps_pair_at_fifth_position(monkeypatch):
     monkeypatch.setattr(get_settings(), 'llm_num_ctx', 5660)  # only 84 evidence characters
     _, labels = build_evidence([{'id': 0, 'kind': 'search', 'output': {'passages': passages}}])
     assert ('Article 10' in labels) == ('Article 11' in labels)
+
+
+def test_evidence_budget_by_mode_defaults_and_flag(monkeypatch):
+    from aiact.config import Settings, get_settings
+    from aiact.evidence import evidence_budget_chars
+
+    s = get_settings()
+    assert Settings(_env_file=None).evidence_budget_by_mode is False
+    assert evidence_budget_chars() == 7680
+    assert evidence_budget_chars(grounded=False) == 7680
+    assert evidence_budget_chars(grounded=True) == 7680
+
+    monkeypatch.setenv("EVIDENCE_BUDGET_BY_MODE", "true")
+    assert Settings(_env_file=None).evidence_budget_by_mode is True
+
+    monkeypatch.setattr(s, "evidence_budget_by_mode", True)
+    free_text_budget = evidence_budget_chars(grounded=False)
+    claims_budget = evidence_budget_chars(grounded=True)
+    assert free_text_budget == 13824
+    assert claims_budget == 7680
+    assert free_text_budget > claims_budget
+    assert evidence_budget_chars() == 13824  # quote_claims defaults to False
+
+    monkeypatch.setattr(s, "quote_claims", True)
+    assert evidence_budget_chars() == 7680
+    assert evidence_budget_chars(grounded=False) == 13824
+
+
+async def test_synthesizer_and_verifier_share_mode_evidence(monkeypatch):
+    from aiact.config import get_settings
+    from aiact.graph import main_graph
+    from aiact.graph.state import Verdict
+
+    s = get_settings()
+    monkeypatch.setattr(s, "evidence_budget_by_mode", True)
+    monkeypatch.setattr(s, "quote_claims", True)  # state["grounded"]=False overrides this
+
+    results = [{'id': i, 'round': 0, 'kind': 'search', 'output': {
+        'passages': [{**_passage(i * 5 + j, 'word ' * 300)} for j in range(5)]}} for i in range(2)]
+    claims_text, _ = build_evidence(results, grounded=True)
+    free_text, _ = build_evidence(results, grounded=False)
+    assert len(free_text) > len(claims_text)
+
+    seen_prompts = []
+
+    class FakeLLM:
+        async def text(self, system, user, **kwargs):
+            seen_prompts.append(user)
+            return "Answer [Article 9]."
+
+        async def structured(self, system, user, schema, **kwargs):
+            seen_prompts.append(user)
+            return Verdict(grounded=True)
+
+    monkeypatch.setattr(main_graph, "get_llm", lambda: FakeLLM())
+    state = {"question": "What applies?", "today": "2026-08-02", "results": results, "grounded": False}
+    synth = await main_graph.synthesizer(state)
+    await main_graph.verifier({**state, **synth})
+
+    assert f"EVIDENCE:\n{free_text}" in seen_prompts[0]
+    assert f"EVIDENCE:\n{free_text}\n\nANSWER:" in seen_prompts[1]

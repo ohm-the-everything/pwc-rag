@@ -88,16 +88,22 @@ def _search_passages(passages: list[dict], ranked_cap: int | None = None):
             yield blocks
 
 
-def evidence_budget_chars() -> int:
+def evidence_budget_chars(grounded: bool | None = None) -> int:
+    """Maximum evidence characters fitting in context after reserving prompt overhead and 2x output."""
     s = get_settings()
-    output = max(s.max_tokens_claims, s.max_tokens_text, s.max_tokens_structured)
+    if s.evidence_budget_by_mode:
+        claims = s.quote_claims if grounded is None else grounded
+        output = max(s.max_tokens_claims if claims else s.max_tokens_text,
+                     s.max_tokens_structured)
+    else:
+        output = max(s.max_tokens_claims, s.max_tokens_text, s.max_tokens_structured)
     # Reserve both generation and a previous draft/quotes for verifier/repair, plus
     # 1,536 tokens for instructions, question and schema. Conservative legal-text
     # estimate: 3 chars/token. Ollama's measured prompt count is monitored separately.
     return max(0, s.llm_num_ctx - 2 * output - 1536) * 3
 
 
-def select_evidence(results: list[dict]) -> list[tuple[int, int, list]]:
+def select_evidence(results: list[dict], grounded: bool | None = None) -> list[tuple[int, int, list]]:
     """Bound evidence across all rounds; prefer recent rounds, tools, then top ranks.
     Whole groups only, each passage once, within the context budget. Returns the chosen
     (result id, rank, blocks) in stable subtask order; a block is
@@ -119,7 +125,8 @@ def select_evidence(results: list[dict]) -> list[tuple[int, int, list]]:
             priority = (-r.get("round", 0), r["kind"] not in TOOL_LABELS,
                         rank + r.get("rank_offset", 0), r["id"])
             candidates.append((priority, r["id"], rank, group))
-    remaining, seen, chosen = evidence_budget_chars(), set(), []
+    budget = evidence_budget_chars() if grounded is None else evidence_budget_chars(grounded=grounded)
+    remaining, seen, chosen = budget, set(), []
     for _, rid, rank, group in sorted(candidates):
         if any(pid in seen for pid, *_ in group if pid is not None):
             continue
@@ -132,16 +139,17 @@ def select_evidence(results: list[dict]) -> list[tuple[int, int, list]]:
     return sorted(chosen)
 
 
-def shown_passage_ids(results: list[dict]) -> set[str]:
+def shown_passage_ids(results: list[dict], grounded: bool | None = None) -> set[str]:
     """IDs of the passages the writer is shown for these results."""
-    return {pid for _, _, group in select_evidence(results) for pid, *_ in group if pid}
+    return {pid for _, _, group in select_evidence(results, grounded=grounded)
+            for pid, *_ in group if pid}
 
 
-def build_evidence(results: list[dict]) -> tuple[str, dict[str, str]]:
+def build_evidence(results: list[dict], grounded: bool | None = None) -> tuple[str, dict[str, str]]:
     """The evidence text and its labels. Labels contain exactly the text shown, never
     discarded passages (see select_evidence)."""
     blocks, labels = [], {}
-    for _, _, group in select_evidence(results):
+    for _, _, group in select_evidence(results, grounded=grounded):
         for _, label, text, block in group:
             blocks.append(block)
             if label is not None:

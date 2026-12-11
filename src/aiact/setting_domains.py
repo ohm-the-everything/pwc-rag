@@ -14,11 +14,15 @@ SETTINGS: dict[str, tuple[type, Any, str]] = {
     "max_rag_retries": (int, (0, 3), "Query rewrites per search."),
     "quote_claims": (bool, None, "Writer returns each claim with a verbatim quote from its "
                      "source; code checks the quote is there (off: free-text answer)."),
+    "evidence_budget_by_mode": (bool, None, "Size evidence budget output reserve for the active mode (free-text vs claims) instead of worst-case."),
+    "complete_evidence": (bool, None, "Before the writer, add by code (no LLM) the provisions the "
+                          "question names, the rest of a list it asks for, and linked amendments."),
     "max_revisions": (int, (0, 3), "Corrective loops after the verifier (replan or repair)."),
     "max_subtasks": (int, (1, 4), "Upper bound on planned subtasks."),
     "llm_temperature": (float, (0.0, 1.5), "Sampling temperature (0 = reproducible)."),
     "max_tokens_text": (int, (100, 2000), "Output cap for the answer."),
     "max_tokens_structured": (int, (128, 4096), "Output cap for JSON decisions."),
+    "max_tokens_claims": (int, (256, 4096), "Output cap for the quote-backed claims answer."),
 }
 
 class ConfigError(ValueError):
