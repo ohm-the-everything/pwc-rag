@@ -1,0 +1,228 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 264" width="880" height="264" role="img" aria-labelledby="hero-title hero-desc">
+  <title id="hero-title">EU AI Act compliance assistant visual overview</title>
+  <desc id="hero-desc">Abstract illustration showing EU AI Act and Digital Omnibus legal articles flowing through a multi-node agent graph into a verified, article-cited answer framed by a minimalist star constellation.</desc>
+  <defs>
+    <style>
+      :root {
+        --bg: #ffffff;
+        --bg-soft: #f6f7fb;
+        --surface: #ffffff;
+        --fg: #1f2937;
+        --fg-soft: #5b6475;
+        --line: #d7dde9;
+        --line-soft: #e6eaf3;
+        --accent: #3446c4;
+        --accent-mid: #5b6ee1;
+        --accent-soft: #eef0ff;
+        --llm: #b45309;
+        --llm-stroke: #f59e0b;
+        --llm-soft: #fef6dc;
+        --code: #15803d;
+        --code-stroke: #16a34a;
+        --tool-soft: #e7f8ee;
+        --star: #f59e0b;
+        --grid-dot: #d0d7e6;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0d1117;
+          --bg-soft: #151b24;
+          --surface: #111722;
+          --fg: #e5e7eb;
+          --fg-soft: #9aa4b2;
+          --line: #2d3848;
+          --line-soft: #1f2836;
+          --accent: #8b9cff;
+          --accent-mid: #7386f5;
+          --accent-soft: #1c2240;
+          --llm: #fbbf24;
+          --llm-stroke: #fbbf24;
+          --llm-soft: #2e2711;
+          --code: #4ade80;
+          --code-stroke: #22c55e;
+          --tool-soft: #10291b;
+          --star: #fbbf24;
+          --grid-dot: #263142;
+        }
+      }
+      text { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+      .mono { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+      .card { fill: var(--surface); stroke: var(--line); stroke-width: 1.5; }
+      .card-accent { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.5; }
+      .card-llm { fill: var(--llm-soft); stroke: var(--llm-stroke); stroke-width: 1.5; }
+      .card-code { fill: var(--tool-soft); stroke: var(--code-stroke); stroke-width: 1.5; }
+      .edge { fill: none; stroke: var(--line); stroke-width: 1.75; stroke-linecap: round; }
+      .edge-accent { fill: none; stroke: var(--accent); stroke-width: 1.75; stroke-linecap: round; }
+      .edge-dash { fill: none; stroke: var(--accent); stroke-width: 1.5; stroke-dasharray: 5 4; stroke-linecap: round; }
+      .bar { fill: var(--line-soft); }
+      .bar-strong { fill: var(--line); }
+      .label { fill: var(--fg); font-size: 12.5px; font-weight: 600; }
+      .sub { fill: var(--fg-soft); font-size: 12px; font-weight: 500; }
+      .tag { fill: var(--accent); font-size: 12px; font-weight: 650; }
+      .tag-llm { fill: var(--llm); font-size: 12px; font-weight: 650; }
+      .tag-code { fill: var(--code); font-size: 12px; font-weight: 650; }
+      .orbit { fill: none; stroke: var(--line-soft); stroke-width: 1.25; stroke-dasharray: 4 6; }
+      .ico { fill: none; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+    </style>
+    <pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.1" fill="var(--grid-dot)" opacity="0.65"/>
+    </pattern>
+    <path id="star" d="M 0,-7 L 1.85,-2.15 L 6.9,-2.15 L 2.85,1.0 L 4.35,6.0 L 0,3.0 L -4.35,6.0 L -2.85,1.0 L -6.9,-2.15 L -1.85,-2.15 Z"/>
+  </defs>
+
+  <!-- Canvas backdrop -->
+  <rect x="1" y="1" width="878" height="262" rx="16" fill="var(--bg-soft)" stroke="var(--line)" stroke-width="1.25"/>
+  <rect x="2" y="2" width="876" height="260" rx="15" fill="url(#dots)"/>
+
+  <!-- Subtle abstract orbital arcs & minimalist star constellation (EU-inspired motif, not a flag) -->
+  <g aria-hidden="true">
+    <path class="orbit" d="M 620,248 A 230,230 0 0,1 862,28"/>
+    <path class="orbit" d="M 676,256 A 195,195 0 0,1 868,86"/>
+    <use href="#star" transform="translate(658,46) scale(0.92)" fill="var(--star)" opacity="0.88"/>
+    <use href="#star" transform="translate(716,30) scale(0.74)" fill="var(--accent-mid)" opacity="0.72"/>
+    <use href="#star" transform="translate(778,34) scale(1.0)" fill="var(--star)" opacity="0.92"/>
+    <use href="#star" transform="translate(830,62) scale(0.8)" fill="var(--star)" opacity="0.78"/>
+    <use href="#star" transform="translate(850,118) scale(0.68)" fill="var(--accent-mid)" opacity="0.65"/>
+    <use href="#star" transform="translate(854,178) scale(0.82)" fill="var(--star)" opacity="0.78"/>
+    <use href="#star" transform="translate(806,232) scale(0.68)" fill="var(--accent-mid)" opacity="0.65"/>
+  </g>
+
+  <!-- LEFT: Legal documents & amendment linking -->
+  <g transform="translate(28, 32)">
+    <!-- Back article sheet -->
+    <rect x="0" y="0" width="156" height="122" rx="10" class="card" opacity="0.7"/>
+    <rect x="14" y="16" width="56" height="7" rx="3.5" class="bar-strong"/>
+    <rect x="14" y="32" width="118" height="6" rx="3" class="bar"/>
+    <rect x="14" y="46" width="102" height="6" rx="3" class="bar"/>
+
+    <!-- Primary EU AI Act document card -->
+    <rect x="18" y="20" width="178" height="132" rx="12" class="card"/>
+    <rect x="18" y="20" width="178" height="32" rx="12" fill="var(--accent-soft)"/>
+    <rect x="18" y="40" width="178" height="12" fill="var(--accent-soft)"/>
+    <line x1="18" y1="52" x2="196" y2="52" stroke="var(--line)" stroke-width="1"/>
+    <text x="32" y="41" class="tag mono">Reg. 2024/1689</text>
+    <!-- Abstract article lines -->
+    <rect x="32" y="66" width="46" height="20" rx="5" fill="var(--accent-soft)"/>
+    <text x="55" y="80" class="tag" text-anchor="middle">Art. 6</text>
+    <rect x="86" y="70" width="96" height="6" rx="3" class="bar-strong"/>
+    <rect x="86" y="81" width="72" height="5" rx="2.5" class="bar"/>
+
+    <rect x="32" y="96" width="54" height="20" rx="5" fill="var(--tool-soft)"/>
+    <text x="59" y="110" class="tag-code" text-anchor="middle">Art. 99</text>
+    <rect x="94" y="100" width="88" height="6" rx="3" class="bar-strong"/>
+    <rect x="94" y="111" width="64" height="5" rx="2.5" class="bar"/>
+
+    <rect x="32" y="126" width="144" height="6" rx="3" class="bar"/>
+    <rect x="32" y="138" width="108" height="5" rx="2.5" class="bar"/>
+
+    <!-- Digital Omnibus amendment card overlapping bottom -->
+    <rect x="44" y="144" width="172" height="58" rx="11" class="card-llm"/>
+    <text x="58" y="168" class="tag-llm mono">Omnibus 2026/1744</text>
+    <text x="58" y="188" class="sub">Linked amendments</text>
+
+    <!-- Bidirectional link cue between AI Act and Omnibus -->
+    <path d="M 184,122 C 208,122 208,154 198,164" fill="none" stroke="var(--llm-stroke)" stroke-width="1.75" stroke-dasharray="3 3"/>
+    <circle cx="184" cy="122" r="3.5" fill="var(--accent)"/>
+    <circle cx="198" cy="164" r="3.5" fill="var(--llm-stroke)"/>
+  </g>
+
+  <!-- CENTER: Abstract Agent Graph -->
+  <g>
+    <!-- Connectors: Documents -> Planner -->
+    <path class="edge-accent" d="M 224,136 H 294"/>
+    <circle cx="224" cy="136" r="3.5" fill="var(--accent)"/>
+
+    <!-- Corrective loop arc over the graph -->
+    <path class="edge-dash" d="M 556,112 C 556,22 322,22 322,108"/>
+    <path d="M 317,103 L 322,111 L 327,103" fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="394" y="32" width="90" height="22" rx="11" fill="var(--bg-soft)" stroke="var(--line)" stroke-width="1"/>
+    <text x="439" y="47" class="tag" text-anchor="middle">Verify loop</text>
+
+    <!-- Fan-out edges from Planner to 3 parallel nodes -->
+    <path class="edge" d="M 350,136 C 378,136 378,89 410,89"/>
+    <path class="edge" d="M 350,136 H 410"/>
+    <path class="edge" d="M 350,136 C 378,136 378,183 410,183"/>
+
+    <!-- Fan-in edges from 3 parallel nodes to Verifier/Synthesis -->
+    <path class="edge" d="M 466,89 C 498,89 498,136 528,136"/>
+    <path class="edge" d="M 466,136 H 528"/>
+    <path class="edge" d="M 466,183 C 498,183 498,136 528,136"/>
+
+    <!-- Output edge to Answer card -->
+    <path class="edge-accent" d="M 584,136 H 634"/>
+    <path d="M 628,131 L 636,136 L 628,141" fill="none" stroke="var(--accent)" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- Planner node -->
+    <rect x="294" y="112" width="56" height="48" rx="12" class="card-llm"/>
+    <g transform="translate(322,136)" class="ico" stroke="var(--llm)">
+      <circle cx="0" cy="0" r="10"/>
+      <polygon points="0,-5.5 3.5,0 0,5.5 -3.5,0" fill="var(--llm)" stroke="none"/>
+    </g>
+    <text x="322" y="178" class="sub" text-anchor="middle">Plan</text>
+
+    <!-- Parallel Node 1: RAG Search -->
+    <rect x="410" y="68" width="56" height="42" rx="11" class="card-accent"/>
+    <g transform="translate(438,89)" class="ico" stroke="var(--accent)">
+      <circle cx="-2" cy="-2" r="6.5"/>
+      <line x1="3" y1="3" x2="8" y2="8"/>
+    </g>
+
+    <!-- Parallel Node 2: Fines Tool -->
+    <rect x="410" y="115" width="56" height="42" rx="11" class="card-code"/>
+    <g transform="translate(438,136)" class="ico" stroke="var(--code)">
+      <rect x="-8" y="-8" width="16" height="16" rx="3"/>
+      <line x1="-4" y1="-2" x2="4" y2="-2"/>
+      <line x1="-4" y1="3" x2="0" y2="3"/>
+      <circle cx="3.5" cy="3" r="1" fill="var(--code)" stroke="none"/>
+    </g>
+
+    <!-- Parallel Node 3: Deadlines Tool -->
+    <rect x="410" y="162" width="56" height="42" rx="11" class="card-code"/>
+    <g transform="translate(438,183)" class="ico" stroke="var(--code)">
+      <rect x="-8" y="-7" width="16" height="15" rx="2.5"/>
+      <line x1="-8" y1="-2" x2="8" y2="-2"/>
+      <line x1="-4" y1="-10" x2="-4" y2="-5"/>
+      <line x1="4" y1="-10" x2="4" y2="-5"/>
+    </g>
+    <text x="438" y="224" class="sub" text-anchor="middle">RAG &amp; Tools</text>
+
+    <!-- Writer + Verifier node -->
+    <rect x="528" y="112" width="56" height="48" rx="12" class="card-code"/>
+    <g transform="translate(556,136)" class="ico" stroke="var(--code)">
+      <path d="M 0,-10 L 8.5,-6 V 1 C 8.5,6 4.5,9.5 0,11 C -4.5,9.5 -8.5,6 -8.5,1 V -6 Z"/>
+      <path d="M -3.5,0.5 L -1,3 L 4,-2.5"/>
+    </g>
+    <text x="556" y="178" class="sub" text-anchor="middle">Verify</text>
+  </g>
+
+  <!-- RIGHT: Verified Cited Answer Card -->
+  <g transform="translate(638, 66)">
+    <rect x="0" y="0" width="206" height="148" rx="13" class="card"/>
+    <!-- Left accent stripe -->
+    <rect x="0" y="14" width="4" height="120" rx="2" fill="var(--accent)"/>
+
+    <!-- Card header -->
+    <text x="18" y="28" class="label">Grounded answer</text>
+    <!-- Verified pill -->
+    <rect x="138" y="12" width="54" height="22" rx="11" fill="var(--tool-soft)" stroke="var(--code-stroke)" stroke-width="1"/>
+    <path d="M 148,23 L 151.5,26.5 L 158,19.5" fill="none" stroke="var(--code)" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="163" y="27" class="tag-code">OK</text>
+
+    <!-- Abstract answer lines with inline citation chips -->
+    <rect x="18" y="44" width="114" height="6.5" rx="3.25" class="bar-strong"/>
+    <rect x="18" y="57" width="164" height="5.5" rx="2.75" class="bar"/>
+
+    <!-- Citation chip row 1 -->
+    <rect x="18" y="72" width="54" height="20" rx="5" fill="var(--accent-soft)"/>
+    <text x="45" y="86" class="tag" text-anchor="middle">Art. 6</text>
+    <rect x="78" y="72" width="66" height="20" rx="5" fill="var(--tool-soft)"/>
+    <text x="111" y="86" class="tag-code" text-anchor="middle">Art. 113</text>
+
+    <rect x="18" y="102" width="148" height="5.5" rx="2.75" class="bar"/>
+    <rect x="18" y="114" width="92" height="5.5" rx="2.75" class="bar"/>
+
+    <!-- Footer figure pill -->
+    <rect x="122" y="114" width="68" height="22" rx="6" fill="var(--llm-soft)" stroke="var(--llm-stroke)" stroke-width="1"/>
+    <text x="156" y="129" class="tag-llm mono" text-anchor="middle">Exact</text>
+  </g>
+</svg>

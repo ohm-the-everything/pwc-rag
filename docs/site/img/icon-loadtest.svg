@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32" role="img" aria-label="Load test and latency">
+  <defs>
+    <style>
+      :root { --llm: #b45309; --stroke: #d97706; --soft: #fef6dc; }
+      @media (prefers-color-scheme: dark) {
+        :root { --llm: #fbbf24; --stroke: #fbbf24; --soft: #2e2711; }
+      }
+      .bg { fill: var(--soft); }
+      .st { fill: none; stroke: var(--stroke); stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+      .dot { fill: var(--stroke); }
+    </style>
+  </defs>
+  <rect x="2" y="2" width="28" height="28" rx="8" class="bg"/>
+  <circle cx="16" cy="17.5" r="7.5" class="st"/>
+  <line x1="13.5" y1="7.5" x2="18.5" y2="7.5" class="st"/>
+  <line x1="16" y1="7.5" x2="16" y2="10" class="st"/>
+  <line x1="21.5" y1="11.5" x2="23" y2="10" class="st"/>
+  <line x1="16" y1="17.5" x2="19.8" y2="14.2" class="st"/>
+  <circle cx="16" cy="17.5" r="1.35" class="dot"/>
+</svg>

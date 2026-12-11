@@ -4,6 +4,9 @@
   <p class="lead">Ask a question about the EU AI Act, as amended by the 2026 Digital Omnibus.
   You get a short answer in which every legal statement cites its article, and fines and
   deadlines are computed exactly. It runs entirely on a local open-source model.</p>
+  <figure class="hero-art">
+    <img src="img/hero.svg" alt="Abstract illustration of EU AI Act and Digital Omnibus legal articles flowing through a multi-node agent graph into a verified, article-cited answer" width="880" height="264">
+  </figure>
 </section>
 
 <div class="cards stats">
@@ -23,91 +26,15 @@ question at a time. Each member is a node in a <a href="technical-spec.html">Lan
 graph. Four of them think with the language model (yellow); the calculators are plain code
 (green), so their numbers are always exact.</p>
 
-<div class="diagram" role="img" aria-label="Flow of a question: guard, planner, parallel subtasks (search via the RAG subgraph, fine calculator, deadline calculator), synthesizer, verifier, answer; the verifier can loop back once.">
-<svg viewBox="0 0 1120 470" xmlns="http://www.w3.org/2000/svg" font-family="system-ui, -apple-system, sans-serif">
-  <defs>
-    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-      <path d="M0,0 L10,5 L0,10 z" fill="var(--fg-soft)"/></marker>
-    <marker id="arA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-      <path d="M0,0 L10,5 L0,10 z" fill="var(--accent)"/></marker>
-    <style>
-      .n { fill: var(--bg); stroke: var(--line); stroke-width: 1.5; }
-      .llm { fill: var(--llm-soft); stroke: var(--llm); }
-      .tool { fill: var(--tool-soft); stroke: var(--code); }
-      .io { fill: var(--accent-soft); stroke: var(--accent); }
-      .t { fill: var(--fg); font-size: 15px; font-weight: 650; text-anchor: middle; }
-      .s { fill: var(--fg-soft); font-size: 12px; text-anchor: middle; }
-      .e { stroke: var(--fg-soft); stroke-width: 1.6; fill: none; marker-end: url(#ar); }
-      .loop { stroke: var(--accent); stroke-width: 1.6; fill: none; stroke-dasharray: 6 4; marker-end: url(#arA); }
-      .lab { fill: var(--fg-soft); font-size: 12px; }
-      .labA { fill: var(--accent); font-size: 12px; font-weight: 600; }
-      .box { fill: none; stroke: var(--fg-soft); stroke-dasharray: 5 5; stroke-width: 1.2; }
-    </style>
-  </defs>
-  <!-- question -->
-  <rect class="n io" x="10" y="168" width="104" height="54" rx="27"/>
-  <text class="t" x="62" y="200">Question</text>
-  <!-- guard -->
-  <rect class="n llm" x="148" y="160" width="128" height="70" rx="12"/>
-  <text class="t" x="212" y="190">🛡️ guard</text><text class="s" x="212" y="210">in scope?</text>
-  <!-- refuse -->
-  <rect class="n" x="148" y="300" width="128" height="54" rx="12"/>
-  <text class="t" x="212" y="324">🚫 refuse</text><text class="s" x="212" y="342">polite, no LLM</text>
-  <!-- planner -->
-  <rect class="n llm" x="312" y="160" width="134" height="70" rx="12"/>
-  <text class="t" x="379" y="190">🧭 planner</text><text class="s" x="379" y="210">1–4 subtasks</text>
-  <!-- parallel box -->
-  <rect class="box" x="478" y="62" width="250" height="294" rx="14"/>
-  <text class="lab" x="492" y="344">run in parallel (one per subtask)</text>
-  <text class="lab" x="492" y="374">then evidence completion (code): named provisions, tool bases, whole lists</text>
-  <rect class="n" x="498" y="76" width="210" height="70" rx="12"/>
-  <text class="t" x="603" y="106">🔎 search</text><text class="s" x="603" y="126">→ RAG subgraph (below)</text>
-  <rect class="n tool" x="498" y="164" width="210" height="70" rx="12"/>
-  <text class="t" x="603" y="194">🧮 fine calculator</text><text class="s" x="603" y="214">Art. 99 / 101, exact</text>
-  <rect class="n tool" x="498" y="252" width="210" height="70" rx="12"/>
-  <text class="t" x="603" y="282">📅 deadline calculator</text><text class="s" x="603" y="302">Art. 113 + Omnibus dates</text>
-  <!-- synthesizer -->
-  <rect class="n llm" x="762" y="160" width="146" height="70" rx="12"/>
-  <text class="t" x="835" y="190">📝 synthesizer</text><text class="s" x="835" y="210">free text or quoted claims</text>
-  <!-- verifier -->
-  <rect class="n llm" x="944" y="160" width="160" height="70" rx="12"/>
-  <text class="t" x="1024" y="190">🔍 verifier</text><text class="s" x="1024" y="210">LLM + code checks</text>
-  <!-- answer -->
-  <rect class="n io" x="958" y="300" width="132" height="54" rx="27"/>
-  <text class="t" x="1024" y="332">Answer</text>
-  <!-- edges -->
-  <path class="e" d="M114,195 H146"/>
-  <path class="e" d="M276,195 H310"/><text class="lab" x="280" y="186">yes</text>
-  <path class="e" d="M212,230 V298"/><text class="lab" x="220" y="270">no</text>
-  <path class="e" d="M446,195 C470,195 470,111 496,111"/>
-  <path class="e" d="M446,195 C470,195 470,199 496,199"/>
-  <path class="e" d="M446,195 C470,195 470,287 496,287"/>
-  <path class="e" d="M708,111 C736,111 736,195 760,195"/>
-  <path class="e" d="M708,199 C736,199 736,195 760,195"/>
-  <path class="e" d="M708,287 C736,287 736,195 760,195"/>
-  <path class="e" d="M908,195 H942"/>
-  <path class="e" d="M1024,230 V298"/><text class="lab" x="1016" y="270" text-anchor="end">accept / give up ⚠️</text>
-  <!-- loops -->
-  <path class="loop" d="M1024,160 C1024,8 379,8 379,158"/>
-  <text class="labA" x="660" y="24">replan: evidence missing (max. once)</text>
-  <path class="loop" d="M980,232 C960,262 860,262 845,234"/>
-  <text class="labA" x="842" y="276">repair: wording</text>
-  <!-- RAG strip -->
-  <text class="lab" x="14" y="392">RAG subgraph (each search):</text>
-  <g transform="translate(0,402)">
-    <rect class="n" x="200" y="0" width="150" height="50" rx="10"/><text class="t" x="275" y="22" style="font-size:13.5px">retrieve</text><text class="s" x="275" y="40">dense + BM25 + exact</text>
-    <rect class="n" x="380" y="0" width="150" height="50" rx="10"/><text class="t" x="455" y="22" style="font-size:13.5px">rerank</text><text class="s" x="455" y="40">cross-encoder, top 5</text>
-    <rect class="n" x="560" y="0" width="150" height="50" rx="10"/><text class="t" x="635" y="22" style="font-size:13.5px">link amendments</text><text class="s" x="635" y="40">Omnibus ⇄ AI Act</text>
-    <rect class="n" x="740" y="0" width="150" height="50" rx="10"/><text class="t" x="815" y="22" style="font-size:13.5px">grade</text><text class="s" x="815" y="40">keep relevant</text>
-    <rect class="n llm" x="920" y="0" width="150" height="50" rx="10"/><text class="t" x="995" y="22" style="font-size:13.5px">rewrite</text><text class="s" x="995" y="40">if too few (once)</text>
-    <path class="e" d="M350,25 H378"/><path class="e" d="M530,25 H558"/><path class="e" d="M710,25 H738"/><path class="e" d="M890,25 H918"/>
-  </g>
-</svg>
+<figure class="arch-figure">
+<div class="diagram">
+  <a href="img/architecture.svg" title="Open the diagram at full size"><img src="img/architecture.svg" alt="Agentic RAG LangGraph architecture: Question enters guard (which can refuse out-of-scope questions), then planner fans out 1 to 4 parallel subtasks to search_ai_act (RAG subgraph: retrieve, rerank, link_amendments, grade, and a one-retry rewrite loop), fine_calculator (Art. 99 and 101), and deadline_calculator (Art. 113 and 111 as amended); results merge through complete_evidence into synthesizer and verifier, which outputs the Answer or loops once to replan or repair." width="1140" height="580"></a>
 </div>
-<div class="legend"><span><i style="background:var(--llm-soft);border-color:var(--llm)"></i>uses the LLM</span>
+<figcaption class="legend"><span><i style="background:var(--llm-soft);border-color:var(--llm)"></i>uses the LLM</span>
 <span><i style="background:var(--tool-soft);border-color:var(--code)"></i>plain code, exact</span>
 <span><i style="background:var(--accent-soft);border-color:var(--accent)"></i>input / output</span>
-<span>- - - corrective loop, bounded</span></div>
+<span>- - - corrective loop, bounded</span></figcaption>
+</figure>
 
 <h3 id="the-team">Who does what</h3>
 <div class="team">
@@ -157,12 +84,12 @@ Details and the measured fixes are in the <a href="loadtest.html">load test</a>.
 
 <h2 id="where-next">Where to go next</h2>
 <div class="cards">
-  <a class="card" href="user-guide.html"><h4>📗 I want to use or test it</h4><p>Install, run, ask, use the Test bench and the Configuration page, troubleshoot.</p></a>
-  <a class="card" href="technical-spec.html"><h4>📐 I want to know how it works</h4><p>Graph, state, every node, the RAG subgraph, tools, API, index.</p></a>
-  <a class="card" href="technologies.html"><h4>🧰 Why these technologies?</h4><p>Each choice, the alternatives, and the trade-off we accepted.</p></a>
-  <a class="card" href="eval-journal.html"><h4>📈 How was it improved?</h4><p>A timed journal of every evaluation run and the change it led to.</p></a>
-  <a class="card" href="loadtest.html"><h4>⏱️ How fast is it?</h4><p>850 requests in two rounds, the bottleneck, and the measured optimisations.</p></a>
-  <a class="card" href="review.html"><h4>🔎 What did the review find?</h4><p>The external Codex review, and what was done about each finding.</p></a>
+  <a class="card" href="user-guide.html"><div class="card-head"><img class="card-ico" src="img/icon-use.svg" alt="User guide icon" width="32" height="32"><h4>I want to use or test it</h4></div><p>Install, run, ask, use the Test bench and the Configuration page, troubleshoot.</p></a>
+  <a class="card" href="technical-spec.html"><div class="card-head"><img class="card-ico" src="img/icon-understand.svg" alt="Technical specification icon" width="32" height="32"><h4>I want to know how it works</h4></div><p>Graph, state, every node, the RAG subgraph, tools, API, index.</p></a>
+  <a class="card" href="technologies.html"><div class="card-head"><img class="card-ico" src="img/icon-tech.svg" alt="Technologies stack icon" width="32" height="32"><h4>Why these technologies?</h4></div><p>Each choice, the alternatives, and the trade-off we accepted.</p></a>
+  <a class="card" href="eval-journal.html"><div class="card-head"><img class="card-ico" src="img/icon-eval.svg" alt="Evaluation journal icon" width="32" height="32"><h4>How was it improved?</h4></div><p>A timed journal of every evaluation run and the change it led to.</p></a>
+  <a class="card" href="loadtest.html"><div class="card-head"><img class="card-ico" src="img/icon-loadtest.svg" alt="Load test latency icon" width="32" height="32"><h4>How fast is it?</h4></div><p>850 requests in two rounds, the bottleneck, and the measured optimisations.</p></a>
+  <a class="card" href="review.html"><div class="card-head"><img class="card-ico" src="img/icon-review.svg" alt="External review icon" width="32" height="32"><h4>What did the review find?</h4></div><p>The external Codex review, and what was done about each finding.</p></a>
 </div>
 
 <h2 id="glossary">Glossary</h2>

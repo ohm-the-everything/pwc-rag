@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32" role="img" aria-label="Understand architecture">
+  <defs>
+    <style>
+      :root { --accent: #3446c4; --soft: #eef0ff; --llm: #f59e0b; --llm-soft: #fef6dc; }
+      @media (prefers-color-scheme: dark) {
+        :root { --accent: #8b9cff; --soft: #1c2240; --llm: #fbbf24; --llm-soft: #2e2711; }
+      }
+      .bg { fill: var(--soft); }
+      .edge { fill: none; stroke: var(--accent); stroke-width: 1.75; stroke-linecap: round; }
+      .node { fill: var(--soft); stroke: var(--accent); stroke-width: 1.75; }
+      .node-llm { fill: var(--llm-soft); stroke: var(--llm); stroke-width: 1.75; }
+    </style>
+  </defs>
+  <rect x="2" y="2" width="28" height="28" rx="8" class="bg"/>
+  <path class="edge" d="M 11.5,16 H 15.5 M 15.5,16 L 19.5,11.5 M 15.5,16 L 19.5,20.5"/>
+  <circle cx="9.5" cy="16" r="2.75" class="node-llm"/>
+  <circle cx="21.5" cy="10.5" r="2.75" class="node"/>
+  <circle cx="21.5" cy="21.5" r="2.75" class="node"/>
+</svg>

@@ -88,11 +88,21 @@ def toc(body: str) -> str:
     return '<div class="title">On this page</div>' + "".join(links) if links else ""
 
 
+GROUP_ICONS = {
+    "Use": ("img/icon-use.svg", "Use section"),
+    "Understand": ("img/icon-understand.svg", "Understand section"),
+    "Evidence": ("img/icon-eval.svg", "Evidence section"),
+}
+
+
 def nav(active: str) -> str:
     out, group = [], None
     for g, _, page, title in PAGES:
         if g != group:
-            out.append(f'<div class="group">{g}</div>')
+            ico = GROUP_ICONS.get(g)
+            prefix = (f'<img class="nav-ico" src="{ico[0]}" alt="{ico[1]}" width="16" height="16">'
+                      if ico else "")
+            out.append(f'<div class="group">{prefix}{g}</div>')
             group = g
         cls = ' class="active"' if page == active else ""
         out.append(f'<a href="{page}"{cls}>{title}</a>')
@@ -233,6 +243,12 @@ def main() -> None:
         shutil.rmtree(OUT)
     OUT.mkdir()
     shutil.copy(SRC / "style.css", OUT / "style.css")
+    src_img = SRC / "img"
+    if src_img.is_dir():
+        (OUT / "img").mkdir(exist_ok=True)
+        for asset in sorted(src_img.iterdir()):
+            if asset.is_file():
+                shutil.copy(asset, OUT / "img" / asset.name)
     built = datetime.now().strftime("%Y-%m-%d %H:%M")
     for i, (_, src, page, title) in enumerate(PAGES):
         if src is None:

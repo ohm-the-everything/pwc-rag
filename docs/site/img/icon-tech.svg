@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32" role="img" aria-label="Technologies and stack">
+  <defs>
+    <style>
+      :root { --accent: #3446c4; --soft: #eef0ff; --code: #16a34a; }
+      @media (prefers-color-scheme: dark) {
+        :root { --accent: #8b9cff; --soft: #1c2240; --code: #4ade80; }
+      }
+      .bg { fill: var(--soft); }
+      .st { fill: none; stroke: var(--accent); stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+      .st-c { fill: none; stroke: var(--code); stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+    </style>
+  </defs>
+  <rect x="2" y="2" width="28" height="28" rx="8" class="bg"/>
+  <polygon class="st" points="16,8 24,12.2 16,16.4 8,12.2"/>
+  <polyline class="st-c" points="8,16.4 16,20.6 24,16.4"/>
+  <polyline class="st" points="8,20.4 16,24.6 24,20.4"/>
+</svg>

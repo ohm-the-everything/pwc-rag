@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32" role="img" aria-label="Evaluation evidence">
+  <defs>
+    <style>
+      :root { --code: #15803d; --soft: #e7f8ee; --accent: #3446c4; }
+      @media (prefers-color-scheme: dark) {
+        :root { --code: #4ade80; --soft: #10291b; --accent: #8b9cff; }
+      }
+      .bg { fill: var(--soft); }
+      .st { fill: none; stroke: var(--code); stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+      .dot { fill: var(--code); }
+    </style>
+  </defs>
+  <rect x="2" y="2" width="28" height="28" rx="8" class="bg"/>
+  <path class="st" d="M 8.5,22.5 H 23.5"/>
+  <path class="st" d="M 10.5,19.5 V 16.5 M 15.5,19.5 V 13.5 M 20.5,19.5 V 10.5"/>
+  <polyline class="st" points="9.5,14.5 14.5,11 18,12.5 22.5,8.5"/>
+  <circle cx="22.5" cy="8.5" r="1.5" class="dot"/>
+</svg>

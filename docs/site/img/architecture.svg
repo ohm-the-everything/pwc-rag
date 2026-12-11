@@ -1,0 +1,239 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 580" width="1140" height="580" role="img" aria-labelledby="arch-title arch-desc">
+  <title id="arch-title">EU AI Act agentic RAG LangGraph architecture</title>
+  <desc id="arch-desc">Flowchart of the LangGraph agent: Question enters guard (which can refuse out-of-scope questions), then planner fans out 1 to 4 parallel subtasks to search_ai_act (RAG subgraph), fine_calculator (Art. 99 and 101), and deadline_calculator (Art. 113 and 111 as amended). Results merge into complete_evidence, synthesizer (writer), and verifier (fact-checker), which outputs the Answer or loops once to planner (replan) or synthesizer (repair). Below is the compiled RAG subgraph: retrieve, rerank, link_amendments, grade, and a one-retry query rewrite loop.</desc>
+  <defs>
+    <style>
+      :root {
+        --bg: #ffffff;
+        --bg-soft: #f6f7fb;
+        --surface: #ffffff;
+        --fg: #1f2937;
+        --fg-soft: #5b6475;
+        --line: #cfd6e4;
+        --line-strong: #94a3b8;
+        --accent: #3446c4;
+        --accent-soft: #eef0ff;
+        --llm: #b45309;
+        --llm-stroke: #f59e0b;
+        --llm-soft: #fef6dc;
+        --code: #15803d;
+        --code-stroke: #16a34a;
+        --tool-soft: #e7f8ee;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0d1117;
+          --bg-soft: #151b24;
+          --surface: #111722;
+          --fg: #e5e7eb;
+          --fg-soft: #9aa4b2;
+          --line: #2f3a4a;
+          --line-strong: #64748b;
+          --accent: #8b9cff;
+          --accent-soft: #1c2240;
+          --llm: #fbbf24;
+          --llm-stroke: #fbbf24;
+          --llm-soft: #2e2711;
+          --code: #4ade80;
+          --code-stroke: #22c55e;
+          --tool-soft: #10291b;
+        }
+      }
+      text { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+      .node { fill: var(--surface); stroke: var(--line); stroke-width: 1.6; }
+      .node-llm { fill: var(--llm-soft); stroke: var(--llm-stroke); stroke-width: 1.6; }
+      .node-code { fill: var(--tool-soft); stroke: var(--code-stroke); stroke-width: 1.6; }
+      .node-io { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.6; }
+      .node-rag { fill: var(--surface); stroke: var(--accent); stroke-width: 1.6; }
+      .group-box { fill: var(--bg-soft); stroke: var(--line); stroke-width: 1.35; stroke-dasharray: 5 5; }
+      .rag-panel { fill: var(--bg-soft); stroke: var(--line); stroke-width: 1.35; }
+      .pill-bg { fill: var(--bg); stroke: var(--accent); stroke-width: 1.1; }
+      .title { fill: var(--fg); font-size: 15.7px; font-weight: 650; text-anchor: middle; }
+      .title-sm { fill: var(--fg); font-size: 15.1px; font-weight: 650; text-anchor: middle; }
+      .sub { fill: var(--fg-soft); font-size: 13.4px; font-weight: 500; text-anchor: middle; }
+      .sec-title { fill: var(--fg); font-size: 14.6px; font-weight: 700; }
+      .sec-sub { fill: var(--fg-soft); font-size: 13.4px; font-weight: 500; }
+      .lab { fill: var(--fg-soft); font-size: 13.4px; font-weight: 500; }
+      .lab-accent { fill: var(--accent); font-size: 13.4px; font-weight: 650; }
+      .edge { fill: none; stroke: var(--line-strong); stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; marker-end: url(#arrow); }
+      .edge-loop { fill: none; stroke: var(--accent); stroke-width: 1.65; stroke-dasharray: 6 4; stroke-linecap: round; stroke-linejoin: round; marker-end: url(#arrow-accent); }
+      .edge-sub { fill: none; stroke: var(--accent); stroke-width: 1.35; stroke-dasharray: 3 4; stroke-linecap: round; }
+      .ico { fill: none; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; }
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1,1.5 L 8.5,5 L 1,8.5 z" fill="var(--line-strong)"/>
+    </marker>
+    <marker id="arrow-accent" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1,1.5 L 8.5,5 L 1,8.5 z" fill="var(--accent)"/>
+    </marker>
+  </defs>
+
+  <!-- Main graph canvas -->
+  
+
+  <!-- REPLAN FEEDBACK LOOP (verifier -> planner) -->
+  <path class="edge-loop" d="M 1054,158 V 42 Q 1054,28 1040,28 H 334 Q 320,28 320,42 V 154"/>
+  <rect x="556" y="14" width="262" height="26" rx="13" class="pill-bg"/>
+  <text x="687" y="31.5" class="lab-accent" text-anchor="middle">replan: evidence missing (max 1)</text>
+
+  <!-- PARALLEL SUBTASKS CONTAINER -->
+  <rect x="400" y="74" width="230" height="270" rx="14" class="group-box"/>
+  <text x="515" y="96" class="sec-sub" text-anchor="middle">Send() parallel subtasks (1–4)</text>
+
+  <!-- QUESTION -->
+  <rect x="16" y="168" width="90" height="50" rx="25" class="node-io"/>
+  <text x="61" y="198" class="title">Question</text>
+
+  <!-- GUARD -->
+  <rect x="130" y="158" width="104" height="70" rx="12" class="node-llm"/>
+  <g transform="translate(148,179)" class="ico" stroke="var(--llm)">
+    <path d="M 0,-7 L 6,-4 V 1 C 6,4.5 3.2,7 0,8 C -3.2,7 -6,4.5 -6,1 V -4 Z"/>
+  </g>
+  <text x="190" y="185" class="title">guard</text>
+  <text x="182" y="210" class="sub">in scope?</text>
+
+  <!-- REFUSE -->
+  <rect x="130" y="280" width="104" height="60" rx="12" class="node"/>
+  <text x="182" y="306" class="title">refuse</text>
+  <text x="182" y="326" class="sub">no LLM</text>
+
+  <!-- REFUSE END -->
+  <rect x="262" y="294" width="54" height="32" rx="16" class="node-io"/>
+  <text x="289" y="315" class="title-sm">END</text>
+
+  <!-- PLANNER -->
+  <rect x="264" y="158" width="112" height="70" rx="12" class="node-llm"/>
+  <g transform="translate(282,179)" class="ico" stroke="var(--llm)">
+    <circle cx="0" cy="0" r="6.5"/>
+    <polygon points="0,-3.5 2.5,0 0,3.5 -2.5,0" fill="var(--llm)" stroke="none"/>
+  </g>
+  <text x="328" y="185" class="title">planner</text>
+  <text x="320" y="210" class="sub">splits question</text>
+
+  <!-- SUBTASK 1: SEARCH / RAG -->
+  <rect x="414" y="108" width="202" height="66" rx="11" class="node-rag"/>
+  <g transform="translate(434,132)" class="ico" stroke="var(--accent)">
+    <circle cx="-1.5" cy="-1.5" r="5"/>
+    <line x1="2.5" y1="2.5" x2="6.5" y2="6.5"/>
+  </g>
+  <text x="524" y="135" class="title-sm">search_ai_act</text>
+  <text x="515" y="158" class="sub">→ RAG subgraph (below)</text>
+
+  <!-- SUBTASK 2: FINE CALCULATOR -->
+  <rect x="414" y="186" width="202" height="66" rx="11" class="node-code"/>
+  <g transform="translate(434,210)" class="ico" stroke="var(--code)">
+    <rect x="-6.5" y="-6.5" width="13" height="13" rx="2.5"/>
+    <line x1="-3.5" y1="-2" x2="3.5" y2="-2"/>
+    <line x1="-3.5" y1="2.5" x2="0.5" y2="2.5"/>
+  </g>
+  <text x="524" y="213" class="title-sm">fine_calculator</text>
+  <text x="515" y="236" class="sub">Art. 99 / 101 · exact code</text>
+
+  <!-- SUBTASK 3: DEADLINE CALCULATOR -->
+  <rect x="414" y="264" width="202" height="66" rx="11" class="node-code"/>
+  <g transform="translate(434,288)" class="ico" stroke="var(--code)">
+    <rect x="-6.5" y="-5.5" width="13" height="12" rx="2"/>
+    <line x1="-6.5" y1="-1" x2="6.5" y2="-1"/>
+    <line x1="-3" y1="-8" x2="-3" y2="-4"/>
+    <line x1="3" y1="-8" x2="3" y2="-4"/>
+  </g>
+  <text x="524" y="291" class="title-sm">deadline_calculator</text>
+  <text x="515" y="314" class="sub">Art. 113 / 111 + Omnibus</text>
+
+  <!-- COMPLETE EVIDENCE -->
+  <rect x="656" y="152" width="146" height="82" rx="12" class="node-code"/>
+  <text x="729" y="178" class="title-sm">complete_evidence</text>
+  <text x="729" y="200" class="sub">named provisions,</text>
+  <text x="729" y="218" class="sub">tool bases &amp; lists</text>
+
+  <!-- SYNTHESIZER (WRITER) -->
+  <rect x="826" y="158" width="134" height="70" rx="12" class="node-llm"/>
+  <text x="893" y="185" class="title">synthesizer</text>
+  <text x="893" y="209" class="sub">writer · citations</text>
+
+  <!-- VERIFIER (FACT-CHECKER) -->
+  <rect x="984" y="158" width="144" height="70" rx="12" class="node-llm"/>
+  <text x="1056" y="185" class="title">verifier</text>
+  <text x="1056" y="209" class="sub">LLM + code checks</text>
+
+  <!-- ANSWER -->
+  <rect x="1002" y="296" width="104" height="48" rx="24" class="node-io"/>
+  <text x="1054" y="325" class="title">Answer</text>
+
+  <!-- MAIN FLOW EDGES -->
+  <path class="edge" d="M 106,193 H 127"/>
+  <path class="edge" d="M 234,193 H 261"/>
+  <text x="247" y="184" class="lab" text-anchor="middle">yes</text>
+  <path class="edge" d="M 182,228 V 277"/>
+  <text x="190" y="260" class="lab">out of scope</text>
+  <path class="edge" d="M 234,310 H 259"/>
+
+  <!-- Fan-out planner -> subtasks -->
+  <path class="edge" d="M 376,193 C 394,193 392,141 411,141"/>
+  <path class="edge" d="M 376,193 C 394,193 392,219 411,219"/>
+  <path class="edge" d="M 376,193 C 394,193 392,297 411,297"/>
+
+  <!-- Fan-in subtasks -> complete_evidence -->
+  <path class="edge" d="M 616,141 C 636,141 634,193 653,193"/>
+  <path class="edge" d="M 616,219 C 636,219 634,193 653,193"/>
+  <path class="edge" d="M 616,297 C 636,297 634,193 653,193"/>
+
+  <!-- complete_evidence -> synthesizer -> verifier -> Answer -->
+  <path class="edge" d="M 802,193 H 823"/>
+  <path class="edge" d="M 960,193 H 981"/>
+  <path class="edge" d="M 1054,228 V 293"/>
+  <text x="1064" y="258" class="lab">accept</text>
+  <text x="1064" y="274" class="lab">or caveat</text>
+
+  <!-- REPAIR FEEDBACK LOOP (verifier -> synthesizer) -->
+  <path class="edge-loop" d="M 1012,228 C 1012,270 893,270 893,231"/>
+  <text x="944" y="284" class="lab-accent" text-anchor="middle">repair (max 1)</text>
+
+  <!-- RAG SUBGRAPH BAND -->
+  <rect x="16" y="368" width="1108" height="196" rx="14" class="rag-panel"/>
+  <text x="34" y="394" class="sec-title">RAG subgraph</text>
+  <text x="150" y="394" class="sec-sub">· compiled StateGraph invoked by each search_ai_act subtask</text>
+
+  <!-- Subtle connector cue between parallel box and RAG band -->
+  <path class="edge-sub" d="M 515,344 V 368"/>
+
+  <!-- RAG Node 1: retrieve -->
+  <rect x="34" y="412" width="188" height="62" rx="10" class="node"/>
+  <text x="128" y="438" class="title-sm">retrieve</text>
+  <text x="128" y="458" class="sub">dense + BM25 + exact</text>
+
+  <!-- RAG Node 2: rerank -->
+  <rect x="254" y="412" width="188" height="62" rx="10" class="node"/>
+  <text x="348" y="438" class="title-sm">rerank</text>
+  <text x="348" y="458" class="sub">cross-encoder · top 5</text>
+
+  <!-- RAG Node 3: link_amendments -->
+  <rect x="474" y="412" width="204" height="62" rx="10" class="node-code"/>
+  <text x="576" y="438" class="title-sm">link_amendments</text>
+  <text x="576" y="458" class="sub">Omnibus ⇄ AI Act</text>
+
+  <!-- RAG Node 4: grade -->
+  <rect x="710" y="412" width="176" height="62" rx="10" class="node"/>
+  <text x="798" y="438" class="title-sm">grade</text>
+  <text x="798" y="458" class="sub">reranker threshold</text>
+
+  <!-- RAG Output -->
+  <rect x="984" y="422" width="122" height="42" rx="21" class="node-io"/>
+  <text x="1045" y="448" class="title-sm">passages</text>
+
+  <!-- RAG Edges -->
+  <path class="edge" d="M 222,443 H 251"/>
+  <path class="edge" d="M 442,443 H 471"/>
+  <path class="edge" d="M 678,443 H 707"/>
+  <path class="edge" d="M 886,443 H 981"/>
+  <text x="934" y="434" class="lab" text-anchor="middle">relevant</text>
+
+  <!-- RAG Rewrite loop -->
+  <rect x="474" y="496" width="204" height="52" rx="10" class="node-llm"/>
+  <text x="576" y="519" class="title-sm">rewrite</text>
+  <text x="576" y="538" class="sub">refine query (1 retry)</text>
+
+  <path class="edge-loop" d="M 798,474 V 512 Q 798,522 788,522 H 681"/>
+  <text x="742" y="513" class="lab-accent" text-anchor="middle">too few</text>
+  <path class="edge-loop" d="M 474,522 H 138 Q 128,522 128,512 V 477"/>
+</svg>
