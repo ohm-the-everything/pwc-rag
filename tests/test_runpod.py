@@ -2,14 +2,17 @@
 
 import json
 import os
+import shlex
 import subprocess
 from pathlib import Path
+
+import pytest
 
 SCRIPT = Path(__file__).parents[1] / 'scripts/runpod.sh'
 AB_SCRIPT = Path(__file__).parents[1] / 'scripts/ab_run.sh'
 
 
-def run_fake(tmp_path, replies, command, extra=''):
+def run_fake(tmp_path, replies, command, extra='', env=None):
     queue = tmp_path / 'queue.json'
     queue.write_text(json.dumps(replies))
     fake = tmp_path / 'fake.py'
@@ -37,7 +40,7 @@ sleep() { :; }
     key.write_text('test-only-key')
     marker = tmp_path / 'current_pod'
     marker.write_text('pod1')
-    result = subprocess.run(['bash', str(harness)], env={**os.environ,
+    result = subprocess.run(['bash', str(harness)], env={**os.environ, **(env or {}),
         'RUNPOD_KEY_FILE': str(key), 'STATE_DIR': str(tmp_path),
         'FAKE': str(fake), 'QUEUE': str(queue)}, capture_output=True, text=True, timeout=10)
     return result, json.loads(queue.read_text()), marker
@@ -182,3 +185,172 @@ JSON
     bad = run_fake(tmp_path, [], 'EVAL_MODE=invalid cmd_eval pod1 ab-h free-text 1 1 8')
     assert bad[0].returncode != 0
     assert 'EVAL_MODE must be agent or baseline' in bad[0].stderr
+
+
+@pytest.mark.parametrize("overrides, backend, versions", [
+    ({}, "auto", ["13.2", "13.3", "13.4", "13.5"]),
+    ({"VLLM_STRUCTURED_BACKEND": "guidance", "VLLM_CUDA_VERSIONS": " 13.3, , 13.5, "},
+     "guidance", ["13.3", "13.5"]),
+    ({"VLLM_CUDA_VERSIONS": ""}, "auto", []),
+    ({"VLLM_CUDA_VERSIONS": " , , "}, "auto", []),
+    ({"VLLM_CUDA_VERSIONS": "12.2,12.8", "VLLM_ENABLE_CUDA_COMPATIBILITY": "1"},
+     "auto", ["12.2", "12.8"]),
+])
+def test_up_vllm_graphql_payload(tmp_path, monkeypatch, overrides, backend, versions):
+    for name in ("VLLM_CUDA_VERSIONS", "VLLM_ENABLE_CUDA_COMPATIBILITY", "VLLM_STRUCTURED_BACKEND"):
+        monkeypatch.delenv(name, raising=False)
+    captured = tmp_path / 'query.txt'
+    extra = f'''
+gql() {{
+  printf '%s' "$1" > "{captured}"
+  echo '{{"data":{{"podFindAndDeployOnDemand":{{"id":"vllm1","costPerHr":5.29,"machine":{{"gpuDisplayName":"NVIDIA H200"}}}}}}}}'
+}}
+'''
+    result, _, marker = run_fake(
+        tmp_path, [], 'cmd_up; echo "URL=$(url vllm1)"', extra,
+        env={'BACKEND': 'vllm', 'GPUS': 'SECURE:NVIDIA H200', **overrides},
+    )
+    assert result.returncode == 0, result.stderr
+    assert marker.read_text().strip() == 'vllm1'
+    assert 'URL=https://vllm1-8000.proxy.runpod.net' in result.stdout
+    q = captured.read_text()
+    assert 'cloudType: SECURE' in q and 'gpuTypeId: "NVIDIA H200"' in q
+    assert 'imageName: "vllm/vllm-openai:v0.35.0"' in q
+    assert 'ports: "8000/http"' in q
+    assert 'containerDiskInGb: 50' in q
+    assert 'HF_HUB_ENABLE_HF_TRANSFER' in q
+    if versions:
+        assert f'allowedCudaVersions: {json.dumps(versions)}' in q
+    else:
+        assert 'allowedCudaVersions' not in q
+    compat = '{key:"VLLM_ENABLE_CUDA_COMPATIBILITY",value:"1"}'
+    assert (compat in q) == ('VLLM_ENABLE_CUDA_COMPATIBILITY' in overrides)
+    # Decode the GraphQL string, then simulate RunPod splitting dockerArgs into cmd.
+    args, _ = json.JSONDecoder().raw_decode(q.split('dockerArgs: ', 1)[1])
+    assert '"' not in args and "'" not in args
+    argv = shlex.split(args)
+    assert argv[:2] == ['--model', 'Qwen/Qwen3.5-9B']
+    assert argv[argv.index('--max-model-len') + 1] == '8192'
+    assert '--language-model-only' in argv
+    assert '--structured-outputs-config' not in argv
+    assert argv[argv.index('--structured-outputs-config.backend') + 1] == backend
+
+
+@pytest.mark.parametrize('versions', ['13.3,13.4', ''])
+def test_up_vllm_no_capacity_reports_active_filter(tmp_path, versions):
+    replies = [{'query': 'podFindAndDeployOnDemand', 'body': {'errors': [{'message': 'no capacity'}]}}]
+    result, remaining, marker = run_fake(tmp_path, replies, 'cmd_up', env={
+        'BACKEND': 'vllm', 'GPUS': 'SECURE:NVIDIA H200', 'VLLM_CUDA_VERSIONS': versions,
+    })
+    assert result.returncode == 1 and not remaining
+    assert marker.read_text() == 'pod1'
+    assert 'no capacity' in result.stderr and 'no GPU available' in result.stderr
+    if versions:
+        assert f'VLLM_CUDA_VERSIONS={versions}' in result.stderr
+        assert "VLLM_CUDA_VERSIONS=''" in result.stderr
+    else:
+        assert 'VLLM_CUDA_VERSIONS' not in result.stderr
+
+
+LOG_EVENT = 'data: {"ts":"t2","source":"container","line":"invalid argument"}\n'
+
+
+def run_logs(tmp_path, stream, status, diagnostic='', lines=''):
+    extra = r'''curl() {
+  local header
+  header=$(cat)
+  [[ "$header" == "Authorization: Bearer test-only-key" ]] || return 90
+  [[ "$*" != *"test-only-key"* && " $* " == *" -H @- "* ]] || return 91
+  [[ "$*" == *"https://api.runpod.io/v2/pods/pod1/logs?tail=$TAIL" ]] || return 92
+  [[ "$*" == *"-m 5"* && "$*" == *S* ]] || return 93
+  printf '%s' "$STREAM"
+  printf '%s' "$DIAGNOSTIC" >&2
+  return "$STATUS"
+}'''
+    result, _, _ = run_fake(tmp_path, [], f'cmd_logs pod1 {lines}', extra, env={
+        'STREAM': stream, 'STATUS': str(status), 'DIAGNOSTIC': diagnostic, 'TAIL': lines or '100',
+    })
+    assert 'test-only-key' not in result.stdout + result.stderr
+    return result
+
+
+@pytest.mark.parametrize('status', [0, 28])
+def test_logs_reads_bounded_event_stream(tmp_path, status):
+    stream = (
+        'data: {"ts":"t1","source":"system","line":"starting"}\n\n'
+        + LOG_EVENT
+        + 'data: heartbeat\ndata: null\ndata: {"line":"incomplete"}\n'
+        'data: {"ts":"t3","source":"system","line":"missing newline"}'
+    )
+    result = run_logs(tmp_path, stream, status, 'timed out' if status else '', lines='1')
+    assert result.returncode == 0, result.stderr
+    assert result.stdout == 't2 container invalid argument\n'
+    assert result.stderr == ''
+
+
+@pytest.mark.parametrize('stream', ['', 'data: {"ts":"cut off'])
+def test_logs_empty_timeout(tmp_path, stream):
+    result = run_logs(tmp_path, stream, 28, 'timed out')
+    assert result.returncode == 1
+    assert 'no pod logs received' in result.stderr
+    assert 'timed out' not in result.stderr
+
+
+@pytest.mark.parametrize('stream, status, diagnostic', [
+    ('', 22, 'curl: (22) HTTP 401'),
+    (LOG_EVENT, 56, 'curl: (56) connection reset'),
+])
+def test_logs_reports_curl_failure_even_after_output(tmp_path, stream, status, diagnostic):
+    result = run_logs(tmp_path, stream, status, diagnostic)
+    assert result.returncode == status
+    assert diagnostic in result.stderr
+    assert 'no pod logs received' not in result.stderr
+    assert result.stdout == ('t2 container invalid argument\n' if stream else '')
+
+
+@pytest.mark.parametrize('args', ['', '../pod', 'pod?x', 'pod1 0', 'pod1 -1', 'pod1 abc'])
+def test_logs_rejects_invalid_args_before_curl(tmp_path, args):
+    extra = 'curl() { touch "$STATE_DIR/called"; cat >/dev/null; }'
+    result, _, _ = run_fake(tmp_path, [], f'cmd_logs {args}', extra)
+    assert result.returncode == 1
+    assert 'invalid pod id or line count' in result.stderr
+    assert not (tmp_path / 'called').exists()
+
+
+def test_ready_vllm_health_and_warmup(tmp_path):
+    mock_curl = tmp_path / 'mock_curl.py'
+    mock_curl.write_text('''import json, os, sys
+args = sys.argv[1:]
+url = next(a for a in args if a.startswith("http"))
+if url.endswith("/health"):
+    sys.exit(0)
+if url.endswith("/version"):
+    print(json.dumps({"version": "0.19.0"}))
+elif url.endswith("/v1/models"):
+    print(json.dumps({"data": [{"id": "Qwen/Qwen3.5-9B"}]}))
+elif url.endswith("/v1/chat/completions"):
+    content = os.environ["MOCK_WARMUP_CONTENT"]
+    print(json.dumps({"choices": [{"message": {"content": content}}]}))
+else:
+    sys.exit(22)
+''')
+    extra = f'curl() {{ python3 "{mock_curl}" "$@"; }}'
+
+    ok_res, _, _ = run_fake(
+        tmp_path, [], 'cmd_ready pod1', extra,
+        env={'BACKEND': 'vllm', 'MOCK_WARMUP_CONTENT': '{"in_scope": true}'},
+    )
+    assert ok_res.returncode == 0, ok_res.stderr
+    assert 'https://pod1-8000.proxy.runpod.net' in ok_res.stdout
+
+    think_res, _, _ = run_fake(
+        tmp_path, [], 'cmd_ready pod1', extra,
+        env={'BACKEND': 'vllm', 'MOCK_WARMUP_CONTENT': '<think>oops</think>{"in_scope": true}'},
+    )
+    assert think_res.returncode != 0
+
+    bad_json_res, _, _ = run_fake(
+        tmp_path, [], 'cmd_ready pod1', extra,
+        env={'BACKEND': 'vllm', 'MOCK_WARMUP_CONTENT': 'not-json'},
+    )
+    assert bad_json_res.returncode != 0
