@@ -8,7 +8,7 @@
 <header class="top"><button id="menu" aria-label="Menu">☰</button>
 <a class="brand" href="index.html">⚖️ EU AI Act <span>assistant</span></a>
 <span class="tag">LangGraph · local LLM · docs</span><span class="spacer"></span>
-<span class="meta">built 2026-12-12 18:31</span></header>
+<span class="meta">built 2026-12-12 19:46</span></header>
 <div class="layout">
 <nav class="side" id="side"><div class="group">Start</div><a href="index.html">Start here</a><div class="group"><img class="nav-ico" src="img/icon-use.svg" alt="Use section" width="16" height="16">Use</div><a href="overview.html">Overview & results</a><a href="user-guide.html">User guide</a><div class="group"><img class="nav-ico" src="img/icon-understand.svg" alt="Understand section" width="16" height="16">Understand</div><a href="technical-spec.html">Technical specification</a><a href="design.html">Design</a><a href="technologies.html">Technologies & trade-offs</a><div class="group"><img class="nav-ico" src="img/icon-eval.svg" alt="Evidence section" width="16" height="16">Evidence</div><a href="eval-journal.html" class="active">Eval journal</a><a href="loadtest.html">Load test</a><a href="review.html">External review</a></nav>
 <main><article><h1>Evaluation journal: how the eval drove the design</h1>
@@ -3123,8 +3123,82 @@ summaries unchanged from the first Markdown rescore.</li>
 <p><strong>Fixes A and B came from held-out failures (h01 and h44). Held-out results after
 these fixes are partly in-sample.</strong> The numbers above score existing answers.
 Measuring the effect of A and B requires a new generation run.</p>
+<h2 id="2026-12-12-evening-fixes-3-4-and-7-measured-on-an-h200-with-vllm">2026-12-12 evening: fixes 3, 4 and 7 measured on an H200 with vLLM <a class="header-anchor" href="#2026-12-12-evening-fixes-3-4-and-7-measured-on-an-h200-with-vllm">#</a></h2>
+<p><strong>Setup.</strong> One RunPod H200 SXM (Secure Cloud, USD 5.29 an hour) running vLLM 0.35.0 with
+<code>Qwen/Qwen3.5-9B</code> in BF16, 32 parallel requests from the Mac. Five rounds, free text, on the
+dev, held-out and external sets. Arms ran interleaved within each round (<code>scripts/ab_run.sh</code>,
+<code>PREFIX=h200</code>):</p>
+<ul>
+<li><strong>P</strong>: main just before fixes 3, 4 and 7 (9a4d639) plus the vLLM client, from the worktree
+<code>../pwc-rag-pre347</code> (branch <code>pre347-vllm</code>, not for merging).</li>
+<li><strong>G</strong>: current main with fixes 3, 4 and 7.</li>
+<li><strong>H</strong>: plain RAG on current main.</li>
+</ul>
+<p>All 45 runs were rescored with the current scorer, so P and G are scored alike. These numbers
+are not comparable with the earlier Ollama (GGUF Q4_K_M) results: the engine and the weights
+differ. With vLLM at temperature 0, the five rounds varied little.</p>
+<p><strong>Results</strong> (fully correct of the in-scope questions, mean of 5 rounds):</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Set</th>
+<th>P (before)</th>
+<th>G (with fixes)</th>
+<th>H (plain RAG)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Dev (of 16)</td>
+<td>15.8</td>
+<td>15.0</td>
+<td>7.0</td>
+</tr>
+<tr>
+<td>Held-out (of 48)</td>
+<td>41.4</td>
+<td>42.6</td>
+<td>39.0</td>
+</tr>
+<tr>
+<td>External (of 20)</td>
+<td>19.0</td>
+<td>18.0</td>
+<td>17.0</td>
+</tr>
+</tbody>
+</table></div>
+<p>Paired bootstrap, G minus P, in-scope questions:</p>
+<ul>
+<li>Dev: −0.050, 95% CI [−0.188, +0.037]. One question flipped to failing (q10).</li>
+<li>Held-out: +0.025, 95% CI [−0.025, +0.075]. Three flipped to passing (h18, h31, h44).</li>
+<li>External: −0.050, 95% CI [−0.150, 0.000]. One flipped to failing (x20).</li>
+</ul>
+<p>None of these differences is significant. h44 is one of the two held-out questions the fixes
+were written for, so the held-out gain is partly in-sample.</p>
+<p><strong>The two losses.</strong> Both follow from fix 3: keeping Omnibus amendments next to the provision
+they amend changes which passages fit in the evidence budget, and the answer wording changes
+with it.</p>
+<ul>
+<li>q10 (credit scoring): G's answer is correct but adds the Article 6(3) derogation in the words
+&quot;shall not be considered high-risk&quot;, which the rubric's forbidden pattern
+<code>\bnot\b[^.]{0,40}high[- ]risk</code> catches. P's evidence also held Articles 27 and 71; G's did not.</li>
+<li>x20 (when to run risk management): both arms call the deadline tool; G's answer says the
+process is &quot;regularly reviewed&quot; but not &quot;updated&quot;, so it misses that rubric fact.
+G's evidence swapped Article 16 for the Omnibus amendment to Article 17.</li>
+</ul>
+<p><strong>Throughput.</strong> On the held-out set the agent averaged 410–520 output tokens a second
+(5,800–7,300 prompt tokens a second) over the whole run, 42–56 s for 52 questions. Earlier
+Ollama runs on an RTX 4090 with 8 slots reached 70–115 output tokens a second; the journal's
+L40S figure is about 120. These are whole-run averages that include retrieval on the Mac.
+Plain RAG took about 95 s per held-out run despite a 1.7 s median answer time, so the
+Mac-side retrieval, not the GPU, limited it.</p>
+<p><strong>Cost and incidents.</strong> Balance went from USD 37.63 to 34.96, so about USD 2.7 (it can still
+move as billing settles). The first attempt wrote its G result under the name of a committed
+Ollama run (<code>agent-ab-g-free-text-r1.json</code>). It was stopped, the file restored from git, and
+<code>ab_run.sh</code> gained <code>PREFIX</code> so batches get their own names.</p>
 <div class="pager"><a class="prev" href="technologies.html"><small>← Previous</small>Technologies & trade-offs</a><a class="next" href="loadtest.html"><small>Next →</small>Load test</a></div></article></main>
-<aside class="toc"><div class="title">On this page</div><a class="h2" href="#set-up-and-method">Set-up and method #</a><a class="h2" href="#run-0-retrieval-ablation-node-level-no-llm">Run 0: retrieval ablation (node level, no LLM) #</a><a class="h2" href="#run-1-first-end-to-end-agent-run">Run 1: first end-to-end agent run #</a><a class="h2" href="#run-2-after-the-planner-and-robustness-fixes">Run 2: after the planner and robustness fixes #</a><a class="h2" href="#run-3-after-the-verifier-fixes">Run 3: after the verifier fixes #</a><a class="h2" href="#run-4-ablation-with-llm-grading-turned-off">Run 4: ablation with LLM grading turned off #</a><a class="h2" href="#run-5-final-configuration-before-the-review">Run 5: &quot;final&quot; configuration (before the review) #</a><a class="h2" href="#runs-6-and-7-controls">Runs 6 and 7: controls #</a><a class="h2" href="#independent-review-11061110-and-fixes-11101119">Independent review (11:06–11:10) and fixes (11:10–11:19) #</a><a class="h2" href="#run-8-review-fixes-first-try-regression">Run 8: review fixes, first try (regression) #</a><a class="h2" href="#run-9-review-fixes-corrected">Run 9: review fixes, corrected #</a><a class="h2" href="#load-test-11371358">Load test (11:37–13:58) #</a><a class="h2" href="#a-bug-found-while-writing-the-docs-1500">A bug found while writing the docs (15:00) #</a><a class="h2" href="#run-10-verifier-none--fix">Run 10: verifier &quot;None. …&quot; fix #</a><a class="h2" href="#second-independent-review-15131518-and-fixes-15181524">Second independent review (15:13–15:18) and fixes (15:18–15:24) #</a><a class="h2" href="#run-11-after-the-second-review">Run 11: after the second review #</a><a class="h2" href="#grounded-figures-15451620">Grounded figures (15:45–16:20) #</a><a class="h2" href="#run-13-grounded-figures">Run 13: grounded figures #</a><a class="h2" href="#quote-backed-claims-16201650">Quote-backed claims (16:20–16:50) #</a><a class="h2" href="#run-15-quote-backed-claims">Run 15: quote-backed claims #</a><a class="h2" href="#repeated-runs-on-a-rented-gpu-2026-12-09-10051031">Repeated runs on a rented GPU (2026-12-09, 10:05–10:31) #</a><a class="h2" href="#free-text-becomes-the-default-condition-checks-for-grounded-facts-10351125">Free text becomes the default; condition checks for grounded facts (10:35–11:25) #</a><a class="h2" href="#grounded-claims-cap-and-exception-check-pod3-11171129">Grounded claims cap and exception check (pod3, 11:17–11:29) #</a><a class="h2" href="#summary">Summary #</a><a class="h2" href="#lessons">Lessons #</a><a class="h2" href="#known-remaining-failures-and-next-steps">Known remaining failures and next steps #</a><a class="h2" href="#pod4-regression-diagnosis-9-december-2026-11581224">Pod4 regression diagnosis (9 December 2026, 11:58–12:24) #</a><a class="h3" href="#scoring-and-evidence">Scoring and evidence #</a><a class="h3" href="#latency">Latency #</a><a class="h3" href="#changes-and-offline-verification">Changes and offline verification #</a><a class="h2" href="#passage-level-retrieval-eval-and-model-bake-off-10-december-2026">Passage-level retrieval eval and model bake-off (10 December 2026) #</a><a class="h2" href="#deterministic-evidence-completion-step-5-10-december-2026">Deterministic evidence completion (step 5, 10 December 2026) #</a><a class="h2" href="#end-to-end-ab-on-rented-gpus-step-7-10-december-2026-18051945">End-to-end A/B on rented GPUs (step 7, 10 December 2026, 18:05–19:45) #</a><a class="h3" href="#results-free-text-fully-correct-mean--sd-over-5-runs">Results: free text, fully correct (mean ± sd over 5 runs) #</a><a class="h3" href="#decision-on-the-rerank-floor">Decision on the rerank floor #</a><a class="h3" href="#a-regression-the-ab-found-q01-annex-iii-vs-annex-i">A regression the A/B found: q01 (Annex III vs Annex I) #</a><a class="h3" href="#external-set-the-final-system-is-not-better-than-the-old-one">External set: the final system is not better than the old one #</a><a class="h3" href="#what-the-ab-says-about-the-build-work">What the A/B says about the build work #</a><a class="h2" href="#duration-questions-deadline-tool-versus-retention-periods-10-december-2026-local">Duration questions: deadline tool versus retention periods (10 December 2026, local) #</a><a class="h2" href="#agent-versus-plain-rag-step-8-11-december-2026-09201025">Agent versus plain RAG (step 8, 11 December 2026, 09:20–10:25) #</a><a class="h2" href="#amendment-selection-calculator-routing-and-scoring-12-december-2026">Amendment selection, calculator routing and scoring (12 December 2026) #</a></aside>
+<aside class="toc"><div class="title">On this page</div><a class="h2" href="#set-up-and-method">Set-up and method #</a><a class="h2" href="#run-0-retrieval-ablation-node-level-no-llm">Run 0: retrieval ablation (node level, no LLM) #</a><a class="h2" href="#run-1-first-end-to-end-agent-run">Run 1: first end-to-end agent run #</a><a class="h2" href="#run-2-after-the-planner-and-robustness-fixes">Run 2: after the planner and robustness fixes #</a><a class="h2" href="#run-3-after-the-verifier-fixes">Run 3: after the verifier fixes #</a><a class="h2" href="#run-4-ablation-with-llm-grading-turned-off">Run 4: ablation with LLM grading turned off #</a><a class="h2" href="#run-5-final-configuration-before-the-review">Run 5: &quot;final&quot; configuration (before the review) #</a><a class="h2" href="#runs-6-and-7-controls">Runs 6 and 7: controls #</a><a class="h2" href="#independent-review-11061110-and-fixes-11101119">Independent review (11:06–11:10) and fixes (11:10–11:19) #</a><a class="h2" href="#run-8-review-fixes-first-try-regression">Run 8: review fixes, first try (regression) #</a><a class="h2" href="#run-9-review-fixes-corrected">Run 9: review fixes, corrected #</a><a class="h2" href="#load-test-11371358">Load test (11:37–13:58) #</a><a class="h2" href="#a-bug-found-while-writing-the-docs-1500">A bug found while writing the docs (15:00) #</a><a class="h2" href="#run-10-verifier-none--fix">Run 10: verifier &quot;None. …&quot; fix #</a><a class="h2" href="#second-independent-review-15131518-and-fixes-15181524">Second independent review (15:13–15:18) and fixes (15:18–15:24) #</a><a class="h2" href="#run-11-after-the-second-review">Run 11: after the second review #</a><a class="h2" href="#grounded-figures-15451620">Grounded figures (15:45–16:20) #</a><a class="h2" href="#run-13-grounded-figures">Run 13: grounded figures #</a><a class="h2" href="#quote-backed-claims-16201650">Quote-backed claims (16:20–16:50) #</a><a class="h2" href="#run-15-quote-backed-claims">Run 15: quote-backed claims #</a><a class="h2" href="#repeated-runs-on-a-rented-gpu-2026-12-09-10051031">Repeated runs on a rented GPU (2026-12-09, 10:05–10:31) #</a><a class="h2" href="#free-text-becomes-the-default-condition-checks-for-grounded-facts-10351125">Free text becomes the default; condition checks for grounded facts (10:35–11:25) #</a><a class="h2" href="#grounded-claims-cap-and-exception-check-pod3-11171129">Grounded claims cap and exception check (pod3, 11:17–11:29) #</a><a class="h2" href="#summary">Summary #</a><a class="h2" href="#lessons">Lessons #</a><a class="h2" href="#known-remaining-failures-and-next-steps">Known remaining failures and next steps #</a><a class="h2" href="#pod4-regression-diagnosis-9-december-2026-11581224">Pod4 regression diagnosis (9 December 2026, 11:58–12:24) #</a><a class="h3" href="#scoring-and-evidence">Scoring and evidence #</a><a class="h3" href="#latency">Latency #</a><a class="h3" href="#changes-and-offline-verification">Changes and offline verification #</a><a class="h2" href="#passage-level-retrieval-eval-and-model-bake-off-10-december-2026">Passage-level retrieval eval and model bake-off (10 December 2026) #</a><a class="h2" href="#deterministic-evidence-completion-step-5-10-december-2026">Deterministic evidence completion (step 5, 10 December 2026) #</a><a class="h2" href="#end-to-end-ab-on-rented-gpus-step-7-10-december-2026-18051945">End-to-end A/B on rented GPUs (step 7, 10 December 2026, 18:05–19:45) #</a><a class="h3" href="#results-free-text-fully-correct-mean--sd-over-5-runs">Results: free text, fully correct (mean ± sd over 5 runs) #</a><a class="h3" href="#decision-on-the-rerank-floor">Decision on the rerank floor #</a><a class="h3" href="#a-regression-the-ab-found-q01-annex-iii-vs-annex-i">A regression the A/B found: q01 (Annex III vs Annex I) #</a><a class="h3" href="#external-set-the-final-system-is-not-better-than-the-old-one">External set: the final system is not better than the old one #</a><a class="h3" href="#what-the-ab-says-about-the-build-work">What the A/B says about the build work #</a><a class="h2" href="#duration-questions-deadline-tool-versus-retention-periods-10-december-2026-local">Duration questions: deadline tool versus retention periods (10 December 2026, local) #</a><a class="h2" href="#agent-versus-plain-rag-step-8-11-december-2026-09201025">Agent versus plain RAG (step 8, 11 December 2026, 09:20–10:25) #</a><a class="h2" href="#amendment-selection-calculator-routing-and-scoring-12-december-2026">Amendment selection, calculator routing and scoring (12 December 2026) #</a><a class="h2" href="#2026-12-12-evening-fixes-3-4-and-7-measured-on-an-h200-with-vllm">2026-12-12 evening: fixes 3, 4 and 7 measured on an H200 with vLLM #</a></aside>
 </div>
 <script>document.getElementById('menu').onclick=()=>document.getElementById('side').classList.toggle('open');</script>
 </body></html>
