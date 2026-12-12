@@ -301,8 +301,11 @@ def provenance(started: datetime) -> dict:
             "concurrency": CONCURRENCY, "grounded": GROUNDED,
             # where the LLM ran, e.g. "Mac mini M6" or "RunPod RTX 4090" (EVAL_HARDWARE)
             "hardware": os.environ.get("EVAL_HARDWARE"),
+            "backend": s.llm_backend,
+            "model_id": s.openai_model if s.llm_backend == "openai" else s.ollama_model,
             "settings": {k: v for k, v in s.model_dump().items()
-                         if k not in ("raw_dir", "qdrant_path", "fastembed_cache")}}
+                         if k not in ("raw_dir", "qdrant_path", "fastembed_cache",
+                                      "openai_api_key", "runtime_config_token")}}
     try:
         commit = subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True,
                                 text=True, cwd=HERE, check=True).stdout.strip()
@@ -320,6 +323,32 @@ def provenance(started: datetime) -> dict:
                                                timeout=5).json()["version"]
         except Exception:
             meta["model_digest"] = None
+    elif s.llm_backend == "openai":
+        base = s.openai_base_url.rstrip("/")
+        server_root = base.removesuffix("/v1")
+        headers = {"User-Agent": "eval-client/1.0"}
+        if s.openai_api_key and s.openai_api_key.get_secret_value():
+            headers["Authorization"] = f"Bearer {s.openai_api_key.get_secret_value()}"
+        meta["engine"] = os.environ.get("EVAL_ENGINE") or "vllm"
+        meta["precision"] = os.environ.get("EVAL_PRECISION")
+        meta["model_revision"] = os.environ.get("EVAL_MODEL_REV")
+        try:
+            meta["engine_version"] = httpx.get(
+                f"{server_root}/version", headers=headers, timeout=5
+            ).json().get("version")
+        except Exception:
+            meta["engine_version"] = None
+        try:
+            models = httpx.get(
+                f"{base}/models", headers=headers, timeout=5
+            ).json().get("data") or []
+            info = next((m for m in models if m.get("id") == s.openai_model),
+                        models[0] if models else {})
+            meta["served_model_id"] = info.get("id")
+            meta["max_model_len"] = info.get("max_model_len")
+        except Exception:
+            meta["served_model_id"] = None
+            meta["max_model_len"] = None
     return meta
 
 

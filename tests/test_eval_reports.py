@@ -3,9 +3,12 @@
 import json
 import subprocess
 import sys
+from datetime import datetime
 from pathlib import Path
 
+import httpx
 import yaml
+from pydantic import SecretStr
 
 from aiact.scoring import score_row
 
@@ -106,3 +109,107 @@ def test_paired_statistics_use_questions_not_individual_runs(monkeypatch):
     assert 'delta=0.000' in summary and '95% CI [-1.000, 1.000]' in summary
     assert 'sign-test p=1;' in summary
     assert 'flipped: none' in agg.paired_summary(rates, rates, ['q1'])
+
+
+def test_provenance_openai_records_engine_and_omits_secrets(monkeypatch):
+    monkeypatch.syspath_prepend(str(Path(__file__).parents[1] / "eval"))
+    import run_eval
+
+    from aiact.config import Settings
+
+    s = Settings(
+        _env_file=None,
+        llm_backend="openai",
+        openai_base_url="http://vllm.local:8000/v1/",
+        openai_model="Qwen/Qwen3.5-9B",
+        openai_api_key=SecretStr("super-secret-openai-key"),
+        runtime_config_token=SecretStr("super-secret-rc-token"),
+    )
+    monkeypatch.setattr(run_eval, "get_settings", lambda: s)
+    monkeypatch.setenv("EVAL_ENGINE", "vllm")
+    monkeypatch.setenv("EVAL_PRECISION", "bf16")
+    monkeypatch.setenv("EVAL_MODEL_REV", "deadbeef1234")
+
+    seen_calls = []
+
+    class FakeResp:
+        def __init__(self, payload):
+            self._payload = payload
+
+        def json(self):
+            return self._payload
+
+    def fake_get(url, headers=None, timeout=None):
+        seen_calls.append((url, headers, timeout))
+        if url.endswith("/version"):
+            return FakeResp({"version": "0.19.0"})
+        if url.endswith("/v1/models"):
+            return FakeResp({"data": [{"id": "Qwen/Qwen3.5-9B", "max_model_len": 8192}]})
+        raise AssertionError(f"unexpected url: {url}")
+
+    monkeypatch.setattr(httpx, "get", fake_get)
+    meta = run_eval.provenance(datetime(2026, 12, 10, 12, 0, 0).astimezone())
+
+    assert meta["backend"] == "openai"
+    assert meta["model_id"] == "Qwen/Qwen3.5-9B"
+    assert meta["engine"] == "vllm"
+    assert meta["engine_version"] == "0.19.0"
+    assert meta["served_model_id"] == "Qwen/Qwen3.5-9B"
+    assert meta["max_model_len"] == 8192
+    assert meta["precision"] == "bf16"
+    assert meta["model_revision"] == "deadbeef1234"
+    assert "openai_api_key" not in meta["settings"]
+    assert "runtime_config_token" not in meta["settings"]
+    serialized = json.dumps(meta)
+    assert "super-secret-openai-key" not in serialized
+    assert "super-secret-rc-token" not in serialized
+    assert [u for u, _, _ in seen_calls] == [
+        "http://vllm.local:8000/version",
+        "http://vllm.local:8000/v1/models",
+    ]
+    assert all(h["User-Agent"] == "eval-client/1.0" and t == 5 for _, h, t in seen_calls)
+
+
+def test_aggregate_rejects_mixed_backends(tmp_path):
+    script = Path(__file__).parents[1] / "eval" / "aggregate_runs.py"
+
+    def save(name: str, backend: str, model_id: str, precision: str | None = None):
+        run = {
+            "meta": {
+                "questions_file": "questions.yaml",
+                "questions_sha256": "same-sha",
+                "backend": backend,
+                "model_id": model_id,
+                **({"precision": precision} if precision else {}),
+            },
+            "summary": {"fully_correct_n": 1},
+            "rows": [{"id": "q01", "category": "lookup", "fully_correct": True}],
+        }
+        (tmp_path / f"{name}.json").write_text(json.dumps(run))
+
+    save("ollama", "ollama", "qwen3.5:9b")
+    save("vllm", "openai", "Qwen/Qwen3.5-9B", "bf16")
+
+    # Mixing within one group fails.
+    mixed_group = subprocess.run(
+        [sys.executable, script, f"A={tmp_path}/*.json"], text=True, capture_output=True
+    )
+    assert mixed_group.returncode != 0
+    assert "mixed" in mixed_group.stderr.lower()
+
+    # Comparing Ollama vs OpenAI across two groups fails without opt-in.
+    paired_cmd = [
+        sys.executable, script, f"O={tmp_path}/ollama.json", f"V={tmp_path}/vllm.json"
+    ]
+    mixed_pair = subprocess.run(paired_cmd, text=True, capture_output=True)
+    assert mixed_pair.returncode != 0
+    assert "mixed" in mixed_pair.stderr.lower()
+
+    # Opting in succeeds.
+    allowed = subprocess.run(
+        [sys.executable, script, "--allow-mixed-backend",
+         f"O={tmp_path}/ollama.json", f"V={tmp_path}/vllm.json"],
+        text=True, capture_output=True,
+    )
+    assert allowed.returncode == 0, allowed.stderr
+    assert "paired V - O" in allowed.stdout

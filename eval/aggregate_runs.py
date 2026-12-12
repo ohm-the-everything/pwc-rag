@@ -6,6 +6,7 @@ repeats; this shows how much.
                                          "free-text=results/agent-pod-free-text-r*.json"
 """
 
+import argparse
 import glob
 import json
 import math
@@ -56,6 +57,17 @@ def rubric(run):
     return meta.get("rescore_questions", meta)
 
 
+def _backend_sig(run: dict) -> tuple[str | None, str | None, str | None]:
+    """Identify backend, model, and precision so incompatible engines are not mixed."""
+    meta = run.get("meta") or {}
+    s = meta.get("settings") or {}
+    backend = meta.get("backend") or s.get("llm_backend")
+    model = meta.get("model_id") or (
+        s.get("openai_model") if backend == "openai" else s.get("ollama_model")
+    )
+    return (backend, model, meta.get("precision"))
+
+
 def pass_rates(runs):
     scores, strata = {}, {}
     for run in runs:
@@ -86,13 +98,18 @@ def paired_summary(a, b, ids):
             f"flipped: {', '.join(flipped) or 'none'}")
 
 
-def paired_reports(groups):
+def paired_reports(groups, allow_mixed_backend: bool = False):
     out = ["", "Paired bootstrap over questions (10,000 samples, seed 0); "
            "sign test on pass-rate differences; flips use strict majority (>50%)."]
     for (an, ar), (bn, br) in combinations(groups.items(), 2):
         hashes = {rubric(r).get("questions_sha256") for r in ar + br}
         if None in hashes or len(hashes) != 1:
             raise SystemExit("Cannot compare missing/different questions_sha256 rubrics; rescore all runs first")
+        if not allow_mixed_backend and len({_backend_sig(r) for r in ar + br}) > 1:
+            raise SystemExit(
+                f"Cannot compare mixed backends/models/precisions between {an} and {bn}; "
+                "pass --allow-mixed-backend to override"
+            )
         a, sa = pass_rates(ar)
         b, sb = pass_rates(br)
         if not a or a.keys() != b.keys() or sa != sb:
@@ -111,19 +128,24 @@ def paired_reports(groups):
 
 
 def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--allow-mixed-backend", action="store_true",
+                    help="allow aggregating or comparing runs from different backends/models/precisions")
+    ap.add_argument("groups", nargs="+", metavar="NAME=GLOB")
+    args = ap.parse_args()
+
     groups = {}
-    for arg in sys.argv[1:]:
+    for arg in args.groups:
         name, pattern = arg.split("=", 1)
         groups[name] = load(pattern)
-
-    if not groups:
-        sys.exit("usage: aggregate_runs.py NAME=GLOB [NAME=GLOB ...]")
 
     for name, runs in groups.items():
         hashes = {rubric(r).get("questions_sha256") for r in runs}
         if len(hashes) > 1:
             sys.exit(f"{name}: mixed rubrics; rescore all runs first")
-    paired = paired_reports(groups) if len(groups) > 1 else []
+        if not args.allow_mixed_backend and len({_backend_sig(r) for r in runs}) > 1:
+            sys.exit(f"{name}: mixed backends/models/precisions; pass --allow-mixed-backend to override")
+    paired = paired_reports(groups, allow_mixed_backend=args.allow_mixed_backend) if len(groups) > 1 else []
     out = ["| metric | " + " | ".join(f"{g} (n={len(r)})" for g, r in groups.items()) + " |",
            "|---|" + "---|" * len(groups)]
     for key, label, fmt in METRICS:

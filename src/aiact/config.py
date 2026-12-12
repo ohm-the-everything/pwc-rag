@@ -16,9 +16,13 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
     # LLM
-    llm_backend: str = "ollama"  # "ollama" | "dummy"
+    llm_backend: str = "ollama"  # "ollama" | "openai" | "dummy"
     ollama_base_url: str = "http://localhost:11434"
     ollama_model: str = "qwen3.5:9b"
+    openai_base_url: str = "http://localhost:8000/v1"
+    openai_model: str = "Qwen/Qwen3.5-9B"
+    openai_api_key: SecretStr | None = None
+    openai_enable_thinking: bool = False
     llm_temperature: float = 0.0
     llm_num_ctx: int = 8192
     llm_timeout_s: float = 300.0
@@ -67,6 +71,11 @@ class Settings(BaseSettings):
 
     @model_validator(mode="after")
     def validate_runtime_domains(self):
+        if self.llm_backend not in ("ollama", "openai", "dummy"):
+            raise ValueError(
+                f"llm_backend: must be one of ollama, openai, dummy (got {self.llm_backend!r})"
+            )
+        self.openai_base_url = self.openai_base_url.rstrip("/")
         for key in SETTINGS:
             coerce_setting(key, getattr(self, key))
         return self
