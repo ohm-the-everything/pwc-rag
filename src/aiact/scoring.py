@@ -12,6 +12,7 @@ import re
 from aiact.evidence import TOOL_LABELS, answer_body, build_evidence, citation_valid
 from aiact.grounding import (
     cap_pairs,
+    match_text,
     mentions_amount,
     mentions_date,
     tier_misattributions,
@@ -20,7 +21,6 @@ from aiact.grounding import (
 
 # Statutory caps: amount -> percentage (Art. 99(3)-(5), Art. 101(1)).
 STATUTORY_CAPS = {35_000_000.0: 7.0, 15_000_000.0: 3.0, 7_500_000.0: 1.0}
-
 
 
 def ref_match(expected: str, citation: str) -> bool:
@@ -34,6 +34,7 @@ def fact_ok(fact: str, answer: str) -> bool:
         return mentions_date(answer, fact[5:])
     if fact.startswith("eur:"):
         return mentions_amount(answer, float(fact[4:]))
+    answer = match_text(answer)
     if fact.startswith("re:"):
         return re.search(fact[3:], answer, re.I) is not None
     return fact.lower() in answer.lower()
@@ -58,6 +59,7 @@ def contradictions(q: dict, answer: str) -> list[str]:
     out = [f"cap EUR {a:,.0f} or {p:g}% (statute: {STATUTORY_CAPS[a]:g}%)"
            for a, p in sorted(cap_pairs(answer))
            if a in STATUTORY_CAPS and p != STATUTORY_CAPS[a]]
+    answer = match_text(answer)
     out += [f"forbidden: {pat}" for pat in q.get("forbidden", [])
             if re.search(pat, answer, re.I)]
     return out
@@ -112,20 +114,22 @@ def verifier_path(trace: list[dict]) -> list[str]:
     return [(ev.get("detail") or {}).get("action") for ev in trace if ev.get("node") == "verifier"]
 
 
-def grounding(q: dict, body: str, results: list[dict] | None, as_of: str) -> list[str] | None:
+def grounding(q: dict, body: str, results: list[dict] | None, as_of: str,
+              evidence: str | None = None) -> list[str] | None:
     """Figures in the answer found in no evidence passage, tool result or the question.
     None when the evidence text was not saved (runs before Run 11)."""
     # every result must carry its output (older runs saved only labels)
     if not results or not all(r.get("output") or r.get("error") for r in results):
         return None
-    evidence, _ = build_evidence(results)
+    if evidence is None:
+        evidence, _ = build_evidence(results)
     tools = [r.get("output") or {} for r in results if r["kind"] in TOOL_LABELS]
     return ungrounded_figures(body, [evidence, q["question"]], tools, as_of)
 
 
 def score_row(q: dict, answer: str, citations: list[str], trace: list[dict],
               labels, in_scope: bool | None, results: list[dict] | None = None,
-              as_of: str = "") -> dict:
+              as_of: str = "", *, evidence: str | None = None) -> dict:
     """Metrics that can be recomputed from a saved row (used by run and rescore)."""
     body = answer_body(answer)
     fscore, missed = facts_score(q["facts"], body, q.get("min_fact_groups"))
@@ -135,7 +139,7 @@ def score_row(q: dict, answer: str, citations: list[str], trace: list[dict],
     if q["in_scope"]:
         contra = contradictions(q, body)
         correct = fscore == 1.0 and not contra
-        figures = grounding(q, body, results, as_of)
+        figures = grounding(q, body, results, as_of, evidence)
         tiers = tier_misattributions(body)
         tools = tool_scores(q["tools"], trace) if trace else None
     else:

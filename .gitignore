@@ -16,3 +16,5 @@ data/ab-qdrant/
 loadtest/results/**/*.log
 data/ab-qdrant-*/
 eval/results/ab-step7/
+
+.claude/settings.local.json

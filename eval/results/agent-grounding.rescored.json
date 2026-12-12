@@ -5,18 +5,21 @@
     "fully_correct": 0.875,
     "fully_correct_n": 14,
     "facts_coverage": 0.9375,
-    "contradiction_rate": 0.0,
+    "contradiction_rate": 0.0625,
     "out_of_scope_refused": "2/2",
     "guard_accuracy": 1.0,
     "evidence_recall": 0.6875,
     "retrieved_recall": 0.6875,
     "citation_recall": 0.65625,
-    "invalid_citation_rate": 0.0625,
+    "invalid_citation_rate": 0.125,
     "citation_check": [
       "label",
       "paragraph"
     ],
-    "ungrounded_rate": 0.0,
+    "ungrounded_rate": 0,
+    "claims_mode_rate": null,
+    "quotes_found_first_draft": null,
+    "answers_with_removed_claims": null,
     "tier_misattribution_rate": 0.0,
     "tool_precision": "10/12",
     "tool_recall": "10/10",
@@ -5220,7 +5223,9 @@
       "missed_facts": [
         "re:\\b(is|are) (explicitly )?(considered |classified as |deemed |listed as )?(a )?high-risk"
       ],
-      "contradictions": [],
+      "contradictions": [
+        "forbidden: \\bnot\\b[^.]{0,40}high[- ]risk"
+      ],
       "fully_correct": false,
       "citation_recall": 0.0,
       "invalid_citations": [],
@@ -7745,7 +7750,9 @@
       "contradictions": [],
       "fully_correct": true,
       "citation_recall": 1.0,
-      "invalid_citations": [],
+      "invalid_citations": [
+        "Omnibus Art. 1(38) \u2192 Article 99"
+      ],
       "ungrounded_figures": [],
       "tier_misattributions": [],
       "verifier_path": [
@@ -8584,7 +8591,7 @@
       "contradictions": [],
       "fully_correct": true,
       "citation_recall": null,
-      "invalid_citations": null,
+      "invalid_citations": [],
       "ungrounded_figures": [],
       "tier_misattributions": [],
       "verifier_path": [],
@@ -8649,7 +8656,7 @@
       "contradictions": [],
       "fully_correct": true,
       "citation_recall": null,
-      "invalid_citations": null,
+      "invalid_citations": [],
       "ungrounded_figures": [],
       "tier_misattributions": [],
       "verifier_path": [],
@@ -8737,6 +8744,10 @@
     "git_commit": "579d1e1+dirty",
     "model_digest": "d63f830f28d5",
     "ollama_version": "0.40.21",
-    "rescored_at": "2026-12-08T16:19:35+01:00"
+    "rescore_questions": {
+      "questions_file": "questions.yaml",
+      "questions_sha256": "3a5c7dd6550f246e64c37f87e79d5f7b9ec56ca4b73384c9c103ee26160bde6a"
+    },
+    "rescored_at": "2026-12-12T19:00:56+01:00"
   }
 }

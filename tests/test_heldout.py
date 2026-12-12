@@ -188,3 +188,39 @@ def test_annex_i_example_and_machinery_caveat(runner):
     assert 'Omnibus Art. 1(2)' in note
     assert 'Art. 6(1), Art. 60a and Arts. 102 to 112' in note
     assert 'Arts. 57, 58 and 59 apply only insofar as the sectoral legislation incorporates' in note
+
+
+@pytest.mark.parametrize(("grounded", "pair", "invalid", "missing"), [
+    (None, False, ["Amendment", "Clipped"], ["EUR 222,000", "EUR 333,000"]),
+    (None, True, ["Base", "Clipped"], ["EUR 111,000", "EUR 333,000"]),
+    (False, False, ["Clipped"], ["EUR 333,000"]),
+])
+def test_rescore_replays_writer_settings_and_amendment_policy(
+        runner, tmp_path, monkeypatch, grounded, pair, invalid, missing):
+    # Claims fit two blocks (3,000 chars), free text fits all three eligible blocks.
+    # A third ranked passage must stay clipped even if the live rerank limit is higher.
+    settings = {"quote_claims": True, "rerank_k": 2, "evidence_budget_by_mode": True,
+                "llm_num_ctx": 6136, "max_tokens_claims": 1800, "max_tokens_text": 1300,
+                "max_tokens_structured": 1200}
+    live = runner.get_settings()
+    monkeypatch.setattr(live, "quote_claims", False)
+    monkeypatch.setattr(live, "rerank_k", 5)
+    monkeypatch.setattr(live, "llm_num_ctx", 16384)
+    meta = {"settings": settings, "grounded": grounded, "pair_amendments": pair}
+    base = {"id": "base", "source": "ai_act", "ref": "Article 1", "doc_type": "article",
+            "citation": "Base", "text": "1. EUR 111,000 " + "x" * 1200}
+    passages = [dict(base, id="first", ref="Article 2", citation="First", text="x" * 1200),
+                base, dict(base, id="third", ref="Article 3", citation="Clipped", text="EUR 333,000"),
+                {"id": "amend", "source": "omnibus", "citation": "Amendment", "linked": True,
+                 "doc_type": "amendment", "amends": ["Article 1"], "text": "EUR 222,000 " + "x" * 1200}]
+    row = {"id": "q01", "latency_s": 0, "llm_calls": 0, "in_scope": True,
+           "answer": "EUR 111,000 [Base]. EUR 222,000 [Amendment]. EUR 333,000 [Clipped].",
+           "citations": ["Base", "Amendment", "Clipped"],
+           "results": [{"id": 0, "kind": "search", "output": {"passages": passages}}]}
+    path = tmp_path / "history.json"
+    path.write_text(json.dumps({"meta": meta, "rows": [row]}))
+    runner.rescore([str(path)])
+    (replayed,) = json.loads(path.with_suffix(".rescored.json").read_text())["rows"]
+    assert replayed["invalid_citations"] == invalid
+    assert replayed["ungrounded_figures"] == missing
+    assert (live.quote_claims, live.rerank_k, live.llm_num_ctx) == (False, 5, 16384)

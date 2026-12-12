@@ -2,9 +2,9 @@
   "summary": {
     "n": 18,
     "n_in_scope": 16,
-    "fully_correct": 0.6875,
-    "fully_correct_n": 11,
-    "facts_coverage": 0.8645833333333334,
+    "fully_correct": 0.75,
+    "fully_correct_n": 12,
+    "facts_coverage": 0.90625,
     "contradiction_rate": 0.125,
     "out_of_scope_refused": "2/2",
     "guard_accuracy": 1.0,
@@ -16,6 +16,9 @@
       "label"
     ],
     "ungrounded_rate": null,
+    "claims_mode_rate": null,
+    "quotes_found_first_draft": null,
+    "answers_with_removed_claims": null,
     "tier_misattribution_rate": 0.0,
     "tool_precision": "9/11",
     "tool_recall": "9/10",
@@ -533,11 +536,8 @@
       "guard_ok": true,
       "evidence_recall": 1.0,
       "citation_recall": 1.0,
-      "facts": 0.33333333333333337,
-      "missed_facts": [
-        "social scor",
-        "emotion | biometric | facial recognition | scraping | predict"
-      ],
+      "facts": 1.0,
+      "missed_facts": [],
       "invalid_citations": [],
       "verifier_action": "accept",
       "rounds": 0,
@@ -765,7 +765,7 @@
       ],
       "citation_check": "label",
       "contradictions": [],
-      "fully_correct": false,
+      "fully_correct": true,
       "ungrounded_figures": null,
       "tier_misattributions": [],
       "verifier_path": [
@@ -5852,6 +5852,10 @@
     }
   ],
   "meta": {
-    "rescored_at": "2026-12-08T16:19:35+01:00"
+    "rescore_questions": {
+      "questions_file": "questions.yaml",
+      "questions_sha256": "3a5c7dd6550f246e64c37f87e79d5f7b9ec56ca4b73384c9c103ee26160bde6a"
+    },
+    "rescored_at": "2026-12-12T19:00:56+01:00"
   }
 }

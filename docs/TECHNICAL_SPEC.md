@@ -131,9 +131,9 @@ process may open `data/qdrant`.
 | `question` | str | input | |
 | `today` | ISO date | input / guard | `TODAY` env or the request; else the system date |
 | `in_scope` | bool | guard | |
-| `plan` | list[Subtask] | planner | the latest round's subtasks (all executed subtasks are in `results`) |
+| `plan` | list[Subtask] | planner | the latest round's subtasks (the trace retains earlier plans) |
 | `round` | int | guard (0), verifier (+1 per revision) | revision budget `MAX_REVISIONS=1` |
-| `results` | list[SubtaskResult], **reducer `add`** | run_subtask | merged from parallel branches, sorted by `id` before use |
+| `results` | list[SubtaskResult], **reducer `add`** | run_subtask, complete_evidence | merged from parallel branches, with superseded fines removed at the join |
 | `answer`, `citations` | str, list[str] | synthesizer / verifier (caveat) | |
 | `verdict` | dict | verifier | `grounded, unsupported_claims, missing_evidence, invalid_citations, code_problems, llm_checked, action` |
 | `trace` | list[TraceEvent], **reducer `add`** | every node (`@traced`) | `{node, graph, ms, llm:[CallStats], detail}` |
@@ -145,7 +145,7 @@ process may open `data/qdrant`.
 | `refuse` | – | – | answer (fixed text) | → END |
 | `planner` | `Plan{subtasks: (SearchStep\|FineStep\|DeadlineStep)[1..4]}` | question, verdict (on replan), results | plan | `fan_out`: `Send("run_subtask", …)` × N |
 | `run_subtask` | – (the RAG subgraph may call the LLM) | SubtaskState | results += [1], trace += RAG events | → complete_evidence (join) |
-| `complete_evidence` | – (deterministic, `graph/completion.py`) | question, results | results += up to one extra search result per kind (named provisions and tool legal bases; whole enumerated lists) | → synthesizer |
+| `complete_evidence` | – (deterministic, `graph/completion.py`) | question, results | active results plus up to one extra search per kind (required provisions and whole lists) | → synthesizer |
 | `synthesizer` | free text | results, verdict (on repair) | answer, citations | → verifier |
 | `verifier` | `Verdict{grounded, unsupported_claims, missing_evidence}` | question, results, answer | verdict, round, answer (caveat on give-up) | `after_verify`: planner (replan) \| synthesizer (repair) \| END |
 
@@ -154,12 +154,25 @@ process may open `data/qdrant`.
   directly to turnover wins over the planner's estimate. For other phrasing, the
   planner's figure must match the single monetary amount in a turnover question.
   Ambiguous turnover amounts produce the tier overview. Zero is a valid turnover.
+  For a single fine, an incorrect, incomplete or misleading reply to a request
+  from a notified body or national competent authority selects
+  `incorrect_information` (Art. 99(5)) over a missing or operator tier.
+  This includes notifying and market surveillance authorities under Art. 3(48).
+  The wording must link the information supplied to the request. An isolated
+  Article 99 paragraph number cannot select a tier.
 * **Fine tier overview:** a fine step without a breach type or turnover becomes the
   tier overview (`fine_tiers()`: all four caps with their legal basis and scope, plus
   the SME/SMC rules) and a search. A question asking for a fine amount
   (`_FINE_AMOUNT_Q`, e.g. "what is our maximum fine") always gets a fine step, so the
   writer sees every tier and does not pick one.
 * **Deadline steps:** a deadline step with an unknown obligation becomes a search.
+  For classification and timing questions the planner first infers the likely
+  high-risk route from the intended use. If the question and search queries
+  identify just one route, validation narrows a generic high-risk date to
+  `high_risk_annex_iii` (Art. 6(2)) or `high_risk_annex_i` (Art. 6(1)).
+  Validation leaves the general date unchanged for questions about the Act as
+  a whole or whether a system is high-risk at all. “General-purpose” alone
+  does not indicate a question about general application.
 * **Duplicates and limits:** duplicates (by `subtask_key`: a search by its query, a
   tool call by its arguments) are dropped, and the list is capped at `MAX_SUBTASKS=4`.
   An empty plan becomes one search on the question.
@@ -185,6 +198,15 @@ A flagged claim it writes into `missing_evidence` ("3: …") is moved to the uns
 claims (a repair, not a replan).
 
 **Verifier decision.**
+
+Only the validated plan sets the tier before execution. If a replan produces
+a new single Article 99 calculation, the join replaces the earlier calculation
+in `results` before synthesis, even with optional evidence completion disabled.
+Parallel comparisons and GPAI calculations stay separate. The writer, verifier,
+API and evaluator use those same results, including the conditional SME and
+SMC maxima when size is unknown. A paragraph cited by the writer never changes
+the calculation. A missing maximum or an unsupported figure triggers the checks below.
+
 ```
 problems = invalid citations   (not an evidence label, nor a paragraph of one that
                                 exists in that passage's text, e.g. Article 26(2))
@@ -239,6 +261,14 @@ labelled `[citation] (title)`. Tool results are labelled `[fine_calculator]` and
 `[deadline_calculator]` with their explanation text. The labels and their texts feed
 the citation check. (An earlier 1,100-character cut removed the inserted Art. 99(6a)
 from the evidence; see EVAL_JOURNAL.md.)
+
+Selection indexes retrieved amendment targets across searches and rounds before
+applying the per-search caps. At a base provision's priority it spends the shared
+character budget on the amendment groups first, charging each chunk once. The base
+can appear only if all retrieved changes to that provision are shown. If only the
+amendment fits, it appears alone. When an earlier search already supplied a
+lead-in, the selector adds only the missing continuation of the amendment.
+Final display order follows subtask and rank.
 
 ### 5.5 Worst-case LLM budget per request
 guard 1 + planner 1 + per search (grade 0–2 + rewrite 0–1) + synthesizer 1 + verifier 1,
@@ -415,6 +445,17 @@ The HTML documentation (`docs/site/`), static files. `GET /` redirects there.
   measured at 4 users).
 
 ## 11. Testing
+
+The evaluator and Test bench remove the verifier caveat before matching facts,
+forbidden patterns and contradictory cap pairs. They strip Markdown emphasis and
+backticks and collapse whitespace in the answer only. Rubric regexes, citation
+labels and the original answer are preserved. The evaluator records
+`meta.pair_amendments` for new runs. Rescoring uses the earlier selection rule
+when this flag is absent or false. Citation and figure checks share the replayed
+evidence. The replay uses the saved rerank limit, context window, token caps and
+mode-specific budget flag. An explicit `meta.grounded` overrides the saved
+`quote_claims` setting. Missing settings use code defaults. Runs that predate the
+shared context limit can still differ from the original evidence shown.
 
 Run `uv run pytest -q` and `uv run ruff check .`. The suite runs offline with the dummy LLM.
 The parser reads the bundled corpus. The index test builds fixed vectors in a temporary

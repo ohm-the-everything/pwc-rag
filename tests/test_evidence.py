@@ -166,3 +166,63 @@ async def test_synthesizer_and_verifier_share_mode_evidence(monkeypatch):
 
     assert f"EVIDENCE:\n{free_text}" in seen_prompts[0]
     assert f"EVIDENCE:\n{free_text}\n\nANSWER:" in seen_prompts[1]
+
+
+def test_amendment_has_parent_priority_across_searches_and_rounds(monkeypatch):
+    from aiact import evidence
+
+    base = dict(_passage(1), source="ai_act", ref="Article 31")
+    change = dict(_passage(2), source="omnibus", doc_type="amendment",
+                  amends=["Article 31"], linked=True)
+    results = [
+        {"id": 0, "kind": "search", "output": {"passages": [change]}},
+        {"id": 1, "round": 1, "kind": "search", "output": {"passages": [base, _passage(3)]}},
+    ]
+    cost = len(evidence.build_evidence([results[0]])[0]) + 2
+    for slots, expected in [(2, {"chunk:1", "chunk:2"}), (1, {"chunk:2"}), (0, set())]:
+        monkeypatch.setattr(evidence, "evidence_budget_chars", lambda n=slots: n * cost)
+        assert evidence.shown_passage_ids(results) == expected
+        assert evidence.shown_passage_ids(results[::-1]) == expected
+    monkeypatch.setattr(evidence, "evidence_budget_chars", lambda: cost)
+    # Legacy replay checks the original evidence, including stale provisions.
+    assert set(build_evidence(results, pair_amendments=False)[1]) == {"Article 1"}
+
+
+def test_amendments_are_charged_once_and_partial_links_cannot_expose_base(monkeypatch):
+    from aiact import evidence
+
+    bases = [dict(_passage(i), source="ai_act", ref="Annex VIII") for i in (0, 1)]
+    changes = [dict(_passage(i), source="omnibus", doc_type="amendment",
+                    amends=["Annex VIII"], linked=True) for i in (2, 3)]
+    result = {"id": 0, "kind": "search", "output": {"passages": bases + changes}}
+    text, labels = build_evidence([result, dict(result, id=1)])
+    assert len(labels) == 4 and text.count("evidence") == 4
+    monkeypatch.setattr(evidence, "MAX_LINKED_PER_SEARCH", 1)
+    assert evidence.shown_passage_ids([result]) == {"chunk:2"}
+
+
+def test_standalone_lead_in_does_not_block_linked_amendment_continuation(monkeypatch):
+    from aiact import evidence
+    from aiact.config import get_settings
+    from aiact.ingest.parse import load_corpus
+
+    chunks = {c.id: c.to_payload() for c in load_corpus(get_settings().raw_dir)}
+    for article, point, part in [(57, 22, 1), (75, 31, 0), (75, 31, 3)]:
+        base = chunks[f"ai_act:article-{article}:0"]
+        pair = [chunks[f"omnibus:amendment-{point}:{i}"] for i in (part, part + 1)]
+        assert pair[0]["text"].rstrip().endswith(":")
+        linked = [base, *(dict(p, linked=True) for p in pair)]
+        for linked_id in (0, 1):
+            full = {"id": linked_id, "kind": "search", "output": {"passages": linked}}
+            alone = {"id": 1 - linked_id, "kind": "search", "output": {"passages": [pair[0]]}}
+            expected = build_evidence([full])
+            size = len(expected[0]) + 2
+            lead_size = len(build_evidence([alone])[0]) + 2
+            with monkeypatch.context() as patch:
+                # Just enough space for each block exactly once, in source order.
+                patch.setattr(evidence, "evidence_budget_chars", lambda budget=size: budget)
+                assert build_evidence([full, alone]) == build_evidence([alone, full]) == expected
+                patch.setattr(evidence, "evidence_budget_chars", lambda budget=size: budget - 1)
+                assert evidence.shown_passage_ids([full, alone]) == {p["id"] for p in pair}
+                patch.setattr(evidence, "evidence_budget_chars", lambda budget=lead_size: budget)
+                assert not evidence.shown_passage_ids([full, alone])

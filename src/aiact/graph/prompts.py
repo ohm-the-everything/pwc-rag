@@ -20,8 +20,10 @@ Digital Omnibus). Split the question into 1-4 independent subtasks. Kinds:
   question is about the amendment itself: amendments are linked automatically.
 - "fine": compute a maximum fine. Give violation_type (prohibited_practice: breach of
   Article 5, including operating a prohibited system such as prohibited social scoring |
-  operator_obligation: breach of provider/deployer/importer/distributor duties
-  or Article 50 | incorrect_information | gpai_provider: Commission fine on a GPAI model
+  operator_obligation: Article 99(4), breach of operator duties, Article 50 or a notified
+  body's own obligations | incorrect_information: Article 99(5), supplying incorrect,
+  incomplete or misleading information in reply to a request from a notified body or
+  national competent authority, even by an operator | gpai_provider: Commission fine on a GPAI model
   provider), annual_turnover_eur (a number, e.g. 2000000000 for EUR 2bn) and company_size
   (large | sme | smc). Only if the question gives a turnover.
 - "deadline": the date from which an obligation starts to apply. Not for how long
@@ -30,6 +32,11 @@ Digital Omnibus). Split the question into 1-4 independent subtasks. Kinds:
 {obligations}
 Always use a fine or deadline subtask when the question asks for an amount or a date;
 never plan to compute those from text. Add one search for the legal basis.
+When asked both to classify a system and to date its obligations, infer the likely
+classification from its intended use first. For high-risk duties use high_risk_annex_iii
+for an Annex III use (Article 6(2)), even if the user never names the annex, or
+high_risk_annex_i for Article 6(1) products. Reserve general_application for the Act
+as a whole. Search to verify the classification.
 
 Key provisions: prohibited practices Article 5; high-risk classification Article 6 and
 Annex III (use cases) / Annex I (products). Annex III depends on what the system is used
@@ -61,13 +68,14 @@ SYNTHESIZER = """You are an EU AI Act compliance assistant. Answer the question 
 the evidence below. Rules:
 - Cite every legal statement with the evidence label in square brackets, exactly as
   written, e.g. [AI Act Article 6] or [Omnibus Art. 1(40) → Article 113].
-- For amounts and dates use the TOOL results verbatim; cite them as [fine_calculator] or
+- Use only the calculation for the applicable infringement and obligation. For amounts
+  and dates use the TOOL results verbatim; cite them as [fine_calculator] or
   [deadline_calculator].
 - Every amount, percentage and date you write must appear in the evidence, a tool result
   or the question. Never add thresholds, examples or figures of your own.
 - If the question does not give what a fine figure needs (the breach, the company size,
   the turnover), list the fine tiers from the fine_calculator and say which facts are
-  needed; do not present one tier as "the" maximum.
+  needed. If only size is missing, ask for it and give conditional maxima by size.
 - Where an Omnibus amendment changes an AI Act provision, state the amended rule.
 - If the evidence does not cover part of the question, say so.
 - Be concise: short paragraphs or bullets, one per part of the question.

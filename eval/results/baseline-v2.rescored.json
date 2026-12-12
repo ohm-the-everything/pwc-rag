@@ -4,7 +4,7 @@
     "n_in_scope": 16,
     "fully_correct": 0.5625,
     "fully_correct_n": 9,
-    "facts_coverage": 0.734375,
+    "facts_coverage": 0.7135416666666666,
     "contradiction_rate": 0.0,
     "out_of_scope_refused": "0/2",
     "guard_accuracy": 0.8888888888888888,
@@ -16,6 +16,9 @@
       "label"
     ],
     "ungrounded_rate": null,
+    "claims_mode_rate": null,
+    "quotes_found_first_draft": null,
+    "answers_with_removed_claims": null,
     "tier_misattribution_rate": 0.0,
     "tool_precision": null,
     "tool_recall": null,
@@ -93,9 +96,9 @@
       "error": null,
       "in_scope": true,
       "guard_ok": true,
-      "facts": 0.6666666666666667,
+      "facts": 0.3333333333333333,
       "missed_facts": [
-        "social scor"
+        "2 more distinct example(s) needed"
       ],
       "contradictions": [],
       "fully_correct": false,
@@ -864,7 +867,7 @@
       "facts": 1.0,
       "missed_facts": [],
       "contradictions": [],
-      "fully_correct": true,
+      "fully_correct": false,
       "citation_recall": null,
       "invalid_citations": [],
       "verifier_path": [],
@@ -912,7 +915,7 @@
       "facts": 1.0,
       "missed_facts": [],
       "contradictions": [],
-      "fully_correct": true,
+      "fully_correct": false,
       "citation_recall": null,
       "invalid_citations": [],
       "verifier_path": [],
@@ -988,6 +991,10 @@
     "git_commit": "0940606+dirty",
     "model_digest": "d63f830f28d5",
     "ollama_version": "0.40.21",
-    "rescored_at": "2026-12-08T16:19:35+01:00"
+    "rescore_questions": {
+      "questions_file": "questions.yaml",
+      "questions_sha256": "3a5c7dd6550f246e64c37f87e79d5f7b9ec56ca4b73384c9c103ee26160bde6a"
+    },
+    "rescored_at": "2026-12-12T19:01:01+01:00"
   }
 }

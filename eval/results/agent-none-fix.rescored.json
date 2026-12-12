@@ -2,10 +2,10 @@
   "summary": {
     "n": 18,
     "n_in_scope": 16,
-    "fully_correct": 0.9375,
-    "fully_correct_n": 15,
+    "fully_correct": 0.875,
+    "fully_correct_n": 14,
     "facts_coverage": 0.96875,
-    "contradiction_rate": 0.0,
+    "contradiction_rate": 0.0625,
     "out_of_scope_refused": "2/2",
     "guard_accuracy": 1.0,
     "evidence_recall": 0.75,
@@ -16,6 +16,9 @@
       "label"
     ],
     "ungrounded_rate": null,
+    "claims_mode_rate": null,
+    "quotes_found_first_draft": null,
+    "answers_with_removed_claims": null,
     "tier_misattribution_rate": 0.0,
     "tool_precision": "9/10",
     "tool_recall": "9/10",
@@ -3462,8 +3465,10 @@
       "guard_ok": true,
       "facts": 1.0,
       "missed_facts": [],
-      "contradictions": [],
-      "fully_correct": true,
+      "contradictions": [
+        "forbidden: \\bnot\\b[^.]{0,40}high[- ]risk"
+      ],
+      "fully_correct": false,
       "citation_recall": 1.0,
       "invalid_citations": [],
       "verifier_path": [
@@ -6448,7 +6453,7 @@
       "contradictions": [],
       "fully_correct": true,
       "citation_recall": null,
-      "invalid_citations": null,
+      "invalid_citations": [],
       "verifier_path": [],
       "first_pass_accept": null,
       "tools": null,
@@ -6512,7 +6517,7 @@
       "contradictions": [],
       "fully_correct": true,
       "citation_recall": null,
-      "invalid_citations": null,
+      "invalid_citations": [],
       "verifier_path": [],
       "first_pass_accept": null,
       "tools": null,
@@ -6599,6 +6604,10 @@
     "git_commit": "2b00098+dirty",
     "model_digest": "d63f830f28d5",
     "ollama_version": "0.40.21",
-    "rescored_at": "2026-12-08T16:07:35+01:00"
+    "rescore_questions": {
+      "questions_file": "questions.yaml",
+      "questions_sha256": "3a5c7dd6550f246e64c37f87e79d5f7b9ec56ca4b73384c9c103ee26160bde6a"
+    },
+    "rescored_at": "2026-12-12T19:00:58+01:00"
   }
 }

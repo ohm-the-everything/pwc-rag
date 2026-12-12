@@ -7,7 +7,11 @@ records where **the evaluation itself was wrong**. An independent review at 11:0
 showed that the first rubric had rewarded two wrong answers, and the scores below were
 corrected.
 
-All times are CET on 8 December 2026.
+Times are CET on 8 December 2026 unless otherwise dated. The score tables use
+the 12 December rescore, except where explicitly labelled historical. Human reads,
+traces, timing and the decisions taken at the time are unchanged. Older runs predate
+the shared context limit. Reconstructing their evidence can omit labels the writer
+actually saw, so citation and figure flags on those runs measure replay agreement.
 
 ## Set-up and method
 
@@ -18,7 +22,7 @@ All times are CET on 8 December 2026.
   multi-part, fines, deadlines, Omnibus-specific, one with missing facts) and 2 out of
   scope. **They are a development set:** every change below was checked against them,
   so the scores measure progress on known questions, not generalisation.
-* **Scoring (rubric v2, `eval/run_eval.py`):**
+* **Scoring (current rubric, `eval/run_eval.py`):**
   * **facts:** the share of required fact groups found in the answer *body*. The
     verifier's appended caveat is stripped, so a warning can't supply the required
     words. Amounts and dates are matched tolerantly but as whole tokens: `€60 million` =
@@ -33,7 +37,7 @@ All times are CET on 8 December 2026.
 * **Human check:** for the final run, every answer was also read and judged by hand,
   because a keyword rubric can't judge reasoning (see Run 9).
 * **Raw results:** `eval/results/<run>.json` holds per-question answers and full node
-  traces. `<run>.rescored.json` re-scores the same answers under rubric v2
+  traces. `<run>.rescored.json` re-scores the same answers with the current rubric
   (`run_eval.py rescore`). Runs from Run 8 on also store a `meta` block: start/end
   time, git commit, model digest and settings.
 * **Provenance of earlier times:** Runs 0–7 predate the `meta` block. Their times come
@@ -77,7 +81,7 @@ links are a separate row.
 
 | fully correct | facts | contradictions | evidence recall | verifier: first pass / eventual | crashes | LLM calls/q | p50 | max |
 |---|---|---|---|---|---|---|---|---|
-| 10/16 | 68% | 0 | 0.62 | 57% / 71% (of 14) | 2 | 5.8 | 19.9 s | 60.0 s |
+| 10/16 | 70% | 0 | 0.62 | 57% / 71% (of 14) | 2 | 5.8 | 19.9 s | 60.0 s |
 
 (This run stored no node traces, so tool selection is not scored from the planner.)
 
@@ -111,7 +115,7 @@ links are a separate row.
 
 | fully correct | facts | contradictions | evidence recall | verifier: first pass / eventual | crashes | LLM calls/q | p50 | max |
 |---|---|---|---|---|---|---|---|---|
-| 12/16 | 90% | 1 (q08) | 0.88 | **7/16** / 10/16 | 0 | 8.4 | 22.1 s | 66.8 s |
+| 12/16 | 92% | 1 (q08) | 0.88 | **7/16** / 10/16 | 0 | 8.4 | 22.1 s | 66.8 s |
 
 **Reading.** There were no crashes, and evidence recall rose from 0.62 to 0.88. But the
 verifier rejected the first answer **9 times out of 16**, and each corrective loop cost
@@ -141,7 +145,7 @@ elsewhere in the text.
 
 | fully correct | facts | contradictions | evidence recall | tool calls: correct / args exact | verifier: first pass / eventual | LLM calls/q | p50 | max |
 |---|---|---|---|---|---|---|---|---|
-| 13/16 | 90% | 0 | 0.78 | 9/9 / 8/9 | **13/16** / 15/16 | 6.2 | 17.2 s | 65.9 s |
+| 13/16 | 92% | 0 | 0.78 | 9/9 / 8/10 | **13/16** / 15/16 | 6.2 | 17.2 s | 65.9 s |
 
 **Reading.** First-pass acceptance went from 7/16 to 13/16. LLM calls fell from 8.4 to
 6.2 per question, and p50 from 22 to 17 s. The per-node trace of the slowest question
@@ -173,10 +177,10 @@ the deciding test has to be end to end: which judge gives better *answers*?
 
 | fully correct | facts | contradictions | evidence recall | tool calls: correct / args exact | verifier: first pass / eventual | LLM calls/q | p50 | max |
 |---|---|---|---|---|---|---|---|---|
-| **14/16** | **98%** | 1 (q16) | 0.81 | 9/9 / 9/9 | 12/16 / 15/16 | **4.3** | 18.4 s | 63.1 s |
+| **15/16** | **100%** | 1 (q16) | 0.81 | 9/9 / 9/10 | 12/16 / 15/16 | **4.3** | 18.4 s | 63.1 s |
 
-**Reading.** Answers got *better* without the LLM grader (13 → 14 fully correct; facts
-90% → 98%), with 30% fewer LLM calls. On 16 questions that's not significant, but there
+**Reading.** Answers got *better* without the LLM grader (13 → 15 fully correct, facts
+92% → 100%), with 30% fewer LLM calls. On 16 questions that's not significant, but there
 is no evidence that the grader earns its cost. The traces show how it hurts: it drops
 passages that matter (q09 lost the "inform" sentence of Art. 50), and when it is strict
 it triggers rewrite loops.
@@ -199,7 +203,7 @@ it triggers rewrite loops.
 
 | fully correct | facts | contradictions | evidence recall | tool calls: correct / args exact | verifier: first pass / eventual | invalid citations | LLM calls/q | output tok/q | p50 | max |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 13/16 (v1 rubric said 15/16) | 98% | **2 (q05, q16)** | 0.94 | 9/10 / 9/9 | 11/16 / 13/16 | **1/16 (q06)** | 4.7 | **406** (Run 1: 641) | **14.3 s** | **40.9 s** |
+| 13/16 (v1 rubric said 15/16) | 100% | **3 (q05, q10, q16)** | 0.94 | 9/10 / 9/10 | 11/16 / 13/16 | **1/16 (q06)** | 4.7 | **406** (Run 1: 641) | **14.3 s** | **40.9 s** |
 
 At 10:45 we reported this as "94% fully correct, 0% invalid citations". The review
 showed both were wrong (see below).
@@ -214,9 +218,9 @@ The same 18 questions against two controls:
 
 | | single-shot RAG | agent, LLM grading | agent, Run 5 |
 |---|---|---|---|
-| fully correct (rubric v2) | 7/16 | 11/16 | 13/16 |
-| facts covered | 62% | 86% | 98% |
-| contradictions | 2 (q03: "10%" rate; q08) | 2 | 2 |
+| fully correct | 6/16 | 12/16 | 13/16 |
+| facts covered | 59% | 91% | 100% |
+| contradictions | 2 (q03: "10%" rate; q08) | 2 | 3 |
 | out-of-scope refused | 0/2 | 2/2 | 2/2 |
 | LLM calls / question | 1.0 | 6.2 | 4.7 |
 | latency p50 / max | 7.0 / 13.4 s | 15.0 / 45.4 s | 14.3 / 40.9 s |
@@ -229,7 +233,7 @@ The same 18 questions against two controls:
     2 Aug 2026 date instead of 2 Dec 2026.
   * Its one fine success is q15, the GPAI cap, where Art. 101 was in its top 5.
 * LLM grading confirms Run 4 on the newer code: 1.5 more LLM calls per question, and
-  2 fewer fully correct answers.
+  one fewer fully correct answer.
 
 ---
 
@@ -307,7 +311,7 @@ doubled. The trace showed two causes:
 
 | fully correct | facts | contradictions | evidence recall | tool calls: correct / args exact | verifier: first pass / eventual / give-up | invalid citations | LLM calls/q | output tok/q | p50 | max |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **15/16** | **97%** | **0** | 0.75 | 9/9 / 9/9 | 10/16 / 14/16 / 2/16 | **0** | 4.8 | 456 | **13.7 s** | 59.6 s |
+| **15/16** | **97%** | **0** | 0.75 | 9/9 / 9/10 | 10/16 / 14/16 / 2/16 | **0** | 4.8 | 456 | **13.7 s** | 59.6 s |
 
 **Human check of all 16 answers:** 14/16 correct.
 
@@ -320,7 +324,7 @@ doubled. The trace showed two causes:
 
 **Reading.**
 * Against Run 5:
-  * contradictions fell from 2 to 0, and invalid citations from 1 to 0
+  * contradiction flags fell from 3 to 0, and invalid citations from 1 to 0
   * p50 latency held (13.7 s vs 14.3 s)
   * output tokens rose 12%, because whole chunks give the synthesizer more to say
 * **Evidence recall fell from 0.94 to 0.75**, which the traces explain:
@@ -333,9 +337,9 @@ doubled. The trace showed two causes:
   This is planner variance on single questions, and it shows up in the score because
   the set is small.
 * The baseline was re-run on the same code (`baseline-v2`, 11:27–11:30). It reached
-  10/16: whole-chunk evidence helps it too. It still refuses 0/2 out-of-scope
-  questions. On the 8 questions that need a fine or a date (q01, q03, q04, q06, q08,
-  q11, q14, q15) it gets 4/8 fully correct, against the agent's 8/8.
+  9/16 with whole-chunk evidence. It still refuses 0/2 out-of-scope
+  questions. On the nine questions with expected calculator calls,
+  it gets 4/9 fully correct against the agent's 9/9.
 
 ## Load test (11:37–13:58)
 Not an eval run, but it used the Run 9 code: 350 requests in 4 runs, 0 errors. The
@@ -360,13 +364,13 @@ finding. Regression tests cover both kinds.
 
 | fully correct | facts | contradictions | evidence recall | tool calls: correct / args exact | verifier: first pass / eventual / give-up | invalid citations | LLM calls/q | output tok/q | p50 | max |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **15/16** | 97% | **0** | 0.75 | 9/10 / 9/9 | **12/16** / 15/16 / 1/16 | **0** | **4.3** | 408 | 13.4 s | 58.4 s |
+| **14/16** | 97% | **1** | 0.75 | 9/10 / 9/10 | **12/16** / 15/16 / 1/16 | **0** | **4.3** | 408 | 13.4 s | 58.4 s |
 
 **Reading.**
 * The verifier accepted the first answer in 12 of 16 cases (Run 9: 10). The two
   wasted replans (q01, q14) are gone, so LLM calls fell from 4.8 to 4.3 per question
-  and output tokens fell 10%. Quality is unchanged: 15/16, 0 contradictions, and 8/8 on
-  the questions that need a fine or a date.
+  and output tokens fell 10%. The current rubric flags the negative wording
+  of the q10 exception. It scores 14/16 overall and 9/9 on fine and date questions.
 * The q04 false caveat is gone: the answer (€15M for an SMC, the lower of the two caps)
   is now accepted after one repair.
 * The one extra tool call (q09) is a harmless deadline lookup for the transparency
@@ -394,8 +398,8 @@ deterministic check to build.
 ## Second independent review (15:13–15:18) and fixes (15:18–15:24)
 The same reviewer (Codex `gpt-6.2-astra`, read-only) checked the final state: code,
 docs, raw eval and load-test files, and the new UI and docs site. It confirmed the
-headline numbers (15/16 in Runs 9 and 10; the four load-test tables, recomputed from the
-request logs) and found 7 must-fix and 9 should-fix items. The ones that touch the
+original scores (15/16 in Runs 9 and 10 under rubric v2) and the four load-test
+tables. It found 7 must-fix and 9 should-fix items. The ones that touch the
 evaluation:
 
 1. **Two evaluation questions had been deleted, by us.** A regex edit meant to remove
@@ -440,7 +444,7 @@ see [REVIEW.md](REVIEW.md) §4.
 
 | fully correct | facts | contradictions | evidence recall | tool calls: correct / args exact | verifier: first pass / eventual / give-up | invalid citations | LLM calls/q | output tok/q | p50 | max |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **16/16** | **100%** | **0** | **0.81** | 9/10 / 9/9 | 10/16 / 15/16 / 1/16 | 1/16 (paragraph-level) | 4.7 | 395 | 13.6 s | **31.7 s** |
+| **15/16** | **98%** | **0** | **0.81** | 9/10 / 9/10 | 10/16 / 15/16 / 1/16 | 1/16 (paragraph-level) | 4.7 | 395 | 13.6 s | **31.7 s** |
 
 **Human read of all 16 answers** (saved per answer in
 `eval/results/agent-review2-fixes.human.json`): **14 correct, 1 partly, 1 wrong.**
@@ -451,12 +455,12 @@ see [REVIEW.md](REVIEW.md) §4.
   and the verifier accepted it.
 * **q16 is wrong in a new way.** It no longer misattributes the 35m tier, but it
   presents €15m / 3% as "the maximum fine" and leaves out the prohibited-practice tier.
-  The rubric passes it (it mentions turnover and "whichever"). The paragraph-level check
+  The original v2 rubric passed it. The current rubric fails it. The paragraph-level check
   caught four invented citation formats ("Article 99 paragraph 4"), and the verifier
   gave up with a caveat.
 
 **Reading.**
-* **Run-to-run variance is the honest frame.** Rubric 15 → 16 and human 14 → 14 (with
+* **Run-to-run variance is the honest frame.** Rubric 14 → 15 and human 14 → 14 (with
   different questions failing) are within the noise of one run of 16 questions at
   temperature 0 on a changing code path.
 * **What clearly changed:** the max latency fell from 58 s to 32 s (q16 no longer
@@ -509,11 +513,11 @@ have (q04, q16). Fixed, with a regression test. The run still showed the check w
 * q05's first draft invented "€30m / 6%"; also caught, both fixed in the repair round.
 
 ## Run 13: grounded figures
-**16:12–16:17** · `agent-grounding` · rubric v3
+**16:12–16:17** · `agent-grounding` · current rubric
 
-| fully correct (rubric v3) | facts | answers with an unsourced figure | tier misattributions | evidence recall | tool calls: correct / args exact | verifier first pass / give-up | invalid citations | LLM calls/q | p50 | max |
+| fully correct (current rubric) | facts | answers with an unsourced figure | tier misattributions | evidence recall | tool calls: correct / args exact | verifier first pass / give-up | invalid citations | LLM calls/q | p50 | max |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 14/16 | 94% | **0/16** (Run 11: 1/16) | **0** | 0.69 | 10/12 / 10/10 | 13/16 / 1/16 | 1/16 | 4.2 | 14.0 s | 37.9 s |
+| 14/16 | 94% | **0/16** (Run 11: 1/16) | **0** | 0.69 | 10/12 / 10/10 | 13/16 / 1/16 | 2/16 | 4.2 | 14.0 s | 37.9 s |
 
 **Human read** (`agent-grounding.human.json`): **13 correct, 2 partly, 1 wrong.**
 * **What improved:**
@@ -541,7 +545,7 @@ have (q04, q16). Fixed, with a regression test. The run still showed the check w
 * **The planner's search queries vary between runs** and drive the remaining retrieval
   misses. Searching with the user's question as well as the planner's query is the
   cheap fix to try next.
-* **Within the noise of one run of 16 questions:** 14/16 on the rubric (v3) and 13/16
+* **Within the noise of one run of 16 questions:** 14/16 on the current rubric and 13/16
   on the human read, against 15 and 14 for Run 11 on the same rubric. The failures are
   different, retrieval rather than invention.
 
@@ -579,18 +583,18 @@ integration faults:
 * A claim without a real source becomes a "Not covered by the sources" line.
 * Tests for both.
 
-## Run 15: quote-backed claims (current system)
-**16:34–16:40** · `agent-quotes-2` · rubric v3
+## Run 15: quote-backed claims
+**16:34–16:40** · `agent-quotes-2` · current rubric
 
-| fully correct (rubric v3) | facts | quotes found (first drafts) | claims removed | unsourced figures | caveats / give-ups | invalid citations | evidence recall | LLM calls/q | output tok/q | p50 | max |
+| fully correct (current rubric) | facts | quotes found (first drafts) | claims removed | unsourced figures | caveats / give-ups | invalid citations | evidence recall | LLM calls/q | output tok/q | p50 | max |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| **15/16** | 97% | **68/71** | 0 | **0/16** | **0 / 0** | **0/16** | 0.69 | 4.1 | 696 (+76%) | 18.7 s (+4.7) | 56.8 s |
+| **14/16** | 97% | **68/71** | 0 | **1/16** | **0 / 0** | **2/16** | 0.69 | 4.1 | 696 (+76%) | 18.7 s (+4.7) | 56.8 s |
 
 **Human read** (`agent-quotes-2.human.json`): **13 correct, 1 partly, 2 wrong.**
 * **What improved:**
   * q16 is correct: the SME rule is now stated rightly, backed by its quote.
-  * No answer needed a caveat, and none contains an unsourced figure or an invalid
-    citation.
+  * No answer needed a caveat. The replay misses the original amendment labels on
+    q08 and q16, generating two citation flags and one date flag on q08.
   * Each statement can be checked by the user against its quote in the UI.
 * **What failed:** two errors are new in kind. **Genuine quotes read out of context:**
   * q02 lists a real-time biometric identification *exception* as a prohibited
@@ -598,7 +602,7 @@ integration faults:
   * q05 gives the Art. 100 cap without saying that it covers only Union institutions.
 * **Retrieval misses** (q05, q10) continue. q10 now states the gap ("the evidence does
   not cover creditworthiness") instead of a false "not high-risk", but it is still not
-  an answer. The rubric passes q10, so the rubric is generous there.
+  an answer. The current rubric flags the negative high-risk wording on q10.
 
 **Reading.**
 * **Invention is now controlled for both figures and statements:** every claim rests on
@@ -646,10 +650,10 @@ nine runs were renamed grounded r2–r10 and the free-text runs redone with a ch
 
 | metric | grounded (n=10) | free-text (n=5) |
 |---|---|---|
-| fully correct (of 16) | 13.5 ± 0.7 [13.0–15.0] | 15.4 ± 0.5 [15.0–16.0] |
-| facts coverage | 0.917 ± 0.027 [0.896–0.969] | 0.983 ± 0.016 [0.969–1.000] |
+| fully correct (of 16) | 14.3 ± 0.5 [14.0–15.0] | 15.4 ± 0.5 [15.0–16.0] |
+| facts coverage | 0.948 ± 0.015 [0.938–0.969] | 0.983 ± 0.016 [0.969–1.000] |
 | contradictions | 0.000 ± 0.000 [0.000–0.000] | 0.000 ± 0.000 [0.000–0.000] |
-| invalid citations | 0.000 ± 0.000 [0.000–0.000] | 0.025 ± 0.034 [0.000–0.062] |
+| invalid citations | 0.031 ± 0.033 [0.000–0.062] | 0.050 ± 0.028 [0.000–0.062] |
 | answers with unsourced figures | 0.000 ± 0.000 [0.000–0.000] | 0.000 ± 0.000 [0.000–0.000] |
 | verifier give-ups | 0.050 ± 0.049 [0.000–0.125] | 0.037 ± 0.034 [0.000–0.062] |
 | answers with removed claims | 0.20 ± 0.42 [0.00–1.00] | 0.00 ± 0.00 [0.00–0.00] |
@@ -662,7 +666,7 @@ Fully correct, per question (runs passed / runs):
 | question | grounded | free-text |
 |---|---|---|
 | q01 | 9/10 ⚠ | 4/5 ⚠ |
-| q02 | 2/10 ⚠ | 5/5 |
+| q02 | 10/10 | 5/5 |
 | q03 | 10/10 | 5/5 |
 | q04 | 10/10 | 5/5 |
 | q05 | 4/10 ⚠ | 3/5 ⚠ |
@@ -682,9 +686,9 @@ Fully correct, per question (runs passed / runs):
 
 
 **What this shows.**
-* **The spread is real but small:** ±0.5–0.7 questions between repeats. The
+* **The spread is small.** Both modes vary by about half a question between repeats. The
   14 → 15 → 13 moves between single runs earlier in this journal were mostly noise.
-* **On this model build, quote-backed claims cost accuracy:** 13.5 against 15.4 of 16,
+* **On this model build, quote-backed claims cost accuracy:** 14.3 against 15.4 of 16,
   far outside the spread. The losses are systematic, not noise:
   * **q13 fails 10/10.** The quote is the full, correct Art. 27(1) sentence, but the
     claim written from it says *every* deployer must do the assessment, dropping "bodies
@@ -692,17 +696,16 @@ Fully correct, per question (runs passed / runs):
     The code checks that the quote exists, not that the claim keeps its qualifiers, and
     the LLM verifier accepted it every time. The free-text writer, given the same
     evidence, names the right deployers in 5/5.
-  * **q02 fails 8/10:** the short claims list an exception (locating crime suspects) as a
-    prohibition and leave out social scoring; free-text lists the practices correctly 5/5.
-* **What grounded mode still buys:** 0 invalid citations in 10 runs against 2.5% in
-  free text. Unsourced figures are 0 in both modes, because the figure check runs in
-  both.
+  * **q02 passes 10/10** with the revised three-example rubric. The original rubric
+    failed eight answers. Some claims still list an exception as a prohibition.
+* **Evidence replay** flags citations in 3.1% of grounded and 5.0% of free-text
+  answers. Neither mode has unsourced figures.
 * **Cost:** grounded answers use 58% more output tokens and are 48% slower at p50.
 
 **Decision pending.** Grounded facts stays available as a per-question option (Ask and
 Test bench toggle, API `grounded`). Whether it should remain the default is open: on
 this build it is less accurate. These results do not yet cover the mini's MLX build,
-where Run 15 (one run) scored 15/16 grounded.
+where Run 15 (one run) scored 14/16 grounded.
 
 ## Free text becomes the default; condition checks for grounded facts (10:35–11:25)
 
@@ -740,11 +743,11 @@ whose model is not in GPU memory (the `runpod-eval` skill records all such pitfa
 
 | metric | before-fix grounded (n=10) | fixed grounded (n=10) | free-text (new verifier) (n=5) | free-text (before) (n=5) |
 |---|---|---|---|---|
-| fully correct (of 16) | 13.5 ± 0.7 [13.0–15.0] | 15.4 ± 0.7 [14.0–16.0] | 15.6 ± 0.5 [15.0–16.0] | 15.4 ± 0.5 [15.0–16.0] |
-| facts coverage | 0.917 ± 0.027 [0.896–0.969] | 0.982 ± 0.020 [0.948–1.000] | 0.983 ± 0.027 [0.938–1.000] | 0.983 ± 0.016 [0.969–1.000] |
+| fully correct (of 16) | 14.3 ± 0.5 [14.0–15.0] | 15.4 ± 0.7 [14.0–16.0] | 15.6 ± 0.5 [15.0–16.0] | 15.4 ± 0.5 [15.0–16.0] |
+| facts coverage | 0.948 ± 0.015 [0.938–0.969] | 0.982 ± 0.020 [0.948–1.000] | 0.983 ± 0.027 [0.938–1.000] | 0.983 ± 0.016 [0.969–1.000] |
 | contradictions | 0.000 ± 0.000 [0.000–0.000] | 0.000 ± 0.000 [0.000–0.000] | 0.000 ± 0.000 [0.000–0.000] | 0.000 ± 0.000 [0.000–0.000] |
-| invalid citations | 0.000 ± 0.000 [0.000–0.000] | 0.000 ± 0.000 [0.000–0.000] | 0.062 ± 0.044 [0.000–0.125] | 0.025 ± 0.034 [0.000–0.062] |
-| answers with unsourced figures | 0.000 ± 0.000 [0.000–0.000] | 0.000 ± 0.000 [0.000–0.000] | 0.000 ± 0.000 [0.000–0.000] | 0.000 ± 0.000 [0.000–0.000] |
+| invalid citations | 0.031 ± 0.033 [0.000–0.062] | 0.056 ± 0.035 [0.000–0.125] | 0.075 ± 0.028 [0.062–0.125] | 0.050 ± 0.028 [0.000–0.062] |
+| answers with unsourced figures | 0.000 ± 0.000 [0.000–0.000] | 0.019 ± 0.030 [0.000–0.062] | 0.000 ± 0.000 [0.000–0.000] | 0.000 ± 0.000 [0.000–0.000] |
 | verifier give-ups | 0.050 ± 0.049 [0.000–0.125] | 0.075 ± 0.040 [0.000–0.125] | 0.075 ± 0.052 [0.000–0.125] | 0.037 ± 0.034 [0.000–0.062] |
 | answers with removed claims | 0.20 ± 0.42 [0.00–1.00] | 1.00 ± 0.67 [0.00–2.00] | 0.00 ± 0.00 [0.00–0.00] | 0.00 ± 0.00 [0.00–0.00] |
 | p50 latency s (8 at once) | 25.6 ± 1.6 [24.0–29.3] | 29.4 ± 7.5 [22.4–48.6] | 20.1 ± 1.2 [19.0–21.7] | 17.3 ± 0.7 [16.4–18.2] |
@@ -756,7 +759,7 @@ Fully correct, per question (runs passed / runs):
 | question | before-fix grounded | fixed grounded | free-text (new verifier) | free-text (before) |
 |---|---|---|---|---|
 | q01 | 9/10 ⚠ | 9/10 ⚠ | 4/5 ⚠ | 4/5 ⚠ |
-| q02 | 2/10 ⚠ | 10/10 | 5/5 | 5/5 |
+| q02 | 10/10 | 10/10 | 5/5 | 5/5 |
 | q03 | 10/10 | 10/10 | 4/5 ⚠ | 5/5 |
 | q04 | 10/10 | 10/10 | 5/5 | 5/5 |
 | q05 | 4/10 ⚠ | 5/10 ⚠ | 5/5 | 3/5 ⚠ |
@@ -776,7 +779,7 @@ Fully correct, per question (runs passed / runs):
 
 
 **What this shows, read answer by answer, not just by the rubric:**
-* **Rubric:** grounded 13.5 → **15.4 ± 0.7**, level with free text (15.6 ± 0.5).
+* **Rubric:** grounded 14.3 → **15.4 ± 0.7**, level with free text (15.6 ± 0.5).
 * **q13 10/10, but not by the new check.** In all 10 runs the claims output hit the
   1,024-token cap for structured output (`stop_reason: length`) and the writer fell back
   to free text, which answers q13 correctly. Asking claims to keep their conditions makes
@@ -808,11 +811,11 @@ Both batches used the old retrieval pipeline. Pod3 ran before `43e4390`.
 
 | metric | grounded-pod3 (n=10) | grounded-pod2 (n=10) |
 |---|---|---|
-| fully correct (of 16) | 15.0 ± 0.7 [14.0–16.0] | 15.4 ± 0.7 [14.0–16.0] |
+| fully correct (of 16) | 15.1 ± 0.6 [14.0–16.0] | 15.4 ± 0.7 [14.0–16.0] |
 | facts coverage | 0.970 ± 0.019 [0.938–1.000] | 0.982 ± 0.020 [0.948–1.000] |
-| contradictions | 0.006 ± 0.020 [0.000–0.062] | 0.000 ± 0.000 [0.000–0.000] |
-| invalid citations | 0.000 ± 0.000 [0.000–0.000] | 0.000 ± 0.000 [0.000–0.000] |
-| answers with unsourced figures | 0.000 ± 0.000 [0.000–0.000] | 0.000 ± 0.000 [0.000–0.000] |
+| contradictions | 0.000 ± 0.000 [0.000–0.000] | 0.000 ± 0.000 [0.000–0.000] |
+| invalid citations | 0.037 ± 0.032 [0.000–0.062] | 0.056 ± 0.035 [0.000–0.125] |
+| answers with unsourced figures | 0.013 ± 0.026 [0.000–0.062] | 0.019 ± 0.030 [0.000–0.062] |
 | verifier give-ups | 0.119 ± 0.046 [0.062–0.188] | 0.075 ± 0.040 [0.000–0.125] |
 | answers with removed claims | 1.10 ± 0.74 [0.00–2.00] | 1.00 ± 0.67 [0.00–2.00] |
 | p50 latency s (8 at once) | 20.1 ± 2.8 [18.1–27.6] | 29.4 ± 7.5 [22.4–48.6] |
@@ -826,7 +829,7 @@ Fully correct, per question (runs passed / runs):
 | q01 | 9/10 ⚠ | 9/10 ⚠ |
 | q02 | 10/10 | 10/10 |
 | q03 | 10/10 | 10/10 |
-| q04 | 9/10 ⚠ | 10/10 |
+| q04 | 10/10 | 10/10 |
 | q05 | 2/10 ⚠ | 5/10 ⚠ |
 | q06 | 10/10 | 10/10 |
 | q07 | 10/10 | 10/10 |
@@ -872,12 +875,12 @@ Fully correct, per question (runs passed / runs):
   claims by saying “applies only to fines under Article 99(4) and (5),” but
   then hedged that “the evidence does not cover whether” the reduction
   applies. The retrieval split accounts for the score drop.
-* **q04 (10/10 → 9/10) was a model and scoring issue.** R8 had the amendment
+* **q04 now passes 10/10 in both batches.** R8 had the amendment
   and the calculator, and gave the correct €15m result for €800m turnover.
   It also put two tiers in one sentence, “3% of turnover or EUR 15M” and
   “1% of turnover or EUR 7.5M.” The cap check paired the adjacent €15m
   and 1% across the two tiers, the repair kept that wording, and the
-  verifier warning reported “EUR 15,000,000 or 1%.” The rubric recorded
+  verifier warning reported “EUR 15,000,000 or 1%.” The original rubric recorded
   that pair as a contradiction even though the answer pairs €15m with 3%.
   The wording also blurs the distinction between applying the lower cap
   within each tier and comparing the tiers. Both drafts had zero exception
@@ -902,11 +905,11 @@ from the answers and keep counting truncation fallbacks.
 
 ## Summary
 
-| | Run 1 | Run 5 (as reported at 10:45) | Run 5 (rubric v2) | Run 9 | Run 10 | Run 11 (rubric v2) |
+| | Run 1 | Run 5 (as reported at 10:45) | Run 5 (rescored) | Run 9 | Run 10 | Run 11 |
 |---|---|---|---|---|---|---|
-| fully correct (rubric) | 10/16 | 15/16 | 13/16 | 15/16 | 15/16 | **16/16** |
+| fully correct (rubric) | 10/16 | 15/16 | 13/16 | 15/16 | 14/16 | **15/16** |
 | correct (human read) | – | – | – | 14/16 | 14/16 (3 answers re-read) | **14/16** (+1 partly) |
-| contradictions (rubric) | 0 | – | 2 | 0 | 0 | **0** |
+| contradictions (rubric) | 0 | – | 3 | 0 | 1 | **0** |
 | invalid citations | n/a | "0%" | 1/16 | 0/16 | 0/16 | 1/16 |
 | citation check level | – | label | label | label | label | paragraph |
 | verifier first-pass accept | 57% | – | 11/16 | 10/16 | 12/16 | 10/16 |
@@ -915,13 +918,13 @@ from the answers and keep counting truncation fallbacks.
 | output tokens / question | 641 | 406 | 406 | 456 | 408 | 395 |
 | p50 / max latency | 19.9 / 60.0 s | 14.3 / 40.9 s | 14.3 / 40.9 s | 13.7 / 59.6 s | 13.4 / 58.4 s | 13.6 / 31.7 s |
 
-Rubric v3 (q16 must state the €35m tier) and the grounding metrics:
+Current rubric and grounding metrics from replay:
 
-| | Run 11 (re-scored, v3) | Run 13 (figure check) | **Run 15 (quote-backed claims, current)** |
+| | Run 11 (rescored) | Run 13 (figure check) | **Run 15 (quote-backed claims)** |
 |---|---|---|---|
-| fully correct (rubric v3) | 15/16 | 14/16 | **15/16** |
+| fully correct (current rubric) | 15/16 | 14/16 | **14/16** |
 | correct (human read) | 14/16 (+1 partly) | 13/16 (+2 partly) | **13/16** (+1 partly) |
-| answers with a figure in no source | 1/16 | 0/16 | **0/16** |
+| answers with a figure in no source | 1/16 | 0/16 | **1/16** |
 | claims whose quote is not in the source (first drafts) | – | – | 3/71 (repaired) |
 | answers with a caveat | 1/16 | 1/16 | **0/16** |
 | fine-tier misattributions (code) | 0 | 0 | 0 |
@@ -986,16 +989,16 @@ Rubric v3 (q16 must state the €35m tier) and the grounding metrics:
 Pod4 ran `b335501` on a secure RunPod RTX 4090 at USD 0.89/h, approximately USD 0.39
 for the pod. Ollama served `qwen3.5:9b`, GGUF Q4_K_M, digest `56671c2ab938`.
 All four groups used concurrency 8 and question-set hash `9be848555f40`. The table
-uses the scores recorded at run time, with mean ± sample standard deviation and range
+uses the current rubric, with mean ± sample standard deviation and range
 across runs. Each run had 16 in-scope questions and two refusal questions.
 
 | metric | grounded-pod4 (n=10) | grounded-pod3 (n=10) | free-text-pod4 (n=5) | free-text-pod2 (n=5) |
 |---|---|---|---|---|
-| fully correct (in scope) | 13.9 ± 0.6 [13.0–15.0] | 15.0 ± 0.7 [14.0–16.0] | 14.2 ± 0.4 [14.0–15.0] | 15.6 ± 0.5 [15.0–16.0] |
-| facts coverage | 0.952 ± 0.027 [0.885–0.979] | 0.970 ± 0.019 [0.938–1.000] | 0.929 ± 0.028 [0.917–0.979] | 0.983 ± 0.027 [0.938–1.000] |
-| contradictions | 0.006 ± 0.020 [0.000–0.062] | 0.006 ± 0.020 [0.000–0.062] | 0.000 ± 0.000 [0.000–0.000] | 0.000 ± 0.000 [0.000–0.000] |
-| invalid citations | 0.000 ± 0.000 [0.000–0.000] | 0.000 ± 0.000 [0.000–0.000] | 0.062 ± 0.044 [0.000–0.125] | 0.062 ± 0.044 [0.000–0.125] |
-| answers with unsourced figures | 0.000 ± 0.000 [0.000–0.000] | 0.000 ± 0.000 [0.000–0.000] | 0.013 ± 0.028 [0.000–0.062] | 0.000 ± 0.000 [0.000–0.000] |
+| fully correct (in scope) | 15.3 ± 0.7 [14.0–16.0] | 15.1 ± 0.6 [14.0–16.0] | 14.2 ± 0.4 [14.0–15.0] | 15.6 ± 0.5 [15.0–16.0] |
+| facts coverage | 0.977 ± 0.029 [0.906–1.000] | 0.970 ± 0.019 [0.938–1.000] | 0.950 ± 0.028 [0.938–1.000] | 0.983 ± 0.027 [0.938–1.000] |
+| contradictions | 0.000 ± 0.000 [0.000–0.000] | 0.000 ± 0.000 [0.000–0.000] | 0.062 ± 0.000 [0.062–0.062] | 0.000 ± 0.000 [0.000–0.000] |
+| invalid citations | 0.087 ± 0.053 [0.000–0.188] | 0.037 ± 0.032 [0.000–0.062] | 0.212 ± 0.056 [0.125–0.250] | 0.075 ± 0.028 [0.062–0.125] |
+| answers with unsourced figures | 0.000 ± 0.000 [0.000–0.000] | 0.013 ± 0.026 [0.000–0.062] | 0.013 ± 0.028 [0.000–0.062] | 0.000 ± 0.000 [0.000–0.000] |
 | verifier give-ups | 0.075 ± 0.040 [0.000–0.125] | 0.119 ± 0.046 [0.062–0.188] | 0.100 ± 0.034 [0.062–0.125] | 0.075 ± 0.052 [0.000–0.125] |
 | answers with removed claims | 1.00 ± 0.82 [0.00–2.00] | 1.10 ± 0.74 [0.00–2.00] | 0.00 ± 0.00 [0.00–0.00] | 0.00 ± 0.00 [0.00–0.00] |
 | p50 latency (s) | 35.5 ± 4.3 [29.0–43.5] | 20.1 ± 2.8 [18.1–27.6] | 22.9 ± 2.4 [20.6–26.2] | 20.1 ± 1.2 [19.0–21.7] |
@@ -1007,9 +1010,9 @@ Per question (passed / scored runs, correct refusal for out-of-scope questions):
 | question | grounded-pod4 | grounded-pod3 | free-text-pod4 | free-text-pod2 |
 |---|---|---|---|---|
 | q01 | 8/10 ⚠ | 9/10 ⚠ | 5/5 | 4/5 ⚠ |
-| q02 | 0/10 ⚠ | 10/10 | 0/5 ⚠ | 5/5 |
-| q03 | 8/10 ⚠ | 10/10 | 1/5 ⚠ | 4/5 ⚠ |
-| q04 | 10/10 | 9/10 ⚠ | 5/5 | 5/5 |
+| q02 | 10/10 | 10/10 | 0/5 ⚠ | 5/5 |
+| q03 | 9/10 ⚠ | 10/10 | 1/5 ⚠ | 4/5 ⚠ |
+| q04 | 10/10 | 10/10 | 5/5 | 5/5 |
 | q05 | 6/10 ⚠ | 2/10 ⚠ | 5/5 | 5/5 |
 | q06 | 10/10 | 10/10 | 5/5 | 5/5 |
 | q07 | 10/10 | 10/10 | 5/5 | 5/5 |
@@ -1021,7 +1024,7 @@ Per question (passed / scored runs, correct refusal for out-of-scope questions):
 | q13 | 10/10 | 10/10 | 5/5 | 5/5 |
 | q14 | 10/10 | 10/10 | 5/5 | 5/5 |
 | q15 | 10/10 | 10/10 | 5/5 | 5/5 |
-| q16 | 7/10 ⚠ | 10/10 | 5/5 | 5/5 |
+| q16 | 10/10 | 10/10 | 5/5 | 5/5 |
 | q17 | 10/10 | 10/10 | 5/5 | 5/5 |
 | q18 | 10/10 | 10/10 | 5/5 | 5/5 |
 
@@ -1140,8 +1143,8 @@ and writer output from 316 to 383 tokens/question. Mean writer time rose from
   q05 and q16 none of the initial plans needed a rewrite.
 - **Rescoring the existing answers with the amended development rubric** yields
   grounded q02 10/10, q03 9/10 and q16 10/10. Free-text q02 stays 0/5 on the actual
-  contradiction and q03 stays 1/5. These are the same saved answers. The historical
-  tables above use the original rubric. Only retrieval and scoring were replayed;
+  contradiction and q03 stays 1/5. These are the same saved answers. The tables above
+  now use the same revised rubric. Only retrieval and scoring were replayed;
   post-fix generation accuracy and pod latency remain unmeasured. The Mac mini's MLX
   NVFP4 quantization differs from the pod's GGUF Q4_K_M.
 - Six new regression cases cover list continuation, focused and amendment-aware
@@ -1255,9 +1258,9 @@ The plan is in `docs/AB_PLAN.md`, fixed before the run. Four arms:
 - **D:** B with no floor (−10).
 
 Free text: 5 runs per arm on dev (18 questions), held-out (52) and external (20).
-Grounded: 3 runs per arm on held-out. Arm A's answers were rescored with the current
-rubric, so all arms are scored alike (`*.rescored.json`). Aggregates are in
-`eval/results/ab-step7-summary.md`; the raw runs (127 MB) are in
+Grounded: 3 runs per arm on held-out. All arms were rescored with the current
+rubric (`*.rescored.json`). The original summary in `eval/results/ab-step7-summary.md`
+predates rescoring. The raw runs (127 MB) are in
 `eval/results/ab-step7-runs.tar.gz`.
 
 **How it ran.**
@@ -1287,22 +1290,22 @@ and a GPU price list, and lets `OLLAMA_PARALLEL` set the number of slots.
 | set | A before | B final, floor 1.0 | C floor −2 | D no floor |
 |---|---|---|---|---|
 | dev (of 16) | 16.0 ± 0.0 | 14.8 ± 0.4 | 14.8 ± 0.8 | 14.8 ± 0.4 |
-| held-out (of 48) | 35.2 ± 1.5 | 36.6 ± 1.5 | 37.2 ± 1.3 | 37.8 ± 2.2 |
-| external (of 20) | 14.4 ± 1.5 | 12.6 ± 1.5 | 12.8 ± 0.8 | 12.8 ± 0.4 |
+| held-out (of 48) | 35.8 ± 1.9 | 37.4 ± 1.5 | 38.4 ± 1.7 | 38.4 ± 1.8 |
+| external (of 20) | 14.8 ± 1.1 | 13.6 ± 1.5 | 13.8 ± 0.8 | 13.8 ± 0.4 |
 
 Every out-of-scope question was refused by every arm. Contradictions averaged at most
 2% and unsourced figures at most 0.4% per arm on every set. On held-out, invalid citations
-fell from 13% (A, B) to 9% (D).
+fell from 9.2% (A) to 5.4% (B) and 2.9% (D).
 
 **Paired differences on the primary metric** (held-out novel questions, n=38; question
 bootstrap, 95% CI):
 
 | comparison | difference in pass rate | 95% CI |
 |---|---|---|
-| B − A | +0.037 | [−0.047, +0.137] |
-| C − B | +0.021 | [−0.026, +0.068] |
-| D − B | +0.032 | [−0.005, +0.068] |
-| D − C | +0.011 | [−0.016, +0.042] |
+| B − A | +0.042 | [−0.053, +0.147] |
+| C − B | +0.026 | [−0.016, +0.074] |
+| D − B | +0.026 | [−0.005, +0.063] |
+| D − C | 0.000 | [−0.021, +0.021] |
 
 **Grounded, held-out (3 runs):** A 32.0 ± 1.0, B 34.3 ± 0.6, C 34.3 ± 1.2, D 34.3 ±
 0.6 of 48. Invalid citations fell from 2.8% (A) to 0. The final code removes unquoted
@@ -1312,9 +1315,9 @@ stricter.
 ### Decision on the rerank floor
 
 By the rule fixed before the run, a lower floor replaces 1.0 only if its paired gain over
-B on held-out novel questions has a CI above zero. Neither does: D comes closest, at
-+0.032 [−0.005, +0.068]. **The floor stays at 1.0.** No lower floor lost on any guard
-metric (refusals, contradictions, figures), and D was best or tied on all three sets.
+B on held-out novel questions has a CI above zero. Both gains are +0.026. D comes closest
+with a lower bound of −0.005. **The floor stays at 1.0.** D ties C on held-out
+accuracy and has a slightly higher contradiction rate (1.2% versus 0.8%).
 So the direction agrees with the retrieval eval, but five runs cannot separate it from
 noise.
 
@@ -1345,11 +1348,12 @@ Verification of the kept fix, B configuration, 3 runs on one RTX PRO 6000:
 | set | fix | B | A |
 |---|---|---|---|
 | dev (of 16) | 15.7 ± 0.6 | 14.8 | 16.0 |
-| held-out (of 48) | 38.0 ± 1.7 | 36.6 | 35.2 |
-| external (of 20) | 11.7 ± 0.6 | 12.6 | 14.4 |
+| held-out (of 48) | 39.0 ± 2.0 | 37.4 | 35.8 |
+| external (of 20) | 12.7 ± 0.6 | 13.6 | 14.8 |
 
-q01 is correct in 3/3 runs, and on dev and held-out the fix matches or beats every arm
-in the mean (held-out fix − A +0.054 [−0.028, +0.141]). Held-out and external were only
+q01 is correct in 3/3 runs. The fix trails A on dev and leads on held-out
+(fix − A across all 52 questions +0.062 [−0.023, +0.153], in scope
++0.067 [−0.024, +0.161], novel +0.060 [−0.053, +0.175]). Held-out and external were only
 reported: the fix was chosen on dev and probes.
 
 Two limits on this table. First, the fix has 3 runs on one pod, while A to D have 5
@@ -1360,10 +1364,12 @@ scored runs):
 
 | question | B | fix | direction |
 |---|---|---|---|
-| h23 | 1/5 | 2/3 | better |
+| h05 | 2/5 | 2/3 | better |
+| h23 | 5/5 | 3/3 | tied |
+| h52 | 2/5 | 2/3 | better |
 | h41 | 0/5 | 3/3 | better |
 | h35 | 5/5 | 0/3 | worse |
-| h43 | 5/5 | 1/3 | worse |
+| h43 | 5/5 | 2/3 | worse |
 | x04 | 1/5 | 3/3 | better |
 | x10 | 1/5 | 2/3 | better |
 | x13 | 4/5 | 1/3 | worse |
@@ -1371,7 +1377,7 @@ scored runs):
 | x16 | 4/5 | 1/3 | worse |
 | x20 | 5/5 | 1/3 | worse |
 
-Five questions that B answered correctly in most runs (h35, h43, x13, x16, x20) fall to
+Four questions that B answered correctly in most runs (h35, x13, x16, x20) fall to
 0 or 1 of 3 with the fix. With 3 runs each, some of this can be run-to-run variance,
 but the size of the drops on h35 and x20 is unlikely to be noise alone. We did not
 investigate these drops further in step 7. This is the main reason the fix
@@ -1380,8 +1386,8 @@ quoted next to the others.
 
 ### External set: the final system is not better than the old one
 
-On the 20 external benchmark questions the final arms score 12.6–12.8 and the fix 11.7,
-against 14.4 for A. Every CI crosses zero (fix − A −0.137 [−0.320, +0.037]), but no
+On the 20 external benchmark questions the final arms score 13.6–13.8 and the fix 12.7,
+against 14.8 for A. Every comparison with A crosses zero (fix − A −0.107 [−0.303, +0.090]), but no
 version beats A there. Per question:
 
 * **x04** (how long to keep technical documentation): the final planner (B to D) calls
@@ -1403,9 +1409,9 @@ The [A/B plan](AB_PLAN.md) used accuracy on the 38 novel held-out questions as t
 primary metric for choosing the reranker floor. The original floor of 1.0 stayed in
 place, but the held-out set still informed that decision. The final system leads the
 old one in every held-out comparison.
-* free text: +1.4 to +2.6 questions;
+* free text: +1.6 to +2.6 questions;
 * grounded: +2.3;
-* the fix: +2.8 (3 runs on one pod, with the per-question regressions listed above).
+* the fix: +3.2 (3 runs on one pod, with the per-question regressions listed above).
 
 None of these is significant at 5 runs. The novel stratum used for these comparisons
 (n = 38) includes the four out-of-scope refusal questions h47 to h50, which every arm
@@ -1459,12 +1465,12 @@ Fully correct (in scope), mean of 5 rounds, and other per-answer rates:
 | | G agent | J agent + fixes | H plain RAG |
 |---|---|---|---|
 | dev (of 16) | 15.8 | 15.6 | 8.2 |
-| held-out (of 48) | 37.8 | 38.4 | 31.6 |
-| external (of 20) | 12.8 | 16.6 | 15.6 |
-| held-out facts covered | 86% | 90% | 79% |
+| held-out (of 48) | 38.2 | 40.2 | 33.6 |
+| external (of 20) | 13.4 | 17.6 | 16.6 |
+| held-out facts covered | 87% | 92% | 81% |
 | held-out answers with a figure found in no source | 0% | 0% | 15.8% |
 | dev answers with a figure found in no source | 1.3% | 0% | 12.5% |
-| held-out answers with an invalid citation | 8.7% | 10.8% | 13.8% |
+| held-out answers with an invalid citation | 3.8% | 6.7% | 7.5% |
 | held-out verifier give-ups ("not verified" note) | 20.0% | 17.8% | – |
 | held-out p50 latency | 20.6 s | 26.0 s | 2.9 s |
 | held-out LLM calls per question | 4.22 | 4.77 | 1.00 |
@@ -1478,26 +1484,50 @@ scores use the same questions as the fully correct counts above.
 |---|---|---|---|
 | Dev (18 / 16) | H − G | −0.533 [−0.756, −0.311] | −0.475 [−0.713, −0.238] |
 | Dev (18 / 16) | H − J | −0.522 [−0.722, −0.311] | −0.463 [−0.688, −0.250] |
-| Held-out (52 / 48) | H − G | −0.196 [−0.350, −0.046] | −0.129 [−0.279, +0.021] |
-| Held-out (52 / 48) | H − J | −0.208 [−0.346, −0.069] | −0.142 [−0.275, −0.008] |
-| External (20 / 20) | H − G | +0.140 [−0.060, +0.350] | +0.140 [−0.060, +0.350] |
+| Held-out (52 / 48) | H − G | −0.165 [−0.315, −0.019] | −0.096 [−0.242, +0.050] |
+| Held-out (52 / 48) | H − J | −0.204 [−0.346, −0.065] | −0.138 [−0.275, −0.004] |
+| External (20 / 20) | H − G | +0.160 [−0.030, +0.360] | +0.160 [−0.030, +0.360] |
 | External (20 / 20) | H − J | −0.050 [−0.160, +0.020] | −0.050 [−0.160, +0.020] |
 
 Excluding refusals narrows both agents’ leads on dev and held-out, but only the
 held-out H − G interval moves across zero (H − J stays just below it), and external is unchanged.
 
-J − G on all questions was −0.01 [−0.07, +0.03] on dev, +0.01 [−0.07, +0.09] on
-held-out and +0.19 [+0.04, +0.36] on external.
+J − G on all questions was −0.011 [−0.067, +0.033] on dev, +0.038 [−0.031, +0.108]
+on held-out and +0.210 [+0.060, +0.380] on external. In scope the differences were
+−0.013 [−0.075, +0.037], +0.042 [−0.033, +0.121] and +0.210 [+0.060, +0.380].
 
 Where G lost to H on the external set: x17 (importers' storage and transport duties) was refused by the guard in all 5 runs. On x10 (when sandboxes must be operational) the planner searched "Article 113 … sandboxes", the Omnibus amendment of Article 57 was never retrieved, and in 4 runs the answer gave the unamended 2 August 2026 (in the fifth the guard refused the question). Plain RAG searched with the question itself and found the amendment. x15 and x20 lost required facts in the agent's shorter answers. In the other direction, x14 (a date) was right in all agent runs via the deadline calculator and wrong in all plain-RAG runs.
 
-Routing simulation (no new runs): for each recorded answer of G whose plan was a single search with no tool, the plain-RAG answer of the same round was substituted. Fully correct over all 450 answers fell from 362 to 350: external 64 → 73 of 100, dev 89 → 85 of 90, held-out 209 → 192 of 260. Lost held-out questions included h07, h08, h17, h19, h23 and h37, single-search plans that still needed amendment linking, evidence completion or the verifier. Routing on plan shape was therefore not built.
+Routing simulation (no new runs): for each recorded answer of G whose plan was a single search with no tool, the plain-RAG answer of the same round was substituted. Fully correct over all 450 answers fell from 367 to 361. External rose from 67 to 78 of 100, dev fell from 89 to 85 of 90 and held-out fell from 211 to 198 of 260. Lost held-out questions included h07, h08, h17, h19 and h37, single-search plans that still needed amendment linking, evidence completion or the verifier. Routing on plan shape was therefore not built.
 
 Fixes in J, each behind a setting for ablation:
 
 * `GUARD_ACT_TERMS`: the guard's refusal is overridden when the question names an AI Act role or procedure (importer, deployer, distributor, authorised representative, notified body, conformity assessment, CE marking, GPAI, regulatory sandbox, the regulation numbers). "AI system" and "AI" alone are not on the list, so "How do I deploy an AI system on Kubernetes?" is still refused. The guard prompt also names operators' practical duties (storage, transport, records).
 * `QUESTION_SEARCH`: on the first plan, a search with the user's question is added when the plan has fewer than 4 subtasks and does not already contain it. Replans are unchanged.
 
-Result: external rose from 12.8 to 16.6 (x10, x15, x17 and x20 flipped to mostly correct), with dev and held-out unchanged within noise. Both fixes were derived from external failures, so the external gain is partly in-sample, and the external set is no longer independent for later work. The held-out set (J − G +0.01) informed the step 7 floor decision but played no part in designing these two fixes. Cost: on held-out about 0.55 more LLM calls per question and 5 s more at the median. Invalid citations on held-out moved from 8.7% to 10.8%, within the range of the step 7 arms (8.7–13.3%).
+Result: external rose from 13.4 to 17.6 (x10, x15, x17 and x20 flipped to mostly correct), with dev and held-out unchanged within noise. Both fixes were derived from external failures, so the external gain is partly in-sample, and the external set is no longer independent for later work. The held-out set (J − G +0.038) informed the step 7 floor decision but played no part in designing these two fixes. Cost: on held-out about 0.55 more LLM calls per question and 5 s more at the median. Invalid citations on held-out moved from 3.8% to 6.7%, within the range of the step 7 arms (2.9–9.2%).
 
 Conclusion: on fines, dates, amendments and multi-part questions, the agent beats plain RAG and states no unsourced figures (plain RAG does so in about one answer in six), while on simple single-article lookups plain RAG is about as accurate and 7–9 times faster. Result files: `eval/results/*-ab-{g,h,j}-free-text-r{1..5}.json`.
+
+## Amendment selection, calculator routing and scoring (12 December 2026)
+
+* **A.** The writer now gets retrieved Omnibus changes before the selector spends
+  space on the affected base text. When one search finds a lead-in and another
+  finds the full amendment, the selector adds the missing continuation once.
+  A question asking whether a system is high-risk leaves the general date unchanged.
+  The term “general-purpose” still permits a specific high-risk deadline.
+* **B.** Plan validation checks for a misleading, incomplete or incorrect reply
+  to a notified body or national competent authority's request under Article 99(5).
+  Paragraphs 4 and 5 share one passage. A citation in a draft cannot establish
+  which applies. A successful single-fine replan replaces the earlier calculation
+  in the results used by the writer, verifier and scorer.
+* **C.** Fact, forbidden-pattern and cap checks ignore emphasis, backticks and
+  whitespace differences. We ran `eval/run_eval.py rescore` on all 222 saved answer
+  runs and `eval/aggregate_runs.py` with explicit `*.rescored.json` patterns. The
+  refreshed tables also reflect earlier rubric and lettered-citation fixes.
+  Replaying the saved evidence settings and amendment policy left all 222 run
+  summaries unchanged from the first Markdown rescore.
+
+**Fixes A and B came from held-out failures (h01 and h44). Held-out results after
+these fixes are partly in-sample.** The numbers above score existing answers.
+Measuring the effect of A and B requires a new generation run.

@@ -87,7 +87,9 @@ per-question paired differences with bootstrap confidence intervals.
 * The 18 development questions were used throughout development, so scores on them are
   optimistic. Step 7 used accuracy on the 38 novel held-out questions as the primary
   metric for choosing the reranker floor. The original floor of 1.0 stayed in place.
-  Failures on the external set informed the two step 8 fixes.
+  Failures on the external set informed the two step 8 fixes. The later amendment,
+  deadline and fine fixes came from held-out failures. Future held-out results are
+  **partly in-sample**. The tables below use saved answers generated before those fixes.
 * One run of 16 questions moves by ±1 from run to run. Repeated runs (5–10 per
   configuration, on a rented GPU) are in the journal, with mean, spread and range.
 * Each number in this README has its result file in `eval/results/` or
@@ -127,8 +129,8 @@ prohibited practices"). People need a fast first answer that is **cited and chec
   claim support, and either accepts the answer, re-plans to fetch missing evidence, or
   sends it back for repair.
 
-With the same model, retriever and reranker, plain RAG got 31.6 of 48 held-out questions
-fully correct, against 38.4 for the agent; about one plain-RAG answer in six stated a
+With the same model, retriever and reranker, plain RAG got 33.6 of 48 held-out questions
+fully correct, against 40.2 for the step 8 agent. About one plain-RAG answer in six stated a
 figure not in any source (none for the agent). On simple one-article lookups, plain RAG
 is about as accurate and 7–9 times faster.
 See [Agent or plain RAG](#agent-or-plain-rag-measured) below.
@@ -203,15 +205,17 @@ See [Agent or plain RAG](#agent-or-plain-rag-measured) below.
   Each step is a separate node, so it can be timed and evaluated on its own.
 * **Deterministic legal tools.** "Whichever is higher/lower", the Omnibus SMC rule
   (Art. 99(6a) covers paragraphs 4 and 5 only), and the post-2026 dates are encoded and
-  unit-tested in `tools/`. The model only chooses arguments. The verifier checks that the
-  tool's figure appears unchanged in the answer.
+  unit-tested in `tools/`. Before calculation, plan validation checks whether the
+  question describes an incorrect, incomplete or misleading reply to a regulator's
+  request. The verifier checks the answer against the saved calculation. A paragraph
+  number in the draft cannot change the fine tier.
 * **Amendment-aware retrieval.** Chunks follow the legal structure: one per article or
   paragraph group, one per annex point (so `Annex III(4)` is citable), one per recital,
   and one per Omnibus amendment point, tagged with `amends=["Article 99"]`. The
   `link_amendments` node is a metadata join: when retrieval finds a provision, the
   chunks of the Omnibus points that amend it are attached (and vice versa). The
-  synthesizer then sees the amending text next to the 2024 text, within a budget: at most
-  4 linked passages per search, so a long amendment point can still lose a part.
+  selector budgets the retrieved changes first. If the context or four-link limit
+  excludes a change, it withholds the affected base text.
   Retrieval also still has to find one of the two (see the remaining failures).
 * **Evidence completion by code, before the writer.** A search can return part of a
   list or miss the provision the question names. The `complete_evidence` node fixes
@@ -227,7 +231,7 @@ See [Agent or plain RAG](#agent-or-plain-rag-measured) below.
 * **Relevance gate = cross-encoder, not LLM.** The RAG `grade` node keeps passages
   above a reranker threshold and only calls the LLM to *rewrite* the query when
   retrieval is weak. The evaluation showed that LLM grading cost 1.5 extra calls per
-  question and gave *worse* answers (11 vs 13 of 16 fully correct). See the eval journal.
+  question and gave *worse* answers (12 vs 13 of 16 fully correct). See the eval journal.
 * **Hybrid retrieval + rerank.** Legal text mixes exact terms (article numbers, "Annex
   III", "deployer") with paraphrase. Dense `bge-small-en-v1.5` + BM25 sparse vectors
   are fused with RRF in Qdrant, and an `ms-marco-MiniLM-L-6-v2` cross-encoder reranks
@@ -251,35 +255,35 @@ See [Agent or plain RAG](#agent-or-plain-rag-measured) below.
   one retrieval on the question and one writer call, with no guard, planner, tools,
   evidence completion or verifier.
 
-  | mean of 5 rounds | agent before fixes | **agent, shipped** | plain RAG |
+  | mean of 5 rounds | agent G | **agent J (step 8)** | plain RAG |
   |---|---|---|---|
   | dev, fully correct (of 16) | 15.8 | **15.6** | 8.2 |
-  | held-out, fully correct (of 48) | 37.8 | **38.4** | 31.6 |
-  | external benchmark, fully correct (of 20) | 12.8 | **16.6** | 15.6 |
+  | held-out, fully correct (of 48) | 38.2 | **40.2** | 33.6 |
+  | external benchmark, fully correct (of 20) | 13.4 | **17.6** | 16.6 |
   | held-out answers stating a figure found in no source | 0% | **0%** | 16% |
-  | held-out answers citing a provision not in the evidence | 8.7% | 10.8% | 13.8% |
+  | held-out answers citing a provision not in the evidence | 3.8% | 6.7% | 7.5% |
   | held-out median latency / LLM calls per question | 21 s / 4.2 | 26 s / 4.8 | 3 s / 1.0 |
 
   * **Where the agent wins:** fines, dates, amendments and multi-part questions. On the
-    48 in-scope held-out questions, the shipped agent leads plain RAG by 0.142 per
-    question (paired bootstrap, 95% CI [0.008, 0.275]). Including four refusal tests
-    that plain RAG always fails raises the lead to 0.208 [0.069, 0.346]. Plain RAG
+    48 in-scope held-out questions, agent J leads plain RAG by 0.138 per
+    question (paired bootstrap, 95% CI [0.004, 0.275]). Including four refusal tests
+    that plain RAG always fails raises the lead to 0.204 [0.065, 0.346]. Plain RAG
     invents an amount or date in about one answer in six. The agent's checks remove those.
   * **Where it does not:** simple one-article lookups. On the external benchmark, which
-    is mostly such questions, plain RAG beat the agent before fixes (15.6 vs 12.8; not
+    is mostly such questions, plain RAG beat the agent before fixes (16.6 vs 13.4; not
     significant). Two agent faults caused most of the gap. The guard refused an
     importer's storage and transport question as off-topic. The planner's rewritten
     query named the wrong article for the regulatory-sandbox date, so the Omnibus
     amendment was never retrieved.
   * **Routing simple questions to plain RAG was rejected.** We simulated sending every
     single-search plan to plain RAG, using the recorded answers. It gained on external
-    (64 → 73 of 100 answers) but lost on dev (89 → 85 of 90) and held-out (209 → 192 of
+    (67 → 78 of 100 answers) but lost on dev (89 → 85 of 90) and held-out (211 → 198 of
     260). Many questions look simple but still need amendment linking or the verifier.
   * **Two fixes instead.** The guard can no longer refuse a question that names an AI
     Act role or procedure, such as importer, deployer or notified body
     (`GUARD_ACT_TERMS`). The planner also searches with the user's own question, as
-    plain RAG does, when the plan has room (`QUESTION_SEARCH`). External rose to 16.6
-    (+0.19 per question, CI [0.04, 0.36]), and dev and held-out did not change. Both
+    plain RAG does, when the plan has room (`QUESTION_SEARCH`). External rose to 17.6
+    (+0.21 per question, CI [0.06, 0.38]). Dev and held-out intervals include zero. Both
     fixes came from external failures, so part of that gain is in-sample. The held-out
     questions played no part in designing these two fixes. The extra search costs about
     0.5 LLM calls and 5 s at the median on held-out questions.
@@ -321,19 +325,25 @@ wrong statements, such as a fine cap paired with the wrong percentage (rubric v3
 To evaluate the other two sets, pass `--questions eval/heldout.yaml` (52 questions)
 or `--questions eval/external.yaml` (20 published benchmark questions) to the agent
 or baseline. Result filenames include `-heldout` or `-external`. Rescoring uses
-the recorded question file unless overridden with `--questions`. Use the development
+the recorded question file unless overridden with `--questions`. For runs with
+saved passages, it replays the recorded evidence limits, answer mode and amendment
+selection policy for citation and figure checks. Use the development
 set for further prompt and retrieval tuning. After a rubric fix, rescore all runs on that set.
 [Held-out review sheet](docs/HELDOUT_REVIEW.md) · [External review sheet](docs/EXTERNAL_REVIEW.md)
 
-Metrics are computed per node and end to end (`eval/run_eval.py`).
+Metrics are computed per node and end to end (`eval/run_eval.py`). Fact and
+contradiction checks ignore Markdown emphasis, backticks and whitespace differences.
+To reproduce the comparisons, run `uv run python eval/run_eval.py rescore` with the
+original JSON files, then use explicit `*.rescored.json` patterns in
+`eval/aggregate_runs.py`. The current citation checker also recognises lettered points.
 
-**Shipped system (step 8).** 5 rounds on all sets, free text: dev 15.6 of 16, held-out
-38.4 of 48, external 16.6 of 20. On held-out, 10.8% of answers cite a provision not in
+**Agent J (step 8, saved answers).** 5 rounds on all sets, free text: dev 15.6 of 16, held-out
+40.2 of 48, external 17.6 of 20. On held-out, 6.7% of answers cite a provision not in
 the evidence and 17.8% carry a "not verified" note. The comparison with plain RAG is in
 [Agent or plain RAG](#agent-or-plain-rag-measured). The step 7 tables below cover the
 code before the architecture-review and step 8 fixes.
 
-**Earlier system, repeated runs (step 7 A/B, `eval/results/ab-step7-summary.md`).**
+**Earlier system, repeated runs (step 7 A/B, raw runs in `eval/results/ab-step7-runs.tar.gz`).**
 Default mode (free text), GGUF model on rented GPUs, rescored with the current rubric.
 "Final" is commit 78facc2, 5 interleaved rounds on five GPU types; "final + planner fix"
 adds the Annex III/Annex I planner rule and has only 3 runs on one pod. The duration
@@ -343,39 +353,37 @@ questions to choose the reranker floor, which stayed at 1.0.
 
 | | dev (16 in scope) | held-out (48 in scope) | external (20) |
 |---|---|---|---|
-| fully correct, final | 14.8 | 36.6 | 12.6 |
-| fully correct, final + planner fix | 15.7 | 38.0 | 11.7 |
-| answers with invalid citations, final / fix | 5.0% / 2.1% | 13.3% / 9.0% | 14.0% / 11.7% |
+| fully correct, final | 14.8 | 37.4 | 13.6 |
+| fully correct, final + planner fix | 15.7 | 39.0 | 12.7 |
+| answers with invalid citations, final / fix | 5.0% / 2.1% | 5.4% / 4.2% | 4.0% / 1.7% |
 | answers returned with a "not verified" caveat (verifier give-ups), final / fix | 7.5% / 2.1% | 26.7% / 18.2% | 23.2% / 21.1% |
-| required facts covered, final / fix | 97% / 99% | 84% / 87% | 81% / 82% |
+| required facts covered, final / fix | 97% / 99% | 85% / 88% | 82% / 83% |
 
-On the held-out and external sets, 9–14% of answers cite a provision the writer was not
-shown, and 18–27% go out with a "not verified" note. Across the
+For those two configurations on held-out and external, 2–5% of answers fail
+the citation check and 18–27% go out with a "not verified" note. Across the
 five held-out arms of the A/B (before, final, two floor variants, fix) these rates range
-8.7–13.3% and 18.2–26.7%. In the opt-in quote-backed mode (held-out, 3 runs) invalid
+2.9–9.2% and 18.2–26.7%. In the opt-in quote-backed mode (held-out, 3 runs) invalid
 citations fall to 0% and give-ups to 20.6%. Dev scores are optimistic: every change was
 checked against those questions.
 
 **Earlier single runs on dev only (Runs 7, 9 and 15, older code).** These are the runs
-the development decisions were made on; they predate amendment-linking fixes, evidence
-completion and the A/B, and Run 15 used the quote-backed writer, which is no longer the
-default. The table compares it with two controls on the same questions, scored with
-rubric v3:
+the development decisions were made on. They predate evidence completion and the A/B.
+The table compares the quote-backed writer with two controls under the current rubric.
 
 | | single-shot RAG | agent, LLM grading (Run 7) | **agent, quote-backed (Run 15)** |
 |---|---|---|---|
-| fully correct, rubric (of 16) | 9 | 11 | **15** |
+| fully correct, rubric (of 16) | 9 | 12 | **14** |
 | correct, human read of every answer (of 16) | – | – | **13** (+1 partly) |
-| answers stating a figure found in no source (code check) | – ¹ | – ¹ | **0/16** |
+| answers stating a figure found in no source (code check) | – ¹ | – ¹ | **1/16** ¹ |
 | claims whose quote is not in the cited source (first drafts, then repaired) | – | – | 3/71 |
 | fine caps tied to the wrong provision (code check) | 0 | 0 | **0** |
-| contradictions found by the rubric (wrong fine-cap pairs, forbidden statements) | 0 | 2 | **0** |
-| required facts covered | 73% | 86% | **97%** |
+| contradictions found by the rubric (wrong fine-cap pairs, forbidden statements) | 0 | 2 | **1** |
+| required facts covered | 71% | 91% | **97%** |
 | questions needing a fine or a date, fully correct | 4/9 | 8/9 | **9/9** |
 | out-of-scope refused | 0/2 | 2/2 | **2/2** |
 | gold provisions shown / cited | 0.72 / 0.66 | 0.75 / 0.62 | 0.69 / 0.62 |
 | tool calls correct / arguments exact | – | 9/11 / 9/10 | **10/10 / 10/10** |
-| answers with invalid citations | 1/16 | 0/16 | **0/16** ¹ |
+| answers with invalid citations | 1/16 | 0/16 | **2/16** ¹ |
 | answers returned with a "not verified" caveat | – | 2/16 | **0/16** |
 | LLM calls / question | 1.0 | 6.2 | 4.1 |
 | output tokens / question | – | – | 696 (Run 13 without quotes: 396) |
@@ -383,7 +391,9 @@ rubric v3:
 
 The single-shot baseline is `baseline-v2` (Run 9 code). The LLM-grading column is Run 7.
 ¹ Runs before Run 11 saved only evidence labels, so their figures cannot be checked and
-their citations are checked at label level. Runs 11–15 are checked at paragraph level.
+their citations are checked at label level. For Run 15, reconstructing evidence with
+the later context limit omits amendments recorded in the original writer labels for
+q08 and q16. This accounts for both citation flags and the date flag on q08.
 
 **Grounding.** Two code checks (`aiact.grounding`), not the model's judgement:
 * **Quote-backed claims** (`QUOTE_CLAIMS=true`, opt-in): the writer returns each
@@ -397,7 +407,7 @@ their citations are checked at label level. Runs 11–15 are checked at paragrap
 * **Figures:** every amount, percentage and date must appear in the evidence, a tool
   result or the question, under the same repair-then-remove rule.
 
-In Runs 13–15 no final answer contained an unsourced figure or an unquoted claim. Run 11,
+The original Runs 13–15 reported no unsourced figure or unquoted claim in final answers. Run 11,
 before the checks, shipped "turnover >€150M" (q01), and Run 13 a wrong SME rule (q16).
 Quote-backing costs +76% output tokens and +4.7 s median latency; switch it off for speed.
 **What it cannot catch:** a genuine quote applied outside its scope (Run 15: q02 lists an
@@ -408,18 +418,18 @@ every answer goes with it. Run 15's human read:
 * **Partly correct:** q02 (one listed "prohibition" is an exception).
 * **Wrong:**
   * q05 and q10: retrieval missed the deciding passage. q10 says the evidence does not
-    cover it instead of guessing, but the rubric still passes q10.
+    cover it. The current rubric flags the negative high-risk wording.
 
 Per-answer verdicts are in `eval/results/agent-quotes-2.human.json`. With 16 questions,
-one run's ±1 is noise: Runs 11, 13 and 15 score 15, 14 and 15 on rubric v3, and 14, 13
+one run's ±1 is noise: Runs 11, 13 and 15 score 15, 14 and 14 on the current rubric, and 14, 13
 and 13 on the human read. The failures have moved from invented statements to retrieval
 gaps and misread context.
 
 * **Single-shot RAG** has no scope check and no tools. In its first run it invented a
   10% fine rate. In `baseline-v2` it misses 3 of the 4 dates the Omnibus changed or
   added, and 2 of the 4 fine amounts it is asked for.
-* **The agent's value** comes from decomposition plus deterministic tools: every
-  question needing a fine or a date is fully correct in both agent runs. Amendment
+* **The agent's value** comes from decomposition plus deterministic tools. Run 7
+  passes 8 of 9 fine or date questions and Run 15 passes all 9. Amendment
   linking puts the amending text next to the original.
 * **The 18 questions are a development set** (every change was checked against them).
   The human read found the rubric too generous on q16 twice; rubric v3 now requires the
@@ -453,22 +463,22 @@ planner-fix column is 3 runs on a single pod, so it is not measured the same way
 
 | set | before review (`ab-before`) | final, floor 1.0 | final, no floor | final + planner fix (3 runs, 1 pod) |
 |---|---|---|---|---|
-| held-out (of 48) | 35.2 | 36.6 | 37.8 | 38.0 |
+| held-out (of 48) | 35.8 | 37.4 | 38.4 | 39.0 |
 | dev (of 16) | 16.0 | 14.8 | 14.8 | 15.7 |
-| external benchmark (of 20) | 14.4 | 12.6 | 12.8 | 11.7 |
+| external benchmark (of 20) | 14.8 | 13.6 | 13.8 | 12.7 |
 
 * On held-out the final system is ahead in every comparison, but no difference is
-  significant at 5 runs (final − before on novel questions: +0.037, 95% CI
-  [−0.047, +0.137]).
+  significant at 5 runs (final − before on novel questions: +0.042, 95% CI
+  [−0.053, +0.147]).
 * Grounding got stricter: fewer invalid citations, and unquoted claims are removed.
 * Accuracy on the novel held-out questions was the primary metric for choosing the
   reranker floor. Neither lower floor met the pre-set rule, so the floor stayed at 1.0.
 * The A/B found a planner regression (a CV-screening tool treated as an Annex I product),
   caused by a review fix that removed a prompt example. A one-sentence rule fixes it on
-  dev, but against the final arm it also drops five questions that were mostly correct
-  (held-out h35, h43; external x13, x16, x20) to 0 or 1 of 3 runs, while it gains on
-  h23, h41, x04 and x10. The per-question table is in the journal; the fix arm still
-  needs the same 5 rounds as the others.
+  dev. Four questions that usually passed in the final arm (h35, x13, x16, x20)
+  pass at most once in three runs with the fix. It gains on h05, h41, h52, x04 and x10.
+  The journal gives the per-question results. The fix arm still needs the same five
+  rounds as the others.
 * The held-out "novel" comparison (n = 38) includes four out-of-scope refusal questions
   that every arm always passes, and the bootstrap resamples questions only, not rounds
   or GPU types; both make the intervals somewhat narrower than they should be.
@@ -583,8 +593,8 @@ docs/build_site.py        → docs/site/: the same docs as an HTML site (served 
 * **External set no longer fully independent:** the step 8 fixes were derived from
   external failures (x10, x17), so later external scores are partly in-sample.
 * **Answers that go out unverified:** on held-out questions, 18–27% of default-mode
-  answers carry a "not verified" note and 9–13% cite a provision the writer was not
-  shown (step 7 A/B).
+  answers carry a "not verified" note and 3–9% fail the citation check
+  (step 7 A/B).
 * **The rerank floor drops some needed passages:** the passage-level eval shows that the
   reranker's score floor (1.0) removes gold passages more often than it removes noise.
   Lower floors (−2, and none) were tested in the end-to-end A/B: none was significantly

@@ -8,7 +8,7 @@
 <header class="top"><button id="menu" aria-label="Menu">☰</button>
 <a class="brand" href="index.html">⚖️ EU AI Act <span>assistant</span></a>
 <span class="tag">LangGraph · local LLM · docs</span><span class="spacer"></span>
-<span class="meta">built 2026-12-11 10:29</span></header>
+<span class="meta">built 2026-12-12 18:31</span></header>
 <div class="layout">
 <nav class="side" id="side"><div class="group">Start</div><a href="index.html">Start here</a><div class="group"><img class="nav-ico" src="img/icon-use.svg" alt="Use section" width="16" height="16">Use</div><a href="overview.html">Overview & results</a><a href="user-guide.html">User guide</a><div class="group"><img class="nav-ico" src="img/icon-understand.svg" alt="Understand section" width="16" height="16">Understand</div><a href="technical-spec.html" class="active">Technical specification</a><a href="design.html">Design</a><a href="technologies.html">Technologies & trade-offs</a><div class="group"><img class="nav-ico" src="img/icon-eval.svg" alt="Evidence section" width="16" height="16">Evidence</div><a href="eval-journal.html">Eval journal</a><a href="loadtest.html">Load test</a><a href="review.html">External review</a></nav>
 <main><article><h1>Technical specification</h1>
@@ -284,7 +284,7 @@ process may open <code>data/qdrant</code>.</p>
 <td><code>plan</code></td>
 <td>list[Subtask]</td>
 <td>planner</td>
-<td>the latest round's subtasks (all executed subtasks are in <code>results</code>)</td>
+<td>the latest round's subtasks (the trace retains earlier plans)</td>
 </tr>
 <tr>
 <td><code>round</code></td>
@@ -295,8 +295,8 @@ process may open <code>data/qdrant</code>.</p>
 <tr>
 <td><code>results</code></td>
 <td>list[SubtaskResult], <strong>reducer <code>add</code></strong></td>
-<td>run_subtask</td>
-<td>merged from parallel branches, sorted by <code>id</code> before use</td>
+<td>run_subtask, complete_evidence</td>
+<td>merged from parallel branches, with superseded fines removed at the join</td>
 </tr>
 <tr>
 <td><code>answer</code>, <code>citations</code></td>
@@ -362,7 +362,7 @@ process may open <code>data/qdrant</code>.</p>
 <td><code>complete_evidence</code></td>
 <td>– (deterministic, <code>graph/completion.py</code>)</td>
 <td>question, results</td>
-<td>results += up to one extra search result per kind (named provisions and tool legal bases; whole enumerated lists)</td>
+<td>active results plus up to one extra search per kind (required provisions and whole lists)</td>
 <td>→ synthesizer</td>
 </tr>
 <tr>
@@ -386,13 +386,26 @@ process may open <code>data/qdrant</code>.</p>
 <li><strong>Fine steps:</strong> a computed fine needs a breach type and a turnover. An amount tied
 directly to turnover wins over the planner's estimate. For other phrasing, the
 planner's figure must match the single monetary amount in a turnover question.
-Ambiguous turnover amounts produce the tier overview. Zero is a valid turnover.</li>
+Ambiguous turnover amounts produce the tier overview. Zero is a valid turnover.
+For a single fine, an incorrect, incomplete or misleading reply to a request
+from a notified body or national competent authority selects
+<code>incorrect_information</code> (Art. 99(5)) over a missing or operator tier.
+This includes notifying and market surveillance authorities under Art. 3(48).
+The wording must link the information supplied to the request. An isolated
+Article 99 paragraph number cannot select a tier.</li>
 <li><strong>Fine tier overview:</strong> a fine step without a breach type or turnover becomes the
 tier overview (<code>fine_tiers()</code>: all four caps with their legal basis and scope, plus
 the SME/SMC rules) and a search. A question asking for a fine amount
 (<code>_FINE_AMOUNT_Q</code>, e.g. &quot;what is our maximum fine&quot;) always gets a fine step, so the
 writer sees every tier and does not pick one.</li>
-<li><strong>Deadline steps:</strong> a deadline step with an unknown obligation becomes a search.</li>
+<li><strong>Deadline steps:</strong> a deadline step with an unknown obligation becomes a search.
+For classification and timing questions the planner first infers the likely
+high-risk route from the intended use. If the question and search queries
+identify just one route, validation narrows a generic high-risk date to
+<code>high_risk_annex_iii</code> (Art. 6(2)) or <code>high_risk_annex_i</code> (Art. 6(1)).
+Validation leaves the general date unchanged for questions about the Act as
+a whole or whether a system is high-risk at all. “General-purpose” alone
+does not indicate a question about general application.</li>
 <li><strong>Duplicates and limits:</strong> duplicates (by <code>subtask_key</code>: a search by its query, a
 tool call by its arguments) are dropped, and the list is capped at <code>MAX_SUBTASKS=4</code>.
 An empty plan becomes one search on the question.</li>
@@ -418,6 +431,13 @@ instead (<code>claims_fallback</code>). The verifier gets the claims numbered, e
 A flagged claim it writes into <code>missing_evidence</code> (&quot;3: …&quot;) is moved to the unsupported
 claims (a repair, not a replan).</p>
 <p><strong>Verifier decision.</strong></p>
+<p>Only the validated plan sets the tier before execution. If a replan produces
+a new single Article 99 calculation, the join replaces the earlier calculation
+in <code>results</code> before synthesis, even with optional evidence completion disabled.
+Parallel comparisons and GPAI calculations stay separate. The writer, verifier,
+API and evaluator use those same results, including the conditional SME and
+SMC maxima when size is unknown. A paragraph cited by the writer never changes
+the calculation. A missing maximum or an unsupported figure triggers the checks below.</p>
 <pre><code>problems = invalid citations   (not an evidence label, nor a paragraph of one that
                                 exists in that passage's text, e.g. Article 26(2))
          + &quot;no evidence was retrieved&quot;  |  &quot;answer has no citations&quot;
@@ -497,6 +517,13 @@ labelled <code>[citation] (title)</code>. Tool results are labelled <code>[fine_
 <code>[deadline_calculator]</code> with their explanation text. The labels and their texts feed
 the citation check. (An earlier 1,100-character cut removed the inserted Art. 99(6a)
 from the evidence; see EVAL_JOURNAL.md.)</p>
+<p>Selection indexes retrieved amendment targets across searches and rounds before
+applying the per-search caps. At a base provision's priority it spends the shared
+character budget on the amendment groups first, charging each chunk once. The base
+can appear only if all retrieved changes to that provision are shown. If only the
+amendment fits, it appears alone. When an earlier search already supplied a
+lead-in, the selector adds only the missing continuation of the amendment.
+Final display order follows subtask and rank.</p>
 <h3 id="55-worst-case-llm-budget-per-request">5.5 Worst-case LLM budget per request <a class="header-anchor" href="#55-worst-case-llm-budget-per-request">#</a></h3>
 <p>guard 1 + planner 1 + per search (grade 0–2 + rewrite 0–1) + synthesizer 1 + verifier 1,
 plus one revision (replan: planner 1 + its searches + synth 1 + verifier 1; or repair:
@@ -946,6 +973,16 @@ measured mean latency is consistent with Little's law (73 s predicted, 72.6 s
 measured at 4 users).</li>
 </ul>
 <h2 id="11-testing">11. Testing <a class="header-anchor" href="#11-testing">#</a></h2>
+<p>The evaluator and Test bench remove the verifier caveat before matching facts,
+forbidden patterns and contradictory cap pairs. They strip Markdown emphasis and
+backticks and collapse whitespace in the answer only. Rubric regexes, citation
+labels and the original answer are preserved. The evaluator records
+<code>meta.pair_amendments</code> for new runs. Rescoring uses the earlier selection rule
+when this flag is absent or false. Citation and figure checks share the replayed
+evidence. The replay uses the saved rerank limit, context window, token caps and
+mode-specific budget flag. An explicit <code>meta.grounded</code> overrides the saved
+<code>quote_claims</code> setting. Missing settings use code defaults. Runs that predate the
+shared context limit can still differ from the original evidence shown.</p>
 <p>Run <code>uv run pytest -q</code> and <code>uv run ruff check .</code>. The suite runs offline with the dummy LLM.
 The parser reads the bundled corpus. The index test builds fixed vectors in a temporary
 Qdrant store and exercises the alias switch, chunk count and lookup after a rebuild.</p>

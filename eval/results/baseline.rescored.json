@@ -2,9 +2,9 @@
   "summary": {
     "n": 18,
     "n_in_scope": 16,
-    "fully_correct": 0.4375,
-    "fully_correct_n": 7,
-    "facts_coverage": 0.625,
+    "fully_correct": 0.375,
+    "fully_correct_n": 6,
+    "facts_coverage": 0.5885416666666666,
     "contradiction_rate": 0.125,
     "out_of_scope_refused": "0/2",
     "guard_accuracy": 0.8888888888888888,
@@ -15,6 +15,11 @@
     "citation_check": [
       "label"
     ],
+    "ungrounded_rate": null,
+    "claims_mode_rate": null,
+    "quotes_found_first_draft": null,
+    "answers_with_removed_claims": null,
+    "tier_misattribution_rate": 0.0,
     "tool_precision": null,
     "tool_recall": null,
     "tool_args_exact": null,
@@ -63,6 +68,8 @@
       "citation_check": "label",
       "contradictions": [],
       "fully_correct": false,
+      "ungrounded_figures": null,
+      "tier_misattributions": [],
       "verifier_path": [],
       "first_pass_accept": null,
       "tools": null
@@ -73,9 +80,9 @@
       "guard_ok": true,
       "evidence_recall": 1.0,
       "citation_recall": 1.0,
-      "facts": 0.6666666666666667,
+      "facts": 0.3333333333333333,
       "missed_facts": [
-        "social scor"
+        "2 more distinct example(s) needed"
       ],
       "invalid_citations": null,
       "latency_s": 7.914210915972944,
@@ -103,6 +110,8 @@
       "citation_check": "label",
       "contradictions": [],
       "fully_correct": false,
+      "ungrounded_figures": null,
+      "tier_misattributions": [],
       "verifier_path": [],
       "first_pass_accept": null,
       "tools": null
@@ -143,6 +152,8 @@
         "cap EUR 35,000,000 or 10% (statute: 7%)"
       ],
       "fully_correct": false,
+      "ungrounded_figures": null,
+      "tier_misattributions": [],
       "verifier_path": [],
       "first_pass_accept": null,
       "tools": null
@@ -182,6 +193,8 @@
       "citation_check": "label",
       "contradictions": [],
       "fully_correct": false,
+      "ungrounded_figures": null,
+      "tier_misattributions": [],
       "verifier_path": [],
       "first_pass_accept": null,
       "tools": null
@@ -222,6 +235,8 @@
       "citation_check": "label",
       "contradictions": [],
       "fully_correct": false,
+      "ungrounded_figures": null,
+      "tier_misattributions": [],
       "verifier_path": [],
       "first_pass_accept": null,
       "tools": null
@@ -262,6 +277,8 @@
       "citation_check": "label",
       "contradictions": [],
       "fully_correct": false,
+      "ungrounded_figures": null,
+      "tier_misattributions": [],
       "verifier_path": [],
       "first_pass_accept": null,
       "tools": null
@@ -299,6 +316,8 @@
       "citation_check": "label",
       "contradictions": [],
       "fully_correct": true,
+      "ungrounded_figures": null,
+      "tier_misattributions": [],
       "verifier_path": [],
       "first_pass_accept": null,
       "tools": null
@@ -339,6 +358,8 @@
         "forbidden: does not (specify|define|set) (a |the )?(specific )?(compliance )?(date|deadline|timeline)"
       ],
       "fully_correct": false,
+      "ungrounded_figures": null,
+      "tier_misattributions": [],
       "verifier_path": [],
       "first_pass_accept": null,
       "tools": null
@@ -375,6 +396,8 @@
       "citation_check": "label",
       "contradictions": [],
       "fully_correct": true,
+      "ungrounded_figures": null,
+      "tier_misattributions": [],
       "verifier_path": [],
       "first_pass_accept": null,
       "tools": null
@@ -412,6 +435,8 @@
       "citation_check": "label",
       "contradictions": [],
       "fully_correct": true,
+      "ungrounded_figures": null,
+      "tier_misattributions": [],
       "verifier_path": [],
       "first_pass_accept": null,
       "tools": null
@@ -451,6 +476,8 @@
       "citation_check": "label",
       "contradictions": [],
       "fully_correct": false,
+      "ungrounded_figures": null,
+      "tier_misattributions": [],
       "verifier_path": [],
       "first_pass_accept": null,
       "tools": null
@@ -495,6 +522,8 @@
       "citation_check": "label",
       "contradictions": [],
       "fully_correct": true,
+      "ungrounded_figures": null,
+      "tier_misattributions": [],
       "verifier_path": [],
       "first_pass_accept": null,
       "tools": null
@@ -532,6 +561,8 @@
       "citation_check": "label",
       "contradictions": [],
       "fully_correct": true,
+      "ungrounded_figures": null,
+      "tier_misattributions": [],
       "verifier_path": [],
       "first_pass_accept": null,
       "tools": null
@@ -571,6 +602,8 @@
       "citation_check": "label",
       "contradictions": [],
       "fully_correct": false,
+      "ungrounded_figures": null,
+      "tier_misattributions": [],
       "verifier_path": [],
       "first_pass_accept": null,
       "tools": null
@@ -607,6 +640,8 @@
       "citation_check": "label",
       "contradictions": [],
       "fully_correct": true,
+      "ungrounded_figures": null,
+      "tier_misattributions": [],
       "verifier_path": [],
       "first_pass_accept": null,
       "tools": null
@@ -617,8 +652,10 @@
       "guard_ok": true,
       "evidence_recall": 1.0,
       "citation_recall": 1.0,
-      "facts": 1.0,
-      "missed_facts": [],
+      "facts": 0.75,
+      "missed_facts": [
+        "eur:35000000"
+      ],
       "invalid_citations": null,
       "latency_s": 8.529840499977581,
       "llm_calls": 1,
@@ -644,7 +681,9 @@
       ],
       "citation_check": "label",
       "contradictions": [],
-      "fully_correct": true,
+      "fully_correct": false,
+      "ungrounded_figures": null,
+      "tier_misattributions": [],
       "verifier_path": [],
       "first_pass_accept": null,
       "tools": null
@@ -678,7 +717,9 @@
       "citations": [],
       "citation_check": "label",
       "contradictions": [],
-      "fully_correct": true,
+      "fully_correct": false,
+      "ungrounded_figures": [],
+      "tier_misattributions": [],
       "verifier_path": [],
       "first_pass_accept": null,
       "tools": null
@@ -716,13 +757,19 @@
       ],
       "citation_check": "label",
       "contradictions": [],
-      "fully_correct": true,
+      "fully_correct": false,
+      "ungrounded_figures": [],
+      "tier_misattributions": [],
       "verifier_path": [],
       "first_pass_accept": null,
       "tools": null
     }
   ],
   "meta": {
-    "rescored_at": "2026-12-08T15:22:20+01:00"
+    "rescore_questions": {
+      "questions_file": "questions.yaml",
+      "questions_sha256": "3a5c7dd6550f246e64c37f87e79d5f7b9ec56ca4b73384c9c103ee26160bde6a"
+    },
+    "rescored_at": "2026-12-12T19:01:01+01:00"
   }
 }

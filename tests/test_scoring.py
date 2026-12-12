@@ -76,3 +76,19 @@ def test_wrong_statutory_percentage_is_reported_but_unrelated_amounts_are_ignore
     row = score_row(q, answer, [], [], None, True)
     assert row["contradictions"] == ["cap EUR 15,000,000 or 7% (statute: 3%)"]
     assert row["fully_correct"] is False
+
+
+def test_markdown_and_wrapping_do_not_change_fact_or_contradiction_matches():
+    q = {"in_scope": True, "tools": [], "expected_refs": ["fine_calculator"],
+         "facts": [["high risk"], [r"re:at least\s*\d+ months"], ["date:2028-04-03"],
+                   ["eur:15000000"], [r"re:\[fine_calculator\]"]],
+         "forbidden": [r"no (?:specific )?deadline"]}
+    answer = ("**High**\n_risk_ for *at least*\t`6` months from __3 April__\n2028. "
+              "EUR **15 million** or\n`7%` [fine_calculator]. No **specific**\n deadline."
+              "\n\n> ⚠️ EUR 35m or 1%.")
+    row = score_row(q, answer, ["fine_calculator"], [], {"fine_calculator"}, True)
+    assert row["facts"] == 1
+    assert row["invalid_citations"] == [] and row["citation_recall"] == 1
+    assert row["contradictions"] == ["cap EUR 15,000,000 or 7% (statute: 3%)",
+                                      "forbidden: no (?:specific )?deadline"]
+    assert not row["fully_correct"]

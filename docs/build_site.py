@@ -228,7 +228,7 @@ def timeline(run: Path, qid: str) -> tuple[str, str]:
 
 
 def facts() -> dict[str, str]:
-    summary = json.loads(EXAMPLE.read_text())["summary"]
+    summary = json.loads(EXAMPLE.with_suffix(".rescored.json").read_text())["summary"]
     human = json.loads(EXAMPLE.with_suffix(".human.json").read_text())["summary"]
     n = summary["n_in_scope"]
     return {"FULLY_CORRECT": f"{summary['fully_correct_n']} / {n}",

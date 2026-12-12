@@ -33,7 +33,7 @@ from pathlib import Path
 import httpx
 import yaml
 
-from aiact.config import get_settings
+from aiact.config import Settings, get_settings
 from aiact.evidence import build_evidence, extract_citations
 from aiact.graph import prompts
 from aiact.graph.main_graph import graph
@@ -108,7 +108,7 @@ async def _agent_row(as_of: str, q: dict) -> dict:
     st, trace, err = await run_graph(q["question"], as_of)
     latency = time.perf_counter() - t0
     results = st.get("results", []) if not err else []
-    _, labels = build_evidence(results)  # what the synthesizer was shown
+    evidence, labels = build_evidence(results, grounded=GROUNDED)
     retrieved = sorted({p["citation"] for r in results
                         for p in (r.get("output") or {}).get("passages", [])})
     answer = st.get("answer", "")
@@ -117,7 +117,7 @@ async def _agent_row(as_of: str, q: dict) -> dict:
         "id": q["id"], "category": q["category"], "error": err,
         "in_scope": st.get("in_scope"),
         **score_row(q, answer, st.get("citations", []), trace, labels, st.get("in_scope"),
-                    results, as_of),
+                    results, as_of, evidence=evidence),
         "evidence_recall": ref_recall(q["expected_refs"], sorted(labels)),
         "retrieved_recall": ref_recall(q["expected_refs"], retrieved),
         "verifier_action": (st.get("verdict") or {}).get("action"),
@@ -165,7 +165,7 @@ async def run_baseline(as_of: str, qs: list[dict]) -> list[dict]:
                                 ctx={"results": res})
         cits = extract_citations(answer)
         row = {"id": q["id"], "category": q["category"], "error": None, "in_scope": True,
-               **score_row(q, answer, cits, [], labels, True, res, as_of),
+               **score_row(q, answer, cits, [], labels, True, res, as_of, evidence=evidence),
                "evidence_recall": ref_recall(q["expected_refs"], sorted(labels)),
                "retrieved_recall": ref_recall(q["expected_refs"], [p.citation for p in top]),
                "latency_s": time.perf_counter() - t0, "llm_calls": len(calls),
@@ -299,6 +299,7 @@ def provenance(started: datetime) -> dict:
     meta = {"started_at": started.isoformat(timespec="seconds"),
             "finished_at": datetime.now().astimezone().isoformat(timespec="seconds"),
             "concurrency": CONCURRENCY, "grounded": GROUNDED,
+            "pair_amendments": True,
             # where the LLM ran, e.g. "Mac mini M6" or "RunPod RTX 4090" (EVAL_HARDWARE)
             "hardware": os.environ.get("EVAL_HARDWARE"),
             "settings": {k: v for k, v in s.model_dump().items()
@@ -326,6 +327,14 @@ def provenance(started: datetime) -> dict:
 # --------------------------------------------------------------------------- rescore
 
 
+def _evidence_settings(meta: dict) -> Settings:
+    """Replay only evidence settings. Missing fields use code defaults, never the live env."""
+    saved = meta.get("settings") or {}
+    keys = ("evidence_budget_by_mode", "rerank_k", "llm_num_ctx", "quote_claims",
+            "max_tokens_structured", "max_tokens_text", "max_tokens_claims")
+    return Settings.model_construct(**{key: saved[key] for key in keys if key in saved})
+
+
 def rescore(paths: list[str], questions: Path | None = None) -> None:
     """Re-score saved answers with the current rubric: facts, contradictions, tool
     arguments from the planner trace, first-pass verifier acceptance, and invalid
@@ -340,6 +349,10 @@ def rescore(paths: list[str], questions: Path | None = None) -> None:
         if not rows:
             continue
         meta = data.get("meta", {})
+        settings = _evidence_settings(meta)
+        grounded = meta.get("grounded")
+        if grounded is None:
+            grounded = settings.quote_claims
         rubric = questions or HERE / meta.get("questions_file", QUESTIONS.name)
         as_of, qs = load(rubric)
         by_id = {q["id"]: q for q in qs}
@@ -352,8 +365,13 @@ def rescore(paths: list[str], questions: Path | None = None) -> None:
             trace = r.get("trace") or []
             synth = [e for e in trace if e.get("node") == "synthesizer"]
             r["citation_check"] = "label"
+            evidence = None
             if any((x.get("output") or {}).get("passages") for x in r.get("results") or []):
-                _, labels = build_evidence(r["results"])  # evidence text saved (Run 11 onwards)
+                # Historical writers could see a provision without its amendment.
+                # Use their selection rule for both citations and figure checks.
+                evidence, labels = build_evidence(
+                    r["results"], grounded=grounded, settings=settings,
+                    pair_amendments=meta.get("pair_amendments", False))
                 r["citation_check"] = "paragraph"
             elif synth and "labels" in (synth[-1].get("detail") or {}):
                 labels = set(synth[-1]["detail"]["labels"])
@@ -368,7 +386,7 @@ def rescore(paths: list[str], questions: Path | None = None) -> None:
                 r["retrieved_recall"] = ref_recall(q["expected_refs"], retrieved)
             in_scope = r.get("in_scope", q["in_scope"] if r.get("guard_ok") else not q["in_scope"])
             r.update(score_row(q, r["answer"], r.get("citations", []), trace, labels, in_scope,
-                               r.get("results"), as_of))
+                               r.get("results"), as_of, evidence=evidence))
             if not trace:
                 r["tools"] = None  # baseline, or a run saved without traces
                 if r.get("verifier_action"):  # early runs: rounds tell whether pass 1 was accepted

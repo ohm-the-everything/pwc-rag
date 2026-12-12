@@ -3,7 +3,7 @@
 import json
 import re
 
-from aiact.config import get_settings
+from aiact.config import Settings, get_settings
 
 MAX_LINKED_PER_SEARCH = 4  # linked amendments / base articles
 # The longest bundled chunk is 1,501 characters. A shorter cut once dropped Art. 99(6a).
@@ -94,9 +94,9 @@ def _search_passages(passages: list[dict], ranked_cap: int | None = None):
             yield blocks
 
 
-def evidence_budget_chars(grounded: bool | None = None) -> int:
+def evidence_budget_chars(grounded: bool | None = None, *, settings: Settings | None = None) -> int:
     """Maximum evidence characters fitting in context after reserving prompt overhead and 2x output."""
-    s = get_settings()
+    s = settings or get_settings()
     if s.evidence_budget_by_mode:
         claims = s.quote_claims if grounded is None else grounded
         output = max(s.max_tokens_claims if claims else s.max_tokens_text,
@@ -109,11 +109,28 @@ def evidence_budget_chars(grounded: bool | None = None) -> int:
     return max(0, s.llm_num_ctx - 2 * output - 1536) * 3
 
 
-def select_evidence(results: list[dict], grounded: bool | None = None) -> list[tuple[int, int, list]]:
+def _amendment_dependencies(results: list[dict]) -> dict[str, set[str]]:
+    """Map base chunk ids to all retrieved amendments, even across searches and rounds.
+    Index before the per-search caps so a clipped link cannot expose stale text."""
+    passages = [p for r in results if not r.get("error")
+                for p in (r.get("output") or {}).get("passages", [])]
+    amendments = {}
+    for p in passages:
+        if p["doc_type"] == "amendment":
+            for ref in p.get("amends", []):
+                amendments.setdefault(ref, set()).add(p["id"])
+    return {p["id"]: amendments[p["ref"]] for p in passages
+            if p.get("source") == "ai_act" and p.get("ref") in amendments}
+
+
+def select_evidence(results: list[dict], grounded: bool | None = None, *,
+                    pair_amendments: bool = True,
+                    settings: Settings | None = None) -> list[tuple[int, int, list]]:
     """Bound evidence across all rounds; prefer recent rounds, tools, then top ranks.
     Whole groups only, each passage once, within the context budget. Returns the chosen
     (result id, rank, blocks) in stable subtask order; a block is
     (passage id or None, label or None, text, rendered block)."""
+    rerank_k = (settings or get_settings()).rerank_k
     candidates = []
     for r in results:
         out = r.get("output") or {}
@@ -124,24 +141,51 @@ def select_evidence(results: list[dict], grounded: bool | None = None) -> list[t
             text = out.get("explanation", json.dumps(out))
             groups = [[(None, label, text, f"[{label}] {text}")]]
         else:
-            groups = _search_passages(out.get("passages", []), r.get("passage_cap"))
+            groups = _search_passages(out.get("passages", []), r.get("passage_cap") or rerank_k)
         for rank, group in enumerate(groups):
             # completion results (rank_offset 1) tie with each search's second passage;
             # the lower result id (the planner's search) wins the tie
             priority = (-r.get("round", 0), r["kind"] not in TOOL_LABELS,
                         rank + r.get("rank_offset", 0), r["id"])
             candidates.append((priority, r["id"], rank, group))
-    budget = evidence_budget_chars() if grounded is None else evidence_budget_chars(grounded=grounded)
+    budget = (evidence_budget_chars() if grounded is None and settings is None
+              else evidence_budget_chars(grounded, settings=settings))
     remaining, seen, chosen = budget, set(), []
-    for _, rid, rank, group in sorted(candidates):
+    dependencies = _amendment_dependencies(results) if pair_amendments else {}
+    amendment_ids = {pid for ids in dependencies.values() for pid in ids}
+    candidates.sort()
+    by_id = {}
+    for candidate in candidates:
+        for pid, *_ in candidate[3]:
+            # Keep the lead-in and continuation at the same display rank even
+            # when a higher-ranked search returned one of them on its own.
+            if pid in amendment_ids and (pid not in by_id or len(candidate[3]) > len(by_id[pid][3])):
+                by_id[pid] = candidate
+
+    def take(candidate):
+        nonlocal remaining
+        _, rid, rank, group = candidate
+        # A standalone hit must also fit the whole pair, even before its base.
+        if len(group) == 1:
+            _, rid, rank, group = by_id.get(group[0][0], candidate)
         if any(pid in seen for pid, *_ in group if pid is not None):
-            continue
+            return
         cost = sum(len(block) + 2 for _, _, _, block in group)
         if cost > remaining:
-            continue
+            return
         remaining -= cost
         seen.update(pid for pid, *_ in group if pid is not None)
         chosen.append((rid, rank, group))
+
+    for candidate in candidates:
+        required = {dep for pid, *_ in candidate[3] for dep in dependencies.get(pid, ())}
+        # Spend the base's priority on the operative text first. Keep original
+        # result ids and ranks for display, deduplication and evidence completion.
+        for dep in sorted(required - seen):
+            if dep in by_id:
+                take(by_id[dep])
+        if required <= seen:
+            take(candidate)
     return sorted(chosen)
 
 
@@ -151,11 +195,14 @@ def shown_passage_ids(results: list[dict], grounded: bool | None = None) -> set[
             for pid, *_ in group if pid}
 
 
-def build_evidence(results: list[dict], grounded: bool | None = None) -> tuple[str, dict[str, str]]:
+def build_evidence(results: list[dict], grounded: bool | None = None, *,
+                   pair_amendments: bool = True,
+                   settings: Settings | None = None) -> tuple[str, dict[str, str]]:
     """The evidence text and its labels. Labels contain exactly the text shown, never
     discarded passages (see select_evidence)."""
     blocks, labels = [], {}
-    for _, _, group in select_evidence(results, grounded=grounded):
+    for _, _, group in select_evidence(results, grounded=grounded, pair_amendments=pair_amendments,
+                                      settings=settings):
         for _, label, text, block in group:
             blocks.append(block)
             if label is not None:

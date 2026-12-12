@@ -10,13 +10,17 @@ from aiact.config import Settings
 from aiact.graph import main_graph
 from aiact.graph.state import Claim, Draft, Subtask, Verdict
 from aiact.grounding import (
+    cap_pairs,
     claim_context_problems,
     dates_in,
     drop_ungrounded,
     dropped_conditions,
     exception_context,
     find_ungrounded,
+    mentions_amount,
+    mentions_date,
     money_in,
+    numeric_amounts,
     percents_in,
     quote_found,
     render_claims,
@@ -54,6 +58,60 @@ def test_grounded_figures_pass():
     assert ungrounded_figures("from 1 January 2027, up to 5%", [EVIDENCE]) == ["2027-01-01", "5%"]
 
 
+@pytest.mark.parametrize("mark", ["**", "*", "_", "__", "`"])
+def test_formatted_figures_match_in_answers_and_sources(mark):
+    answer = (f"EUR {mark}900,000{mark} and €{mark}500,000{mark} from "
+              f"{mark}3 April{mark}\n2028 at {mark}50{mark}%.")
+    plain = "EUR 900,000 and €500,000 from 3 April 2028 at 50%."
+    assert find_ungrounded(answer, ["no figures"]) == {
+        ("money", 900_000), ("money", 500_000), ("pct", 50), ("date", "2028-04-03")}
+    assert not find_ungrounded(answer, [plain])
+    assert not find_ungrounded(plain, [answer])
+    assert mentions_amount(answer, 900_000) and not mentions_amount(answer, 50)
+    assert mentions_amount(f"EUR {mark}15{mark} million", 15_000_000)
+    assert mentions_date(answer, "2028-04-03")
+    assert cap_pairs(f"{mark}7%{mark} of turnover or EUR {mark}15 million{mark}") == {(15e6, 7)}
+
+
+def test_numeric_amounts_keep_offsets_into_the_original_question():
+    question = "**SME** with\n  EUR 18.5 million turnover"
+    (token, value), = numeric_amounts(question)
+    assert question[token.start():token.end()] == "EUR 18.5 million"
+    assert value == 18_500_000
+
+
+@pytest.mark.parametrize("mark", ["**", "*", "_", "__", "`"])
+async def test_verifier_and_scoring_check_formatted_tool_figures_and_caps(mark):
+    from aiact.scoring import score_row
+
+    q = {"question": "What fine and deadline apply?", "in_scope": True, "expected_refs": [],
+         "facts": [["eur:15000000"], ["date:2028-04-03"]], "tools": []}
+    results = [{"id": 0, "kind": "fine", "output": {
+        "max_fine_eur": 15_000_000, "explanation": "EUR 15 million or 3%. EUR 35 million or 7%."}},
+        {"id": 1, "kind": "deadline", "output": {"applies_from": "2028-04-03"}}]
+    answer = (f"EUR {mark}15{mark} million or {mark}3%{mark} [fine_calculator]. "
+              f"From {mark}3 April{mark}\n2028 [deadline_calculator].")
+    state = {"question": q["question"], "results": results, "answer": answer,
+             "citations": main_graph.extract_citations(answer)}
+    assert (await main_graph.verifier(state))["verdict"]["action"] == "accept"
+    row = score_row(q, answer, state["citations"], [], None, True, results)
+    assert row["fully_correct"] and not row["ungrounded_figures"]
+
+    wrong = (f"EUR {mark}15 million{mark} or {mark}7%{mark} [fine_calculator]. "
+             f"EUR {mark}35,000,000{mark} or {mark}7%{mark} [AI Act Article 26]. "
+             f"EUR {mark}900,000{mark} from {mark}3 April{mark} 2029 at {mark}50{mark}%.")
+    cited = main_graph.extract_citations(wrong)
+    verdict = (await main_graph.verifier({**state, "answer": wrong, "citations": cited}))["verdict"]
+    row = score_row(q, wrong, cited, [], None, True, results)
+    assert verdict["action"] == "repair"
+    assert verdict["ungrounded_figures"] == row["ungrounded_figures"] == [
+        "2029-04-03", "EUR 900,000", "50%"]
+    assert "fine cap 'EUR 15,000,000 or 7%' does not match the evidence" in verdict["code_problems"]
+    assert row["contradictions"] == ["cap EUR 15,000,000 or 7% (statute: 3%)"]
+    (tier,) = row["tier_misattributions"]
+    assert "Article 26" in tier and tier in verdict["code_problems"]
+
+
 def test_drop_removes_only_the_invented_sentence():
     answer = ("- **Fine:** For SMEs the threshold is €150m. The maximum is €60,000,000 "
               "[fine_calculator].\n- **Date:** 2 August 2026.\n- Large firms above €500m pay more.")
@@ -65,6 +123,14 @@ def test_drop_removes_only_the_invented_sentence():
     # a sentence that also carries a tool figure is kept (the tool figure must stay)
     new2, removed2 = drop_ungrounded("Above €150m the fine is €60,000,000.", bad, {("money", 60e6)})
     assert removed2 == [] and "€150m" in new2
+
+
+def test_drop_removes_soft_wrapped_figures_and_preserves_list_items():
+    sentence = "The fine is up to EUR\n900,000 for you."
+    answer = f"{sentence} Other text.\n\n- {sentence}\n- {sentence} Keep this.\n- Next item."
+    bad = find_ungrounded(answer, [])
+    assert drop_ungrounded(answer, bad) == (
+        "Other text.\n\n- Keep this.\n- Next item.", ["EUR 900,000"])
 
 
 def test_tier_misattribution():
@@ -81,6 +147,18 @@ def test_tier_misattribution():
                                     "maximum is EUR 15,000,000 or 3%.")
     assert not tier_misattributions("Article 5 breaches: EUR 35m or 7%; Article 26: EUR 15m or 3%.")
     assert not tier_misattributions("The maximum fine is EUR 35m or 7% of turnover.")
+
+
+def test_cap_pairs_do_not_cross_list_items_or_paragraphs():
+    assert not cap_pairs("- Prohibited practices: EUR 35,000,000\n- Operator obligations: 3% of turnover")
+    assert not cap_pairs("EUR 35,000,000\n\n3% of turnover")
+    assert cap_pairs("- EUR 35,000,000 or\n  7% of turnover") == {(35_000_000, 7)}
+
+
+def test_wrapped_cap_and_citation_stay_in_their_own_list_item():
+    answer = ("* EUR **35,000,000** or\n  _7%_\n  [AI Act Article 26]\n"
+              "* EUR `15 million` or 3% [AI Act Article 26]")
+    assert tier_misattributions(answer) == tier_misattributions("EUR 35m or 7% [AI Act Article 26]")
 
 
 def test_fine_question_without_facts_gets_all_tiers():

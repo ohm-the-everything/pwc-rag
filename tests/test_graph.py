@@ -294,6 +294,7 @@ def test_turnover_is_the_amount_tied_to_turnover_wording():
     assert p("Is Article 26 turnover related?") is None
     assert p("turnover 2,000,000,000 EUR") == 2e9
     assert p("turnover of €1.234.567,89") == 1234567.89
+    assert p("A **fine** of €15m.\n\nOur turnover is EUR 18.5 million.") == 18_500_000
 
 
 async def test_fine_without_size_states_the_assumption():
@@ -414,3 +415,218 @@ def test_question_search_added_once_and_within_limit():
     assert main_graph.add_question_search(out, q, 4) == out  # no duplicate
     full = [Subtask(kind="search", query=f"Article {i}") for i in range(4)]
     assert main_graph.add_question_search(full, q, 4) == full  # no room
+
+
+@pytest.mark.parametrize(("question", "search", "expected"), [
+    ("When do high-risk duties start for education admissions?", "Article 6(2)", "high_risk_annex_iii"),
+    ("When do Annex III obligations apply?", "classification", "high_risk_annex_iii"),
+    ("Do high-risk obligations under Annex III apply from August 2026 or December 2027?",
+     "Article 6(2)", "high_risk_annex_iii"),
+    ("Does Annex I take effect next year?", "Article 6(1)", "high_risk_annex_i"),
+    ("Are the Annex III duties due in 2027?", "Article 6(2)", "high_risk_annex_iii"),
+    ("Will high-risk product duties start next year?", "Annex I", "high_risk_annex_i"),
+    ("Which date for high-risk products under Annex I?", "Article 6(1)", "high_risk_annex_i"),
+    ("When does the Act generally apply?", "Annex III", "general_application"),
+    ("When does the Act apply generally, including high-risk systems?", "Annex III", "general_application"),
+    ("What is the general application date for Annex I?", "Article 6(1)", "general_application"),
+    ("Our general-purpose model powers an Annex III high-risk system. When do its duties apply?",
+     "Article 6(2)", "high_risk_annex_iii"),
+    ("If we integrate general-purpose AI into an Annex III system, when must we comply?",
+     "Article 6(2)", "high_risk_annex_iii"),
+    ("Can you tell me when high-risk duties start?", "Annex III", "high_risk_annex_iii"),
+    ("Which risk category and start date apply to our system?", "Article 6(2)", "high_risk_annex_iii"),
+    ("Is our Article 50 chatbot high-risk, and when do its duties apply?", "Annex III", "general_application"),
+    ("Does an Art. 50 chatbot count as high risk? When must we comply?", "Annex III", "general_application"),
+    ("Is our chatbot covered by Annex III, and when must we comply?", "Article 6(2)", "general_application"),
+    ("Is our Article 50 chatbot covered by Article 6(2), and when must we comply?",
+     "Annex III", "general_application"),
+    ("Does Art. 6(1) apply to our device and when do duties start?", "Annex I", "general_application"),
+    ("Are Annex III rules applicable to our chatbot, and when do they start?",
+     "Annex III", "general_application"),
+    ("Is our chatbot covered by Article 6(2) of Regulation 2024/1689?", "Annex III", "general_application"),
+    ("Do non-high-risk duties start in 2026?", "Annex III", "general_application"),
+    ("Can you tell us whether this system is high risk and when to comply?",
+     "Article 6(2)", "general_application"),
+    ("When do high-risk duties apply?", "Annex I and Annex III", "general_application"),
+])
+def test_deadline_uses_specific_high_risk_route(question, search, expected):
+    plan = main_graph.validate_plan([Subtask(kind="deadline", obligation="general_application"),
+                                    Subtask(kind="search", query=search)], question, 4)
+    assert plan[0].obligation == expected
+
+
+@pytest.mark.parametrize(("breach", "tier"), [
+    ("Misleading data sent at a national competent authority's request", "incorrect_information"),
+    ("Incomplete information in reply to a notified body's request", "incorrect_information"),
+    ("We gave a notified body incomplete information in response to its request", "incorrect_information"),
+    ("We supplied incorrect information to a notifying authority at its request", "incorrect_information"),
+    ("We provided a market surveillance authority with incorrect information in reply to its request",
+     "incorrect_information"),
+    ("An SME sent misleading figures in reply to its national competent authority’s information request",
+     "incorrect_information"),
+    ("We responded to a notifying authority's request with false information", "incorrect_information"),
+    ("In reply to a request from the market surveillance authority, we sent misleading data",
+     "incorrect_information"),
+    ("In reply to a request from a market surveillance authority, an SME with EUR 18 million turnover "
+     "supplied incorrect information", "incorrect_information"),
+    ("The market surveillance authority requested logs and we provided false information",
+     "incorrect_information"),
+    ("The notifying authority requested logs and we provided false information to the authority",
+     "incorrect_information"),
+    ("In reply to a notified body's request we sent misleading figures to them", "incorrect_information"),
+    ("In reply to a notified body's request we sent misleading figures to customers", "operator_obligation"),
+    ("The notifying authority requested logs and we provided false information to a customer",
+     "operator_obligation"),
+    ("Our system produced incorrect data and a national competent authority requested logs",
+     "operator_obligation"),
+    ("We sent customers misleading figures. A notifying authority requested logs", "operator_obligation"),
+    ("We gave a notified body incomplete information without a request", "operator_obligation"),
+    ("We gave a notified body incomplete information in response to a request from a customer",
+     "operator_obligation"),
+    ("A notified body breached its own independence duties", "operator_obligation"),
+    ("Incomplete information supplied to customers", "operator_obligation"),
+])
+def test_information_infringement_is_distinct_from_operator_duties(breach, tier):
+    question = f"{breach}. What is the maximum fine for an SME with EUR 18m turnover?"
+    step = Subtask(kind="fine", violation_type="operator_obligation")
+    (fixed,) = main_graph.validate_plan([step], question, 4)
+    assert fixed.violation_type == tier and tier in fixed.query
+    assert fixed.annual_turnover_eur == 18_000_000 and fixed.company_size == "sme"
+
+
+@pytest.mark.parametrize(("amount", "turnover", "target"), [
+    ("EUR 18.5 million", 18_500_000, "it"),
+    ("€18,000,000", 18_000_000, "the market surveillance authority"),
+])
+def test_authority_reply_with_turnover_in_subject(amount, turnover, target):
+    question = ("In reply to a request from a market surveillance authority, "
+                f"an SME with {amount} turnover supplied incorrect information to {target}. "
+                "What is the maximum fine?")
+    step = Subtask(kind="fine", violation_type="operator_obligation")
+    (fixed,) = main_graph.validate_plan([step], question, 4)
+    assert fixed.violation_type == "incorrect_information"
+    assert fixed.annual_turnover_eur == turnover and fixed.company_size == "sme"
+
+
+@pytest.fixture(scope="module")
+def article_99():
+    from aiact.ingest.parse import load_corpus
+
+    chunks = {c.id: c.to_payload() for c in load_corpus(main_graph.get_settings().raw_dir)}
+    return [chunks[f"ai_act:article-99:{i}"] for i in (0, 1)]
+
+
+async def _fine_state(question, article_99, answer):
+    planned = Subtask(kind="fine", violation_type="operator_obligation", annual_turnover_eur=90e6)
+    (step,) = main_graph.validate_plan([planned], question, 4)
+    state = {"question": question, "today": "2026-12-08", "round": 0}
+    out = await main_graph.run_subtask({**state, "id": 0, "subtask": step.model_dump()}, {})
+    search = {"id": 1, "kind": "search", "output": {"passages": article_99}}
+    return {**state, "results": [*out["results"], search], "answer": answer,
+            "citations": main_graph.extract_citations(answer)}
+
+
+async def test_draft_paragraph_cannot_authorise_an_invented_figure(article_99):
+    from aiact.evidence import answer_body
+
+    state = await _fine_state(
+        "We breached Article 26. Our turnover is €90m. Maximum fine?", article_99,
+        "The maximum is EUR 7,500,000 [AI Act Article 99(5)]. For an SME it is EUR 900,000.")
+    verdict = (await main_graph.verifier(state))["verdict"]
+    assert not verdict["invalid_citations"]  # paragraph 5 really is in the same chunk as 4
+    assert verdict["action"] == "repair"
+    assert "EUR 900,000" in verdict["ungrounded_figures"]
+    assert "fine amount EUR 15,000,000 not stated" in verdict["code_problems"]
+    failed = await main_graph.verifier({**state, "round": 1})
+    assert "900,000" not in answer_body(failed["answer"])
+
+
+@pytest.mark.parametrize("contrast_in_question", [False, True])
+async def test_contrasting_a_paragraph_does_not_change_the_fine(article_99, contrast_in_question):
+    question = "What is the fine for violating Article 26 at €90m turnover?"
+    answer = "The maximum is EUR 15,000,000 [fine_calculator]."
+    contrast = " Article 99(3) does not apply."
+    state = await _fine_state(question + (contrast if contrast_in_question else ""), article_99,
+                              answer + ("" if contrast_in_question else contrast))
+    assert (await main_graph.verifier(state))["verdict"]["action"] == "accept"
+
+
+async def test_information_reply_grounds_conditional_maximum_in_saved_results(article_99):
+    from aiact.evidence import answer_body, build_evidence
+    from aiact.scoring import score_row
+
+    question = ("We gave a notified body incomplete information in response to its request. "
+                "Our worldwide sales last financial year were €90m. What is our ceiling?")
+    answer = ("For a large company the cap is €7.5m [AI Act Article 99(5)]. "
+              "For an SME it is EUR 900,000 [fine_calculator].")
+    state = await _fine_state(question, article_99, answer)
+    assert state["results"][0]["args"]["violation_type"] == "incorrect_information"
+    assert (await main_graph.verifier(state))["verdict"]["action"] == "accept"
+    _, labels = build_evidence(state["results"])
+    q = {"question": question, "in_scope": True, "facts": [["eur:900000"]],
+         "expected_refs": ["AI Act Article 99"], "tools": []}
+    row = score_row(q, answer, state["citations"], [], labels, True, state["results"], state["today"])
+    assert row["ungrounded_figures"] == [] and row["invalid_citations"] == []
+    failed = await main_graph.verifier({**state, "round": 1,
+                                        "answer": answer + " An extra fee is EUR 123,456."})
+    assert failed["verdict"]["removed_figures"] == ["EUR 123,456"]
+    assert "900,000" in answer_body(failed["answer"])
+
+
+@pytest.mark.parametrize("completion", [False, True])
+@pytest.mark.parametrize("first_amount", ["1,200,000", "400,000"])
+async def test_replanned_fine_replaces_stale_calculation_before_writing(
+        monkeypatch, article_99, completion, first_amount):
+    from aiact.evidence import build_evidence
+    from aiact.graph.state import FineStep, Plan, Verdict
+    from aiact.llm import DummyLLM
+
+    class Replanning(DummyLLM):
+        prompts = []
+
+        async def _structured(self, system, user, schema, ctx):
+            if schema is Plan:
+                tier = "incorrect_information" if self.prompts else "operator_obligation"
+                return Plan(subtasks=[FineStep(kind="fine", violation_type=tier)])
+            if schema is Verdict and len(self.prompts) == 1:
+                return Verdict(grounded=False, missing_evidence="Recheck the applicable fine.")
+            return await super()._structured(system, user, schema, ctx)
+
+        async def text(self, system, user, ctx=None):
+            self.prompts.append(user)
+            if len(self.prompts) == 1:
+                return f"EUR {first_amount} [AI Act Article 99(4)]."
+            return "EUR 400,000 [AI Act Article 99(5)]."
+
+    async def search(*args):
+        return {"relevant": article_99}
+
+    writer = Replanning()
+    monkeypatch.setattr(main_graph, "get_llm", lambda: writer)
+    monkeypatch.setattr(main_graph.rag_graph, "ainvoke", search)
+    monkeypatch.setattr(main_graph.get_settings(), "complete_evidence", completion)
+    state = await main_graph.graph.ainvoke({"question": "SME with €40m turnover. What is the maximum fine?"})
+    assert state["round"] == 1 and state["verdict"]["action"] == "accept"
+    (fine,) = [r for r in state["results"] if r["kind"] == "fine"]
+    assert fine["round"] == 1 and fine["output"]["max_fine_eur"] == 400_000
+    evidence, labels = build_evidence(state["results"])
+    assert "EUR 400,000" in labels["fine_calculator"] and "1,200,000" not in evidence
+    if first_amount == "400,000":
+        first = next(e["detail"] for e in state["trace"] if e["node"] == "verifier")
+        assert first["ungrounded_figures"] == ["EUR 400,000"]
+        assert "fine amount EUR 1,200,000 not stated" in first["code_problems"]
+        assert "1,200,000" not in writer.prompts[1]
+        assert "fact checker" not in writer.prompts[1]
+    assert writer.prompts[1].endswith(evidence)
+
+
+async def test_parallel_fines_are_both_required(article_99):
+    state = await _fine_state("SME with €90m turnover. What is the fine?", article_99,
+                              "EUR 900,000 [fine_calculator].")
+    extra = await main_graph.run_subtask({**state, "id": 2, "subtask": Subtask(
+        kind="fine", violation_type="incorrect_information", annual_turnover_eur=90e6,
+        company_size="sme").model_dump()}, {})
+    state["results"].extend(extra["results"])
+    assert main_graph._current_results(state["results"]) == state["results"]
+    out = await main_graph.verifier(state)
+    assert "fine amount EUR 2,700,000 not stated" in out["verdict"]["code_problems"]

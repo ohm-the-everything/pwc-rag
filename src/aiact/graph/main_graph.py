@@ -22,7 +22,7 @@ from datetime import date
 
 from langchain_core.runnables import RunnableConfig
 from langgraph.graph import END, START, StateGraph
-from langgraph.types import Send
+from langgraph.types import Overwrite, Send
 
 from aiact.config import get_settings
 from aiact.evidence import (
@@ -166,6 +166,80 @@ _FINE_AMOUNT_Q = re.compile(
     r"|\b(?:fines?|penalt\w*)\b[^?.]{0,60}\b(?:maximum|how (?:much|high)|amount|up to)\b", re.I)
 
 
+# Article 3(48) includes both of these authorities. Keep recipient, request and
+# reply together: incorrect system output and a separate request are insufficient.
+_AUTHORITY = (r"(?:(?:a|an|the|our|its|their) )?(?:notified bod(?:y|ies)|"
+              r"(?:(?:national )?competent|market surveillance|notifying) authorit(?:y|ies))")
+_BAD_INFO = (r"(?:incorrect|incomplete|misleading|inaccurate|false) "
+             r"(?:information|data|figures|answers?|repl(?:y|ies)|responses?)")
+_SUPPLIED = (r"(?:suppl(?:y|ied|ying)|provid(?:e|ed|ing)|submit(?:ted|ting)?|"
+             r"send(?:ing)?|sent|gave|give|given|giving)")
+_REPLY = r"(?:in (?:reply|response|answer) to|at|upon)"
+_REQUEST = r"(?:(?:information|formal|written) )?requests?"
+_AUTHORITY_REQUEST = (rf"(?:{_AUTHORITY}['’]s? {_REQUEST}|"
+                      rf"(?:a |an |the )?{_REQUEST} (?:from|by|of) {_AUTHORITY})")
+# A short subject can include a turnover or size, e.g. "an SME with €50m turnover".
+_RESPONDENT = r"(?:(?:we|I|they)|(?:a|an|the|our) (?:[\w€.,-]+ ){0,8}[\w€.,-]+)"
+# A named third-party recipient breaks the link with the request.
+_REPLY_TARGET = rf"(?! to (?!(?:it|them|the authority|{_AUTHORITY})\b))"
+_INFORMATION_REPLY = re.compile(
+    # "incomplete information sent at the notifying authority's request"
+    rf"\b{_BAD_INFO} (?:{_SUPPLIED} )?{_REPLY} {_AUTHORITY_REQUEST}\b"
+    # "gave a notified body incomplete information in response to its request"
+    rf"|\b(?:{_SUPPLIED} {_AUTHORITY} (?:with )?{_BAD_INFO}|{_BAD_INFO} (?:{_SUPPLIED} )?to {_AUTHORITY})"
+    rf" {_REPLY} (?:its|their|a|the) {_REQUEST}\b(?! (?:from|by|of) )"
+    # "in reply to a request from ... we supplied misleading data"
+    rf"|\b{_REPLY} {_AUTHORITY_REQUEST},? (?:{_RESPONDENT} )?{_SUPPLIED} {_BAD_INFO}\b{_REPLY_TARGET}"
+    rf"|\b(?:responded|replied) to {_AUTHORITY_REQUEST} with {_BAD_INFO}\b"
+    # "the authority requested logs and we sent incomplete information"
+    rf"|\b{_AUTHORITY} (?:requested|asked (?:us )?for) (?:\w+ ){{0,3}}\w+"
+    rf"(?:,|,? (?:and|so|but)) {_RESPONDENT} (?:{_SUPPLIED}|replied with) {_BAD_INFO}\b"
+    rf"{_REPLY_TARGET}",
+    re.I)
+
+
+def _information_reply(question: str) -> bool:
+    return bool(_INFORMATION_REPLY.search(" ".join(question.split())))
+
+
+_GENERAL_DATE = re.compile(
+    r"\b(?:general application|(?:apply|applies) generally|generally (?:apply|applies)|as a whole)\b", re.I)
+_ARTICLE_6_ROUTE = r"\bart(?:icle)?\.?\s*6\s*\([12]\)"
+_CLASSIFICATION_QUESTION = re.compile(
+    r"(?:\b(?:whether|(?:know|check|tell|determine) if)\b|(?:^|[.?!,:;–—]\s*|\band )"
+    r"(?:is|are|does|do|would|could|will|can|should)\b)"
+    r"(?:(?!\b(?:when|date|deadline)\b)(?:art\.|[^?.!;])){0,120}"
+    rf"(?:\b(?:high[- ]risk|annex (?:III|I))\b|{_ARTICLE_6_ROUTE})", re.I)
+_TIMING = re.compile(
+    r"\b(?:(?:apply|applicable)(?! to\b)|start(?!-up)|(?:take|in) effect|202\d(?!/))\b", re.I)
+
+
+def _asks_classification(question: str) -> bool:
+    if re.search(r"\b(?:non[- ]|not )high[- ]risk\b", question, re.I):
+        return True
+    # Keep timing cues local: "Is it high-risk, and when do duties start?"
+    # asks about classification even though the second clause asks for a date.
+    clauses = re.split(r"(?<!\bart)[.?!,;]|\band when\b", question, flags=re.I)
+    return any(_CLASSIFICATION_QUESTION.search(c.strip()) and not _TIMING.search(c)
+               for c in clauses)
+
+
+def _annex_deadline(question: str, subtasks: list[Subtask]) -> str | None:
+    """Narrow a generic date only when the high-risk route is unambiguous."""
+    question = " ".join(question.split())
+    if (_GENERAL_DATE.search(question) or _asks_classification(question)
+            or not re.search(r"\b(?:high[- ]risk|risk (?:class\w*|categor\w*|level)|annex (?:III|I))\b"
+                             rf"|{_ARTICLE_6_ROUTE}",
+                             question, re.I)):
+        return None
+    text = " ".join([question, *(t.query for t in subtasks if t.kind == "search")])
+    routes = {route for route, pattern in (
+        ("high_risk_annex_iii", r"\bannex III\b|\bart(?:icle)?\.?\s*6\s*\(2\)"),
+        ("high_risk_annex_i", r"\bannex I\b|\bart(?:icle)?\.?\s*6\s*\(1\)"),
+    ) if re.search(pattern, text, re.I)}
+    return routes.pop() if len(routes) == 1 else None
+
+
 def fine_tiers_step() -> Subtask:
     """A fine subtask without arguments: run_subtask answers it with all tiers."""
     return Subtask(kind="fine", query="maximum fine tiers (Art. 99, Art. 101)")
@@ -179,14 +253,22 @@ def validate_plan(subtasks: list[Subtask], question: str, max_n: int) -> list[Su
     * a deadline call with an unknown obligation becomes a search
     * duplicates are dropped; an empty plan becomes one search."""
     expanded = []
+    single_fine = sum(st.kind == "fine" for st in subtasks) == 1
     for st in subtasks:
         if st.kind == "fine":
             turnover = parse_turnover(question, st.annual_turnover_eur)
+            if (single_fine and st.violation_type in (None, "operator_obligation")
+                    and _information_reply(question)):
+                st = st.model_copy(update={"violation_type": "incorrect_information"})
             if turnover is None or not st.violation_type:
                 expanded.extend([fine_tiers_step(), Subtask(kind="search", query=st.query or question)])
                 continue
-            st = st.model_copy(update={"annual_turnover_eur": turnover,
-                                       "company_size": parse_company_size(question) or "large"})
+            size = parse_company_size(question) or "large"
+            st = st.model_copy(update={"annual_turnover_eur": turnover, "company_size": size,
+                                       "query": f"maximum fine ({st.violation_type}, {size})"})
+        elif st.kind == "deadline" and st.obligation == "general_application":
+            if route := _annex_deadline(question, subtasks):
+                st = st.model_copy(update={"obligation": route, "query": f"application date: {route}"})
         elif st.kind == "deadline" and st.obligation not in SCHEDULE:
             st = Subtask(kind="search", query=st.query or question)
         expanded.append(st)
@@ -250,7 +332,7 @@ def fan_out(state: AgentState) -> list[Send]:
     """Map step: one independent run_subtask per planned subtask, run in parallel.
     Results are merged by the `results` reducer and re-sorted by id before synthesis,
     so completion order never leaks into prompts."""
-    base = len(state.get("results", []))
+    base = max((r["id"] for r in state.get("results", [])), default=-1) + 1
     return [Send("run_subtask", SubtaskState(question=state["question"], today=state["today"],
                                              round=state.get("round", 0), id=base + i,
                                              subtask=st))
@@ -258,6 +340,28 @@ def fan_out(state: AgentState) -> list[Send]:
 
 
 # --------------------------------------------------------------------------- execute
+
+
+async def _calculate_fine(st: Subtask, question: str) -> dict:
+    args = {"violation_type": st.violation_type,
+            "annual_turnover_eur": st.annual_turnover_eur}
+    output = await fine_calculator.ainvoke(
+        {**args, "company_size": st.company_size or "large"})
+    if not size_stated(question):
+        assumption = "The question does not state the company size; this assumes a large undertaking."
+        if st.violation_type == "gpai_provider":
+            assumption += " Art. 101 has no SME/SMC reduction."
+        else:
+            sme = await fine_calculator.ainvoke({**args, "company_size": "sme"})
+            assumption += (f" For an SME the lower amount applies: maximum "
+                           f"{eur(sme['max_fine_eur'])} (Art. 99(6)).")
+            smc = await fine_calculator.ainvoke({**args, "company_size": "smc"})
+            assumption += (f" For an SMC the {smc['rule']} amount applies: maximum "
+                           f"{eur(smc['max_fine_eur'])}; Art. 99(6a) relief covers only "
+                           "paragraphs 4 and 5, not prohibited practices.")
+        output["assumption"] = assumption
+        output["explanation"] += " " + output["assumption"]
+    return output
 
 
 @traced("run_subtask")
@@ -272,24 +376,7 @@ async def run_subtask(state: SubtaskState, config: RunnableConfig) -> dict:
             result["output"] = fine_tiers()
         elif st.kind == "fine":
             result["tool"] = "fine_calculator"
-            args = {"violation_type": st.violation_type,
-                    "annual_turnover_eur": st.annual_turnover_eur}
-            result["output"] = await fine_calculator.ainvoke(
-                {**args, "company_size": st.company_size or "large"})
-            if not size_stated(state["question"]):
-                assumption = "The question does not state the company size; this assumes a large undertaking."
-                if st.violation_type == "gpai_provider":
-                    assumption += " Art. 101 has no SME/SMC reduction."
-                else:
-                    sme = await fine_calculator.ainvoke({**args, "company_size": "sme"})
-                    assumption += (f" For an SME the lower amount applies: maximum "
-                                   f"{eur(sme['max_fine_eur'])} (Art. 99(6)).")
-                    smc = await fine_calculator.ainvoke({**args, "company_size": "smc"})
-                    assumption += (f" For an SMC the {smc['rule']} amount applies: maximum "
-                                   f"{eur(smc['max_fine_eur'])}; Art. 99(6a) relief covers only "
-                                   "paragraphs 4 and 5, not prohibited practices.")
-                result["output"]["assumption"] = assumption
-                result["output"]["explanation"] += " " + result["output"]["assumption"]
+            result["output"] = await _calculate_fine(st, state["question"])
         elif st.kind == "deadline":
             result["tool"] = "deadline_calculator"
             result["output"] = await deadline_calculator.ainvoke({
@@ -307,20 +394,40 @@ async def run_subtask(state: SubtaskState, config: RunnableConfig) -> dict:
                         "error": result.get("error")}}
 
 
+def _current_results(results: list[dict]) -> list[dict]:
+    """A successful single-fine replan replaces the prior calculation, never a comparison."""
+    fines = [r for r in results if r["kind"] == "fine" and not r.get("error")
+             and "max_fine_eur" in (r.get("output") or {})]
+    if len(fines) < 2 or len({r.get("round", 0) for r in fines}) != len(fines):
+        return results
+    if any((r.get("args") or {}).get("violation_type") == "gpai_provider" for r in fines):
+        return results
+    latest = max(fines, key=lambda r: r.get("round", 0))
+    return [r for r in results if r not in fines or r is latest]
+
+
 @traced("complete_evidence")
 async def complete_evidence(state: AgentState) -> dict:
-    """Close gaps code can see before the writer runs (see aiact.graph.completion)."""
-    if not get_settings().complete_evidence:
-        return {}
-    results = sorted(state.get("results", []), key=lambda r: r["id"])
-    try:
-        extra, detail = await asyncio.to_thread(
-            complete, get_store(), state["question"], results,
-            max((r["id"] for r in results), default=-1) + 1, state.get("round", 0))
-    except Exception as e:  # completion is an extra: never fail the answer over it
-        logging.getLogger(__name__).warning("evidence completion failed: %s", e)
-        return {"_detail": {"error": f"{type(e).__name__}: {e}"}}
-    return {"results": extra, "_detail": detail | {"added_results": len(extra)}}
+    """Join parallel results before optional evidence completion and synthesis."""
+    original = sorted(state.get("results", []), key=lambda r: r["id"])
+    results = _current_results(original)
+    extra, detail = [], {}
+    if get_settings().complete_evidence:
+        try:
+            extra, detail = await asyncio.to_thread(
+                complete, get_store(), state["question"], results,
+                max((r["id"] for r in results), default=-1) + 1, state.get("round", 0))
+            detail["added_results"] = len(extra)
+        except Exception as e:  # completion is an extra: never fail the answer over it
+            logging.getLogger(__name__).warning("evidence completion failed: %s", e)
+            detail["error"] = f"{type(e).__name__}: {e}"
+    # The normal reducer appends. Replace only at the join so every downstream
+    # consumer, including saved runs, gets the same active calculations.
+    if results is not original:
+        # The previous verdict checked a superseded calculation. Keep its diagnostics
+        # in the trace, but don't ask the writer to restore the old fine.
+        return {"results": Overwrite(results + extra), "verdict": {}, "_detail": detail}
+    return {"results": extra, "_detail": detail}
 
 
 # --------------------------------------------------------------------------- synthesize
@@ -387,7 +494,8 @@ def _is_grounded(state: AgentState) -> bool:
 @traced("synthesizer")
 async def synthesizer(state: AgentState) -> dict:
     grounded = _is_grounded(state)
-    evidence, labels = build_evidence(state.get("results", []), grounded=grounded)
+    results = state.get("results", [])
+    evidence, labels = build_evidence(results, grounded=grounded)
     user = f"Question: {state['question']}\n\nEVIDENCE:\n{evidence}"
     verdict = state.get("verdict") or {}
     repairing = verdict.get("action") == "repair"
@@ -400,7 +508,7 @@ async def synthesizer(state: AgentState) -> dict:
             previous = "\n".join(f"{i}. [{c['source']}] quote: \"{c['quote']}\" claim: {c['text']}"
                                  for i, c in enumerate(state["claims"], 1))
         user += _repair_note(verdict, previous)
-    ctx = {"results": state.get("results", [])}
+    ctx = {"results": results}
     detail = {"evidence_chars": len(evidence), "labels": sorted(labels), "repair": repairing,
               "carried_problems": len(verdict.get("unsupported_claims") or []) if carried else 0,
               "grounded": grounded}

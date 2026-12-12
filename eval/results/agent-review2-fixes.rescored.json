@@ -17,6 +17,9 @@
       "paragraph"
     ],
     "ungrounded_rate": 0.0625,
+    "claims_mode_rate": null,
+    "quotes_found_first_draft": null,
+    "answers_with_removed_claims": null,
     "tier_misattribution_rate": 0.0,
     "tool_precision": "9/10",
     "tool_recall": "9/10",
@@ -8283,7 +8286,6 @@
       "invalid_citations": [
         "AI Act Article 99 paragraph 4",
         "AI Act Article 99 paragraph 6",
-        "Omnibus Art. 1(38) \u2192 Article 99(c)",
         "AI Act Article 100 paragraphs 2 and 3"
       ],
       "verifier_path": [
@@ -9093,7 +9095,7 @@
       "contradictions": [],
       "fully_correct": true,
       "citation_recall": null,
-      "invalid_citations": null,
+      "invalid_citations": [],
       "verifier_path": [],
       "first_pass_accept": null,
       "tools": null,
@@ -9158,7 +9160,7 @@
       "contradictions": [],
       "fully_correct": true,
       "citation_recall": null,
-      "invalid_citations": null,
+      "invalid_citations": [],
       "verifier_path": [],
       "first_pass_accept": null,
       "tools": null,
@@ -9246,6 +9248,10 @@
     "git_commit": "2b00098+dirty",
     "model_digest": "d63f830f28d5",
     "ollama_version": "0.40.21",
-    "rescored_at": "2026-12-08T16:07:35+01:00"
+    "rescore_questions": {
+      "questions_file": "questions.yaml",
+      "questions_sha256": "3a5c7dd6550f246e64c37f87e79d5f7b9ec56ca4b73384c9c103ee26160bde6a"
+    },
+    "rescored_at": "2026-12-12T19:01:00+01:00"
   }
 }

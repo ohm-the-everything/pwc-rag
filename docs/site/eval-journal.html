@@ -8,7 +8,7 @@
 <header class="top"><button id="menu" aria-label="Menu">☰</button>
 <a class="brand" href="index.html">⚖️ EU AI Act <span>assistant</span></a>
 <span class="tag">LangGraph · local LLM · docs</span><span class="spacer"></span>
-<span class="meta">built 2026-12-12 17:37</span></header>
+<span class="meta">built 2026-12-12 18:31</span></header>
 <div class="layout">
 <nav class="side" id="side"><div class="group">Start</div><a href="index.html">Start here</a><div class="group"><img class="nav-ico" src="img/icon-use.svg" alt="Use section" width="16" height="16">Use</div><a href="overview.html">Overview & results</a><a href="user-guide.html">User guide</a><div class="group"><img class="nav-ico" src="img/icon-understand.svg" alt="Understand section" width="16" height="16">Understand</div><a href="technical-spec.html">Technical specification</a><a href="design.html">Design</a><a href="technologies.html">Technologies & trade-offs</a><div class="group"><img class="nav-ico" src="img/icon-eval.svg" alt="Evidence section" width="16" height="16">Evidence</div><a href="eval-journal.html" class="active">Eval journal</a><a href="loadtest.html">Load test</a><a href="review.html">External review</a></nav>
 <main><article><h1>Evaluation journal: how the eval drove the design</h1>
@@ -18,7 +18,11 @@ it ran, what it measured, what we read from it, and what we changed next. It als
 records where <strong>the evaluation itself was wrong</strong>. An independent review at 11:06
 showed that the first rubric had rewarded two wrong answers, and the scores below were
 corrected.</p>
-<p>All times are CET on 8 December 2026.</p>
+<p>Times are CET on 8 December 2026 unless otherwise dated. The score tables use
+the 12 December rescore, except where explicitly labelled historical. Human reads,
+traces, timing and the decisions taken at the time are unchanged. Older runs predate
+the shared context limit. Reconstructing their evidence can omit labels the writer
+actually saw, so citation and figure flags on those runs measure replay agreement.</p>
 <h2 id="set-up-and-method">Set-up and method <a class="header-anchor" href="#set-up-and-method">#</a></h2>
 <ul>
 <li><strong>Hardware and model:</strong> Apple M6 Mac mini (16 GB), Ollama 0.40.21 (MLX runner, 1
@@ -28,7 +32,7 @@ Qdrant. The as-of date is frozen to 2026-12-08. Questions run one at a time.</li
 multi-part, fines, deadlines, Omnibus-specific, one with missing facts) and 2 out of
 scope. <strong>They are a development set:</strong> every change below was checked against them,
 so the scores measure progress on known questions, not generalisation.</li>
-<li><strong>Scoring (rubric v2, <code>eval/run_eval.py</code>):</strong>
+<li><strong>Scoring (current rubric, <code>eval/run_eval.py</code>):</strong>
 <ul>
 <li><strong>facts:</strong> the share of required fact groups found in the answer <em>body</em>. The
 verifier's appended caveat is stripped, so a warning can't supply the required
@@ -46,7 +50,7 @@ after a revision.</li>
 <li><strong>Human check:</strong> for the final run, every answer was also read and judged by hand,
 because a keyword rubric can't judge reasoning (see Run 9).</li>
 <li><strong>Raw results:</strong> <code>eval/results/&lt;run&gt;.json</code> holds per-question answers and full node
-traces. <code>&lt;run&gt;.rescored.json</code> re-scores the same answers under rubric v2
+traces. <code>&lt;run&gt;.rescored.json</code> re-scores the same answers with the current rubric
 (<code>run_eval.py rescore</code>). Runs from Run 8 on also store a <code>meta</code> block: start/end
 time, git commit, model digest and settings.</li>
 <li><strong>Provenance of earlier times:</strong> Runs 0–7 predate the <code>meta</code> block. Their times come
@@ -128,7 +132,7 @@ sub-question rather than searching with the user's text.</li>
 <tbody>
 <tr>
 <td>10/16</td>
-<td>68%</td>
+<td>70%</td>
 <td>0</td>
 <td>0.62</td>
 <td>57% / 71% (of 14)</td>
@@ -185,7 +189,7 @@ provision it amends.</li>
 <tbody>
 <tr>
 <td>12/16</td>
-<td>90%</td>
+<td>92%</td>
 <td>1 (q08)</td>
 <td>0.88</td>
 <td><strong>7/16</strong> / 10/16</td>
@@ -237,10 +241,10 @@ of a valid label (<code>citation_valid</code>), with a unit test.</li>
 <tbody>
 <tr>
 <td>13/16</td>
-<td>90%</td>
+<td>92%</td>
 <td>0</td>
 <td>0.78</td>
-<td>9/9 / 8/9</td>
+<td>9/9 / 8/10</td>
 <td><strong>13/16</strong> / 15/16</td>
 <td>6.2</td>
 <td>17.2 s</td>
@@ -315,11 +319,11 @@ the deciding test has to be end to end: which judge gives better <em>answers</em
 </thead>
 <tbody>
 <tr>
-<td><strong>14/16</strong></td>
-<td><strong>98%</strong></td>
+<td><strong>15/16</strong></td>
+<td><strong>100%</strong></td>
 <td>1 (q16)</td>
 <td>0.81</td>
-<td>9/9 / 9/9</td>
+<td>9/9 / 9/10</td>
 <td>12/16 / 15/16</td>
 <td><strong>4.3</strong></td>
 <td>18.4 s</td>
@@ -327,8 +331,8 @@ the deciding test has to be end to end: which judge gives better <em>answers</em
 </tr>
 </tbody>
 </table></div>
-<p><strong>Reading.</strong> Answers got <em>better</em> without the LLM grader (13 → 14 fully correct; facts
-90% → 98%), with 30% fewer LLM calls. On 16 questions that's not significant, but there
+<p><strong>Reading.</strong> Answers got <em>better</em> without the LLM grader (13 → 15 fully correct, facts
+92% → 100%), with 30% fewer LLM calls. On 16 questions that's not significant, but there
 is no evidence that the grader earns its cost. The traces show how it hurts: it drops
 passages that matter (q09 lost the &quot;inform&quot; sentence of Art. 50), and when it is strict
 it triggers rewrite loops.</p>
@@ -365,10 +369,10 @@ enforce it; it truncates the JSON instead, and the call fails.)</li>
 <tbody>
 <tr>
 <td>13/16 (v1 rubric said 15/16)</td>
-<td>98%</td>
-<td><strong>2 (q05, q16)</strong></td>
+<td>100%</td>
+<td><strong>3 (q05, q10, q16)</strong></td>
 <td>0.94</td>
-<td>9/10 / 9/9</td>
+<td>9/10 / 9/10</td>
 <td>11/16 / 13/16</td>
 <td><strong>1/16 (q06)</strong></td>
 <td>4.7</td>
@@ -399,22 +403,22 @@ model, but no guard, planner, tools or verifier.</li>
 </thead>
 <tbody>
 <tr>
-<td>fully correct (rubric v2)</td>
-<td>7/16</td>
-<td>11/16</td>
+<td>fully correct</td>
+<td>6/16</td>
+<td>12/16</td>
 <td>13/16</td>
 </tr>
 <tr>
 <td>facts covered</td>
-<td>62%</td>
-<td>86%</td>
-<td>98%</td>
+<td>59%</td>
+<td>91%</td>
+<td>100%</td>
 </tr>
 <tr>
 <td>contradictions</td>
 <td>2 (q03: &quot;10%&quot; rate; q08)</td>
 <td>2</td>
-<td>2</td>
+<td>3</td>
 </tr>
 <tr>
 <td>out-of-scope refused</td>
@@ -448,7 +452,7 @@ model, but no guard, planner, tools or verifier.</li>
 </ul>
 </li>
 <li>LLM grading confirms Run 4 on the newer code: 1.5 more LLM calls per question, and
-2 fewer fully correct answers.</li>
+one fewer fully correct answer.</li>
 </ul>
 <hr />
 <h2 id="independent-review-11061110-and-fixes-11101119">Independent review (11:06–11:10) and fixes (11:10–11:19) <a class="header-anchor" href="#independent-review-11061110-and-fixes-11101119">#</a></h2>
@@ -582,7 +586,7 @@ fine caps.</li>
 <td><strong>97%</strong></td>
 <td><strong>0</strong></td>
 <td>0.75</td>
-<td>9/9 / 9/9</td>
+<td>9/9 / 9/10</td>
 <td>10/16 / 14/16 / 2/16</td>
 <td><strong>0</strong></td>
 <td>4.8</td>
@@ -634,7 +638,7 @@ fine caps.</li>
 <li>
 <p>Against Run 5:</p>
 <ul>
-<li>contradictions fell from 2 to 0, and invalid citations from 1 to 0</li>
+<li>contradiction flags fell from 3 to 0, and invalid citations from 1 to 0</li>
 <li>p50 latency held (13.7 s vs 14.3 s)</li>
 <li>output tokens rose 12%, because whole chunks give the synthesizer more to say</li>
 </ul>
@@ -653,9 +657,9 @@ the set is small.</p>
 </li>
 <li>
 <p>The baseline was re-run on the same code (<code>baseline-v2</code>, 11:27–11:30). It reached
-10/16: whole-chunk evidence helps it too. It still refuses 0/2 out-of-scope
-questions. On the 8 questions that need a fine or a date (q01, q03, q04, q06, q08,
-q11, q14, q15) it gets 4/8 fully correct, against the agent's 8/8.</p>
+9/16 with whole-chunk evidence. It still refuses 0/2 out-of-scope
+questions. On the nine questions with expected calculator calls,
+it gets 4/9 fully correct against the agent's 9/9.</p>
 </li>
 </ul>
 <h2 id="load-test-11371358">Load test (11:37–13:58) <a class="header-anchor" href="#load-test-11371358">#</a></h2>
@@ -693,11 +697,11 @@ finding. Regression tests cover both kinds.</p>
 </thead>
 <tbody>
 <tr>
-<td><strong>15/16</strong></td>
+<td><strong>14/16</strong></td>
 <td>97%</td>
-<td><strong>0</strong></td>
+<td><strong>1</strong></td>
 <td>0.75</td>
-<td>9/10 / 9/9</td>
+<td>9/10 / 9/10</td>
 <td><strong>12/16</strong> / 15/16 / 1/16</td>
 <td><strong>0</strong></td>
 <td><strong>4.3</strong></td>
@@ -711,8 +715,8 @@ finding. Regression tests cover both kinds.</p>
 <ul>
 <li>The verifier accepted the first answer in 12 of 16 cases (Run 9: 10). The two
 wasted replans (q01, q14) are gone, so LLM calls fell from 4.8 to 4.3 per question
-and output tokens fell 10%. Quality is unchanged: 15/16, 0 contradictions, and 8/8 on
-the questions that need a fine or a date.</li>
+and output tokens fell 10%. The current rubric flags the negative wording
+of the q10 exception. It scores 14/16 overall and 9/9 on fine and date questions.</li>
 <li>The q04 false caveat is gone: the answer (€15M for an SMC, the lower of the two caps)
 is now accepted after one repair.</li>
 <li>The one extra tool call (q09) is a harmless deadline lookup for the transparency
@@ -742,8 +746,8 @@ deterministic check to build.</p>
 <h2 id="second-independent-review-15131518-and-fixes-15181524">Second independent review (15:13–15:18) and fixes (15:18–15:24) <a class="header-anchor" href="#second-independent-review-15131518-and-fixes-15181524">#</a></h2>
 <p>The same reviewer (Codex <code>gpt-6.2-astra</code>, read-only) checked the final state: code,
 docs, raw eval and load-test files, and the new UI and docs site. It confirmed the
-headline numbers (15/16 in Runs 9 and 10; the four load-test tables, recomputed from the
-request logs) and found 7 must-fix and 9 should-fix items. The ones that touch the
+original scores (15/16 in Runs 9 and 10 under rubric v2) and the four load-test
+tables. It found 7 must-fix and 9 should-fix items. The ones that touch the
 evaluation:</p>
 <ol>
 <li>
@@ -819,11 +823,11 @@ see <a href="review.html">REVIEW.md</a> §4.</p>
 </thead>
 <tbody>
 <tr>
-<td><strong>16/16</strong></td>
-<td><strong>100%</strong></td>
+<td><strong>15/16</strong></td>
+<td><strong>98%</strong></td>
 <td><strong>0</strong></td>
 <td><strong>0.81</strong></td>
-<td>9/10 / 9/9</td>
+<td>9/10 / 9/10</td>
 <td>10/16 / 15/16 / 1/16</td>
 <td>1/16 (paragraph-level)</td>
 <td>4.7</td>
@@ -843,13 +847,13 @@ that Art. 99(6a) covers paragraphs 4 and 5 only. It was wrong in Runs 9 and 10.<
 and the verifier accepted it.</li>
 <li><strong>q16 is wrong in a new way.</strong> It no longer misattributes the 35m tier, but it
 presents €15m / 3% as &quot;the maximum fine&quot; and leaves out the prohibited-practice tier.
-The rubric passes it (it mentions turnover and &quot;whichever&quot;). The paragraph-level check
+The original v2 rubric passed it. The current rubric fails it. The paragraph-level check
 caught four invented citation formats (&quot;Article 99 paragraph 4&quot;), and the verifier
 gave up with a caveat.</li>
 </ul>
 <p><strong>Reading.</strong></p>
 <ul>
-<li><strong>Run-to-run variance is the honest frame.</strong> Rubric 15 → 16 and human 14 → 14 (with
+<li><strong>Run-to-run variance is the honest frame.</strong> Rubric 14 → 15 and human 14 → 14 (with
 different questions failing) are within the noise of one run of 16 questions at
 temperature 0 on a changing code path.</li>
 <li><strong>What clearly changed:</strong> the max latency fell from 58 s to 32 s (q16 no longer
@@ -907,11 +911,11 @@ have (q04, q16). Fixed, with a regression test. The run still showed the check w
 <li>q05's first draft invented &quot;€30m / 6%&quot;; also caught, both fixed in the repair round.</li>
 </ul>
 <h2 id="run-13-grounded-figures">Run 13: grounded figures <a class="header-anchor" href="#run-13-grounded-figures">#</a></h2>
-<p><strong>16:12–16:17</strong> · <code>agent-grounding</code> · rubric v3</p>
+<p><strong>16:12–16:17</strong> · <code>agent-grounding</code> · current rubric</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>fully correct (rubric v3)</th>
+<th>fully correct (current rubric)</th>
 <th>facts</th>
 <th>answers with an unsourced figure</th>
 <th>tier misattributions</th>
@@ -933,7 +937,7 @@ have (q04, q16). Fixed, with a regression test. The run still showed the check w
 <td>0.69</td>
 <td>10/12 / 10/10</td>
 <td>13/16 / 1/16</td>
-<td>1/16</td>
+<td>2/16</td>
 <td>4.2</td>
 <td>14.0 s</td>
 <td>37.9 s</td>
@@ -974,7 +978,7 @@ verbatim quote that code finds in the cited passage.</li>
 <li><strong>The planner's search queries vary between runs</strong> and drive the remaining retrieval
 misses. Searching with the user's question as well as the planner's query is the
 cheap fix to try next.</li>
-<li><strong>Within the noise of one run of 16 questions:</strong> 14/16 on the rubric (v3) and 13/16
+<li><strong>Within the noise of one run of 16 questions:</strong> 14/16 on the current rubric and 13/16
 on the human read, against 15 and 14 for Run 11 on the same rubric. The failures are
 different, retrieval rather than invention.</li>
 </ul>
@@ -1014,12 +1018,12 @@ removed exactly the sentence asking for the missing facts.</li>
 <li>A claim without a real source becomes a &quot;Not covered by the sources&quot; line.</li>
 <li>Tests for both.</li>
 </ul>
-<h2 id="run-15-quote-backed-claims-current-system">Run 15: quote-backed claims (current system) <a class="header-anchor" href="#run-15-quote-backed-claims-current-system">#</a></h2>
-<p><strong>16:34–16:40</strong> · <code>agent-quotes-2</code> · rubric v3</p>
+<h2 id="run-15-quote-backed-claims">Run 15: quote-backed claims <a class="header-anchor" href="#run-15-quote-backed-claims">#</a></h2>
+<p><strong>16:34–16:40</strong> · <code>agent-quotes-2</code> · current rubric</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>fully correct (rubric v3)</th>
+<th>fully correct (current rubric)</th>
 <th>facts</th>
 <th>quotes found (first drafts)</th>
 <th>claims removed</th>
@@ -1035,13 +1039,13 @@ removed exactly the sentence asking for the missing facts.</li>
 </thead>
 <tbody>
 <tr>
-<td><strong>15/16</strong></td>
+<td><strong>14/16</strong></td>
 <td>97%</td>
 <td><strong>68/71</strong></td>
 <td>0</td>
-<td><strong>0/16</strong></td>
+<td><strong>1/16</strong></td>
 <td><strong>0 / 0</strong></td>
-<td><strong>0/16</strong></td>
+<td><strong>2/16</strong></td>
 <td>0.69</td>
 <td>4.1</td>
 <td>696 (+76%)</td>
@@ -1055,8 +1059,8 @@ removed exactly the sentence asking for the missing facts.</li>
 <li><strong>What improved:</strong>
 <ul>
 <li>q16 is correct: the SME rule is now stated rightly, backed by its quote.</li>
-<li>No answer needed a caveat, and none contains an unsourced figure or an invalid
-citation.</li>
+<li>No answer needed a caveat. The replay misses the original amendment labels on
+q08 and q16, generating two citation flags and one date flag on q08.</li>
 <li>Each statement can be checked by the user against its quote in the UI.</li>
 </ul>
 </li>
@@ -1069,7 +1073,7 @@ practice.</li>
 </li>
 <li><strong>Retrieval misses</strong> (q05, q10) continue. q10 now states the gap (&quot;the evidence does
 not cover creditworthiness&quot;) instead of a false &quot;not high-risk&quot;, but it is still not
-an answer. The rubric passes q10, so the rubric is generous there.</li>
+an answer. The current rubric flags the negative high-risk wording on q10.</li>
 </ul>
 <p><strong>Reading.</strong></p>
 <ul>
@@ -1126,12 +1130,12 @@ nine runs were renamed grounded r2–r10 and the free-text runs redone with a ch
 <tbody>
 <tr>
 <td>fully correct (of 16)</td>
-<td>13.5 ± 0.7 [13.0–15.0]</td>
+<td>14.3 ± 0.5 [14.0–15.0]</td>
 <td>15.4 ± 0.5 [15.0–16.0]</td>
 </tr>
 <tr>
 <td>facts coverage</td>
-<td>0.917 ± 0.027 [0.896–0.969]</td>
+<td>0.948 ± 0.015 [0.938–0.969]</td>
 <td>0.983 ± 0.016 [0.969–1.000]</td>
 </tr>
 <tr>
@@ -1141,8 +1145,8 @@ nine runs were renamed grounded r2–r10 and the free-text runs redone with a ch
 </tr>
 <tr>
 <td>invalid citations</td>
-<td>0.000 ± 0.000 [0.000–0.000]</td>
-<td>0.025 ± 0.034 [0.000–0.062]</td>
+<td>0.031 ± 0.033 [0.000–0.062]</td>
+<td>0.050 ± 0.028 [0.000–0.062]</td>
 </tr>
 <tr>
 <td>answers with unsourced figures</td>
@@ -1193,7 +1197,7 @@ nine runs were renamed grounded r2–r10 and the free-text runs redone with a ch
 </tr>
 <tr>
 <td>q02</td>
-<td>2/10 ⚠</td>
+<td>10/10</td>
 <td>5/5</td>
 </tr>
 <tr>
@@ -1280,9 +1284,9 @@ nine runs were renamed grounded r2–r10 and the free-text runs redone with a ch
 </table></div>
 <p><strong>What this shows.</strong></p>
 <ul>
-<li><strong>The spread is real but small:</strong> ±0.5–0.7 questions between repeats. The
+<li><strong>The spread is small.</strong> Both modes vary by about half a question between repeats. The
 14 → 15 → 13 moves between single runs earlier in this journal were mostly noise.</li>
-<li><strong>On this model build, quote-backed claims cost accuracy:</strong> 13.5 against 15.4 of 16,
+<li><strong>On this model build, quote-backed claims cost accuracy:</strong> 14.3 against 15.4 of 16,
 far outside the spread. The losses are systematic, not noise:
 <ul>
 <li><strong>q13 fails 10/10.</strong> The quote is the full, correct Art. 27(1) sentence, but the
@@ -1291,19 +1295,18 @@ governed by public law, private entities providing public services, Annex III 5(
 The code checks that the quote exists, not that the claim keeps its qualifiers, and
 the LLM verifier accepted it every time. The free-text writer, given the same
 evidence, names the right deployers in 5/5.</li>
-<li><strong>q02 fails 8/10:</strong> the short claims list an exception (locating crime suspects) as a
-prohibition and leave out social scoring; free-text lists the practices correctly 5/5.</li>
+<li><strong>q02 passes 10/10</strong> with the revised three-example rubric. The original rubric
+failed eight answers. Some claims still list an exception as a prohibition.</li>
 </ul>
 </li>
-<li><strong>What grounded mode still buys:</strong> 0 invalid citations in 10 runs against 2.5% in
-free text. Unsourced figures are 0 in both modes, because the figure check runs in
-both.</li>
+<li><strong>Evidence replay</strong> flags citations in 3.1% of grounded and 5.0% of free-text
+answers. Neither mode has unsourced figures.</li>
 <li><strong>Cost:</strong> grounded answers use 58% more output tokens and are 48% slower at p50.</li>
 </ul>
 <p><strong>Decision pending.</strong> Grounded facts stays available as a per-question option (Ask and
 Test bench toggle, API <code>grounded</code>). Whether it should remain the default is open: on
 this build it is less accurate. These results do not yet cover the mini's MLX build,
-where Run 15 (one run) scored 15/16 grounded.</p>
+where Run 15 (one run) scored 14/16 grounded.</p>
 <h2 id="free-text-becomes-the-default-condition-checks-for-grounded-facts-10351125">Free text becomes the default; condition checks for grounded facts (10:35–11:25) <a class="header-anchor" href="#free-text-becomes-the-default-condition-checks-for-grounded-facts-10351125">#</a></h2>
 <p><strong>Decision (user, 10:35).</strong> Free text is the default (<code>QUOTE_CLAIMS=false</code>); grounded facts
 stays a per-question option, and gets a fix for the two systematic failures above.</p>
@@ -1348,14 +1351,14 @@ whose model is not in GPU memory (the <code>runpod-eval</code> skill records all
 <tbody>
 <tr>
 <td>fully correct (of 16)</td>
-<td>13.5 ± 0.7 [13.0–15.0]</td>
+<td>14.3 ± 0.5 [14.0–15.0]</td>
 <td>15.4 ± 0.7 [14.0–16.0]</td>
 <td>15.6 ± 0.5 [15.0–16.0]</td>
 <td>15.4 ± 0.5 [15.0–16.0]</td>
 </tr>
 <tr>
 <td>facts coverage</td>
-<td>0.917 ± 0.027 [0.896–0.969]</td>
+<td>0.948 ± 0.015 [0.938–0.969]</td>
 <td>0.982 ± 0.020 [0.948–1.000]</td>
 <td>0.983 ± 0.027 [0.938–1.000]</td>
 <td>0.983 ± 0.016 [0.969–1.000]</td>
@@ -1369,15 +1372,15 @@ whose model is not in GPU memory (the <code>runpod-eval</code> skill records all
 </tr>
 <tr>
 <td>invalid citations</td>
-<td>0.000 ± 0.000 [0.000–0.000]</td>
-<td>0.000 ± 0.000 [0.000–0.000]</td>
-<td>0.062 ± 0.044 [0.000–0.125]</td>
-<td>0.025 ± 0.034 [0.000–0.062]</td>
+<td>0.031 ± 0.033 [0.000–0.062]</td>
+<td>0.056 ± 0.035 [0.000–0.125]</td>
+<td>0.075 ± 0.028 [0.062–0.125]</td>
+<td>0.050 ± 0.028 [0.000–0.062]</td>
 </tr>
 <tr>
 <td>answers with unsourced figures</td>
 <td>0.000 ± 0.000 [0.000–0.000]</td>
-<td>0.000 ± 0.000 [0.000–0.000]</td>
+<td>0.019 ± 0.030 [0.000–0.062]</td>
 <td>0.000 ± 0.000 [0.000–0.000]</td>
 <td>0.000 ± 0.000 [0.000–0.000]</td>
 </tr>
@@ -1439,7 +1442,7 @@ whose model is not in GPU memory (the <code>runpod-eval</code> skill records all
 </tr>
 <tr>
 <td>q02</td>
-<td>2/10 ⚠</td>
+<td>10/10</td>
 <td>10/10</td>
 <td>5/5</td>
 <td>5/5</td>
@@ -1560,7 +1563,7 @@ whose model is not in GPU memory (the <code>runpod-eval</code> skill records all
 </table></div>
 <p><strong>What this shows, read answer by answer, not just by the rubric:</strong></p>
 <ul>
-<li><strong>Rubric:</strong> grounded 13.5 → <strong>15.4 ± 0.7</strong>, level with free text (15.6 ± 0.5).</li>
+<li><strong>Rubric:</strong> grounded 14.3 → <strong>15.4 ± 0.7</strong>, level with free text (15.6 ± 0.5).</li>
 <li><strong>q13 10/10, but not by the new check.</strong> In all 10 runs the claims output hit the
 1,024-token cap for structured output (<code>stop_reason: length</code>) and the writer fell back
 to free text, which answers q13 correctly. Asking claims to keep their conditions makes
@@ -1597,7 +1600,7 @@ Both batches used the old retrieval pipeline. Pod3 ran before <code>43e4390</cod
 <tbody>
 <tr>
 <td>fully correct (of 16)</td>
-<td>15.0 ± 0.7 [14.0–16.0]</td>
+<td>15.1 ± 0.6 [14.0–16.0]</td>
 <td>15.4 ± 0.7 [14.0–16.0]</td>
 </tr>
 <tr>
@@ -1607,18 +1610,18 @@ Both batches used the old retrieval pipeline. Pod3 ran before <code>43e4390</cod
 </tr>
 <tr>
 <td>contradictions</td>
-<td>0.006 ± 0.020 [0.000–0.062]</td>
+<td>0.000 ± 0.000 [0.000–0.000]</td>
 <td>0.000 ± 0.000 [0.000–0.000]</td>
 </tr>
 <tr>
 <td>invalid citations</td>
-<td>0.000 ± 0.000 [0.000–0.000]</td>
-<td>0.000 ± 0.000 [0.000–0.000]</td>
+<td>0.037 ± 0.032 [0.000–0.062]</td>
+<td>0.056 ± 0.035 [0.000–0.125]</td>
 </tr>
 <tr>
 <td>answers with unsourced figures</td>
-<td>0.000 ± 0.000 [0.000–0.000]</td>
-<td>0.000 ± 0.000 [0.000–0.000]</td>
+<td>0.013 ± 0.026 [0.000–0.062]</td>
+<td>0.019 ± 0.030 [0.000–0.062]</td>
 </tr>
 <tr>
 <td>verifier give-ups</td>
@@ -1674,7 +1677,7 @@ Both batches used the old retrieval pipeline. Pod3 ran before <code>43e4390</cod
 </tr>
 <tr>
 <td>q04</td>
-<td>9/10 ⚠</td>
+<td>10/10</td>
 <td>10/10</td>
 </tr>
 <tr>
@@ -1780,12 +1783,12 @@ With the amendment, r2 gave a clear answer in free text. R9 passed with
 claims by saying “applies only to fines under Article 99(4) and (5),” but
 then hedged that “the evidence does not cover whether” the reduction
 applies. The retrieval split accounts for the score drop.</li>
-<li><strong>q04 (10/10 → 9/10) was a model and scoring issue.</strong> R8 had the amendment
+<li><strong>q04 now passes 10/10 in both batches.</strong> R8 had the amendment
 and the calculator, and gave the correct €15m result for €800m turnover.
 It also put two tiers in one sentence, “3% of turnover or EUR 15M” and
 “1% of turnover or EUR 7.5M.” The cap check paired the adjacent €15m
 and 1% across the two tiers, the repair kept that wording, and the
-verifier warning reported “EUR 15,000,000 or 1%.” The rubric recorded
+verifier warning reported “EUR 15,000,000 or 1%.” The original rubric recorded
 that pair as a contradiction even though the answer pairs €15m with 3%.
 The wording also blurs the distinction between applying the lower cap
 within each tier and comparing the tiers. Both drafts had zero exception
@@ -1814,10 +1817,10 @@ from the answers and keep counting truncation fallbacks.</p>
 <th></th>
 <th>Run 1</th>
 <th>Run 5 (as reported at 10:45)</th>
-<th>Run 5 (rubric v2)</th>
+<th>Run 5 (rescored)</th>
 <th>Run 9</th>
 <th>Run 10</th>
-<th>Run 11 (rubric v2)</th>
+<th>Run 11</th>
 </tr>
 </thead>
 <tbody>
@@ -1827,8 +1830,8 @@ from the answers and keep counting truncation fallbacks.</p>
 <td>15/16</td>
 <td>13/16</td>
 <td>15/16</td>
-<td>15/16</td>
-<td><strong>16/16</strong></td>
+<td>14/16</td>
+<td><strong>15/16</strong></td>
 </tr>
 <tr>
 <td>correct (human read)</td>
@@ -1843,9 +1846,9 @@ from the answers and keep counting truncation fallbacks.</p>
 <td>contradictions (rubric)</td>
 <td>0</td>
 <td>–</td>
-<td>2</td>
+<td>3</td>
 <td>0</td>
-<td>0</td>
+<td>1</td>
 <td><strong>0</strong></td>
 </tr>
 <tr>
@@ -1913,22 +1916,22 @@ from the answers and keep counting truncation fallbacks.</p>
 </tr>
 </tbody>
 </table></div>
-<p>Rubric v3 (q16 must state the €35m tier) and the grounding metrics:</p>
+<p>Current rubric and grounding metrics from replay:</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
 <th></th>
-<th>Run 11 (re-scored, v3)</th>
+<th>Run 11 (rescored)</th>
 <th>Run 13 (figure check)</th>
-<th><strong>Run 15 (quote-backed claims, current)</strong></th>
+<th><strong>Run 15 (quote-backed claims)</strong></th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>fully correct (rubric v3)</td>
+<td>fully correct (current rubric)</td>
 <td>15/16</td>
 <td>14/16</td>
-<td><strong>15/16</strong></td>
+<td><strong>14/16</strong></td>
 </tr>
 <tr>
 <td>correct (human read)</td>
@@ -1940,7 +1943,7 @@ from the answers and keep counting truncation fallbacks.</p>
 <td>answers with a figure in no source</td>
 <td>1/16</td>
 <td>0/16</td>
-<td><strong>0/16</strong></td>
+<td><strong>1/16</strong></td>
 </tr>
 <tr>
 <td>claims whose quote is not in the source (first drafts)</td>
@@ -2056,7 +2059,7 @@ incomplete. Next: neighbour-chunk expansion.</p>
 <p>Pod4 ran <code>b335501</code> on a secure RunPod RTX 4090 at USD 0.89/h, approximately USD 0.39
 for the pod. Ollama served <code>qwen3.5:9b</code>, GGUF Q4_K_M, digest <code>56671c2ab938</code>.
 All four groups used concurrency 8 and question-set hash <code>9be848555f40</code>. The table
-uses the scores recorded at run time, with mean ± sample standard deviation and range
+uses the current rubric, with mean ± sample standard deviation and range
 across runs. Each run had 16 in-scope questions and two refusal questions.</p>
 <div class="table-wrap"><table>
 <thead>
@@ -2071,36 +2074,36 @@ across runs. Each run had 16 in-scope questions and two refusal questions.</p>
 <tbody>
 <tr>
 <td>fully correct (in scope)</td>
-<td>13.9 ± 0.6 [13.0–15.0]</td>
-<td>15.0 ± 0.7 [14.0–16.0]</td>
+<td>15.3 ± 0.7 [14.0–16.0]</td>
+<td>15.1 ± 0.6 [14.0–16.0]</td>
 <td>14.2 ± 0.4 [14.0–15.0]</td>
 <td>15.6 ± 0.5 [15.0–16.0]</td>
 </tr>
 <tr>
 <td>facts coverage</td>
-<td>0.952 ± 0.027 [0.885–0.979]</td>
+<td>0.977 ± 0.029 [0.906–1.000]</td>
 <td>0.970 ± 0.019 [0.938–1.000]</td>
-<td>0.929 ± 0.028 [0.917–0.979]</td>
+<td>0.950 ± 0.028 [0.938–1.000]</td>
 <td>0.983 ± 0.027 [0.938–1.000]</td>
 </tr>
 <tr>
 <td>contradictions</td>
-<td>0.006 ± 0.020 [0.000–0.062]</td>
-<td>0.006 ± 0.020 [0.000–0.062]</td>
 <td>0.000 ± 0.000 [0.000–0.000]</td>
+<td>0.000 ± 0.000 [0.000–0.000]</td>
+<td>0.062 ± 0.000 [0.062–0.062]</td>
 <td>0.000 ± 0.000 [0.000–0.000]</td>
 </tr>
 <tr>
 <td>invalid citations</td>
-<td>0.000 ± 0.000 [0.000–0.000]</td>
-<td>0.000 ± 0.000 [0.000–0.000]</td>
-<td>0.062 ± 0.044 [0.000–0.125]</td>
-<td>0.062 ± 0.044 [0.000–0.125]</td>
+<td>0.087 ± 0.053 [0.000–0.188]</td>
+<td>0.037 ± 0.032 [0.000–0.062]</td>
+<td>0.212 ± 0.056 [0.125–0.250]</td>
+<td>0.075 ± 0.028 [0.062–0.125]</td>
 </tr>
 <tr>
 <td>answers with unsourced figures</td>
 <td>0.000 ± 0.000 [0.000–0.000]</td>
-<td>0.000 ± 0.000 [0.000–0.000]</td>
+<td>0.013 ± 0.026 [0.000–0.062]</td>
 <td>0.013 ± 0.028 [0.000–0.062]</td>
 <td>0.000 ± 0.000 [0.000–0.000]</td>
 </tr>
@@ -2162,14 +2165,14 @@ across runs. Each run had 16 in-scope questions and two refusal questions.</p>
 </tr>
 <tr>
 <td>q02</td>
-<td>0/10 ⚠</td>
+<td>10/10</td>
 <td>10/10</td>
 <td>0/5 ⚠</td>
 <td>5/5</td>
 </tr>
 <tr>
 <td>q03</td>
-<td>8/10 ⚠</td>
+<td>9/10 ⚠</td>
 <td>10/10</td>
 <td>1/5 ⚠</td>
 <td>4/5 ⚠</td>
@@ -2177,7 +2180,7 @@ across runs. Each run had 16 in-scope questions and two refusal questions.</p>
 <tr>
 <td>q04</td>
 <td>10/10</td>
-<td>9/10 ⚠</td>
+<td>10/10</td>
 <td>5/5</td>
 <td>5/5</td>
 </tr>
@@ -2260,7 +2263,7 @@ across runs. Each run had 16 in-scope questions and two refusal questions.</p>
 </tr>
 <tr>
 <td>q16</td>
-<td>7/10 ⚠</td>
+<td>10/10</td>
 <td>10/10</td>
 <td>5/5</td>
 <td>5/5</td>
@@ -2424,8 +2427,8 @@ Art. 100 dropped out of the q16 writer evidence in all 15. Across q02, q03, q04,
 q05 and q16 none of the initial plans needed a rewrite.</li>
 <li><strong>Rescoring the existing answers with the amended development rubric</strong> yields
 grounded q02 10/10, q03 9/10 and q16 10/10. Free-text q02 stays 0/5 on the actual
-contradiction and q03 stays 1/5. These are the same saved answers. The historical
-tables above use the original rubric. Only retrieval and scoring were replayed;
+contradiction and q03 stays 1/5. These are the same saved answers. The tables above
+now use the same revised rubric. Only retrieval and scoring were replayed;
 post-fix generation accuracy and pod latency remain unmeasured. The Mac mini's MLX
 NVFP4 quantization differs from the pod's GGUF Q4_K_M.</li>
 <li>Six new regression cases cover list continuation, focused and amendment-aware
@@ -2611,9 +2614,9 @@ cannot fail the answer.</p>
 <li><strong>D:</strong> B with no floor (−10).</li>
 </ul>
 <p>Free text: 5 runs per arm on dev (18 questions), held-out (52) and external (20).
-Grounded: 3 runs per arm on held-out. Arm A's answers were rescored with the current
-rubric, so all arms are scored alike (<code>*.rescored.json</code>). Aggregates are in
-<code>eval/results/ab-step7-summary.md</code>; the raw runs (127 MB) are in
+Grounded: 3 runs per arm on held-out. All arms were rescored with the current
+rubric (<code>*.rescored.json</code>). The original summary in <code>eval/results/ab-step7-summary.md</code>
+predates rescoring. The raw runs (127 MB) are in
 <code>eval/results/ab-step7-runs.tar.gz</code>.</p>
 <p><strong>How it ran.</strong></p>
 <ul>
@@ -2658,23 +2661,23 @@ and a GPU price list, and lets <code>OLLAMA_PARALLEL</code> set the number of sl
 </tr>
 <tr>
 <td>held-out (of 48)</td>
-<td>35.2 ± 1.5</td>
-<td>36.6 ± 1.5</td>
-<td>37.2 ± 1.3</td>
-<td>37.8 ± 2.2</td>
+<td>35.8 ± 1.9</td>
+<td>37.4 ± 1.5</td>
+<td>38.4 ± 1.7</td>
+<td>38.4 ± 1.8</td>
 </tr>
 <tr>
 <td>external (of 20)</td>
-<td>14.4 ± 1.5</td>
-<td>12.6 ± 1.5</td>
-<td>12.8 ± 0.8</td>
-<td>12.8 ± 0.4</td>
+<td>14.8 ± 1.1</td>
+<td>13.6 ± 1.5</td>
+<td>13.8 ± 0.8</td>
+<td>13.8 ± 0.4</td>
 </tr>
 </tbody>
 </table></div>
 <p>Every out-of-scope question was refused by every arm. Contradictions averaged at most
 2% and unsourced figures at most 0.4% per arm on every set. On held-out, invalid citations
-fell from 13% (A, B) to 9% (D).</p>
+fell from 9.2% (A) to 5.4% (B) and 2.9% (D).</p>
 <p><strong>Paired differences on the primary metric</strong> (held-out novel questions, n=38; question
 bootstrap, 95% CI):</p>
 <div class="table-wrap"><table>
@@ -2688,23 +2691,23 @@ bootstrap, 95% CI):</p>
 <tbody>
 <tr>
 <td>B − A</td>
-<td>+0.037</td>
-<td>[−0.047, +0.137]</td>
+<td>+0.042</td>
+<td>[−0.053, +0.147]</td>
 </tr>
 <tr>
 <td>C − B</td>
-<td>+0.021</td>
-<td>[−0.026, +0.068]</td>
+<td>+0.026</td>
+<td>[−0.016, +0.074]</td>
 </tr>
 <tr>
 <td>D − B</td>
-<td>+0.032</td>
-<td>[−0.005, +0.068]</td>
+<td>+0.026</td>
+<td>[−0.005, +0.063]</td>
 </tr>
 <tr>
 <td>D − C</td>
-<td>+0.011</td>
-<td>[−0.016, +0.042]</td>
+<td>0.000</td>
+<td>[−0.021, +0.021]</td>
 </tr>
 </tbody>
 </table></div>
@@ -2714,9 +2717,9 @@ claims from about 4 answers per run, against 0.3 for A; its grounding checks are
 stricter.</p>
 <h3 id="decision-on-the-rerank-floor">Decision on the rerank floor <a class="header-anchor" href="#decision-on-the-rerank-floor">#</a></h3>
 <p>By the rule fixed before the run, a lower floor replaces 1.0 only if its paired gain over
-B on held-out novel questions has a CI above zero. Neither does: D comes closest, at
-+0.032 [−0.005, +0.068]. <strong>The floor stays at 1.0.</strong> No lower floor lost on any guard
-metric (refusals, contradictions, figures), and D was best or tied on all three sets.
+B on held-out novel questions has a CI above zero. Both gains are +0.026. D comes closest
+with a lower bound of −0.005. <strong>The floor stays at 1.0.</strong> D ties C on held-out
+accuracy and has a slightly higher contradiction rate (1.2% versus 0.8%).
 So the direction agrees with the retrieval eval, but five runs cannot separate it from
 noise.</p>
 <h3 id="a-regression-the-ab-found-q01-annex-iii-vs-annex-i">A regression the A/B found: q01 (Annex III vs Annex I) <a class="header-anchor" href="#a-regression-the-ab-found-q01-annex-iii-vs-annex-i">#</a></h3>
@@ -2758,20 +2761,21 @@ copy. Probes: q01, q05 and q10 correct 3/3 each.</li>
 </tr>
 <tr>
 <td>held-out (of 48)</td>
-<td>38.0 ± 1.7</td>
-<td>36.6</td>
-<td>35.2</td>
+<td>39.0 ± 2.0</td>
+<td>37.4</td>
+<td>35.8</td>
 </tr>
 <tr>
 <td>external (of 20)</td>
-<td>11.7 ± 0.6</td>
-<td>12.6</td>
-<td>14.4</td>
+<td>12.7 ± 0.6</td>
+<td>13.6</td>
+<td>14.8</td>
 </tr>
 </tbody>
 </table></div>
-<p>q01 is correct in 3/3 runs, and on dev and held-out the fix matches or beats every arm
-in the mean (held-out fix − A +0.054 [−0.028, +0.141]). Held-out and external were only
+<p>q01 is correct in 3/3 runs. The fix trails A on dev and leads on held-out
+(fix − A across all 52 questions +0.062 [−0.023, +0.153], in scope
++0.067 [−0.024, +0.161], novel +0.060 [−0.053, +0.175]). Held-out and external were only
 reported: the fix was chosen on dev and probes.</p>
 <p>Two limits on this table. First, the fix has 3 runs on one pod, while A to D have 5
 interleaved rounds on five different GPU types, so the fix column is not measured the
@@ -2789,8 +2793,20 @@ scored runs):</p>
 </thead>
 <tbody>
 <tr>
+<td>h05</td>
+<td>2/5</td>
+<td>2/3</td>
+<td>better</td>
+</tr>
+<tr>
 <td>h23</td>
-<td>1/5</td>
+<td>5/5</td>
+<td>3/3</td>
+<td>tied</td>
+</tr>
+<tr>
+<td>h52</td>
+<td>2/5</td>
 <td>2/3</td>
 <td>better</td>
 </tr>
@@ -2809,7 +2825,7 @@ scored runs):</p>
 <tr>
 <td>h43</td>
 <td>5/5</td>
-<td>1/3</td>
+<td>2/3</td>
 <td>worse</td>
 </tr>
 <tr>
@@ -2850,15 +2866,15 @@ scored runs):</p>
 </tr>
 </tbody>
 </table></div>
-<p>Five questions that B answered correctly in most runs (h35, h43, x13, x16, x20) fall to
+<p>Four questions that B answered correctly in most runs (h35, x13, x16, x20) fall to
 0 or 1 of 3 with the fix. With 3 runs each, some of this can be run-to-run variance,
 but the size of the drops on h35 and x20 is unlikely to be noise alone. We did not
 investigate these drops further in step 7. This is the main reason the fix
 should be re-run over the same 5 interleaved rounds before its held-out number is
 quoted next to the others.</p>
 <h3 id="external-set-the-final-system-is-not-better-than-the-old-one">External set: the final system is not better than the old one <a class="header-anchor" href="#external-set-the-final-system-is-not-better-than-the-old-one">#</a></h3>
-<p>On the 20 external benchmark questions the final arms score 12.6–12.8 and the fix 11.7,
-against 14.4 for A. Every CI crosses zero (fix − A −0.137 [−0.320, +0.037]), but no
+<p>On the 20 external benchmark questions the final arms score 13.6–13.8 and the fix 12.7,
+against 14.8 for A. Every comparison with A crosses zero (fix − A −0.107 [−0.303, +0.090]), but no
 version beats A there. Per question:</p>
 <ul>
 <li><strong>x04</strong> (how long to keep technical documentation): the final planner (B to D) calls
@@ -2879,9 +2895,9 @@ primary metric for choosing the reranker floor. The original floor of 1.0 stayed
 place, but the held-out set still informed that decision. The final system leads the
 old one in every held-out comparison.</p>
 <ul>
-<li>free text: +1.4 to +2.6 questions;</li>
+<li>free text: +1.6 to +2.6 questions;</li>
 <li>grounded: +2.3;</li>
-<li>the fix: +2.8 (3 runs on one pod, with the per-question regressions listed above).</li>
+<li>the fix: +3.2 (3 runs on one pod, with the per-question regressions listed above).</li>
 </ul>
 <p>None of these is significant at 5 runs. The novel stratum used for these comparisons
 (n = 38) includes the four out-of-scope refusal questions h47 to h50, which every arm
@@ -2965,21 +2981,21 @@ been hiding.</p>
 </tr>
 <tr>
 <td>held-out (of 48)</td>
-<td>37.8</td>
-<td>38.4</td>
-<td>31.6</td>
+<td>38.2</td>
+<td>40.2</td>
+<td>33.6</td>
 </tr>
 <tr>
 <td>external (of 20)</td>
-<td>12.8</td>
+<td>13.4</td>
+<td>17.6</td>
 <td>16.6</td>
-<td>15.6</td>
 </tr>
 <tr>
 <td>held-out facts covered</td>
-<td>86%</td>
-<td>90%</td>
-<td>79%</td>
+<td>87%</td>
+<td>92%</td>
+<td>81%</td>
 </tr>
 <tr>
 <td>held-out answers with a figure found in no source</td>
@@ -2995,9 +3011,9 @@ been hiding.</p>
 </tr>
 <tr>
 <td>held-out answers with an invalid citation</td>
-<td>8.7%</td>
-<td>10.8%</td>
-<td>13.8%</td>
+<td>3.8%</td>
+<td>6.7%</td>
+<td>7.5%</td>
 </tr>
 <tr>
 <td>held-out verifier give-ups (&quot;not verified&quot; note)</td>
@@ -3048,20 +3064,20 @@ scores use the same questions as the fully correct counts above.</p>
 <tr>
 <td>Held-out (52 / 48)</td>
 <td>H − G</td>
-<td>−0.196 [−0.350, −0.046]</td>
-<td>−0.129 [−0.279, +0.021]</td>
+<td>−0.165 [−0.315, −0.019]</td>
+<td>−0.096 [−0.242, +0.050]</td>
 </tr>
 <tr>
 <td>Held-out (52 / 48)</td>
 <td>H − J</td>
-<td>−0.208 [−0.346, −0.069]</td>
-<td>−0.142 [−0.275, −0.008]</td>
+<td>−0.204 [−0.346, −0.065]</td>
+<td>−0.138 [−0.275, −0.004]</td>
 </tr>
 <tr>
 <td>External (20 / 20)</td>
 <td>H − G</td>
-<td>+0.140 [−0.060, +0.350]</td>
-<td>+0.140 [−0.060, +0.350]</td>
+<td>+0.160 [−0.030, +0.360]</td>
+<td>+0.160 [−0.030, +0.360]</td>
 </tr>
 <tr>
 <td>External (20 / 20)</td>
@@ -3073,19 +3089,42 @@ scores use the same questions as the fully correct counts above.</p>
 </table></div>
 <p>Excluding refusals narrows both agents’ leads on dev and held-out, but only the
 held-out H − G interval moves across zero (H − J stays just below it), and external is unchanged.</p>
-<p>J − G on all questions was −0.01 [−0.07, +0.03] on dev, +0.01 [−0.07, +0.09] on
-held-out and +0.19 [+0.04, +0.36] on external.</p>
+<p>J − G on all questions was −0.011 [−0.067, +0.033] on dev, +0.038 [−0.031, +0.108]
+on held-out and +0.210 [+0.060, +0.380] on external. In scope the differences were
+−0.013 [−0.075, +0.037], +0.042 [−0.033, +0.121] and +0.210 [+0.060, +0.380].</p>
 <p>Where G lost to H on the external set: x17 (importers' storage and transport duties) was refused by the guard in all 5 runs. On x10 (when sandboxes must be operational) the planner searched &quot;Article 113 … sandboxes&quot;, the Omnibus amendment of Article 57 was never retrieved, and in 4 runs the answer gave the unamended 2 August 2026 (in the fifth the guard refused the question). Plain RAG searched with the question itself and found the amendment. x15 and x20 lost required facts in the agent's shorter answers. In the other direction, x14 (a date) was right in all agent runs via the deadline calculator and wrong in all plain-RAG runs.</p>
-<p>Routing simulation (no new runs): for each recorded answer of G whose plan was a single search with no tool, the plain-RAG answer of the same round was substituted. Fully correct over all 450 answers fell from 362 to 350: external 64 → 73 of 100, dev 89 → 85 of 90, held-out 209 → 192 of 260. Lost held-out questions included h07, h08, h17, h19, h23 and h37, single-search plans that still needed amendment linking, evidence completion or the verifier. Routing on plan shape was therefore not built.</p>
+<p>Routing simulation (no new runs): for each recorded answer of G whose plan was a single search with no tool, the plain-RAG answer of the same round was substituted. Fully correct over all 450 answers fell from 367 to 361. External rose from 67 to 78 of 100, dev fell from 89 to 85 of 90 and held-out fell from 211 to 198 of 260. Lost held-out questions included h07, h08, h17, h19 and h37, single-search plans that still needed amendment linking, evidence completion or the verifier. Routing on plan shape was therefore not built.</p>
 <p>Fixes in J, each behind a setting for ablation:</p>
 <ul>
 <li><code>GUARD_ACT_TERMS</code>: the guard's refusal is overridden when the question names an AI Act role or procedure (importer, deployer, distributor, authorised representative, notified body, conformity assessment, CE marking, GPAI, regulatory sandbox, the regulation numbers). &quot;AI system&quot; and &quot;AI&quot; alone are not on the list, so &quot;How do I deploy an AI system on Kubernetes?&quot; is still refused. The guard prompt also names operators' practical duties (storage, transport, records).</li>
 <li><code>QUESTION_SEARCH</code>: on the first plan, a search with the user's question is added when the plan has fewer than 4 subtasks and does not already contain it. Replans are unchanged.</li>
 </ul>
-<p>Result: external rose from 12.8 to 16.6 (x10, x15, x17 and x20 flipped to mostly correct), with dev and held-out unchanged within noise. Both fixes were derived from external failures, so the external gain is partly in-sample, and the external set is no longer independent for later work. The held-out set (J − G +0.01) informed the step 7 floor decision but played no part in designing these two fixes. Cost: on held-out about 0.55 more LLM calls per question and 5 s more at the median. Invalid citations on held-out moved from 8.7% to 10.8%, within the range of the step 7 arms (8.7–13.3%).</p>
+<p>Result: external rose from 13.4 to 17.6 (x10, x15, x17 and x20 flipped to mostly correct), with dev and held-out unchanged within noise. Both fixes were derived from external failures, so the external gain is partly in-sample, and the external set is no longer independent for later work. The held-out set (J − G +0.038) informed the step 7 floor decision but played no part in designing these two fixes. Cost: on held-out about 0.55 more LLM calls per question and 5 s more at the median. Invalid citations on held-out moved from 3.8% to 6.7%, within the range of the step 7 arms (2.9–9.2%).</p>
 <p>Conclusion: on fines, dates, amendments and multi-part questions, the agent beats plain RAG and states no unsourced figures (plain RAG does so in about one answer in six), while on simple single-article lookups plain RAG is about as accurate and 7–9 times faster. Result files: <code>eval/results/*-ab-{g,h,j}-free-text-r{1..5}.json</code>.</p>
+<h2 id="amendment-selection-calculator-routing-and-scoring-12-december-2026">Amendment selection, calculator routing and scoring (12 December 2026) <a class="header-anchor" href="#amendment-selection-calculator-routing-and-scoring-12-december-2026">#</a></h2>
+<ul>
+<li><strong>A.</strong> The writer now gets retrieved Omnibus changes before the selector spends
+space on the affected base text. When one search finds a lead-in and another
+finds the full amendment, the selector adds the missing continuation once.
+A question asking whether a system is high-risk leaves the general date unchanged.
+The term “general-purpose” still permits a specific high-risk deadline.</li>
+<li><strong>B.</strong> Plan validation checks for a misleading, incomplete or incorrect reply
+to a notified body or national competent authority's request under Article 99(5).
+Paragraphs 4 and 5 share one passage. A citation in a draft cannot establish
+which applies. A successful single-fine replan replaces the earlier calculation
+in the results used by the writer, verifier and scorer.</li>
+<li><strong>C.</strong> Fact, forbidden-pattern and cap checks ignore emphasis, backticks and
+whitespace differences. We ran <code>eval/run_eval.py rescore</code> on all 222 saved answer
+runs and <code>eval/aggregate_runs.py</code> with explicit <code>*.rescored.json</code> patterns. The
+refreshed tables also reflect earlier rubric and lettered-citation fixes.
+Replaying the saved evidence settings and amendment policy left all 222 run
+summaries unchanged from the first Markdown rescore.</li>
+</ul>
+<p><strong>Fixes A and B came from held-out failures (h01 and h44). Held-out results after
+these fixes are partly in-sample.</strong> The numbers above score existing answers.
+Measuring the effect of A and B requires a new generation run.</p>
 <div class="pager"><a class="prev" href="technologies.html"><small>← Previous</small>Technologies & trade-offs</a><a class="next" href="loadtest.html"><small>Next →</small>Load test</a></div></article></main>
-<aside class="toc"><div class="title">On this page</div><a class="h2" href="#set-up-and-method">Set-up and method #</a><a class="h2" href="#run-0-retrieval-ablation-node-level-no-llm">Run 0: retrieval ablation (node level, no LLM) #</a><a class="h2" href="#run-1-first-end-to-end-agent-run">Run 1: first end-to-end agent run #</a><a class="h2" href="#run-2-after-the-planner-and-robustness-fixes">Run 2: after the planner and robustness fixes #</a><a class="h2" href="#run-3-after-the-verifier-fixes">Run 3: after the verifier fixes #</a><a class="h2" href="#run-4-ablation-with-llm-grading-turned-off">Run 4: ablation with LLM grading turned off #</a><a class="h2" href="#run-5-final-configuration-before-the-review">Run 5: &quot;final&quot; configuration (before the review) #</a><a class="h2" href="#runs-6-and-7-controls">Runs 6 and 7: controls #</a><a class="h2" href="#independent-review-11061110-and-fixes-11101119">Independent review (11:06–11:10) and fixes (11:10–11:19) #</a><a class="h2" href="#run-8-review-fixes-first-try-regression">Run 8: review fixes, first try (regression) #</a><a class="h2" href="#run-9-review-fixes-corrected">Run 9: review fixes, corrected #</a><a class="h2" href="#load-test-11371358">Load test (11:37–13:58) #</a><a class="h2" href="#a-bug-found-while-writing-the-docs-1500">A bug found while writing the docs (15:00) #</a><a class="h2" href="#run-10-verifier-none--fix">Run 10: verifier &quot;None. …&quot; fix #</a><a class="h2" href="#second-independent-review-15131518-and-fixes-15181524">Second independent review (15:13–15:18) and fixes (15:18–15:24) #</a><a class="h2" href="#run-11-after-the-second-review">Run 11: after the second review #</a><a class="h2" href="#grounded-figures-15451620">Grounded figures (15:45–16:20) #</a><a class="h2" href="#run-13-grounded-figures">Run 13: grounded figures #</a><a class="h2" href="#quote-backed-claims-16201650">Quote-backed claims (16:20–16:50) #</a><a class="h2" href="#run-15-quote-backed-claims-current-system">Run 15: quote-backed claims (current system) #</a><a class="h2" href="#repeated-runs-on-a-rented-gpu-2026-12-09-10051031">Repeated runs on a rented GPU (2026-12-09, 10:05–10:31) #</a><a class="h2" href="#free-text-becomes-the-default-condition-checks-for-grounded-facts-10351125">Free text becomes the default; condition checks for grounded facts (10:35–11:25) #</a><a class="h2" href="#grounded-claims-cap-and-exception-check-pod3-11171129">Grounded claims cap and exception check (pod3, 11:17–11:29) #</a><a class="h2" href="#summary">Summary #</a><a class="h2" href="#lessons">Lessons #</a><a class="h2" href="#known-remaining-failures-and-next-steps">Known remaining failures and next steps #</a><a class="h2" href="#pod4-regression-diagnosis-9-december-2026-11581224">Pod4 regression diagnosis (9 December 2026, 11:58–12:24) #</a><a class="h3" href="#scoring-and-evidence">Scoring and evidence #</a><a class="h3" href="#latency">Latency #</a><a class="h3" href="#changes-and-offline-verification">Changes and offline verification #</a><a class="h2" href="#passage-level-retrieval-eval-and-model-bake-off-10-december-2026">Passage-level retrieval eval and model bake-off (10 December 2026) #</a><a class="h2" href="#deterministic-evidence-completion-step-5-10-december-2026">Deterministic evidence completion (step 5, 10 December 2026) #</a><a class="h2" href="#end-to-end-ab-on-rented-gpus-step-7-10-december-2026-18051945">End-to-end A/B on rented GPUs (step 7, 10 December 2026, 18:05–19:45) #</a><a class="h3" href="#results-free-text-fully-correct-mean--sd-over-5-runs">Results: free text, fully correct (mean ± sd over 5 runs) #</a><a class="h3" href="#decision-on-the-rerank-floor">Decision on the rerank floor #</a><a class="h3" href="#a-regression-the-ab-found-q01-annex-iii-vs-annex-i">A regression the A/B found: q01 (Annex III vs Annex I) #</a><a class="h3" href="#external-set-the-final-system-is-not-better-than-the-old-one">External set: the final system is not better than the old one #</a><a class="h3" href="#what-the-ab-says-about-the-build-work">What the A/B says about the build work #</a><a class="h2" href="#duration-questions-deadline-tool-versus-retention-periods-10-december-2026-local">Duration questions: deadline tool versus retention periods (10 December 2026, local) #</a><a class="h2" href="#agent-versus-plain-rag-step-8-11-december-2026-09201025">Agent versus plain RAG (step 8, 11 December 2026, 09:20–10:25) #</a></aside>
+<aside class="toc"><div class="title">On this page</div><a class="h2" href="#set-up-and-method">Set-up and method #</a><a class="h2" href="#run-0-retrieval-ablation-node-level-no-llm">Run 0: retrieval ablation (node level, no LLM) #</a><a class="h2" href="#run-1-first-end-to-end-agent-run">Run 1: first end-to-end agent run #</a><a class="h2" href="#run-2-after-the-planner-and-robustness-fixes">Run 2: after the planner and robustness fixes #</a><a class="h2" href="#run-3-after-the-verifier-fixes">Run 3: after the verifier fixes #</a><a class="h2" href="#run-4-ablation-with-llm-grading-turned-off">Run 4: ablation with LLM grading turned off #</a><a class="h2" href="#run-5-final-configuration-before-the-review">Run 5: &quot;final&quot; configuration (before the review) #</a><a class="h2" href="#runs-6-and-7-controls">Runs 6 and 7: controls #</a><a class="h2" href="#independent-review-11061110-and-fixes-11101119">Independent review (11:06–11:10) and fixes (11:10–11:19) #</a><a class="h2" href="#run-8-review-fixes-first-try-regression">Run 8: review fixes, first try (regression) #</a><a class="h2" href="#run-9-review-fixes-corrected">Run 9: review fixes, corrected #</a><a class="h2" href="#load-test-11371358">Load test (11:37–13:58) #</a><a class="h2" href="#a-bug-found-while-writing-the-docs-1500">A bug found while writing the docs (15:00) #</a><a class="h2" href="#run-10-verifier-none--fix">Run 10: verifier &quot;None. …&quot; fix #</a><a class="h2" href="#second-independent-review-15131518-and-fixes-15181524">Second independent review (15:13–15:18) and fixes (15:18–15:24) #</a><a class="h2" href="#run-11-after-the-second-review">Run 11: after the second review #</a><a class="h2" href="#grounded-figures-15451620">Grounded figures (15:45–16:20) #</a><a class="h2" href="#run-13-grounded-figures">Run 13: grounded figures #</a><a class="h2" href="#quote-backed-claims-16201650">Quote-backed claims (16:20–16:50) #</a><a class="h2" href="#run-15-quote-backed-claims">Run 15: quote-backed claims #</a><a class="h2" href="#repeated-runs-on-a-rented-gpu-2026-12-09-10051031">Repeated runs on a rented GPU (2026-12-09, 10:05–10:31) #</a><a class="h2" href="#free-text-becomes-the-default-condition-checks-for-grounded-facts-10351125">Free text becomes the default; condition checks for grounded facts (10:35–11:25) #</a><a class="h2" href="#grounded-claims-cap-and-exception-check-pod3-11171129">Grounded claims cap and exception check (pod3, 11:17–11:29) #</a><a class="h2" href="#summary">Summary #</a><a class="h2" href="#lessons">Lessons #</a><a class="h2" href="#known-remaining-failures-and-next-steps">Known remaining failures and next steps #</a><a class="h2" href="#pod4-regression-diagnosis-9-december-2026-11581224">Pod4 regression diagnosis (9 December 2026, 11:58–12:24) #</a><a class="h3" href="#scoring-and-evidence">Scoring and evidence #</a><a class="h3" href="#latency">Latency #</a><a class="h3" href="#changes-and-offline-verification">Changes and offline verification #</a><a class="h2" href="#passage-level-retrieval-eval-and-model-bake-off-10-december-2026">Passage-level retrieval eval and model bake-off (10 December 2026) #</a><a class="h2" href="#deterministic-evidence-completion-step-5-10-december-2026">Deterministic evidence completion (step 5, 10 December 2026) #</a><a class="h2" href="#end-to-end-ab-on-rented-gpus-step-7-10-december-2026-18051945">End-to-end A/B on rented GPUs (step 7, 10 December 2026, 18:05–19:45) #</a><a class="h3" href="#results-free-text-fully-correct-mean--sd-over-5-runs">Results: free text, fully correct (mean ± sd over 5 runs) #</a><a class="h3" href="#decision-on-the-rerank-floor">Decision on the rerank floor #</a><a class="h3" href="#a-regression-the-ab-found-q01-annex-iii-vs-annex-i">A regression the A/B found: q01 (Annex III vs Annex I) #</a><a class="h3" href="#external-set-the-final-system-is-not-better-than-the-old-one">External set: the final system is not better than the old one #</a><a class="h3" href="#what-the-ab-says-about-the-build-work">What the A/B says about the build work #</a><a class="h2" href="#duration-questions-deadline-tool-versus-retention-periods-10-december-2026-local">Duration questions: deadline tool versus retention periods (10 December 2026, local) #</a><a class="h2" href="#agent-versus-plain-rag-step-8-11-december-2026-09201025">Agent versus plain RAG (step 8, 11 December 2026, 09:20–10:25) #</a><a class="h2" href="#amendment-selection-calculator-routing-and-scoring-12-december-2026">Amendment selection, calculator routing and scoring (12 December 2026) #</a></aside>
 </div>
 <script>document.getElementById('menu').onclick=()=>document.getElementById('side').classList.toggle('open');</script>
 </body></html>

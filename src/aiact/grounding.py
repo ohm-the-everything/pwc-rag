@@ -27,9 +27,17 @@ _DATE_DMY = re.compile(r"\b(\d{1,2})(?:st|nd|rd|th)? (" + "|".join(_MONTHS) + r"
 _DATE_MDY = re.compile(r"\b(" + "|".join(_MONTHS) + r") (\d{1,2})(?:st|nd|rd|th)?,? (\d{4})\b")
 _DATE_ISO = re.compile(r"\b(\d{4})-(\d{2})-(\d{2})\b")
 
+# Keep intra-word underscores (e.g. [fine_calculator]) and standalone list markers.
+_MARKUP = re.compile(r"`+|(?<!\w)_+|_+(?!\w)|\*+(?=\S)|(?<=\S)\*+")
+
+
+def match_text(text: str) -> str:
+    """Ignore Markdown emphasis, code delimiters and whitespace when matching claims."""
+    return " ".join(_MARKUP.sub("", text or "").split())
+
 
 def _norm(text: str) -> str:
-    return re.sub(r"[\s  ]+", " ", (text or "").lower())
+    return match_text(text).lower()
 
 
 def _number(s: str) -> float:
@@ -58,6 +66,7 @@ def money_in(text: str) -> set[float]:
 def mentions_amount(text: str, eur: float) -> bool:
     """'60,000,000', '60 000 000', '60 million', '€60m', '60.0 million' all count;
     '160 million' does not."""
+    text = match_text(text)
     return any(value == round(eur, 2) and not text[m.end():].lstrip().startswith("%")
                for m, value in numeric_amounts(text))
 
@@ -151,6 +160,22 @@ _ABBREVIATIONS = ("Art", "Arts", "Reg", "Sec", "para", "Para", "paras", "pt",
                   "cf", "e.g", "i.e", "vs", "approx")
 _SENTENCE_END = re.compile("".join(rf"(?<!\b{re.escape(a)}\.)" for a in _ABBREVIATIONS)
                            + r"(?<=[.!?])\s+(?=[A-Z*(\[])")
+_LIST_MARKER = re.compile(r"[ \t]*(?:[-*+•]|\d+[.)])[ \t]+")
+
+
+def _blocks(text: str):
+    """Group soft wraps within paragraphs and list items, preserving blank lines."""
+    lines = []
+    for line in (text or "").split("\n"):
+        if lines and (not line.strip() or _LIST_MARKER.match(line)):
+            yield "\n".join(lines)
+            lines = []
+        if line.strip():
+            lines.append(line)
+        else:
+            yield line
+    if lines:
+        yield "\n".join(lines)
 
 
 def drop_ungrounded(answer: str, bad: set[tuple[str, object]],
@@ -160,8 +185,11 @@ def drop_ungrounded(answer: str, bad: set[tuple[str, object]],
     the labels of the figures removed."""
     removed: set[tuple[str, object]] = set()
     lines = []
-    for line in answer.split("\n"):
-        parts = _SENTENCE_END.split(line)
+    for block in _blocks(answer):
+        marker = _LIST_MARKER.match(block)
+        prefix = marker.group() if marker else ""
+        body = re.sub(r"[ \t]*\n[ \t]*", " ", block[len(prefix):])
+        parts = _SENTENCE_END.split(body)
         kept = []
         for part in parts:
             figs = figures_in(part)
@@ -170,12 +198,12 @@ def drop_ungrounded(answer: str, bad: set[tuple[str, object]],
                 continue
             kept.append(part)
         if len(kept) == len(parts):
-            lines.append(line)
+            lines.append(block)
             continue
         new = " ".join(kept)
         # nothing left but a bullet marker or a bold lead-in: drop the line
         if not re.fullmatch(r"\s*(?:[-*•]|\d+\.)?\s*(?:\*\*[^*]*\*\*:?)?\s*", new):
-            lines.append(new)
+            lines.append(prefix + new)
     return "\n".join(lines), figure_labels(removed)
 
 
@@ -221,7 +249,8 @@ def tier_of_article(article: int, paragraph: str | None) -> str | None:
 
 
 def _sentences(text: str) -> list[str]:
-    return [s for s in re.split(r"\n+|(?<=[.!?])\s+(?=[A-Z*\-•])", text or "") if s.strip()]
+    return [s for block in _blocks(text)
+            for s in re.split(r"(?<=[.!?])\s+(?=[A-Z*\-•])", match_text(block)) if s]
 
 
 def cap_pairs(text: str) -> set[tuple[float, float]]:
@@ -230,7 +259,8 @@ def cap_pairs(text: str) -> set[tuple[float, float]]:
     first when that gives more pairs joined by "or" than amount first. In "7% or EUR 35m,
     and 3% or EUR 15m", reading amount first would pair EUR 35m with 3%."""
     pairs = set()
-    for sentence in re.split(r"\n|(?<=[.!?;])\s+", _norm(text)):
+    sentences = (s for block in _blocks(text) for s in re.split(r"(?<=[.!?;])\s+", _norm(block)))
+    for sentence in sentences:
         forward = [(m[1], m[3], bool(_CAP_JOIN.search(m[2])))
                    for m in _CAP_PAIR.finditer(sentence)]
         reversed_ = [(m[3], m[1], True) for m in _CAP_PAIR_REVERSED.finditer(sentence)]
@@ -258,7 +288,7 @@ def tier_misattributions(answer: str) -> list[str]:
     26]'. Returns a short description per sentence."""
     out = []
     for s in _sentences(answer):
-        t = _norm(s)
+        t = s.lower()
         if _CONTRAST.search(t):
             continue
         pairs = cap_pairs(s)

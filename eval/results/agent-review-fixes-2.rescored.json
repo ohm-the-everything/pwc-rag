@@ -15,9 +15,14 @@
     "citation_check": [
       "label"
     ],
+    "ungrounded_rate": null,
+    "claims_mode_rate": null,
+    "quotes_found_first_draft": null,
+    "answers_with_removed_claims": null,
+    "tier_misattribution_rate": 0.0,
     "tool_precision": "9/9",
-    "tool_recall": "9/9",
-    "tool_args_exact": "9/9",
+    "tool_recall": "9/10",
+    "tool_args_exact": "9/10",
     "verifier_first_pass_accept": 0.625,
     "verifier_eventual_accept": 0.875,
     "verifier_give_up": 0.125,
@@ -777,7 +782,9 @@
           }
         }
       ],
-      "citation_check": "label"
+      "citation_check": "label",
+      "ungrounded_figures": null,
+      "tier_misattributions": []
     },
     {
       "id": "q02",
@@ -1099,7 +1106,9 @@
           }
         }
       ],
-      "citation_check": "label"
+      "citation_check": "label",
+      "ungrounded_figures": null,
+      "tier_misattributions": []
     },
     {
       "id": "q03",
@@ -1475,7 +1484,9 @@
           }
         }
       ],
-      "citation_check": "label"
+      "citation_check": "label",
+      "ungrounded_figures": null,
+      "tier_misattributions": []
     },
     {
       "id": "q04",
@@ -1896,7 +1907,9 @@
           }
         }
       ],
-      "citation_check": "label"
+      "citation_check": "label",
+      "ungrounded_figures": null,
+      "tier_misattributions": []
     },
     {
       "id": "q05",
@@ -2351,7 +2364,9 @@
           }
         }
       ],
-      "citation_check": "label"
+      "citation_check": "label",
+      "ungrounded_figures": null,
+      "tier_misattributions": []
     },
     {
       "id": "q06",
@@ -2619,7 +2634,9 @@
           }
         }
       ],
-      "citation_check": "label"
+      "citation_check": "label",
+      "ungrounded_figures": null,
+      "tier_misattributions": []
     },
     {
       "id": "q07",
@@ -2929,7 +2946,9 @@
           }
         }
       ],
-      "citation_check": "label"
+      "citation_check": "label",
+      "ungrounded_figures": null,
+      "tier_misattributions": []
     },
     {
       "id": "q08",
@@ -3397,7 +3416,9 @@
           }
         }
       ],
-      "citation_check": "label"
+      "citation_check": "label",
+      "ungrounded_figures": null,
+      "tier_misattributions": []
     },
     {
       "id": "q09",
@@ -3701,7 +3722,9 @@
           }
         }
       ],
-      "citation_check": "label"
+      "citation_check": "label",
+      "ungrounded_figures": null,
+      "tier_misattributions": []
     },
     {
       "id": "q10",
@@ -4385,7 +4408,9 @@
           }
         }
       ],
-      "citation_check": "label"
+      "citation_check": "label",
+      "ungrounded_figures": null,
+      "tier_misattributions": []
     },
     {
       "id": "q11",
@@ -4747,7 +4772,9 @@
           }
         }
       ],
-      "citation_check": "label"
+      "citation_check": "label",
+      "ungrounded_figures": null,
+      "tier_misattributions": []
     },
     {
       "id": "q12",
@@ -5039,7 +5066,9 @@
           }
         }
       ],
-      "citation_check": "label"
+      "citation_check": "label",
+      "ungrounded_figures": null,
+      "tier_misattributions": []
     },
     {
       "id": "q13",
@@ -5340,7 +5369,9 @@
           }
         }
       ],
-      "citation_check": "label"
+      "citation_check": "label",
+      "ungrounded_figures": null,
+      "tier_misattributions": []
     },
     {
       "id": "q14",
@@ -6021,7 +6052,9 @@
           }
         }
       ],
-      "citation_check": "label"
+      "citation_check": "label",
+      "ungrounded_figures": null,
+      "tier_misattributions": []
     },
     {
       "id": "q15",
@@ -6387,7 +6420,9 @@
           }
         }
       ],
-      "citation_check": "label"
+      "citation_check": "label",
+      "ungrounded_figures": null,
+      "tier_misattributions": []
     },
     {
       "id": "q16",
@@ -6409,9 +6444,9 @@
       "tools": {
         "tp": 0,
         "n_called": 0,
-        "n_expected": 0,
+        "n_expected": 1,
         "args_ok": 0,
-        "args_n": 0
+        "args_n": 1
       },
       "evidence_recall": 1.0,
       "retrieved_recall": 1.0,
@@ -7146,7 +7181,9 @@
           }
         }
       ],
-      "citation_check": "label"
+      "citation_check": "label",
+      "ungrounded_figures": null,
+      "tier_misattributions": []
     },
     {
       "id": "q17",
@@ -7159,7 +7196,7 @@
       "contradictions": [],
       "fully_correct": true,
       "citation_recall": null,
-      "invalid_citations": null,
+      "invalid_citations": [],
       "verifier_path": [],
       "first_pass_accept": null,
       "tools": null,
@@ -7208,7 +7245,9 @@
           "llm": []
         }
       ],
-      "citation_check": "label"
+      "citation_check": "label",
+      "ungrounded_figures": [],
+      "tier_misattributions": []
     },
     {
       "id": "q18",
@@ -7221,7 +7260,7 @@
       "contradictions": [],
       "fully_correct": true,
       "citation_recall": null,
-      "invalid_citations": null,
+      "invalid_citations": [],
       "verifier_path": [],
       "first_pass_accept": null,
       "tools": null,
@@ -7270,7 +7309,9 @@
           "llm": []
         }
       ],
-      "citation_check": "label"
+      "citation_check": "label",
+      "ungrounded_figures": [],
+      "tier_misattributions": []
     }
   ],
   "meta": {
@@ -7305,6 +7346,10 @@
     "git_commit": "0940606+dirty",
     "model_digest": "d63f830f28d5",
     "ollama_version": "0.40.21",
-    "rescored_at": "2026-12-08T15:22:20+01:00"
+    "rescore_questions": {
+      "questions_file": "questions.yaml",
+      "questions_sha256": "3a5c7dd6550f246e64c37f87e79d5f7b9ec56ca4b73384c9c103ee26160bde6a"
+    },
+    "rescored_at": "2026-12-12T19:01:00+01:00"
   }
 }
