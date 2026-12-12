@@ -28,7 +28,7 @@ Add `OpenAILLM(LLM)` using **`httpx.AsyncClient`** (already in `pyproject.toml`�
 |---|---|---|
 | Client name | `ollama:<ollama_model>` | `openai:<openai_model>` |
 | Endpoint | `ChatOllama` (`/api/chat`) | `POST {openai_base_url}/chat/completions` |
-| Thinking off | `reasoning=False` | `"chat_template_kwargs": {"enable_thinking": False}` in request body + server `--default-chat-template-kwargs` |
+| Thinking off | `reasoning=False` | `"chat_template_kwargs": {"enable_thinking": False}` in each request |
 | Structured output | `format=schema.model_json_schema()` | `"response_format": {"type": "json_schema", "json_schema": {"name": schema.__name__, "schema": schema.model_json_schema()}}` (omit `strict: true` so Pydantic optional defaults & discriminated unions pass vLLM/SGLang grammar compilers) |
 | Validation & retry | `LLM.structured()` (1 retry, sets `valid=False`, else `fallback`) | Unchanged—inherits `LLM.structured()`, validates via `schema.model_validate_json(content)` |
 | Temperature | `temperature=s.llm_temperature` | `"temperature": s.llm_temperature` (plus `"seed": 0` when `temperature == 0.0`) |
@@ -77,7 +77,7 @@ In `provenance(started)`:
   5. `test_provenance_openai_records_engine_and_omits_secrets`: monkeypatch `httpx.get` for `/version` and `/v1/models`; assert `backend`, `model_id`, `engine_version`, `precision`, `max_model_len`, and absence of `openai_api_key` / `runtime_config_token`.
   6. `test_aggregate_rejects_mixed_backends`: verify `aggregate_runs.py` exits non-zero when mixing Ollama and OpenAI runs unless `--allow-mixed-backend` is passed.
 - **`tests/test_runpod.py`** (extend):
-  7. `test_up_vllm_graphql_payload`: with `BACKEND=vllm`, assert `imageName`, `ports: "8000/http"`, `containerDiskInGb: 50`, and `dockerArgs` flags (`--model`, `--max-model-len 8192`, `--language-model-only`, `--default-chat-template-kwargs`).
+  7. `test_up_vllm_graphql_payload`: with `BACKEND=vllm`, assert `imageName`, `ports: "8000/http"`, `containerDiskInGb: 50`, the CUDA filter and the parsed arguments (`--model`, `--max-model-len 8192`, `--language-model-only`, `--structured-outputs-config.backend`).
   8. `test_ready_vllm_health_and_warmup`: mock `curl` for `/health`, `/version`, `/v1/models`, and `/v1/chat/completions`; assert failure if `<think>` appears or JSON is invalid.
 
 ---
@@ -86,25 +86,43 @@ In `provenance(started)`:
 
 Default `BACKEND="${BACKEND:-ollama}"` preserves existing commands verbatim. With `BACKEND=vllm`:
 
-- **Image & GPU list**: `VLLM_IMAGE="${VLLM_IMAGE:-vllm/vllm-openai:v0.19.0}"` (verify exact latest stable tag `>= v0.17.0` at rollout; never float `:latest` across an A/B). Default `VLLM_GPUS`: `SECURE:NVIDIA H100 PCIe,SECURE:NVIDIA H100 NVL,SECURE:NVIDIA RTX PRO 6000 Blackwell Server Edition,SECURE:NVIDIA L40S,SECURE:NVIDIA H200` (confirm exact IDs with `scripts/runpod.sh gpus`).
-- **Disk & model download**: `containerDiskInGb: 50`, `volumeInGb: 0` (19 GB BF16 weights + HF/Triton/FlashInfer JIT cache fit with headroom). Pass `env: [{key:"HF_HUB_ENABLE_HF_TRANSFER", value:"1"}]` for fast weight pulls (~20–40 s on datacenter links).
-- **Start command (`dockerArgs`)**: built via `python3 -c 'import json...'` so JSON flags escape cleanly into GraphQL:
+- The [vLLM 0.35.0 image](https://github.com/vllm-project/vllm/blob/v0.35.0/docker/Dockerfile) ships CUDA 13.2.1 with forward compatibility disabled. By default, `VLLM_CUDA_VERSIONS=13.2,13.3,13.4,13.5` matches those host versions exactly. The launcher trims spaces and ignores empty entries. Set `VLLM_CUDA_VERSIONS=''` to omit `allowedCudaVersions` entirely. This removes the placement restriction without changing the container’s driver requirements.
+- `VLLM_GPUS` defaults to `SECURE:NVIDIA H100 PCIe,SECURE:NVIDIA H100 NVL,SECURE:NVIDIA RTX PRO 6000 Blackwell Server Edition,SECURE:NVIDIA L40S,SECURE:NVIDIA H200` (confirm exact IDs with `scripts/runpod.sh gpus`).
+- The 50 GB container disk holds the BF16 weights and compilation caches without a separate volume. The bundled Hugging Face client warns that it ignores `HF_HUB_ENABLE_HF_TRANSFER`.
+- The launcher passes these `dockerArgs` to the image entrypoint `vllm serve`.
   ```text
   --model Qwen/Qwen3.5-9B --host 0.0.0.0 --port 8000 --dtype bfloat16 \
   --max-model-len 8192 --language-model-only --enable-prefix-caching \
   --gpu-memory-utilization 0.90 --max-num-seqs 64 \
-  --structured-outputs-config {"backend":"auto"}
+  --structured-outputs-config.backend auto
   ```
   *(Omit `--reasoning-parser qwen3` while thinking is off—avoids reasoning-parser/XGrammar handoff bugs; `VLLM_STRUCTURED_BACKEND` overrides `"auto"` to `"guidance"` if needed.)*
-- **No shell quoting**: RunPod passes `dockerArgs` without a shell, so JSON values go unquoted and without spaces. Thinking is turned off per request (`chat_template_kwargs`), not by `--default-chat-template-kwargs`, which v0.35.0 no longer has. The first H200 attempt (10 Dec 2026, v0.19.0 with quoted JSON flags) never answered on /health in 12 minutes; container logs are not reachable from the script.
+- RunPod splits `dockerArgs` and consumes quotes. Use vLLM’s dotted options for nested configuration. The client disables thinking per request through `chat_template_kwargs`.
+- Use `scripts/runpod.sh logs <pod-id> [lines]` for a five-second snapshot of system and container events from [RunPod REST v2](https://github.com/runpod/runpodctl#reading-logs). This works during image pulls and crash loops, before the HTTP proxy is ready.
 - **URL & port**: `ports: "8000/http"`; `url()` returns `https://$1-8000.proxy.runpod.net`.
 - **Health check (`cmd_ready`)**:
-  1. Poll `GET $u/health` (HTTP 200, up to 12 min to cover image pull, weight download, and CUDA graph capture).
+  1. Poll `GET $u/health` (HTTP 200, up to 25 min to cover image pull, weight download, and CUDA graph capture).
   2. Print `GET $u/version` and verify `$MODEL` appears in `GET $u/v1/models`.
   3. Run one warm-up `POST $u/v1/chat/completions` using `GuardDecision`'s `json_schema` + `enable_thinking: false`; fail fast if `<think>` appears or JSON fails to parse.
 - **Eval invocation (`cmd_eval`)**: export `LLM_BACKEND=openai`, `OPENAI_BASE_URL="$(url "$id")/v1"`, `OPENAI_MODEL="$MODEL"`, `EVAL_ENGINE=vllm`, `EVAL_PRECISION="${VLLM_DTYPE:-bf16}"`, `EVAL_HARDWARE="RunPod $gpu, vLLM, $MODEL ${VLLM_DTYPE:-bf16}"`.
 - **Cost guard & watchdog**: `cmd_watchdog`, `cmd_down`, `cmd_down_one`, `pod_reply` stay **completely unchanged**.
 - **Raising eval concurrency**: default `conc` to `32` for `BACKEND=vllm` (vs `8` for `ollama`); parameterize `CONCURRENCY` in `scripts/ab_run.sh`. Target 32–52 concurrent questions (one full held-out wave of 52 questions in flight) once Gate 3 confirms local Mac ONNX reranking + embedded Qdrant do not saturate.
+
+### RunPod startup investigation, 12 December 2026
+
+On an RTX 2000 Ada with CUDA 13.2, RunPod recorded `{"backend":"auto"}` in the original arguments but `{backend:auto}` in the parsed command. Eleven seconds after container start, vLLM 0.35.0 rejected `--structured-outputs-config` with `Invalid JSON: key must be a string`. GPU memory was still at 0%. The first diagnostic pod, an RTX A4500, reported CUDA 12.4 and the same malformed command. We released it during image download. The CUDA filter avoids that separate compatibility risk. The earlier H200 logs were unavailable.
+
+The fix passes `--structured-outputs-config.backend auto` as two plain arguments. It keeps the image, BF16, 8k context, prefix caching and 64 sequences. The [0.8B checkpoint](https://huggingface.co/Qwen/Qwen3.5-0.8B) and [9B checkpoint](https://huggingface.co/Qwen/Qwen3.5-9B) both use `Qwen3_5ForConditionalGeneration` with linear and full attention.
+
+A fresh RTX 2000 Ada (16 GB, CUDA 13.2) ran the fixed `up` and `ready` with only the GPU and model selected for the smoke test. `ready` observed `/health` after 184 seconds, confirmed vLLM 0.35.0 and the model ID, and passed the structured warm-up. The unchanged `scripts/vllm_smoke.py` passed 8/8. All six schemas validated on the first attempt, free text stopped normally, and the five-token limit produced `finish_reason=length` and the truncation note. No response contained `<think>`.
+
+The three sequential rentals cost **$0.0496** in total. The account balance fell from $37.676809 to $37.627213 after billing updated. The A4500 was $0.19/hour and the two RTX 2000 Ada rentals were $0.24/hour each. After shutdown, `status` showed `pods=[]` and zero hourly spend.
+
+### Secure Cloud H200 placement
+
+For `Qwen/Qwen3.5-9B`, set `BACKEND=vllm` and `GPUS='SECURE:NVIDIA H200'` and leave `MODEL` and `VLLM_MODEL` unset. If the launcher reports no capacity with the active CUDA filter, other host versions may still have capacity. The launcher leaves the retry decision to the operator.
+
+For a CUDA 12.x fallback, keep the same GPU and model settings and add `VLLM_CUDA_VERSIONS=12.2,12.8 VLLM_ENABLE_CUDA_COMPATIBILITY=1`. The launcher passes the compatibility flag into the pod. [vLLM 0.35.0](https://docs.vllm.ai/en/v0.35.0/deployment/docker/#running-on-systems-with-older-cuda-drivers) loads its bundled compatibility libraries on supported datacenter GPUs. [NVIDIA’s compatibility matrix](https://docs.nvidia.com/deploy/cuda-compatibility/latest/forward-compatibility.html#use-the-right-cuda-forward-compatibility-package) lists R535 (CUDA 12.2) and R570 (CUDA 12.8) for `cuda-compat-13-2`. Other CUDA 12.x driver branches may be unsupported. This fallback has not been tested on a pod.
 
 ---
 
@@ -112,7 +130,7 @@ Default `BACKEND="${BACKEND:-ollama}"` preserves existing commands verbatim. Wit
 
 Run once on a single pod (~15–25 min total) before any A/B:
 
-1. **Schema & thinking smoke test (~2 min)**: send 1 call per schema (`GuardDecision`, `Plan` discriminated union with `minItems`/`maxItems`, `Grades`, `Rewrite`, `Draft`, `Verdict`) + 1 free-text call + 1 forced-truncation call (`max_tokens=5`). **Gate**: 100% first-try valid JSON, 0 `<think>` tokens in `content`, `finish_reason == "length"` detected. If `Plan` fails under `auto`/`xgrammar`, switch to `--structured-outputs-config '{"backend":"guidance"}'` and re-verify.
+1. **Schema & thinking smoke test (~2 min)**: send 1 call per schema (`GuardDecision`, `Plan` discriminated union with `minItems`/`maxItems`, `Grades`, `Rewrite`, `Draft`, `Verdict`) + 1 free-text call + 1 forced-truncation call (`max_tokens=5`). **Gate**: 100% first-try valid JSON, 0 `<think>` tokens in `content`, `finish_reason == "length"` detected. If `Plan` fails under `auto`/`xgrammar`, switch to `VLLM_STRUCTURED_BACKEND=guidance` and re-verify.
 2. **Dev-set compliance & quality comparison (~4 min)**: 3 runs on `eval/questions.yaml` (18 questions) in `free-text` and 2 runs in `grounded` at `--concurrency 18`. **Gates**: `errors == 0`, `invalid_llm_outputs` <= 1% (target 0%), `out_of_scope_refused == 2/2`, `contradiction_rate` and `invalid_citation_rate` no worse than Ollama GGUF runs (`aggregate_runs.py --allow-mixed-backend`), and document the `fully_correct` delta.
 3. **Throughput sweep (~8 min)**: run `eval/heldout.yaml` (52 questions, free-text) at `--concurrency 8, 16, 32, 52`. Record wall time, aggregate output tok/s (`sum(completion_tokens) / wall_s`), and Mac CPU utilization. **Gate**: pick the highest concurrency with 0 HTTP/proxy timeouts and rising aggregate tok/s (target: >= 800 tok/s on H100/H200 vs ~95–120 on Ollama, i.e., ~45–90 s per 52-question run).
 4. **Determinism check (~2 min)**: 2 identical dev runs at `concurrency=1` and 2 at `concurrency=18` (`temperature=0`); measure run-to-run variance to calibrate repeat counts.
@@ -124,8 +142,8 @@ Run once on a single pod (~15–25 min total) before any A/B:
 ## 5. Risks & Open Questions
 
 - **Hybrid Gated DeltaNet compatibility**: Qwen3.5-9B (`Qwen3_5ForConditionalGeneration`) interleaves linear-attention (GDN) and full-attention layers. Verify the pinned vLLM tag supports `--language-model-only` + `--enable-prefix-caching` together on Hopper/Blackwell without CUDA-graph or FLA kernel bugs (fallback: drop `--language-model-only`, disable prefix caching, or swap to SGLang).
-- **Discriminated union & array bounds in `Plan`**: `Plan` emits `$defs`, `discriminator`, `oneOf`, `minItems=1`, `maxItems=4`. XGrammar has historically rejected or degraded some of those keywords; Gate 1 must confirm whether `auto` falls back cleanly or whether `--structured-outputs-config '{"backend":"guidance"}'` should be the default.
-- **Thinking-mode leakage**: Confirm `enable_thinking: false` (server default + per-request `chat_template_kwargs`) suppresses `<think>` cleanly on both structured and free-text calls without enabling `--reasoning-parser qwen3`.
+- **Discriminated union & array bounds in `Plan`**: `Plan` emits `$defs`, `discriminator`, `oneOf`, `minItems=1`, `maxItems=4`. XGrammar has historically rejected or degraded some of those keywords; Gate 1 must confirm whether `auto` falls back cleanly or whether `VLLM_STRUCTURED_BACKEND=guidance` should be the default.
+- **Thinking-mode leakage**: Confirm `enable_thinking: false` (per-request `chat_template_kwargs`) suppresses `<think>` cleanly on both structured and free-text calls without enabling `--reasoning-parser qwen3`.
 - **Non-determinism at `temperature=0`**: Continuous batching varies reduction order across batch sizes, causing occasional token flips at `temperature=0`. Open question: accept small variance and keep interleaved repeated runs (as in Step 7), or test `VLLM_BATCH_INVARIANT=1` on H100/H200 (costs ~20–35% throughput for bit-exact outputs)?
 - **Precision & runtime divergence vs GGUF Q4_K_M**: BF16 on vLLM differs from Ollama's GGUF Q4_K_M (and Mac MLX NVFP4) in weights, chat-template rendering, and grammar masking, which can shift borderline answers. Rule: **never mix vLLM and Ollama results in one A/B**; re-baseline on vLLM and spot-check winning changes on local Ollama before shipping.
 - **Proxy & client-side bottlenecks**: RunPod's Cloudflare proxy enforces ~100 s per-request timeouts (fine when requests finish in seconds, risky if queuing at very high concurrency), and 52 concurrent questions share one Mac process for ONNX reranking and embedded Qdrant—Gate 3 will expose whether concurrency caps out at 32 or 52.

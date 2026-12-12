@@ -11,6 +11,7 @@
 #                                            repeated eval runs; checks each run used the mode
 #   scripts/runpod.sh watchdog [budget-usd] [max-seconds]
 #                                            terminate all pods at the budget or time limit
+#   scripts/runpod.sh logs <pod-id> [lines]  recent system and container logs (default 100)
 #   scripts/runpod.sh info <pod-id>          status, container uptime, GPU memory (is it loading or crashing?)
 #   scripts/runpod.sh down                   terminate every pod of the account
 #   scripts/runpod.sh down-one <pod-id>      terminate one pod
@@ -19,14 +20,15 @@
 # the size the evals request (a larger default context with many slots can push the
 # model off the GPU).
 #
-# Key: ~/.config/runpod/api_key (chmod 600, outside the repo). API: GraphQL only; the REST
-# host (rest.runpod.io) is not reachable from this machine.
+# Key: ~/.config/runpod/api_key (chmod 600, outside the repo). GraphQL for control, REST v2 for logs.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 KEY_FILE="${RUNPOD_KEY_FILE:-$HOME/.config/runpod/api_key}"
 API=https://api.runpod.io/graphql
 BACKEND="${BACKEND:-ollama}"
 VLLM_IMAGE="${VLLM_IMAGE:-vllm/vllm-openai:v0.35.0}"
+# The pinned image ships CUDA 13.2.1. An explicit empty value disables host filtering.
+VLLM_CUDA_VERSIONS="${VLLM_CUDA_VERSIONS-13.2,13.3,13.4,13.5}"
 VLLM_DTYPE="${VLLM_DTYPE:-bf16}"
 VLLM_MAX_NUM_SEQS="${VLLM_MAX_NUM_SEQS:-64}"
 VLLM_GPU_MEM_UTIL="${VLLM_GPU_MEM_UTIL:-0.90}"
@@ -48,10 +50,12 @@ else
 fi
 [ -r "$KEY_FILE" ] || die "no API key at $KEY_FILE (save it with: pbpaste | tr -d '[:space:]' > $KEY_FILE; chmod 600 $KEY_FILE)"
 
+auth_header() { printf 'Authorization: Bearer %s\n' "$(<"$KEY_FILE")"; }
+
 gql() {  # gql '<graphql>' -> JSON; the bearer header travels only over stdin
   local payload
   payload=$(python3 -c 'import json,sys; print(json.dumps({"query": sys.argv[1]}))' "$1") || return
-  printf 'Authorization: Bearer %s\n' "$(<"$KEY_FILE")" | \
+  auth_header | \
     curl -sS --fail-with-body -m 60 -H "Content-Type: application/json" -H @- "$API" -d "$payload"
 }
 jget() { python3 -c "import json,sys; d=json.load(sys.stdin); print(eval(sys.argv[1]))" "$1"; }
@@ -69,13 +73,22 @@ cmd_status() {
 }
 
 cmd_up() {
-  local docker_args="" vllm_dtype=""
+  local docker_args="" vllm_dtype="" cuda_filter="" compat_env=""
   if [ "$BACKEND" = "vllm" ]; then
     case "$VLLM_DTYPE" in
       bf16) vllm_dtype=bfloat16 ;;
       fp8*) vllm_dtype=auto ;;
       *) vllm_dtype="$VLLM_DTYPE" ;;
     esac
+    cuda_filter=$(python3 -c '
+import json, sys
+versions = [v.strip() for v in sys.argv[1].split(",") if v.strip()]
+if versions:
+    print("allowedCudaVersions: " + json.dumps(versions) + ",")
+' "$VLLM_CUDA_VERSIONS")
+    if [[ "${VLLM_ENABLE_CUDA_COMPATIBILITY:-0}" == 1 ]]; then
+      compat_env=',{key:"VLLM_ENABLE_CUDA_COMPATIBILITY",value:"1"}'
+    fi
     docker_args=$(python3 -c '
 import json, sys
 model, dtype, mem, seqs, sb = sys.argv[1:]
@@ -83,9 +96,8 @@ args = (
     f"--model {model} --host 0.0.0.0 --port 8000 --dtype {dtype} "
     f"--max-model-len 8192 --language-model-only --enable-prefix-caching "
     f"--gpu-memory-utilization {mem} --max-num-seqs {seqs} "
-    # RunPod passes dockerArgs without a shell: no quotes, and JSON without spaces.
-    # Thinking is turned off per request (chat_template_kwargs), not by a server flag.
-    "--structured-outputs-config " + json.dumps({"backend": sb}, separators=(",", ":"))
+    # RunPod strips JSON quotes when it splits dockerArgs. Use the dotted CLI option.
+    f"--structured-outputs-config.backend {sb}"
 )
 print(json.dumps(args))
 ' "$MODEL" "$vllm_dtype" "$VLLM_GPU_MEM_UTIL" "$VLLM_MAX_NUM_SEQS" "$VLLM_STRUCTURED_BACKEND")
@@ -95,7 +107,7 @@ print(json.dumps(args))
     local cloud="${spec%%:*}" gpu="${spec#*:}"
     local r
     if [ "$BACKEND" = "vllm" ]; then
-      r=$(gql "mutation { podFindAndDeployOnDemand(input: { cloudType: $cloud, gpuCount: 1, gpuTypeId: \"$gpu\", name: \"aiact-eval-vllm\", imageName: \"$VLLM_IMAGE\", containerDiskInGb: 50, volumeInGb: 0, ports: \"8000/http\", dockerArgs: $docker_args, env: [{key:\"HF_HUB_ENABLE_HF_TRANSFER\",value:\"1\"}] }) { id costPerHr machine { gpuDisplayName } } }")
+      r=$(gql "mutation { podFindAndDeployOnDemand(input: { cloudType: $cloud, gpuCount: 1, gpuTypeId: \"$gpu\", name: \"aiact-eval-vllm\", imageName: \"$VLLM_IMAGE\", containerDiskInGb: 50, volumeInGb: 0, $cuda_filter ports: \"8000/http\", dockerArgs: $docker_args, env: [{key:\"HF_HUB_ENABLE_HF_TRANSFER\",value:\"1\"}$compat_env] }) { id costPerHr machine { gpuDisplayName } } }")
     else
       r=$(gql "mutation { podFindAndDeployOnDemand(input: { cloudType: $cloud, gpuCount: 1, gpuTypeId: \"$gpu\", name: \"aiact-eval-ollama\", imageName: \"ollama/ollama:latest\", containerDiskInGb: 30, volumeInGb: 0, ports: \"11434/http\", env: [{key:\"OLLAMA_HOST\",value:\"0.0.0.0\"},{key:\"OLLAMA_NUM_PARALLEL\",value:\"${OLLAMA_PARALLEL:-8}\"},{key:\"OLLAMA_KEEP_ALIVE\",value:\"60m\"},{key:\"OLLAMA_CONTEXT_LENGTH\",value:\"8192\"}] }) { id costPerHr machine { gpuDisplayName } } }")
     fi
@@ -109,8 +121,46 @@ print(json.dumps(args))
     fi
     echo "  $cloud $gpu: $(echo "$r" | jget 'd.get("errors",[{}])[0].get("message","?")' 2>/dev/null || echo "$r")" >&2
   done
+  if [ -n "$cuda_filter" ]; then
+    die "no GPU available from the list with VLLM_CUDA_VERSIONS=$VLLM_CUDA_VERSIONS (set VLLM_CUDA_VERSIONS='' to disable the filter)"
+  fi
   die "no GPU available from the list; try later or set GPUS"
 }
+
+cmd_logs() (
+  local id="${1-}" lines="${2-100}" errors output rc=0
+  [[ "$id" =~ ^[A-Za-z0-9_-]+$ && "$lines" =~ ^[1-9][0-9]*$ ]] || die "invalid pod id or line count"
+  # REST v2 returns an open-ended event stream. Bound the snapshot even on a quiet pod.
+  # Keep curl diagnostics separate so only the expected timeout (28) stays quiet.
+  errors=$(mktemp)
+  trap 'rm -f "$errors"' EXIT
+  output=$(auth_header | \
+    curl -sSfN -m 5 -H @- "https://api.runpod.io/v2/pods/$id/logs?tail=$lines" 2>"$errors" | \
+    python3 -c '
+import collections, json, sys
+rows = collections.deque(maxlen=int(sys.argv[1]))
+sys.stdin.reconfigure(encoding="utf-8", errors="replace")
+for event in sys.stdin:
+    if not event.startswith("data:") or not event.endswith("\n"):
+        continue
+    try:
+        row = json.loads(event[5:])
+    except json.JSONDecodeError:
+        continue
+    if isinstance(row, dict) and all(key in row for key in ("ts", "source", "line")):
+        rows.append(row)
+for row in rows:
+    print(row["ts"], row["source"], row["line"])
+' "$lines") || rc=$?
+  if [ -n "$output" ]; then
+    printf '%s\n' "$output"
+  fi
+  if [ "$rc" != 0 ] && [ "$rc" != 28 ]; then
+    cat "$errors" >&2
+    return "$rc"
+  fi
+  [ -n "$output" ] || die "no pod logs received"
+)
 
 pod_info() {  # one line: status, container uptime, GPU memory/use; an uptime that resets = crash loop
   gql "{ pod(input: {podId: \"$1\"}) { desiredStatus lastStatusChange runtime { uptimeInSeconds gpus { gpuUtilPercent memoryUtilPercent } container { cpuPercent memoryPercent } } } }" \
@@ -334,6 +384,7 @@ cmd_down_one() {  # terminate one pod by id and confirm it is gone
 }
 
 case "${1:-}" in
+  logs) shift; cmd_logs "$@" ;;
   status) cmd_status ;;
   up) cmd_up ;;
   ready) shift; cmd_ready "$@" ;;
@@ -343,5 +394,5 @@ case "${1:-}" in
   down) cmd_down ;;
   down-one) shift; cmd_down_one "$@" ;;
   gpus) shift; cmd_gpus "$@" ;;
-  *) sed -n '2,14p' "$0"; exit 1 ;;
+  *) sed -n '2,18p' "$0"; exit 1 ;;
 esac
