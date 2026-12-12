@@ -768,8 +768,8 @@
   "meta": {
     "rescore_questions": {
       "questions_file": "questions.yaml",
-      "questions_sha256": "3a5c7dd6550f246e64c37f87e79d5f7b9ec56ca4b73384c9c103ee26160bde6a"
+      "questions_sha256": "cef6df49283b2f8cdeeebbbc52d7ee9bf4cc9d209a5058dab841dda9454e3f51"
     },
-    "rescored_at": "2026-12-12T19:01:01+01:00"
+    "rescored_at": "2026-12-12T19:52:01+01:00"
   }
 }

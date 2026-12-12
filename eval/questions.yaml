@@ -130,8 +130,11 @@ questions:
     tools: []
     facts: [["re:\\b(is|are) (explicitly )?(considered |classified as |deemed |listed as )?(a )?high-risk"], ["credit"]]
 
+    # Denying that credit scoring is high-risk is wrong. Stating an exception is not: the
+    # Article 6(3) derogation ("not considered high-risk if/only if/where ...") and the
+    # Recital 58 carve-out for fraud detection and prudential models. Narrowed 2026-12-12.
     forbidden:
-      - '\bnot\b[^.]{0,40}high[- ]risk'
+      - '(?:^|[.!?]\s)(?:(?!fraud|prudential)[^.])*?\bnot\b[^.]{0,40}high[- ]risk\b(?![\s)\]"'']*(?:only )?(?:if|where)\b)'
       - '^\W*No\b'
 
   - id: q11

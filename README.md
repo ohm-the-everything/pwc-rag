@@ -257,7 +257,7 @@ See [Agent or plain RAG](#agent-or-plain-rag-measured) below.
 
   | mean of 5 rounds | agent G | **agent J (step 8)** | plain RAG |
   |---|---|---|---|
-  | dev, fully correct (of 16) | 15.8 | **15.6** | 8.2 |
+  | dev, fully correct (of 16) | 15.8 | **15.6** | 8.6 |
   | held-out, fully correct (of 48) | 38.2 | **40.2** | 33.6 |
   | external benchmark, fully correct (of 20) | 13.4 | **17.6** | 16.6 |
   | held-out answers stating a figure found in no source | 0% | **0%** | 16% |

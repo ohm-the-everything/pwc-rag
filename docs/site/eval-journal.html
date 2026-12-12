@@ -8,7 +8,7 @@
 <header class="top"><button id="menu" aria-label="Menu">☰</button>
 <a class="brand" href="index.html">⚖️ EU AI Act <span>assistant</span></a>
 <span class="tag">LangGraph · local LLM · docs</span><span class="spacer"></span>
-<span class="meta">built 2026-12-12 19:46</span></header>
+<span class="meta">built 2026-12-12 19:52</span></header>
 <div class="layout">
 <nav class="side" id="side"><div class="group">Start</div><a href="index.html">Start here</a><div class="group"><img class="nav-ico" src="img/icon-use.svg" alt="Use section" width="16" height="16">Use</div><a href="overview.html">Overview & results</a><a href="user-guide.html">User guide</a><div class="group"><img class="nav-ico" src="img/icon-understand.svg" alt="Understand section" width="16" height="16">Understand</div><a href="technical-spec.html">Technical specification</a><a href="design.html">Design</a><a href="technologies.html">Technologies & trade-offs</a><div class="group"><img class="nav-ico" src="img/icon-eval.svg" alt="Evidence section" width="16" height="16">Evidence</div><a href="eval-journal.html" class="active">Eval journal</a><a href="loadtest.html">Load test</a><a href="review.html">External review</a></nav>
 <main><article><h1>Evaluation journal: how the eval drove the design</h1>
@@ -2977,7 +2977,7 @@ been hiding.</p>
 <td>dev (of 16)</td>
 <td>15.8</td>
 <td>15.6</td>
-<td>8.2</td>
+<td>8.6</td>
 </tr>
 <tr>
 <td>held-out (of 48)</td>
@@ -3052,14 +3052,14 @@ scores use the same questions as the fully correct counts above.</p>
 <tr>
 <td>Dev (18 / 16)</td>
 <td>H − G</td>
-<td>−0.533 [−0.756, −0.311]</td>
-<td>−0.475 [−0.713, −0.238]</td>
+<td>−0.511 [−0.744, −0.289]</td>
+<td>−0.450 [−0.688, −0.213]</td>
 </tr>
 <tr>
 <td>Dev (18 / 16)</td>
 <td>H − J</td>
-<td>−0.522 [−0.722, −0.311]</td>
-<td>−0.463 [−0.688, −0.250]</td>
+<td>−0.500 [−0.722, −0.278]</td>
+<td>−0.438 [−0.662, −0.212]</td>
 </tr>
 <tr>
 <td>Held-out (52 / 48)</td>
@@ -3151,8 +3151,8 @@ differ. With vLLM at temperature 0, the five rounds varied little.</p>
 <tr>
 <td>Dev (of 16)</td>
 <td>15.8</td>
-<td>15.0</td>
-<td>7.0</td>
+<td>16.0</td>
+<td>8.0</td>
 </tr>
 <tr>
 <td>Held-out (of 48)</td>
@@ -3174,13 +3174,16 @@ differ. With vLLM at temperature 0, the five rounds varied little.</p>
 <li>Held-out: +0.025, 95% CI [−0.025, +0.075]. Three flipped to passing (h18, h31, h44).</li>
 <li>External: −0.050, 95% CI [−0.150, 0.000]. One flipped to failing (x20).</li>
 </ul>
+<p>After the q10 rubric repair below, dev reads P 15.8, G 16.0, H 8.0, and G minus P on dev is
++0.012, 95% CI [0.000, +0.037], with no question flipped. The table above already shows the
+repaired figures; the CIs listed here for dev are the ones from before the repair.</p>
 <p>None of these differences is significant. h44 is one of the two held-out questions the fixes
 were written for, so the held-out gain is partly in-sample.</p>
 <p><strong>The two losses.</strong> Both follow from fix 3: keeping Omnibus amendments next to the provision
 they amend changes which passages fit in the evidence budget, and the answer wording changes
 with it.</p>
 <ul>
-<li>q10 (credit scoring): G's answer is correct but adds the Article 6(3) derogation in the words
+<li>q10 (credit scoring), now repaired (see the next entry): G's answer is correct but adds the Article 6(3) derogation in the words
 &quot;shall not be considered high-risk&quot;, which the rubric's forbidden pattern
 <code>\bnot\b[^.]{0,40}high[- ]risk</code> catches. P's evidence also held Articles 27 and 71; G's did not.</li>
 <li>x20 (when to run risk management): both arms call the deadline tool; G's answer says the
@@ -3197,8 +3200,57 @@ Mac-side retrieval, not the GPU, limited it.</p>
 move as billing settles). The first attempt wrote its G result under the name of a committed
 Ollama run (<code>agent-ab-g-free-text-r1.json</code>). It was stopped, the file restored from git, and
 <code>ab_run.sh</code> gained <code>PREFIX</code> so batches get their own names.</p>
+<h2 id="2026-12-12-evening-q10-rubric-repaired-found-by-looking-at-a-failure">2026-12-12 evening: q10 rubric repaired (found by looking at a failure) <a class="header-anchor" href="#2026-12-12-evening-q10-rubric-repaired-found-by-looking-at-a-failure">#</a></h2>
+<p><strong>What changed.</strong> q10 asks whether an AI system that evaluates the creditworthiness of natural
+persons is high-risk. Its forbidden pattern <code>\bnot\b[^.]{0,40}high[- ]risk</code> was meant to catch
+answers that deny the classification. It also caught two correct statements of law: the
+Article 6(3) derogation (&quot;an Annex III system is not considered high-risk if/only if it does
+not pose a significant risk ...&quot;) and the Recital 58 carve-out (&quot;AI systems for detecting
+financial fraud or for prudential purposes should not be considered high-risk&quot;). A more
+complete answer therefore failed.</p>
+<p>The new pattern still forbids a &quot;not ... high-risk&quot; denial, except when the sentence mentions
+fraud or prudential purposes before the &quot;not&quot;, or when &quot;high-risk&quot; is followed by &quot;if&quot;,
+&quot;only if&quot; or &quot;where&quot;. &quot;Not automatically categorised as high-risk unless ...&quot; is still caught.</p>
+<p><strong>How it was found, and why that matters.</strong> We found the problem because G lost q10 in the
+H200 batch above: the pattern was changed after seeing a result. We accept the repair for
+three reasons. Every flip it causes is to a legally correct exception, checked by hand over all
+saved q10 answers. It applies to every saved run of every arm, so plain RAG gains too. And q10
+is in the dev set, which already informs development, so held-out and external are untouched.</p>
+<p><strong>Effect</strong> (all saved runs rescored; only dev numbers moved):</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Batch</th>
+<th>Arm</th>
+<th>Dev fully correct (of 16), before → after</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Step 8, Ollama</td>
+<td>G / J</td>
+<td>15.8 / 15.6, unchanged</td>
+</tr>
+<tr>
+<td>Step 8, Ollama</td>
+<td>H (plain RAG)</td>
+<td>8.2 → 8.6</td>
+</tr>
+<tr>
+<td>H200, vLLM</td>
+<td>P / G / H</td>
+<td>15.8 / 15.0 / 7.0 → 15.8 / 16.0 / 8.0</td>
+</tr>
+</tbody>
+</table></div>
+<p>Step 8 dev CIs, all / in scope: H − G −0.511 [−0.744, −0.289] / −0.450 [−0.688, −0.213];
+H − J −0.500 [−0.722, −0.278] / −0.438 [−0.662, −0.212] (before: −0.533 / −0.475 and
+−0.522 / −0.463). The step 8 tables above and the README show the repaired values. Older
+single-run dev results recorded earlier in this journal (for example <code>agent-final</code>,
+<code>agent-quotes</code>, <code>agent-none-fix</code>) keep the figures they were reported with; their rescored
+files now also pass q10.</p>
 <div class="pager"><a class="prev" href="technologies.html"><small>← Previous</small>Technologies & trade-offs</a><a class="next" href="loadtest.html"><small>Next →</small>Load test</a></div></article></main>
-<aside class="toc"><div class="title">On this page</div><a class="h2" href="#set-up-and-method">Set-up and method #</a><a class="h2" href="#run-0-retrieval-ablation-node-level-no-llm">Run 0: retrieval ablation (node level, no LLM) #</a><a class="h2" href="#run-1-first-end-to-end-agent-run">Run 1: first end-to-end agent run #</a><a class="h2" href="#run-2-after-the-planner-and-robustness-fixes">Run 2: after the planner and robustness fixes #</a><a class="h2" href="#run-3-after-the-verifier-fixes">Run 3: after the verifier fixes #</a><a class="h2" href="#run-4-ablation-with-llm-grading-turned-off">Run 4: ablation with LLM grading turned off #</a><a class="h2" href="#run-5-final-configuration-before-the-review">Run 5: &quot;final&quot; configuration (before the review) #</a><a class="h2" href="#runs-6-and-7-controls">Runs 6 and 7: controls #</a><a class="h2" href="#independent-review-11061110-and-fixes-11101119">Independent review (11:06–11:10) and fixes (11:10–11:19) #</a><a class="h2" href="#run-8-review-fixes-first-try-regression">Run 8: review fixes, first try (regression) #</a><a class="h2" href="#run-9-review-fixes-corrected">Run 9: review fixes, corrected #</a><a class="h2" href="#load-test-11371358">Load test (11:37–13:58) #</a><a class="h2" href="#a-bug-found-while-writing-the-docs-1500">A bug found while writing the docs (15:00) #</a><a class="h2" href="#run-10-verifier-none--fix">Run 10: verifier &quot;None. …&quot; fix #</a><a class="h2" href="#second-independent-review-15131518-and-fixes-15181524">Second independent review (15:13–15:18) and fixes (15:18–15:24) #</a><a class="h2" href="#run-11-after-the-second-review">Run 11: after the second review #</a><a class="h2" href="#grounded-figures-15451620">Grounded figures (15:45–16:20) #</a><a class="h2" href="#run-13-grounded-figures">Run 13: grounded figures #</a><a class="h2" href="#quote-backed-claims-16201650">Quote-backed claims (16:20–16:50) #</a><a class="h2" href="#run-15-quote-backed-claims">Run 15: quote-backed claims #</a><a class="h2" href="#repeated-runs-on-a-rented-gpu-2026-12-09-10051031">Repeated runs on a rented GPU (2026-12-09, 10:05–10:31) #</a><a class="h2" href="#free-text-becomes-the-default-condition-checks-for-grounded-facts-10351125">Free text becomes the default; condition checks for grounded facts (10:35–11:25) #</a><a class="h2" href="#grounded-claims-cap-and-exception-check-pod3-11171129">Grounded claims cap and exception check (pod3, 11:17–11:29) #</a><a class="h2" href="#summary">Summary #</a><a class="h2" href="#lessons">Lessons #</a><a class="h2" href="#known-remaining-failures-and-next-steps">Known remaining failures and next steps #</a><a class="h2" href="#pod4-regression-diagnosis-9-december-2026-11581224">Pod4 regression diagnosis (9 December 2026, 11:58–12:24) #</a><a class="h3" href="#scoring-and-evidence">Scoring and evidence #</a><a class="h3" href="#latency">Latency #</a><a class="h3" href="#changes-and-offline-verification">Changes and offline verification #</a><a class="h2" href="#passage-level-retrieval-eval-and-model-bake-off-10-december-2026">Passage-level retrieval eval and model bake-off (10 December 2026) #</a><a class="h2" href="#deterministic-evidence-completion-step-5-10-december-2026">Deterministic evidence completion (step 5, 10 December 2026) #</a><a class="h2" href="#end-to-end-ab-on-rented-gpus-step-7-10-december-2026-18051945">End-to-end A/B on rented GPUs (step 7, 10 December 2026, 18:05–19:45) #</a><a class="h3" href="#results-free-text-fully-correct-mean--sd-over-5-runs">Results: free text, fully correct (mean ± sd over 5 runs) #</a><a class="h3" href="#decision-on-the-rerank-floor">Decision on the rerank floor #</a><a class="h3" href="#a-regression-the-ab-found-q01-annex-iii-vs-annex-i">A regression the A/B found: q01 (Annex III vs Annex I) #</a><a class="h3" href="#external-set-the-final-system-is-not-better-than-the-old-one">External set: the final system is not better than the old one #</a><a class="h3" href="#what-the-ab-says-about-the-build-work">What the A/B says about the build work #</a><a class="h2" href="#duration-questions-deadline-tool-versus-retention-periods-10-december-2026-local">Duration questions: deadline tool versus retention periods (10 December 2026, local) #</a><a class="h2" href="#agent-versus-plain-rag-step-8-11-december-2026-09201025">Agent versus plain RAG (step 8, 11 December 2026, 09:20–10:25) #</a><a class="h2" href="#amendment-selection-calculator-routing-and-scoring-12-december-2026">Amendment selection, calculator routing and scoring (12 December 2026) #</a><a class="h2" href="#2026-12-12-evening-fixes-3-4-and-7-measured-on-an-h200-with-vllm">2026-12-12 evening: fixes 3, 4 and 7 measured on an H200 with vLLM #</a></aside>
+<aside class="toc"><div class="title">On this page</div><a class="h2" href="#set-up-and-method">Set-up and method #</a><a class="h2" href="#run-0-retrieval-ablation-node-level-no-llm">Run 0: retrieval ablation (node level, no LLM) #</a><a class="h2" href="#run-1-first-end-to-end-agent-run">Run 1: first end-to-end agent run #</a><a class="h2" href="#run-2-after-the-planner-and-robustness-fixes">Run 2: after the planner and robustness fixes #</a><a class="h2" href="#run-3-after-the-verifier-fixes">Run 3: after the verifier fixes #</a><a class="h2" href="#run-4-ablation-with-llm-grading-turned-off">Run 4: ablation with LLM grading turned off #</a><a class="h2" href="#run-5-final-configuration-before-the-review">Run 5: &quot;final&quot; configuration (before the review) #</a><a class="h2" href="#runs-6-and-7-controls">Runs 6 and 7: controls #</a><a class="h2" href="#independent-review-11061110-and-fixes-11101119">Independent review (11:06–11:10) and fixes (11:10–11:19) #</a><a class="h2" href="#run-8-review-fixes-first-try-regression">Run 8: review fixes, first try (regression) #</a><a class="h2" href="#run-9-review-fixes-corrected">Run 9: review fixes, corrected #</a><a class="h2" href="#load-test-11371358">Load test (11:37–13:58) #</a><a class="h2" href="#a-bug-found-while-writing-the-docs-1500">A bug found while writing the docs (15:00) #</a><a class="h2" href="#run-10-verifier-none--fix">Run 10: verifier &quot;None. …&quot; fix #</a><a class="h2" href="#second-independent-review-15131518-and-fixes-15181524">Second independent review (15:13–15:18) and fixes (15:18–15:24) #</a><a class="h2" href="#run-11-after-the-second-review">Run 11: after the second review #</a><a class="h2" href="#grounded-figures-15451620">Grounded figures (15:45–16:20) #</a><a class="h2" href="#run-13-grounded-figures">Run 13: grounded figures #</a><a class="h2" href="#quote-backed-claims-16201650">Quote-backed claims (16:20–16:50) #</a><a class="h2" href="#run-15-quote-backed-claims">Run 15: quote-backed claims #</a><a class="h2" href="#repeated-runs-on-a-rented-gpu-2026-12-09-10051031">Repeated runs on a rented GPU (2026-12-09, 10:05–10:31) #</a><a class="h2" href="#free-text-becomes-the-default-condition-checks-for-grounded-facts-10351125">Free text becomes the default; condition checks for grounded facts (10:35–11:25) #</a><a class="h2" href="#grounded-claims-cap-and-exception-check-pod3-11171129">Grounded claims cap and exception check (pod3, 11:17–11:29) #</a><a class="h2" href="#summary">Summary #</a><a class="h2" href="#lessons">Lessons #</a><a class="h2" href="#known-remaining-failures-and-next-steps">Known remaining failures and next steps #</a><a class="h2" href="#pod4-regression-diagnosis-9-december-2026-11581224">Pod4 regression diagnosis (9 December 2026, 11:58–12:24) #</a><a class="h3" href="#scoring-and-evidence">Scoring and evidence #</a><a class="h3" href="#latency">Latency #</a><a class="h3" href="#changes-and-offline-verification">Changes and offline verification #</a><a class="h2" href="#passage-level-retrieval-eval-and-model-bake-off-10-december-2026">Passage-level retrieval eval and model bake-off (10 December 2026) #</a><a class="h2" href="#deterministic-evidence-completion-step-5-10-december-2026">Deterministic evidence completion (step 5, 10 December 2026) #</a><a class="h2" href="#end-to-end-ab-on-rented-gpus-step-7-10-december-2026-18051945">End-to-end A/B on rented GPUs (step 7, 10 December 2026, 18:05–19:45) #</a><a class="h3" href="#results-free-text-fully-correct-mean--sd-over-5-runs">Results: free text, fully correct (mean ± sd over 5 runs) #</a><a class="h3" href="#decision-on-the-rerank-floor">Decision on the rerank floor #</a><a class="h3" href="#a-regression-the-ab-found-q01-annex-iii-vs-annex-i">A regression the A/B found: q01 (Annex III vs Annex I) #</a><a class="h3" href="#external-set-the-final-system-is-not-better-than-the-old-one">External set: the final system is not better than the old one #</a><a class="h3" href="#what-the-ab-says-about-the-build-work">What the A/B says about the build work #</a><a class="h2" href="#duration-questions-deadline-tool-versus-retention-periods-10-december-2026-local">Duration questions: deadline tool versus retention periods (10 December 2026, local) #</a><a class="h2" href="#agent-versus-plain-rag-step-8-11-december-2026-09201025">Agent versus plain RAG (step 8, 11 December 2026, 09:20–10:25) #</a><a class="h2" href="#amendment-selection-calculator-routing-and-scoring-12-december-2026">Amendment selection, calculator routing and scoring (12 December 2026) #</a><a class="h2" href="#2026-12-12-evening-fixes-3-4-and-7-measured-on-an-h200-with-vllm">2026-12-12 evening: fixes 3, 4 and 7 measured on an H200 with vLLM #</a><a class="h2" href="#2026-12-12-evening-q10-rubric-repaired-found-by-looking-at-a-failure">2026-12-12 evening: q10 rubric repaired (found by looking at a failure) #</a></aside>
 </div>
 <script>document.getElementById('menu').onclick=()=>document.getElementById('side').classList.toggle('open');</script>
 </body></html>

@@ -1464,7 +1464,7 @@ Fully correct (in scope), mean of 5 rounds, and other per-answer rates:
 
 | | G agent | J agent + fixes | H plain RAG |
 |---|---|---|---|
-| dev (of 16) | 15.8 | 15.6 | 8.2 |
+| dev (of 16) | 15.8 | 15.6 | 8.6 |
 | held-out (of 48) | 38.2 | 40.2 | 33.6 |
 | external (of 20) | 13.4 | 17.6 | 16.6 |
 | held-out facts covered | 87% | 92% | 81% |
@@ -1482,8 +1482,8 @@ scores use the same questions as the fully correct counts above.
 
 | Set (all / in scope) | Comparison | All questions | In scope only |
 |---|---|---|---|
-| Dev (18 / 16) | H − G | −0.533 [−0.756, −0.311] | −0.475 [−0.713, −0.238] |
-| Dev (18 / 16) | H − J | −0.522 [−0.722, −0.311] | −0.463 [−0.688, −0.250] |
+| Dev (18 / 16) | H − G | −0.511 [−0.744, −0.289] | −0.450 [−0.688, −0.213] |
+| Dev (18 / 16) | H − J | −0.500 [−0.722, −0.278] | −0.438 [−0.662, −0.212] |
 | Held-out (52 / 48) | H − G | −0.165 [−0.315, −0.019] | −0.096 [−0.242, +0.050] |
 | Held-out (52 / 48) | H − J | −0.204 [−0.346, −0.065] | −0.138 [−0.275, −0.004] |
 | External (20 / 20) | H − G | +0.160 [−0.030, +0.360] | +0.160 [−0.030, +0.360] |
@@ -1552,7 +1552,7 @@ differ. With vLLM at temperature 0, the five rounds varied little.
 
 | Set | P (before) | G (with fixes) | H (plain RAG) |
 |---|---|---|---|
-| Dev (of 16) | 15.8 | 15.0 | 7.0 |
+| Dev (of 16) | 15.8 | 16.0 | 8.0 |
 | Held-out (of 48) | 41.4 | 42.6 | 39.0 |
 | External (of 20) | 19.0 | 18.0 | 17.0 |
 
@@ -1562,6 +1562,10 @@ Paired bootstrap, G minus P, in-scope questions:
 * Held-out: +0.025, 95% CI [−0.025, +0.075]. Three flipped to passing (h18, h31, h44).
 * External: −0.050, 95% CI [−0.150, 0.000]. One flipped to failing (x20).
 
+After the q10 rubric repair below, dev reads P 15.8, G 16.0, H 8.0, and G minus P on dev is
++0.012, 95% CI [0.000, +0.037], with no question flipped. The table above already shows the
+repaired figures; the CIs listed here for dev are the ones from before the repair.
+
 None of these differences is significant. h44 is one of the two held-out questions the fixes
 were written for, so the held-out gain is partly in-sample.
 
@@ -1569,7 +1573,7 @@ were written for, so the held-out gain is partly in-sample.
 they amend changes which passages fit in the evidence budget, and the answer wording changes
 with it.
 
-* q10 (credit scoring): G's answer is correct but adds the Article 6(3) derogation in the words
+* q10 (credit scoring), now repaired (see the next entry): G's answer is correct but adds the Article 6(3) derogation in the words
   "shall not be considered high-risk", which the rubric's forbidden pattern
   `\bnot\b[^.]{0,40}high[- ]risk` catches. P's evidence also held Articles 27 and 71; G's did not.
 * x20 (when to run risk management): both arms call the deadline tool; G's answer says the
@@ -1587,3 +1591,38 @@ Mac-side retrieval, not the GPU, limited it.
 move as billing settles). The first attempt wrote its G result under the name of a committed
 Ollama run (`agent-ab-g-free-text-r1.json`). It was stopped, the file restored from git, and
 `ab_run.sh` gained `PREFIX` so batches get their own names.
+
+## 2026-12-12 evening: q10 rubric repaired (found by looking at a failure)
+
+**What changed.** q10 asks whether an AI system that evaluates the creditworthiness of natural
+persons is high-risk. Its forbidden pattern `\bnot\b[^.]{0,40}high[- ]risk` was meant to catch
+answers that deny the classification. It also caught two correct statements of law: the
+Article 6(3) derogation ("an Annex III system is not considered high-risk if/only if it does
+not pose a significant risk ...") and the Recital 58 carve-out ("AI systems for detecting
+financial fraud or for prudential purposes should not be considered high-risk"). A more
+complete answer therefore failed.
+
+The new pattern still forbids a "not ... high-risk" denial, except when the sentence mentions
+fraud or prudential purposes before the "not", or when "high-risk" is followed by "if",
+"only if" or "where". "Not automatically categorised as high-risk unless ..." is still caught.
+
+**How it was found, and why that matters.** We found the problem because G lost q10 in the
+H200 batch above: the pattern was changed after seeing a result. We accept the repair for
+three reasons. Every flip it causes is to a legally correct exception, checked by hand over all
+saved q10 answers. It applies to every saved run of every arm, so plain RAG gains too. And q10
+is in the dev set, which already informs development, so held-out and external are untouched.
+
+**Effect** (all saved runs rescored; only dev numbers moved):
+
+| Batch | Arm | Dev fully correct (of 16), before → after |
+|---|---|---|
+| Step 8, Ollama | G / J | 15.8 / 15.6, unchanged |
+| Step 8, Ollama | H (plain RAG) | 8.2 → 8.6 |
+| H200, vLLM | P / G / H | 15.8 / 15.0 / 7.0 → 15.8 / 16.0 / 8.0 |
+
+Step 8 dev CIs, all / in scope: H − G −0.511 [−0.744, −0.289] / −0.450 [−0.688, −0.213];
+H − J −0.500 [−0.722, −0.278] / −0.438 [−0.662, −0.212] (before: −0.533 / −0.475 and
+−0.522 / −0.463). The step 8 tables above and the README show the repaired values. Older
+single-run dev results recorded earlier in this journal (for example `agent-final`,
+`agent-quotes`, `agent-none-fix`) keep the figures they were reported with; their rescored
+files now also pass q10.
