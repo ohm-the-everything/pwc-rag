@@ -4,6 +4,7 @@ import json
 import re
 
 from aiact.config import Settings, get_settings
+from aiact.ingest.parse import marked_paths
 
 MAX_LINKED_PER_SEARCH = 4  # linked amendments / base articles
 # The longest bundled chunk is 1,501 characters. A shorter cut once dropped Art. 99(6a).
@@ -33,26 +34,62 @@ def extract_citations(answer: str) -> list[str]:
 
 # Numbered points, one- or two-letter points, and Roman numerals through xx.
 _POINT = r"(?:\d+[a-z]?|[a-z]{1,2}|x?(?:i{1,3}|iv|vi{0,3}|ix))"
-_REFINEMENT = re.compile(rf"^\(({_POINT})\)(?:\({_POINT}\))*"
-                         r"(?:,? (?:first|second|third) subparagraph)?$")
+_PARAGRAPH = re.compile(r"^,?\s+(?:paragraphs?|para\.)\s+(\d+[a-z]?)\b", re.I)
+_QUALIFIER = re.compile(r",?\s+(?:(?:first|second|third) subparagraph|last sentence)$")
+_LIST = re.compile(r"\s*,\s*(?:and\s+)?|\s+(?:and|&)\s+")
+_MEMBER = re.compile(rf"((?:\({_POINT}\))+)(?:\s*[-–]\s*\(({_POINT})\))?")
+
+
+def _members(suffix: str) -> list[tuple[str, ...]]:
+    """Expand sibling shorthand, e.g. 'paragraph 1(a)-(c), (e)' under the same 1."""
+    suffix = _PARAGRAPH.sub(r"(\1)", _QUALIFIER.sub("", suffix))
+    paths = []
+    for part in _LIST.split(suffix):
+        if paths and re.fullmatch(r"\d+[a-z]?", part):
+            part = f"({part})"
+        match = _MEMBER.fullmatch(part)
+        if not match:
+            return []
+        path = tuple(match[1][1:-1].split(")("))
+        if paths and len(path) == 1:
+            if path[0][0].isdigit() != paths[-1][-1][0].isdigit():
+                return []
+            path = paths[-1][:-1] + path
+        paths.append(path)
+        start, end = path[-1], match[2]
+        if end is None:
+            continue
+        if start.isdecimal() and end.isdecimal() and max(len(start), len(end)) <= 4:
+            if int(start) >= int(end):
+                return []
+            paths.extend((*path[:-1], str(i)) for i in range(int(start) + 1, int(end) + 1))
+        elif len(start) == len(end) == 1 and "a" <= start < end <= "z":
+            paths.extend((*path[:-1], chr(i)) for i in range(ord(start) + 1, ord(end) + 1))
+        else:
+            return []
+    return paths
+
+
+def citation_label(cited: str, labels: set[str] | dict[str, str]) -> str | None:
+    """Resolve the longest matching label. Old label-only runs allow syntax checks only."""
+    if cited in labels:
+        return cited
+    for lab in sorted(labels, key=len, reverse=True):
+        if not cited.startswith(lab) or lab in TOOL_LABELS.values():
+            continue
+        paths = _members(cited[len(lab):])
+        if not paths:
+            continue
+        if not isinstance(labels, dict):
+            return lab
+        markers = marked_paths(labels[lab])
+        if all(path in markers for path in paths):
+            return lab
+    return None
 
 
 def citation_valid(cited: str, labels: set[str] | dict[str, str]) -> bool:
-    """Exact label or a refinement. With evidence texts, the first added paragraph
-    or point must start a line in the cited label's text."""
-    if cited in labels:
-        return True
-    for lab in labels:
-        if cited.startswith(lab + "(") and (m := _REFINEMENT.match(cited[len(lab):])):
-            if not isinstance(labels, dict):
-                return True
-            point = m[1]
-            marker = rf"\({point}\)"
-            if point[0].isdigit():
-                marker = rf"(?:{point}\.|{marker})"
-            if re.search(rf"^[ \t]*[‘']?{marker}\s", labels[lab], re.MULTILINE):
-                return True
-    return False
+    return citation_label(cited, labels) is not None
 
 
 def passage_groups(passages: list[dict], floor: float = float("-inf")) -> list[list[dict]]:
@@ -125,8 +162,9 @@ def _amendment_dependencies(results: list[dict]) -> dict[str, set[str]]:
 
 def select_evidence(results: list[dict], grounded: bool | None = None, *,
                     pair_amendments: bool = True,
+                    tools_first: bool = True,
                     settings: Settings | None = None) -> list[tuple[int, int, list]]:
-    """Bound evidence across all rounds; prefer recent rounds, tools, then top ranks.
+    """Bound evidence across all rounds; prefer tools, recent rounds, then top ranks.
     Whole groups only, each passage once, within the context budget. Returns the chosen
     (result id, rank, blocks) in stable subtask order; a block is
     (passage id or None, label or None, text, rendered block)."""
@@ -145,7 +183,11 @@ def select_evidence(results: list[dict], grounded: bool | None = None, *,
         for rank, group in enumerate(groups):
             # completion results (rank_offset 1) tie with each search's second passage;
             # the lower result id (the planner's search) wins the tie
-            priority = (-r.get("round", 0), r["kind"] not in TOOL_LABELS,
+            # Keep successful calculations visible when a replan adds more searches.
+            # Older runs prioritised the latest round even over tool results.
+            tool = r["kind"] in TOOL_LABELS
+            priority = (not (tools_first and tool and not r.get("error")),
+                        -r.get("round", 0), not tool,
                         rank + r.get("rank_offset", 0), r["id"])
             candidates.append((priority, r["id"], rank, group))
     budget = (evidence_budget_chars() if grounded is None and settings is None
@@ -197,14 +239,26 @@ def shown_passage_ids(results: list[dict], grounded: bool | None = None) -> set[
 
 def build_evidence(results: list[dict], grounded: bool | None = None, *,
                    pair_amendments: bool = True,
+                   tools_first: bool = True,
                    settings: Settings | None = None) -> tuple[str, dict[str, str]]:
     """The evidence text and its labels. Labels contain exactly the text shown, never
     discarded passages (see select_evidence)."""
-    blocks, labels = [], {}
+    blocks, parts = [], {}
     for _, _, group in select_evidence(results, grounded=grounded, pair_amendments=pair_amendments,
-                                      settings=settings):
-        for _, label, text, block in group:
+                                      tools_first=tools_first, settings=settings):
+        for pid, label, text, block in group:
             blocks.append(block)
             if label is not None:
-                labels[label] = labels.get(label, "") + "\n" + text
+                part = (pid or "").rpartition(":")[2]
+                parts.setdefault(label, []).append((int(part) if part.isdecimal() else 0, text))
+    # Retrieval order can put a list continuation after the next paragraph. Rejoin
+    # only consecutive source chunks for checking, leaving the writer's order intact.
+    labels = {}
+    for label, chunks in parts.items():
+        labels[label] = ""
+        previous = None
+        for part, text in sorted(chunks, key=lambda pair: pair[0]):
+            gap = previous is not None and part > previous + 1
+            labels[label] += ("\n\n" if gap else "\n") + text
+            previous = part
     return "\n\n".join(blocks), labels

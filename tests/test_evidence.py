@@ -1,4 +1,59 @@
-from aiact.evidence import build_evidence, citation_valid
+from aiact.evidence import build_evidence, citation_valid, extract_citations
+
+
+def test_sibling_lists_and_ranges_require_every_marker_in_the_right_paragraph():
+    label = "AI Act Article 27"
+    labels = {label: "1. Include:\n(a) first\n(b) second\n(c) third\n"
+                     "2. See paragraph 3 and point (d).\n(d) fourth\n4. Last."}
+    for suffix in ("(1)(a), (b)", "(1)(a) and (b)", "(1)(a) & (b)", "(1)(a)-(c)",
+                   ", para. 1(a)–(c)", "(1), (2)", "(2) and (4)", "(1)-(2)",
+                   ", paragraphs 1, 2, and 4", ", paragraph 2, last sentence"):
+        assert citation_valid(label + suffix, labels), suffix
+    for suffix in ("(1)(d)", "(1)(a), (d)", "(1)(a)-(d)", "(1)(c)-(a)", "(1)(a)-(2)",
+                   "(3), (4)", "(1), (3), (4)", "(2) and (3)", "(1)-(4)",
+                   ", para. 3", ", paragraph 2, other words", "(1),", "(1) and"):
+        assert not citation_valid(label + suffix, labels), suffix
+    missing = {label: "1. Include:\n(a) first\n(c) third\n2. Elsewhere:\n(b) second"}
+    assert not citation_valid(label + ", paragraph 1(a)-(c)", missing)
+    numbered = {label: "(1) One\n(a) first\n(2) Two\n(b) second"}
+    assert citation_valid(label + "(2)(b)", numbered)
+    assert not citation_valid(label + "(1)(a), (b)", numbered)
+
+
+def test_amendment_label_commas_and_inserted_paragraphs():
+    label = "Omnibus Art. 1(32) → Article 75a, Article 75b"
+    cited = label + ", para. 6a"
+    assert extract_citations(f"[{cited}, AI Act Article 6]") == [cited, "AI Act Article 6"]
+    labels = {label: "‘6a. Inserted text refers to paragraph 6."}
+    assert citation_valid(cited, labels)
+    assert citation_valid(label + ", paragraph 6a", labels)
+    assert not citation_valid(label + ", paragraph 6", labels)
+    assert not citation_valid("Omnibus Art. 1(32) → Article 75a, para. 6a", labels)
+
+
+def test_range_checks_use_source_order_and_cannot_bridge_missing_chunks():
+    label = "AI Act Article 100"
+    passages = [dict(_passage(i, text), citation=label) for i, text in [
+        (0, "1. Factors:\n(a) first"), (2, "2. Other paragraph."), (1, "(b) second\n(c) third")]]
+    results = [{"id": 0, "kind": "search", "output": {"passages": passages}}]
+    evidence, labels = build_evidence(results)
+    assert evidence.index("2. Other") < evidence.index("(b) second")
+    assert citation_valid(label + ", paragraph 1(a)-(c)", labels)
+    assert not citation_valid(label + "(2)(b)", labels)
+    passages[2]["id"] = "chunk:3"
+    passages.pop(1)
+    assert not citation_valid(label + "(1)(a)-(c)", build_evidence(results)[1])
+
+
+def test_only_shown_provision_markers_and_calculators_are_citable():
+    labels = {"AI Act Article 99": "6. Reductions.",
+              "AI Act Article 113": "However:\n(b) Chapter V applies.",
+              "fine_calculator": "The actual fine depends on the Art. 99(7) factors."}
+    assert citation_valid("AI Act Article 113(b)", labels)
+    assert not citation_valid("AI Act Article 113(1)(b)", labels)
+    assert not citation_valid("AI Act Article 99(7)", labels)
+    assert not citation_valid("deadline_calculator", labels)
+    assert not citation_valid("fine_calculator(7)", labels)
 
 
 def test_citation_points_must_start_a_line_in_the_cited_evidence():

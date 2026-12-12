@@ -6,7 +6,7 @@ import json
 import re
 from datetime import date
 
-from aiact.evidence import citation_valid
+from aiact.evidence import citation_label
 
 _MONTHS = {m: i for i, m in enumerate(
     ["january", "february", "march", "april", "may", "june", "july", "august",
@@ -352,10 +352,7 @@ def resolve_source(source: str, labels: dict[str, str]) -> str | None:
     """The evidence label a claim's source refers to: exact, or a paragraph of it
     ('AI Act Article 99(4)' -> 'AI Act Article 99'). None if no such label."""
     s = re.sub(r"^\[|\]$", "", (source or "").strip())
-    if s in labels:
-        return s
-    best = [k for k in labels if s.startswith(k + "(") and citation_valid(s, {k: labels[k]})]
-    return max(best, key=len) if best else None
+    return citation_label(s, labels)
 
 
 _INLINE_CITATION = re.compile(r"\s*\[[^\]\n]{2,120}\]")

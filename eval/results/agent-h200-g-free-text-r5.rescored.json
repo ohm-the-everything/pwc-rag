@@ -11,7 +11,7 @@
     "evidence_recall": 0.90625,
     "retrieved_recall": 0.96875,
     "citation_recall": 0.8125,
-    "invalid_citation_rate": 0.0625,
+    "invalid_citation_rate": 0.0,
     "citation_check": [
       "paragraph"
     ],
@@ -3599,10 +3599,7 @@
       "contradictions": [],
       "fully_correct": true,
       "citation_recall": 1.0,
-      "invalid_citations": [
-        "AI Act Article 99, paragraph 3",
-        "Omnibus Art. 1(38) \u2192 Article 99, paragraph 6a"
-      ],
+      "invalid_citations": [],
       "ungrounded_figures": [],
       "tier_misattributions": [],
       "verifier_path": [
@@ -13781,6 +13778,6 @@
       "questions_file": "questions.yaml",
       "questions_sha256": "cef6df49283b2f8cdeeebbbc52d7ee9bf4cc9d209a5058dab841dda9454e3f51"
     },
-    "rescored_at": "2026-12-12T19:51:53+01:00"
+    "rescored_at": "2026-12-12T19:59:53+01:00"
   }
 }

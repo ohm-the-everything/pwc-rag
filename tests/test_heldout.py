@@ -224,3 +224,22 @@ def test_rescore_replays_writer_settings_and_amendment_policy(
     assert replayed["invalid_citations"] == invalid
     assert replayed["ungrounded_figures"] == missing
     assert (live.quote_claims, live.rerank_k, live.llm_num_ctx) == (False, 5, 16384)
+
+
+def test_replan_retains_tool_result_without_retroactively_showing_it(runner, tmp_path):
+    results = [
+        {"id": 0, "round": 0, "kind": "fine", "output": {"explanation": "Fine tiers"}},
+        {"id": 1, "round": 1, "kind": "search", "output": {"passages": [
+            {"id": "article:0", "doc_type": "article", "citation": "Article 1", "text": "x" * 60}]}},
+    ]
+    meta = {"settings": {"llm_num_ctx": 5660}}  # 84 chars, enough for either block
+    _, labels = runner.build_evidence(results, settings=runner._evidence_settings(meta))
+    assert set(labels) == {"fine_calculator"}
+    row = {"id": "q01", "latency_s": 0, "llm_calls": 0, "in_scope": True,
+           "answer": "Tiers [fine_calculator].", "citations": ["fine_calculator"], "results": results}
+    path = tmp_path / "replan.json"
+    for saved, expected in [(meta, ["fine_calculator"]), (dict(meta, tools_first=True), [])]:
+        path.write_text(json.dumps({"meta": saved, "rows": [row]}))
+        runner.rescore([str(path)])
+        (replayed,) = json.loads(path.with_suffix(".rescored.json").read_text())["rows"]
+        assert replayed["invalid_citations"] == expected

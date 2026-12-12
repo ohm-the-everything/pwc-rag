@@ -11,7 +11,7 @@
     "evidence_recall": 0.8125,
     "retrieved_recall": 0.8125,
     "citation_recall": 0.71875,
-    "invalid_citation_rate": 0.1875,
+    "invalid_citation_rate": 0.125,
     "citation_check": [
       "label"
     ],
@@ -5163,13 +5163,7 @@
       "contradictions": [],
       "fully_correct": true,
       "citation_recall": 0.0,
-      "invalid_citations": [
-        "AI Act Article 50, paragraph 1",
-        "AI Act Article 50, paragraph 5",
-        "AI Act Article 50, paragraph 2",
-        "AI Act Article 50, paragraphs 1 and 2",
-        "Omnibus Art. 1(20) \u2192 Article 50, paragraph 7"
-      ],
+      "invalid_citations": [],
       "verifier_path": [
         "replan",
         "give_up"
@@ -10519,6 +10513,6 @@
       "questions_file": "questions.yaml",
       "questions_sha256": "cef6df49283b2f8cdeeebbbc52d7ee9bf4cc9d209a5058dab841dda9454e3f51"
     },
-    "rescored_at": "2026-12-12T19:51:59+01:00"
+    "rescored_at": "2026-12-12T19:59:59+01:00"
   }
 }

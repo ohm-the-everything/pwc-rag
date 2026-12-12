@@ -11,7 +11,7 @@
     "evidence_recall": 0.975,
     "retrieved_recall": 0.975,
     "citation_recall": 0.875,
-    "invalid_citation_rate": 0.2,
+    "invalid_citation_rate": 0.0,
     "citation_check": [
       "paragraph"
     ],
@@ -2309,9 +2309,7 @@
       "contradictions": [],
       "fully_correct": true,
       "citation_recall": 1.0,
-      "invalid_citations": [
-        "AI Act Article 23(5), (6)"
-      ],
+      "invalid_citations": [],
       "ungrounded_figures": [],
       "tier_misattributions": [],
       "verifier_path": [
@@ -7768,15 +7766,7 @@
       "contradictions": [],
       "fully_correct": true,
       "citation_recall": 0.0,
-      "invalid_citations": [
-        "AI Act Article 100, paragraph 4",
-        "AI Act Article 100, paragraph 5",
-        "AI Act Article 99, paragraph 10",
-        "AI Act Article 100, paragraph 1",
-        "AI Act Article 100, paragraph 6",
-        "AI Act Article 100, paragraph 7",
-        "AI Act Article 99, paragraph 11"
-      ],
+      "invalid_citations": [],
       "ungrounded_figures": [],
       "tier_misattributions": [],
       "verifier_path": [
@@ -9453,9 +9443,7 @@
       "contradictions": [],
       "fully_correct": true,
       "citation_recall": 0.5,
-      "invalid_citations": [
-        "AI Act Article 100(4), (5)"
-      ],
+      "invalid_citations": [],
       "ungrounded_figures": [],
       "tier_misattributions": [],
       "verifier_path": [
@@ -11815,9 +11803,7 @@
       "contradictions": [],
       "fully_correct": true,
       "citation_recall": 0.0,
-      "invalid_citations": [
-        "AI Act Article 26, paragraph 7"
-      ],
+      "invalid_citations": [],
       "ungrounded_figures": [],
       "tier_misattributions": [],
       "verifier_path": [
@@ -15583,6 +15569,6 @@
       "questions_file": "external.yaml",
       "questions_sha256": "2584898d7923754a0537128c66c9e6b045d980daed7ceaa15714811698dd6dfc"
     },
-    "rescored_at": "2026-12-12T19:51:52+01:00"
+    "rescored_at": "2026-12-12T19:59:52+01:00"
   }
 }

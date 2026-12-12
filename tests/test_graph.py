@@ -184,6 +184,13 @@ def test_citation_paragraph_must_exist_in_the_evidence():
     assert not main_graph.citation_valid("AI Act Article 26 and more", labels)
 
 
+def test_writer_requires_visible_markers_and_tool_labels():
+    writer = " ".join(prompts.SYNTHESIZER.split())
+    assert "only if its marker appears in that passage" in writer
+    assert "only if its label appears in the current evidence" in writer
+    assert "[fine_calculator]" not in writer and "[deadline_calculator]" not in writer
+
+
 def test_planner_annex_i_product_and_safety_conditions():
     planner = " ".join(prompts.PLANNER.lower().split())
     assert "article 6(1)" in planner

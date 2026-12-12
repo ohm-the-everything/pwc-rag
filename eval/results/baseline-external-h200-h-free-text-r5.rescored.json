@@ -11,7 +11,7 @@
     "evidence_recall": 0.9,
     "retrieved_recall": 0.9,
     "citation_recall": 0.85,
-    "invalid_citation_rate": 0.05,
+    "invalid_citation_rate": 0.0,
     "citation_check": [
       "paragraph"
     ],
@@ -3288,9 +3288,7 @@
       "contradictions": [],
       "fully_correct": true,
       "citation_recall": 0.0,
-      "invalid_citations": [
-        "AI Act Article 23, paragraph 4"
-      ],
+      "invalid_citations": [],
       "ungrounded_figures": [],
       "tier_misattributions": [],
       "verifier_path": [],
@@ -4140,6 +4138,6 @@
       "questions_file": "external.yaml",
       "questions_sha256": "2584898d7923754a0537128c66c9e6b045d980daed7ceaa15714811698dd6dfc"
     },
-    "rescored_at": "2026-12-12T19:52:00+01:00"
+    "rescored_at": "2026-12-12T19:59:59+01:00"
   }
 }

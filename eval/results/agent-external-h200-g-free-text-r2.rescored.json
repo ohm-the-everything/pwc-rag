@@ -11,7 +11,7 @@
     "evidence_recall": 0.975,
     "retrieved_recall": 0.975,
     "citation_recall": 0.925,
-    "invalid_citation_rate": 0.1,
+    "invalid_citation_rate": 0.0,
     "citation_check": [
       "paragraph"
     ],
@@ -7758,14 +7758,7 @@
       "contradictions": [],
       "fully_correct": true,
       "citation_recall": 0.0,
-      "invalid_citations": [
-        "AI Act Article 100, para. 4",
-        "AI Act Article 100, para. 5",
-        "AI Act Article 99, para. 10",
-        "AI Act Article 100, para. 1(a)-(g)",
-        "Omnibus Art. 1(38) \u2192 Article 99, para. 1",
-        "Omnibus Art. 1(32) \u2192 Article 75a, Article 75b, Article 75c, Article 75d, para. 4"
-      ],
+      "invalid_citations": [],
       "ungrounded_figures": [],
       "tier_misattributions": [],
       "verifier_path": [
@@ -9439,9 +9432,7 @@
       "contradictions": [],
       "fully_correct": true,
       "citation_recall": 0.5,
-      "invalid_citations": [
-        "AI Act Article 100(4), (5)"
-      ],
+      "invalid_citations": [],
       "ungrounded_figures": [],
       "tier_misattributions": [],
       "verifier_path": [
@@ -15567,6 +15558,6 @@
       "questions_file": "external.yaml",
       "questions_sha256": "2584898d7923754a0537128c66c9e6b045d980daed7ceaa15714811698dd6dfc"
     },
-    "rescored_at": "2026-12-12T19:51:52+01:00"
+    "rescored_at": "2026-12-12T19:59:52+01:00"
   }
 }

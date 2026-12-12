@@ -11,7 +11,7 @@
     "evidence_recall": 0.8854166666666666,
     "retrieved_recall": 0.9583333333333334,
     "citation_recall": 0.859375,
-    "invalid_citation_rate": 0.08333333333333333,
+    "invalid_citation_rate": 0.0625,
     "citation_check": [
       "label",
       "paragraph"
@@ -23850,11 +23850,7 @@
       "contradictions": [],
       "fully_correct": true,
       "citation_recall": 1.0,
-      "invalid_citations": [
-        "AI Act Article 27(1)(a), (b)",
-        "AI Act Article 27(1)(c), (d)",
-        "AI Act Article 27(1)(e), (f)"
-      ],
+      "invalid_citations": [],
       "ungrounded_figures": [],
       "tier_misattributions": [],
       "verifier_path": [
@@ -42111,6 +42107,6 @@
       "questions_file": "heldout.yaml",
       "questions_sha256": "e98c32a108928c1d7d384c519b29cd8dc1cafa41048cf3c5d41e089ed2147ab6"
     },
-    "rescored_at": "2026-12-12T19:51:54+01:00"
+    "rescored_at": "2026-12-12T19:59:54+01:00"
   }
 }

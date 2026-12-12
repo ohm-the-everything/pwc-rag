@@ -300,6 +300,7 @@ def provenance(started: datetime) -> dict:
             "finished_at": datetime.now().astimezone().isoformat(timespec="seconds"),
             "concurrency": CONCURRENCY, "grounded": GROUNDED,
             "pair_amendments": True,
+            "tools_first": True,
             # where the LLM ran, e.g. "Mac mini M6" or "RunPod RTX 4090" (EVAL_HARDWARE)
             "hardware": os.environ.get("EVAL_HARDWARE"),
             "backend": s.llm_backend,
@@ -400,7 +401,8 @@ def rescore(paths: list[str], questions: Path | None = None) -> None:
                 # Use their selection rule for both citations and figure checks.
                 evidence, labels = build_evidence(
                     r["results"], grounded=grounded, settings=settings,
-                    pair_amendments=meta.get("pair_amendments", False))
+                    pair_amendments=meta.get("pair_amendments", False),
+                    tools_first=meta.get("tools_first", False))
                 r["citation_check"] = "paragraph"
             elif synth and "labels" in (synth[-1].get("detail") or {}):
                 labels = set(synth[-1]["detail"]["labels"])

@@ -224,6 +224,20 @@ def _structured_lines(body: list[str], root: tuple[str, ...]):
             yield piece, path, lead_ins
 
 
+def marked_paths(text: str) -> set[tuple[str, ...]]:
+    """Line-start markers and their parents in visible, contiguous source fragments."""
+    paths = set()
+    for fragment in text.split("\n\n"):
+        # A parenthesised number starts a new entry just like a dotted one.
+        lines = [re.sub(r"^[‘']?\((\d+[a-z]?)\)\s+", r"\1. ", line.strip())
+                 for line in fragment.splitlines()]
+        for line, path, _ in _structured_lines(lines, ()):
+            if path and (_NUMBERED.match(line) or _ITEM.match(line)):
+                # A label can already include the parent, e.g. Annex III(3).
+                paths.update(path[i:] for i in range(len(path)))
+    return paths
+
+
 def _emit(chunks: list[Chunk], *, source: str, doc_type: str, ref: str, title: str,
           body: list[str], chapter: str = "", amends: list[str] | None = None,
           point: str = "", section: str = "") -> None:

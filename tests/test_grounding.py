@@ -238,6 +238,7 @@ def test_source_resolution_and_rendering():
     assert resolve_source("AI Act Article 99(9)", labels) is None
     assert resolve_source("AI Act Article 99 unrelated words", labels) is None
     assert resolve_source("AI Act Article 99(4)", labels) == "AI Act Article 99"
+    assert resolve_source("AI Act Article 99, para. 4", labels) == "AI Act Article 99"
     assert resolve_source("[fine_calculator]", labels) == "fine_calculator"
     assert resolve_source("AI Act Article 9", labels) is None  # not a prefix match on digits
     assert resolve_source("Omnibus Art. 1(38) → Article 99(6a)", labels) == "Omnibus Art. 1(38) → Article 99"

@@ -11,7 +11,7 @@
     "evidence_recall": 0.78125,
     "retrieved_recall": 0.78125,
     "citation_recall": 0.71875,
-    "invalid_citation_rate": 0.1875,
+    "invalid_citation_rate": 0.125,
     "citation_check": [
       "paragraph"
     ],
@@ -1444,9 +1444,7 @@
       "contradictions": [],
       "fully_correct": true,
       "citation_recall": 0.0,
-      "invalid_citations": [
-        "AI Act Article 111, paragraph 3"
-      ],
+      "invalid_citations": [],
       "ungrounded_figures": [],
       "tier_misattributions": [],
       "verifier_path": [],
@@ -3682,6 +3680,6 @@
       "questions_file": "questions.yaml",
       "questions_sha256": "cef6df49283b2f8cdeeebbbc52d7ee9bf4cc9d209a5058dab841dda9454e3f51"
     },
-    "rescored_at": "2026-12-12T19:52:00+01:00"
+    "rescored_at": "2026-12-12T19:59:59+01:00"
   }
 }
