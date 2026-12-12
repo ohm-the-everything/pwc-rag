@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Step 7/8 A/B (docs/AB_PLAN.md): runs (MODE=free-text|grounded, default free text) interleaved arm by arm, run by run, so pod
 # drift hits all arms alike. Usage: scripts/ab_run.sh <pod-id> <first run> <last run> [arms]
-#   arms: any of A B C D E F G H I J P (default "A B C D")
+#   arms: any of A B C D E F G H I J K P (default "A B C D")
 # Step 7 (A-E): A runs from ../pwc-rag-ab-before (its own index); B-E from this checkout
 # with data/ab-qdrant (data/qdrant may be held by a running API).
 # Step 8 (F-I): F runs the step 7 final code from ../pwc-rag-final (create worktree first:
@@ -11,6 +11,7 @@
 #   (guard keeps AI Act role questions; planner also searches the user's question).
 # Fixes 3/4/7 (vLLM): P runs main before those fixes (9a4d639 plus the vLLM backend) from
 #   ../pwc-rag-pre347 (branch pre347-vllm); G runs this checkout with the fixes.
+# Citation fixes: K runs main before them (bf8fe02) from ../pwc-rag-precit.
 set -uo pipefail
 cd "$(dirname "$0")/.."
 ROOT=$PWD
@@ -37,6 +38,7 @@ arm_env() {  # prints the env assignments for an arm
     I) echo "QDRANT_PATH=$IDX EVIDENCE_BUDGET_BY_MODE=true" ;;
     J) echo "EVAL_ROOT=$ROOT/../pwc-rag-fix QDRANT_PATH=$IDX" ;;
     P) echo "EVAL_ROOT=$ROOT/../pwc-rag-pre347 QDRANT_PATH=$IDX" ;;
+    K) echo "EVAL_ROOT=$ROOT/../pwc-rag-precit QDRANT_PATH=$IDX" ;;
     *) echo "unknown arm $1" >&2; exit 1 ;;
   esac
 }
