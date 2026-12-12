@@ -1531,3 +1531,59 @@ Conclusion: on fines, dates, amendments and multi-part questions, the agent beat
 **Fixes A and B came from held-out failures (h01 and h44). Held-out results after
 these fixes are partly in-sample.** The numbers above score existing answers.
 Measuring the effect of A and B requires a new generation run.
+
+## 2026-12-12 evening: fixes 3, 4 and 7 measured on an H200 with vLLM
+
+**Setup.** One RunPod H200 SXM (Secure Cloud, USD 5.29 an hour) running vLLM 0.35.0 with
+`Qwen/Qwen3.5-9B` in BF16, 32 parallel requests from the Mac. Five rounds, free text, on the
+dev, held-out and external sets. Arms ran interleaved within each round (`scripts/ab_run.sh`,
+`PREFIX=h200`):
+
+* **P**: main just before fixes 3, 4 and 7 (9a4d639) plus the vLLM client, from the worktree
+  `../pwc-rag-pre347` (branch `pre347-vllm`, not for merging).
+* **G**: current main with fixes 3, 4 and 7.
+* **H**: plain RAG on current main.
+
+All 45 runs were rescored with the current scorer, so P and G are scored alike. These numbers
+are not comparable with the earlier Ollama (GGUF Q4_K_M) results: the engine and the weights
+differ. With vLLM at temperature 0, the five rounds varied little.
+
+**Results** (fully correct of the in-scope questions, mean of 5 rounds):
+
+| Set | P (before) | G (with fixes) | H (plain RAG) |
+|---|---|---|---|
+| Dev (of 16) | 15.8 | 15.0 | 7.0 |
+| Held-out (of 48) | 41.4 | 42.6 | 39.0 |
+| External (of 20) | 19.0 | 18.0 | 17.0 |
+
+Paired bootstrap, G minus P, in-scope questions:
+
+* Dev: −0.050, 95% CI [−0.188, +0.037]. One question flipped to failing (q10).
+* Held-out: +0.025, 95% CI [−0.025, +0.075]. Three flipped to passing (h18, h31, h44).
+* External: −0.050, 95% CI [−0.150, 0.000]. One flipped to failing (x20).
+
+None of these differences is significant. h44 is one of the two held-out questions the fixes
+were written for, so the held-out gain is partly in-sample.
+
+**The two losses.** Both follow from fix 3: keeping Omnibus amendments next to the provision
+they amend changes which passages fit in the evidence budget, and the answer wording changes
+with it.
+
+* q10 (credit scoring): G's answer is correct but adds the Article 6(3) derogation in the words
+  "shall not be considered high-risk", which the rubric's forbidden pattern
+  `\bnot\b[^.]{0,40}high[- ]risk` catches. P's evidence also held Articles 27 and 71; G's did not.
+* x20 (when to run risk management): both arms call the deadline tool; G's answer says the
+  process is "regularly reviewed" but not "updated", so it misses that rubric fact.
+  G's evidence swapped Article 16 for the Omnibus amendment to Article 17.
+
+**Throughput.** On the held-out set the agent averaged 410–520 output tokens a second
+(5,800–7,300 prompt tokens a second) over the whole run, 42–56 s for 52 questions. Earlier
+Ollama runs on an RTX 4090 with 8 slots reached 70–115 output tokens a second; the journal's
+L40S figure is about 120. These are whole-run averages that include retrieval on the Mac.
+Plain RAG took about 95 s per held-out run despite a 1.7 s median answer time, so the
+Mac-side retrieval, not the GPU, limited it.
+
+**Cost and incidents.** Balance went from USD 37.63 to 34.96, so about USD 2.7 (it can still
+move as billing settles). The first attempt wrote its G result under the name of a committed
+Ollama run (`agent-ab-g-free-text-r1.json`). It was stopped, the file restored from git, and
+`ab_run.sh` gained `PREFIX` so batches get their own names.
