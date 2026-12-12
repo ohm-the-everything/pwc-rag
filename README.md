@@ -79,14 +79,15 @@ and the API container reached the host's Ollama at `host.docker.internal:11434`.
 The answer-quality evaluation needs the model (Ollama with `qwen3.5:9b`):
 `uv run python eval/run_eval.py agent` scores the 18 development questions; add
 `--questions eval/heldout.yaml` (52) or `--questions eval/external.yaml` (20) for the
-report-only sets. `eval/compare.py` prints runs side by side (aggregate metrics only);
+other two sets. `eval/compare.py` prints runs side by side (aggregate metrics only);
 `eval/aggregate_runs.py` gives the mean and spread of repeated runs and the
 per-question paired differences with bootstrap confidence intervals.
 
 **What to keep in mind when reading the numbers.**
 * The 18 development questions were used throughout development, so scores on them are
-  optimistic. The held-out (52) and external (20) sets were written later and are
-  reported only; nothing was tuned on them.
+  optimistic. Step 7 used accuracy on the 38 novel held-out questions as the primary
+  metric for choosing the reranker floor. The original floor of 1.0 stayed in place.
+  Failures on the external set informed the two step 8 fixes.
 * One run of 16 questions moves by ±1 from run to run. Repeated runs (5–10 per
   configuration, on a rented GPU) are in the journal, with mean, spread and range.
 * Each number in this README has its result file in `eval/results/` or
@@ -259,10 +260,11 @@ See [Agent or plain RAG](#agent-or-plain-rag-measured) below.
   | held-out answers citing a provision not in the evidence | 8.7% | 10.8% | 13.8% |
   | held-out median latency / LLM calls per question | 21 s / 4.2 | 26 s / 4.8 | 3 s / 1.0 |
 
-  * **Where the agent wins:** fines, dates, amendments and multi-part questions. On
-    held-out questions the shipped agent is ahead by 0.21 per question (paired
-    bootstrap, 95% CI [0.07, 0.35]). Plain RAG invents an amount or date in about one
-    answer in six; the agent's code checks remove those.
+  * **Where the agent wins:** fines, dates, amendments and multi-part questions. On the
+    48 in-scope held-out questions, the shipped agent leads plain RAG by 0.142 per
+    question (paired bootstrap, 95% CI [0.008, 0.275]). Including four refusal tests
+    that plain RAG always fails raises the lead to 0.208 [0.069, 0.346]. Plain RAG
+    invents an amount or date in about one answer in six. The agent's checks remove those.
   * **Where it does not:** simple one-article lookups. On the external benchmark, which
     is mostly such questions, plain RAG beat the agent before fixes (15.6 vs 12.8; not
     significant). Two agent faults caused most of the gap. The guard refused an
@@ -278,9 +280,9 @@ See [Agent or plain RAG](#agent-or-plain-rag-measured) below.
     (`GUARD_ACT_TERMS`). The planner also searches with the user's own question, as
     plain RAG does, when the plan has room (`QUESTION_SEARCH`). External rose to 16.6
     (+0.19 per question, CI [0.04, 0.36]), and dev and held-out did not change. Both
-    fixes were derived from external failures, so part of that gain is in-sample;
-    held-out is the cleaner test. The extra search costs about 0.5 LLM calls and 5 s at
-    the median on held-out questions.
+    fixes came from external failures, so part of that gain is in-sample. The held-out
+    questions played no part in designing these two fixes. The extra search costs about
+    0.5 LLM calls and 5 s at the median on held-out questions.
   * **Conclusion.** Beyond meeting the brief, the agent is more accurate than plain RAG
     on held-out questions and avoids invented figures, at the cost of about 4–5 LLM
     calls and 7–9 times the latency per question. A production system could route simple
@@ -316,11 +318,11 @@ Omnibus-specific, one with missing facts) and 2 out-of-scope traps. Each has gol
 provisions, expected tool calls with arguments, required facts, and checks for known
 wrong statements, such as a fine cap paired with the wrong percentage (rubric v3).
 
-For report-only evaluation, pass `--questions eval/heldout.yaml` (52 questions)
+To evaluate the other two sets, pass `--questions eval/heldout.yaml` (52 questions)
 or `--questions eval/external.yaml` (20 published benchmark questions) to the agent
 or baseline. Result filenames include `-heldout` or `-external`. Rescoring uses
-the recorded question file unless overridden with `--questions`. Never use either set
-to tune prompts or retrieval. After a rubric fix, rescore all runs on that set.
+the recorded question file unless overridden with `--questions`. Use the development
+set for further prompt and retrieval tuning. After a rubric fix, rescore all runs on that set.
 [Held-out review sheet](docs/HELDOUT_REVIEW.md) · [External review sheet](docs/EXTERNAL_REVIEW.md)
 
 Metrics are computed per node and end to end (`eval/run_eval.py`).
@@ -336,9 +338,10 @@ Default mode (free text), GGUF model on rented GPUs, rescored with the current r
 "Final" is commit 78facc2, 5 interleaved rounds on five GPU types; "final + planner fix"
 adds the Annex III/Annex I planner rule and has only 3 runs on one pod. The duration
 rule added after it (journal, "Duration questions") was tested locally on dev and its
-own development set only.
+own development set only. The [A/B plan](docs/AB_PLAN.md) used the novel held-out
+questions to choose the reranker floor, which stayed at 1.0.
 
-| | dev (16 in scope) | held-out (48 in scope, never tuned on) | external (20) |
+| | dev (16 in scope) | held-out (48 in scope) | external (20) |
 |---|---|---|---|
 | fully correct, final | 14.8 | 36.6 | 12.6 |
 | fully correct, final + planner fix | 15.7 | 38.0 | 11.7 |
@@ -346,7 +349,7 @@ own development set only.
 | answers returned with a "not verified" caveat (verifier give-ups), final / fix | 7.5% / 2.1% | 26.7% / 18.2% | 23.2% / 21.1% |
 | required facts covered, final / fix | 97% / 99% | 84% / 87% | 81% / 82% |
 
-On the sets nothing was tuned on, 9–14% of answers cite a provision the writer was not
+On the held-out and external sets, 9–14% of answers cite a provision the writer was not
 shown, and 18–27% go out with a "not verified" note. Across the
 five held-out arms of the A/B (before, final, two floor variants, fix) these rates range
 8.7–13.3% and 18.2–26.7%. In the opt-in quote-backed mode (held-out, 3 runs) invalid
@@ -450,7 +453,7 @@ planner-fix column is 3 runs on a single pod, so it is not measured the same way
 
 | set | before review (`ab-before`) | final, floor 1.0 | final, no floor | final + planner fix (3 runs, 1 pod) |
 |---|---|---|---|---|
-| held-out (of 48, never tuned on) | 35.2 | 36.6 | 37.8 | 38.0 |
+| held-out (of 48) | 35.2 | 36.6 | 37.8 | 38.0 |
 | dev (of 16) | 16.0 | 14.8 | 14.8 | 15.7 |
 | external benchmark (of 20) | 14.4 | 12.6 | 12.8 | 11.7 |
 
@@ -458,8 +461,8 @@ planner-fix column is 3 runs on a single pod, so it is not measured the same way
   significant at 5 runs (final − before on novel questions: +0.037, 95% CI
   [−0.047, +0.137]).
 * Grounding got stricter: fewer invalid citations, and unquoted claims are removed.
-* The rerank floor stays at 1.0: no lower floor met the decision rule fixed before the
-  run.
+* Accuracy on the novel held-out questions was the primary metric for choosing the
+  reranker floor. Neither lower floor met the pre-set rule, so the floor stayed at 1.0.
 * The A/B found a planner regression (a CV-screening tool treated as an Annex I product),
   caused by a review fix that removed a prompt example. A one-sentence rule fixes it on
   dev, but against the final arm it also drops five questions that were mostly correct
@@ -469,8 +472,8 @@ planner-fix column is 3 runs on a single pod, so it is not measured the same way
 * The held-out "novel" comparison (n = 38) includes four out-of-scope refusal questions
   that every arm always passes, and the bootstrap resamples questions only, not rounds
   or GPU types; both make the intervals somewhat narrower than they should be.
-* On the external benchmark no version beats the old system. The causes are recorded in
-  the journal but not tuned against.
+* On the external benchmark no step 7 version beats the old system. Some external
+  failures later informed the step 8 fixes.
 
 ### Load test and bottleneck
 

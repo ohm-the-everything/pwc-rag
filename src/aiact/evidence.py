@@ -31,20 +31,26 @@ def extract_citations(answer: str) -> list[str]:
     return list(dict.fromkeys(out))
 
 
-_REFINEMENT = re.compile(r"^\((\d+[a-z]?)\)(?:\([a-z0-9]+\))*(?:,? (?:first|second|third) "
-                         r"subparagraph)?$")
+# Numbered points, one- or two-letter points, and Roman numerals through xx.
+_POINT = r"(?:\d+[a-z]?|[a-z]{1,2}|x?(?:i{1,3}|iv|vi{0,3}|ix))"
+_REFINEMENT = re.compile(rf"^\(({_POINT})\)(?:\({_POINT}\))*"
+                         r"(?:,? (?:first|second|third) subparagraph)?$")
 
 
 def citation_valid(cited: str, labels: set[str] | dict[str, str]) -> bool:
-    """Exact label, or a paragraph refinement of one ('AI Act Article 26(2)'). When the
-    evidence texts are given (label -> text), the paragraph must exist in that text."""
+    """Exact label or a refinement. With evidence texts, the first added paragraph
+    or point must start a line in the cited label's text."""
     if cited in labels:
         return True
     for lab in labels:
         if cited.startswith(lab + "(") and (m := _REFINEMENT.match(cited[len(lab):])):
             if not isinstance(labels, dict):
                 return True
-            if re.search(rf"(?:^|\n)[ \t]*[‘']?{re.escape(m[1])}\.\s", labels[lab]):
+            point = m[1]
+            marker = rf"\({point}\)"
+            if point[0].isdigit():
+                marker = rf"(?:{point}\.|{marker})"
+            if re.search(rf"^[ \t]*[‘']?{marker}\s", labels[lab], re.MULTILINE):
                 return True
     return False
 

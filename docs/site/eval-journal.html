@@ -8,7 +8,7 @@
 <header class="top"><button id="menu" aria-label="Menu">☰</button>
 <a class="brand" href="index.html">⚖️ EU AI Act <span>assistant</span></a>
 <span class="tag">LangGraph · local LLM · docs</span><span class="spacer"></span>
-<span class="meta">built 2026-12-11 10:29</span></header>
+<span class="meta">built 2026-12-12 17:37</span></header>
 <div class="layout">
 <nav class="side" id="side"><div class="group">Start</div><a href="index.html">Start here</a><div class="group"><img class="nav-ico" src="img/icon-use.svg" alt="Use section" width="16" height="16">Use</div><a href="overview.html">Overview & results</a><a href="user-guide.html">User guide</a><div class="group"><img class="nav-ico" src="img/icon-understand.svg" alt="Understand section" width="16" height="16">Understand</div><a href="technical-spec.html">Technical specification</a><a href="design.html">Design</a><a href="technologies.html">Technologies & trade-offs</a><div class="group"><img class="nav-ico" src="img/icon-eval.svg" alt="Evidence section" width="16" height="16">Evidence</div><a href="eval-journal.html" class="active">Eval journal</a><a href="loadtest.html">Load test</a><a href="review.html">External review</a></nav>
 <main><article><h1>Evaluation journal: how the eval drove the design</h1>
@@ -2852,8 +2852,8 @@ scored runs):</p>
 </table></div>
 <p>Five questions that B answered correctly in most runs (h35, h43, x13, x16, x20) fall to
 0 or 1 of 3 with the fix. With 3 runs each, some of this can be run-to-run variance,
-but the size of the drops on h35 and x20 is unlikely to be noise alone. The causes were
-not investigated, because both sets are report-only. This is the main reason the fix
+but the size of the drops on h35 and x20 is unlikely to be noise alone. We did not
+investigate these drops further in step 7. This is the main reason the fix
 should be re-run over the same 5 interleaved rounds before its held-out number is
 quoted next to the others.</p>
 <h3 id="external-set-the-final-system-is-not-better-than-the-old-one">External set: the final system is not better than the old one <a class="header-anchor" href="#external-set-the-final-system-is-not-better-than-the-old-one">#</a></h3>
@@ -2874,8 +2874,10 @@ x03, 310 against 400 on x07) and leave out a fact A's answers stated.</li>
 <p>The external set is reported only. These causes are recorded, not tuned against;
 fixing them on this set would make it a development set.</p>
 <h3 id="what-the-ab-says-about-the-build-work">What the A/B says about the build work <a class="header-anchor" href="#what-the-ab-says-about-the-build-work">#</a></h3>
-<p>On the held-out set, which nothing was tuned on, the final system is ahead of the old
-one in every comparison:</p>
+<p>The <code>A/B plan</code> used accuracy on the 38 novel held-out questions as the
+primary metric for choosing the reranker floor. The original floor of 1.0 stayed in
+place, but the held-out set still informed that decision. The final system leads the
+old one in every held-out comparison.</p>
 <ul>
 <li>free text: +1.4 to +2.6 questions;</li>
 <li>grounded: +2.3;</li>
@@ -3017,13 +3019,62 @@ been hiding.</p>
 </tr>
 </tbody>
 </table></div>
-<p>Paired bootstrap over questions (10,000 samples), pass rate per question:</p>
-<ul>
-<li>H − G: dev −0.53 [−0.76, −0.31]; held-out −0.20 [−0.35, −0.05]; external +0.14 [−0.06, +0.35], not significant.</li>
-<li>H − J: dev −0.52 [−0.72, −0.31]; held-out −0.21 [−0.35, −0.07]; external −0.05 [−0.16, +0.02].</li>
-<li>J − G: dev −0.01 [−0.07, +0.03]; held-out +0.01 [−0.07, +0.09]; external +0.19 [+0.04, +0.36].</li>
-</ul>
-<p>The paired &quot;all&quot; comparisons include the out-of-scope questions, which plain RAG cannot refuse (q17, q18, h47–h50). The fully-correct counts in the table are in scope only.</p>
+<p>Pass-rate differences and 95% CIs from the five saved rounds per arm. <code>eval/aggregate_runs.py</code>
+resamples paired questions 10,000 times with seed 0. The all-question scores count
+correct refusals on q17, q18 and h47–h50, which plain RAG always fails. The in-scope
+scores use the same questions as the fully correct counts above.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Set (all / in scope)</th>
+<th>Comparison</th>
+<th>All questions</th>
+<th>In scope only</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Dev (18 / 16)</td>
+<td>H − G</td>
+<td>−0.533 [−0.756, −0.311]</td>
+<td>−0.475 [−0.713, −0.238]</td>
+</tr>
+<tr>
+<td>Dev (18 / 16)</td>
+<td>H − J</td>
+<td>−0.522 [−0.722, −0.311]</td>
+<td>−0.463 [−0.688, −0.250]</td>
+</tr>
+<tr>
+<td>Held-out (52 / 48)</td>
+<td>H − G</td>
+<td>−0.196 [−0.350, −0.046]</td>
+<td>−0.129 [−0.279, +0.021]</td>
+</tr>
+<tr>
+<td>Held-out (52 / 48)</td>
+<td>H − J</td>
+<td>−0.208 [−0.346, −0.069]</td>
+<td>−0.142 [−0.275, −0.008]</td>
+</tr>
+<tr>
+<td>External (20 / 20)</td>
+<td>H − G</td>
+<td>+0.140 [−0.060, +0.350]</td>
+<td>+0.140 [−0.060, +0.350]</td>
+</tr>
+<tr>
+<td>External (20 / 20)</td>
+<td>H − J</td>
+<td>−0.050 [−0.160, +0.020]</td>
+<td>−0.050 [−0.160, +0.020]</td>
+</tr>
+</tbody>
+</table></div>
+<p>Excluding refusals narrows both agents’ leads on dev and held-out, but only the
+held-out H − G interval moves across zero (H − J stays just below it), and external is unchanged.</p>
+<p>J − G on all questions was −0.01 [−0.07, +0.03] on dev, +0.01 [−0.07, +0.09] on
+held-out and +0.19 [+0.04, +0.36] on external.</p>
 <p>Where G lost to H on the external set: x17 (importers' storage and transport duties) was refused by the guard in all 5 runs. On x10 (when sandboxes must be operational) the planner searched &quot;Article 113 … sandboxes&quot;, the Omnibus amendment of Article 57 was never retrieved, and in 4 runs the answer gave the unamended 2 August 2026 (in the fifth the guard refused the question). Plain RAG searched with the question itself and found the amendment. x15 and x20 lost required facts in the agent's shorter answers. In the other direction, x14 (a date) was right in all agent runs via the deadline calculator and wrong in all plain-RAG runs.</p>
 <p>Routing simulation (no new runs): for each recorded answer of G whose plan was a single search with no tool, the plain-RAG answer of the same round was substituted. Fully correct over all 450 answers fell from 362 to 350: external 64 → 73 of 100, dev 89 → 85 of 90, held-out 209 → 192 of 260. Lost held-out questions included h07, h08, h17, h19, h23 and h37, single-search plans that still needed amendment linking, evidence completion or the verifier. Routing on plan shape was therefore not built.</p>
 <p>Fixes in J, each behind a setting for ablation:</p>
@@ -3031,7 +3082,7 @@ been hiding.</p>
 <li><code>GUARD_ACT_TERMS</code>: the guard's refusal is overridden when the question names an AI Act role or procedure (importer, deployer, distributor, authorised representative, notified body, conformity assessment, CE marking, GPAI, regulatory sandbox, the regulation numbers). &quot;AI system&quot; and &quot;AI&quot; alone are not on the list, so &quot;How do I deploy an AI system on Kubernetes?&quot; is still refused. The guard prompt also names operators' practical duties (storage, transport, records).</li>
 <li><code>QUESTION_SEARCH</code>: on the first plan, a search with the user's question is added when the plan has fewer than 4 subtasks and does not already contain it. Replans are unchanged.</li>
 </ul>
-<p>Result: external rose from 12.8 to 16.6 (x10, x15, x17 and x20 flipped to mostly correct), with dev and held-out unchanged within noise. Both fixes were derived from external failures, so the external gain is partly in-sample, and the external set is no longer independent for later work. Held-out, where J − G is +0.01, is the clean test. Cost: on held-out about 0.55 more LLM calls per question and 5 s more at the median. Invalid citations on held-out moved from 8.7% to 10.8%, within the range of the step 7 arms (8.7–13.3%).</p>
+<p>Result: external rose from 12.8 to 16.6 (x10, x15, x17 and x20 flipped to mostly correct), with dev and held-out unchanged within noise. Both fixes were derived from external failures, so the external gain is partly in-sample, and the external set is no longer independent for later work. The held-out set (J − G +0.01) informed the step 7 floor decision but played no part in designing these two fixes. Cost: on held-out about 0.55 more LLM calls per question and 5 s more at the median. Invalid citations on held-out moved from 8.7% to 10.8%, within the range of the step 7 arms (8.7–13.3%).</p>
 <p>Conclusion: on fines, dates, amendments and multi-part questions, the agent beats plain RAG and states no unsourced figures (plain RAG does so in about one answer in six), while on simple single-article lookups plain RAG is about as accurate and 7–9 times faster. Result files: <code>eval/results/*-ab-{g,h,j}-free-text-r{1..5}.json</code>.</p>
 <div class="pager"><a class="prev" href="technologies.html"><small>← Previous</small>Technologies & trade-offs</a><a class="next" href="loadtest.html"><small>Next →</small>Load test</a></div></article></main>
 <aside class="toc"><div class="title">On this page</div><a class="h2" href="#set-up-and-method">Set-up and method #</a><a class="h2" href="#run-0-retrieval-ablation-node-level-no-llm">Run 0: retrieval ablation (node level, no LLM) #</a><a class="h2" href="#run-1-first-end-to-end-agent-run">Run 1: first end-to-end agent run #</a><a class="h2" href="#run-2-after-the-planner-and-robustness-fixes">Run 2: after the planner and robustness fixes #</a><a class="h2" href="#run-3-after-the-verifier-fixes">Run 3: after the verifier fixes #</a><a class="h2" href="#run-4-ablation-with-llm-grading-turned-off">Run 4: ablation with LLM grading turned off #</a><a class="h2" href="#run-5-final-configuration-before-the-review">Run 5: &quot;final&quot; configuration (before the review) #</a><a class="h2" href="#runs-6-and-7-controls">Runs 6 and 7: controls #</a><a class="h2" href="#independent-review-11061110-and-fixes-11101119">Independent review (11:06–11:10) and fixes (11:10–11:19) #</a><a class="h2" href="#run-8-review-fixes-first-try-regression">Run 8: review fixes, first try (regression) #</a><a class="h2" href="#run-9-review-fixes-corrected">Run 9: review fixes, corrected #</a><a class="h2" href="#load-test-11371358">Load test (11:37–13:58) #</a><a class="h2" href="#a-bug-found-while-writing-the-docs-1500">A bug found while writing the docs (15:00) #</a><a class="h2" href="#run-10-verifier-none--fix">Run 10: verifier &quot;None. …&quot; fix #</a><a class="h2" href="#second-independent-review-15131518-and-fixes-15181524">Second independent review (15:13–15:18) and fixes (15:18–15:24) #</a><a class="h2" href="#run-11-after-the-second-review">Run 11: after the second review #</a><a class="h2" href="#grounded-figures-15451620">Grounded figures (15:45–16:20) #</a><a class="h2" href="#run-13-grounded-figures">Run 13: grounded figures #</a><a class="h2" href="#quote-backed-claims-16201650">Quote-backed claims (16:20–16:50) #</a><a class="h2" href="#run-15-quote-backed-claims-current-system">Run 15: quote-backed claims (current system) #</a><a class="h2" href="#repeated-runs-on-a-rented-gpu-2026-12-09-10051031">Repeated runs on a rented GPU (2026-12-09, 10:05–10:31) #</a><a class="h2" href="#free-text-becomes-the-default-condition-checks-for-grounded-facts-10351125">Free text becomes the default; condition checks for grounded facts (10:35–11:25) #</a><a class="h2" href="#grounded-claims-cap-and-exception-check-pod3-11171129">Grounded claims cap and exception check (pod3, 11:17–11:29) #</a><a class="h2" href="#summary">Summary #</a><a class="h2" href="#lessons">Lessons #</a><a class="h2" href="#known-remaining-failures-and-next-steps">Known remaining failures and next steps #</a><a class="h2" href="#pod4-regression-diagnosis-9-december-2026-11581224">Pod4 regression diagnosis (9 December 2026, 11:58–12:24) #</a><a class="h3" href="#scoring-and-evidence">Scoring and evidence #</a><a class="h3" href="#latency">Latency #</a><a class="h3" href="#changes-and-offline-verification">Changes and offline verification #</a><a class="h2" href="#passage-level-retrieval-eval-and-model-bake-off-10-december-2026">Passage-level retrieval eval and model bake-off (10 December 2026) #</a><a class="h2" href="#deterministic-evidence-completion-step-5-10-december-2026">Deterministic evidence completion (step 5, 10 December 2026) #</a><a class="h2" href="#end-to-end-ab-on-rented-gpus-step-7-10-december-2026-18051945">End-to-end A/B on rented GPUs (step 7, 10 December 2026, 18:05–19:45) #</a><a class="h3" href="#results-free-text-fully-correct-mean--sd-over-5-runs">Results: free text, fully correct (mean ± sd over 5 runs) #</a><a class="h3" href="#decision-on-the-rerank-floor">Decision on the rerank floor #</a><a class="h3" href="#a-regression-the-ab-found-q01-annex-iii-vs-annex-i">A regression the A/B found: q01 (Annex III vs Annex I) #</a><a class="h3" href="#external-set-the-final-system-is-not-better-than-the-old-one">External set: the final system is not better than the old one #</a><a class="h3" href="#what-the-ab-says-about-the-build-work">What the A/B says about the build work #</a><a class="h2" href="#duration-questions-deadline-tool-versus-retention-periods-10-december-2026-local">Duration questions: deadline tool versus retention periods (10 December 2026, local) #</a><a class="h2" href="#agent-versus-plain-rag-step-8-11-december-2026-09201025">Agent versus plain RAG (step 8, 11 December 2026, 09:20–10:25) #</a></aside>

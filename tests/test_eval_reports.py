@@ -80,6 +80,22 @@ def test_paired_report_and_provenance(tmp_path):
     assert failed.returncode != 0 and 'rescore' in failed.stderr.lower()
 
 
+def test_paired_report_separates_refusals_from_in_scope_questions(monkeypatch):
+    monkeypatch.syspath_prepend(str(Path(__file__).parents[1] / 'eval'))
+    import aggregate_runs as agg
+
+    def run(refused):
+        return {'meta': {'questions_sha256': 'same'}, 'rows': [
+            {'id': 'q1', 'category': 'lookup', 'fully_correct': True},
+            {'id': 'q2', 'category': 'out_of_scope', 'guard_ok': refused},
+        ]}
+
+    report = agg.paired_reports({'G': [run(True)], 'H': [run(False)]})
+    assert any('all: paired H - G: n=2, delta=-0.500' in line for line in report)
+    assert any('in_scope: paired H - G: n=1, delta=0.000, 95% CI [0.000, 0.000]' in line
+               for line in report)
+
+
 def test_paired_statistics_use_questions_not_individual_runs(monkeypatch):
     monkeypatch.syspath_prepend(str(Path(__file__).parents[1] / 'eval'))
     import aggregate_runs as agg

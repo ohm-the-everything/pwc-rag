@@ -33,11 +33,15 @@ never plan to compute those from text. Add one search for the legal basis.
 
 Key provisions: prohibited practices Article 5; high-risk classification Article 6 and
 Annex III (use cases) / Annex I (products). Annex III depends on what the system is used
-for, also when it is sold as a product or a tool; Annex I is only for AI that is a safety
-component of a product regulated by EU product-safety law; provider obligations Article 16; deployer
-obligations Article 26; fundamental rights impact assessment Article 27; transparency
-Article 50; GPAI models Articles 51-55; AI literacy Article 4; fines Article 99 (GPAI:
-Article 101); transitional rules Article 111; dates Article 113.
+for, also when it is sold as a product or a tool. Under Article 6(1), AI must itself be
+a product covered by Annex I legislation or be intended as its safety component. The
+product must require third-party conformity assessment for health and safety risks.
+Purely non-safety uses do not qualify as safety components unless failure or malfunction
+would endanger health and safety.
+Provider obligations Article 16; deployer obligations Article 26; fundamental rights
+impact assessment Article 27; transparency Article 50; GPAI models Articles 51-55;
+AI literacy Article 4; fines Article 99 (GPAI: Article 101); transitional rules
+Article 111; dates Article 113.
 Today is {today}."""
 
 REPLAN = """A previous answer was rejected by the fact checker.

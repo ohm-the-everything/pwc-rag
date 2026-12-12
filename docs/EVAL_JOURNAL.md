@@ -1373,8 +1373,8 @@ scored runs):
 
 Five questions that B answered correctly in most runs (h35, h43, x13, x16, x20) fall to
 0 or 1 of 3 with the fix. With 3 runs each, some of this can be run-to-run variance,
-but the size of the drops on h35 and x20 is unlikely to be noise alone. The causes were
-not investigated, because both sets are report-only. This is the main reason the fix
+but the size of the drops on h35 and x20 is unlikely to be noise alone. We did not
+investigate these drops further in step 7. This is the main reason the fix
 should be re-run over the same 5 interleaved rounds before its held-out number is
 quoted next to the others.
 
@@ -1399,8 +1399,10 @@ fixing them on this set would make it a development set.
 
 ### What the A/B says about the build work
 
-On the held-out set, which nothing was tuned on, the final system is ahead of the old
-one in every comparison:
+The [A/B plan](AB_PLAN.md) used accuracy on the 38 novel held-out questions as the
+primary metric for choosing the reranker floor. The original floor of 1.0 stayed in
+place, but the held-out set still informed that decision. The final system leads the
+old one in every held-out comparison.
 * free text: +1.4 to +2.6 questions;
 * grounded: +2.3;
 * the fix: +2.8 (3 runs on one pod, with the per-question regressions listed above).
@@ -1467,13 +1469,25 @@ Fully correct (in scope), mean of 5 rounds, and other per-answer rates:
 | held-out p50 latency | 20.6 s | 26.0 s | 2.9 s |
 | held-out LLM calls per question | 4.22 | 4.77 | 1.00 |
 
-Paired bootstrap over questions (10,000 samples), pass rate per question:
+Pass-rate differences and 95% CIs from the five saved rounds per arm. `eval/aggregate_runs.py`
+resamples paired questions 10,000 times with seed 0. The all-question scores count
+correct refusals on q17, q18 and h47–h50, which plain RAG always fails. The in-scope
+scores use the same questions as the fully correct counts above.
 
-* H − G: dev −0.53 [−0.76, −0.31]; held-out −0.20 [−0.35, −0.05]; external +0.14 [−0.06, +0.35], not significant.
-* H − J: dev −0.52 [−0.72, −0.31]; held-out −0.21 [−0.35, −0.07]; external −0.05 [−0.16, +0.02].
-* J − G: dev −0.01 [−0.07, +0.03]; held-out +0.01 [−0.07, +0.09]; external +0.19 [+0.04, +0.36].
+| Set (all / in scope) | Comparison | All questions | In scope only |
+|---|---|---|---|
+| Dev (18 / 16) | H − G | −0.533 [−0.756, −0.311] | −0.475 [−0.713, −0.238] |
+| Dev (18 / 16) | H − J | −0.522 [−0.722, −0.311] | −0.463 [−0.688, −0.250] |
+| Held-out (52 / 48) | H − G | −0.196 [−0.350, −0.046] | −0.129 [−0.279, +0.021] |
+| Held-out (52 / 48) | H − J | −0.208 [−0.346, −0.069] | −0.142 [−0.275, −0.008] |
+| External (20 / 20) | H − G | +0.140 [−0.060, +0.350] | +0.140 [−0.060, +0.350] |
+| External (20 / 20) | H − J | −0.050 [−0.160, +0.020] | −0.050 [−0.160, +0.020] |
 
-The paired "all" comparisons include the out-of-scope questions, which plain RAG cannot refuse (q17, q18, h47–h50). The fully-correct counts in the table are in scope only.
+Excluding refusals narrows both agents’ leads on dev and held-out, but only the
+held-out H − G interval moves across zero (H − J stays just below it), and external is unchanged.
+
+J − G on all questions was −0.01 [−0.07, +0.03] on dev, +0.01 [−0.07, +0.09] on
+held-out and +0.19 [+0.04, +0.36] on external.
 
 Where G lost to H on the external set: x17 (importers' storage and transport duties) was refused by the guard in all 5 runs. On x10 (when sandboxes must be operational) the planner searched "Article 113 … sandboxes", the Omnibus amendment of Article 57 was never retrieved, and in 4 runs the answer gave the unamended 2 August 2026 (in the fifth the guard refused the question). Plain RAG searched with the question itself and found the amendment. x15 and x20 lost required facts in the agent's shorter answers. In the other direction, x14 (a date) was right in all agent runs via the deadline calculator and wrong in all plain-RAG runs.
 
@@ -1484,6 +1498,6 @@ Fixes in J, each behind a setting for ablation:
 * `GUARD_ACT_TERMS`: the guard's refusal is overridden when the question names an AI Act role or procedure (importer, deployer, distributor, authorised representative, notified body, conformity assessment, CE marking, GPAI, regulatory sandbox, the regulation numbers). "AI system" and "AI" alone are not on the list, so "How do I deploy an AI system on Kubernetes?" is still refused. The guard prompt also names operators' practical duties (storage, transport, records).
 * `QUESTION_SEARCH`: on the first plan, a search with the user's question is added when the plan has fewer than 4 subtasks and does not already contain it. Replans are unchanged.
 
-Result: external rose from 12.8 to 16.6 (x10, x15, x17 and x20 flipped to mostly correct), with dev and held-out unchanged within noise. Both fixes were derived from external failures, so the external gain is partly in-sample, and the external set is no longer independent for later work. Held-out, where J − G is +0.01, is the clean test. Cost: on held-out about 0.55 more LLM calls per question and 5 s more at the median. Invalid citations on held-out moved from 8.7% to 10.8%, within the range of the step 7 arms (8.7–13.3%).
+Result: external rose from 12.8 to 16.6 (x10, x15, x17 and x20 flipped to mostly correct), with dev and held-out unchanged within noise. Both fixes were derived from external failures, so the external gain is partly in-sample, and the external set is no longer independent for later work. The held-out set (J − G +0.01) informed the step 7 floor decision but played no part in designing these two fixes. Cost: on held-out about 0.55 more LLM calls per question and 5 s more at the median. Invalid citations on held-out moved from 8.7% to 10.8%, within the range of the step 7 arms (8.7–13.3%).
 
 Conclusion: on fines, dates, amendments and multi-part questions, the agent beats plain RAG and states no unsourced figures (plain RAG does so in about one answer in six), while on simple single-article lookups plain RAG is about as accurate and 7–9 times faster. Result files: `eval/results/*-ab-{g,h,j}-free-text-r{1..5}.json`.

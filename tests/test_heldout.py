@@ -169,6 +169,15 @@ def test_heldout_strata(runner):
     assert sum(q['stratum'] == 'novel' for q in qs) == 38
 
 
+@pytest.mark.parametrize("path", ["README.md", "docs/EVAL_JOURNAL.md"])
+def test_heldout_floor_selection_is_disclosed(path):
+    report = " ".join((ROOT / path).read_text().lower().split())
+    assert "never tuned on" not in report and "nothing was tuned on" not in report
+    assert "novel held-out" in report
+    assert "primary metric" in report
+    assert re.search(r"\bfloor\b.{0,30}\b1\.0\b", report)
+
+
 def test_annex_i_example_and_machinery_caveat(runner):
     from aiact.tools.deadlines import compute_deadline
     for path, qid in [(HELDOUT, 'h04'), (ROOT / 'eval/questions.yaml', 'q06')]:
@@ -176,3 +185,6 @@ def test_annex_i_example_and_machinery_caveat(runner):
         assert 'medical device' in q['question']
     note = compute_deadline('high_risk_annex_i')['note']
     assert 'machinery' in note.lower() and 'Section B' in note and '2(2)' in note
+    assert 'Omnibus Art. 1(2)' in note
+    assert 'Art. 6(1), Art. 60a and Arts. 102 to 112' in note
+    assert 'Arts. 57, 58 and 59 apply only insofar as the sectoral legislation incorporates' in note

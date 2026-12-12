@@ -2,7 +2,7 @@
 
 import pytest
 
-from aiact.graph import main_graph, rag_subgraph
+from aiact.graph import main_graph, prompts, rag_subgraph
 from aiact.graph.state import Subtask
 from aiact.retrieval.store import Passage
 
@@ -182,6 +182,15 @@ def test_citation_paragraph_must_exist_in_the_evidence():
     assert main_graph.citation_valid("AI Act Article 26(2)", labels)
     assert not main_graph.citation_valid("AI Act Article 26(9)", labels)
     assert not main_graph.citation_valid("AI Act Article 26 and more", labels)
+
+
+def test_planner_annex_i_product_and_safety_conditions():
+    planner = " ".join(prompts.PLANNER.lower().split())
+    assert "article 6(1)" in planner
+    assert "itself" in planner and "product" in planner
+    assert "safety component" in planner
+    assert "third-party" in planner and "conformity assessment" in planner
+    assert "health and safety" in planner
 
 
 def test_planner_invented_turnover_is_not_used():

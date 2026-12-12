@@ -45,9 +45,10 @@ NOTES: dict[str, str] = {
     "high_risk_annex_i": (
         "The deferred date covers Chapter III Sections 1-3 except Art. 6(5). The same legacy "
         "rule applies as for Annex III systems (Art. 111(2), significant design change). "
-        "Machinery (Regulation 2023/1230) moved to Section B under Omnibus Art. 1(41): "
-        "Art. 2(2) limits application to Art. 6(1), 102-109 and 112; Art. 57 applies only "
-        "insofar as high-risk requirements are integrated into sectoral legislation."),
+        "Machinery (Regulation 2023/1230) moved to Annex I Section B under Omnibus Art. 1(41). "
+        "For Section B products, Art. 2(2) as amended by Omnibus Art. 1(2) limits application "
+        "to Art. 6(1), Art. 60a and Arts. 102 to 112. Arts. 57, 58 and 59 apply only insofar "
+        "as the sectoral legislation incorporates the high-risk AI requirements."),
     "large_scale_it_systems": (
         "AI components of Annex X systems placed on the market or put into service before "
         "2 August 2027 must be brought into compliance by this date."),

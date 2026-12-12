@@ -1,4 +1,47 @@
-from aiact.evidence import build_evidence
+from aiact.evidence import build_evidence, citation_valid
+
+
+def test_citation_points_must_start_a_line_in_the_cited_evidence():
+    labels = {
+        "AI Act Article 16": "Providers shall:\n(c) keep records under point (d).",
+        "AI Act Annex III(3)": "3. Education:\n  (a) admissions",
+        "AI Act Article 5(1)(h)": "(i) first\n(ii) second",
+        "AI Act Article 99": "5. Penalties",
+    }
+    for cited in ("AI Act Article 16(c)", "AI Act Annex III(3)(a)", "AI Act Article 5(1)(h)(ii)"):
+        assert citation_valid(cited, set(labels))
+        assert citation_valid(cited, labels)
+    assert not citation_valid("AI Act Article 16(d)", labels)  # inline reference
+    assert not citation_valid("AI Act Annex III(3)(c)", labels)  # different label
+    assert not citation_valid("AI Act Article 5(1)(h)(iii)", labels)
+    for evidence in (set(labels), labels):
+        assert not citation_valid("AI Act Article 99 (Penalties) 5", evidence)
+        assert not citation_valid("AI Act Article 99(penalties)", evidence)
+
+
+def test_citation_points_in_parsed_articles_and_amendments():
+    from aiact.config import get_settings
+    from aiact.ingest.parse import load_corpus
+
+    labels = {}
+    for chunk in load_corpus(get_settings().raw_dir):
+        labels[chunk.citation] = labels.get(chunk.citation, "") + "\n" + chunk.text
+    for cited in (
+        "Omnibus Art. 1(7) → Article 5(ba)",
+        "Omnibus Art. 1(38) → Article 99(da)",
+        "Omnibus Art. 1(38) → Article 99(6a)",
+        "AI Act Article 3(41)",
+        "Omnibus Art. 1(4) → Article 3(14a)",
+    ):
+        assert citation_valid(cited, set(labels))
+        assert citation_valid(cited, labels)
+
+
+def test_citation_refinements_reject_words_and_malformed_roman_numerals():
+    labels = {"AI Act Article 5"}
+    assert citation_valid("AI Act Article 5(1)(h)(xviii)", labels)
+    for suffix in ("(civil)", "(mild)", "(iiii)", "(1)(civil)"):
+        assert not citation_valid("AI Act Article 5" + suffix, labels)
 
 
 def test_evidence_keeps_display_and_citable_text_in_subtask_order():

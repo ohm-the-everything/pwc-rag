@@ -99,6 +99,10 @@ def paired_reports(groups):
             raise SystemExit("Cannot pair different scored questions/strata; rescore a common question set first")
         name = rubric(ar[0]).get("questions_file", "set")
         strata = {"all": sorted(a)}
+        refusals = {row["id"] for run in ar for row in run["rows"] if row["category"] == "out_of_scope"}
+        in_scope = sorted(a.keys() - refusals)
+        if 0 < len(in_scope) < len(a):
+            strata["in_scope"] = in_scope
         for stratum in sorted(set(sa.values()) - {"unstratified"}):
             strata[stratum] = sorted(q for q in a if sa[q] == stratum)
         for stratum, ids in strata.items():
