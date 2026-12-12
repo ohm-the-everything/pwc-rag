@@ -11,6 +11,7 @@
 #                                            repeated eval runs; checks each run used the mode
 #   scripts/runpod.sh watchdog [budget-usd] [max-seconds]
 #                                            terminate all pods at the budget or time limit
+#   scripts/runpod.sh info <pod-id>          status, container uptime, GPU memory (is it loading or crashing?)
 #   scripts/runpod.sh down                   terminate every pod of the account
 #   scripts/runpod.sh down-one <pod-id>      terminate one pod
 #   scripts/runpod.sh gpus [filter]          GPU types and prices (e.g. gpus h200)
@@ -111,12 +112,30 @@ print(json.dumps(args))
   die "no GPU available from the list; try later or set GPUS"
 }
 
+pod_info() {  # one line: status, container uptime, GPU memory/use; an uptime that resets = crash loop
+  gql "{ pod(input: {podId: \"$1\"}) { desiredStatus lastStatusChange runtime { uptimeInSeconds gpus { gpuUtilPercent memoryUtilPercent } container { cpuPercent memoryPercent } } } }" \
+    | python3 -c "$(cat <<'PY_INFO'
+import json, sys
+p = json.load(sys.stdin)["data"]["pod"] or {}
+rt = p.get("runtime") or {}
+g = (rt.get("gpus") or [{}])[0] or {}
+c = rt.get("container") or {}
+print("status=%s uptime=%ss gpu_mem=%s%% gpu_util=%s%% cpu=%s%% ram=%s%% (%s)" % (
+    p.get("desiredStatus"), rt.get("uptimeInSeconds"), g.get("memoryUtilPercent"),
+    g.get("gpuUtilPercent"), c.get("cpuPercent"), c.get("memoryPercent"), p.get("lastStatusChange")))
+PY_INFO
+)" || echo "pod info unavailable"
+}
+
 cmd_ready_vllm() {
-  local u="$1"
-  for _ in $(seq 1 72); do
-    curl -sf -m 10 -A "$UA" "$u/health" >/dev/null && break; sleep 10
+  local id="$1" u="$2" minutes="${VLLM_READY_MIN:-25}" t0; t0=$(date +%s)
+  while [ $(( $(date +%s) - t0 )) -lt $(( minutes * 60 )) ]; do
+    curl -sf -m 10 -A "$UA" "$u/health" >/dev/null && break
+    echo "$(date +%H:%M:%S) not ready: $(pod_info "$id")"
+    sleep 60
   done
-  curl -sf -m 10 -A "$UA" "$u/health" >/dev/null || die "vLLM not up after 12 min"
+  curl -sf -m 10 -A "$UA" "$u/health" >/dev/null || die "vLLM not up after $minutes min"
+  echo "health ok after $(( $(date +%s) - t0 ))s"
   echo "vllm $(curl -sf -m 10 -A "$UA" "$u/version")"
   curl -sf -m 10 -A "$UA" "$u/v1/models" | python3 -c '
 import json, sys
@@ -151,7 +170,7 @@ assert isinstance(parsed, dict) and isinstance(parsed.get("in_scope"), bool), f"
 cmd_ready() {
   local id="${1:?pod id}" u; u=$(url "$id")
   if [ "$BACKEND" = "vllm" ]; then
-    cmd_ready_vllm "$u"
+    cmd_ready_vllm "$id" "$u"
     return
   fi
   for _ in $(seq 1 60); do
@@ -320,6 +339,7 @@ case "${1:-}" in
   ready) shift; cmd_ready "$@" ;;
   eval) shift; cmd_eval "$@" ;;
   watchdog) shift; cmd_watchdog "$@" ;;
+  info) shift; pod_info "${1:?pod id}" ;;
   down) cmd_down ;;
   down-one) shift; cmd_down_one "$@" ;;
   gpus) shift; cmd_gpus "$@" ;;
