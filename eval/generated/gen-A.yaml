@@ -10,8 +10,8 @@ questions:
     expected_refs: ["AI Act Annex III(4)", "AI Act Article 43"]
     tools: []
     facts:
-      - ["internal control", "Annex VI", "self-assessment", "self assessment", "assess it yourselves", "assess conformity yourselves"]
-      - ["no notified body", "without a notified body", "without involving a notified body", "not require a notified body", "not need a notified body", "don't need a notified body", "do not need a notified body", "does not provide for the involvement of a notified body", "no involvement of a notified body"]
+      - ['re:(?<!\bnot\s)(?<!\bnot a\s)(?<!\bno\s)(?<!\bwithout\s)(?<!\binstead of\s)(?<!\brather than\s)\b(?:internal control|Annex\s+VI|self[- ]assessment)\b', "assess it yourselves", "assess conformity yourselves", "do it yourselves", "do the conformity assessment yourselves"]
+      - ["no notified body", "without a notified body", "without involving a notified body", "does not provide for the involvement of a notified body", "no involvement of a notified body", 're:(?:no|without|not|don''t|do not|doesn''t|does not|never)\b[^.\n]{0,45}\bnotified bod', 're:\bnotified bod(?:y|ies)\b[^.,;\n]{0,35}\b(?:(?:is|are|does|do|need)\s+not|not\s+(?:required|needed|involved|necessary|mandatory)|unnecessary)\b']
 
   # source: AI Act Annex III(1): "Biometrics, in so far as their use is permitted under relevant Union or national law:"
   # source: AI Act Article 43(1): "the provider shall follow the conformity assessment procedure set out in Annex VII where:"
@@ -24,9 +24,12 @@ questions:
     expected_refs: ["AI Act Annex III(1)", "AI Act Article 43"]
     tools: []
     facts:
-      - ["Annex VII"]
-      - ["notified body"]
+      - ["Annex VII", "Annex 7"]
+      - ["notified body", "notified bodies"]
       - ["harmonised standards", "harmonized standards", "common specifications"]
+      - ['re:\b(?:cannot|can''t|may not|not (?:allowed|permitted|eligible|available))\b[^.\n]{0,40}\b(?:self[- ]assess\w*|internal control|Annex\s+VI\b)', 're:\b(?:self[- ]assess\w*|internal control|Annex\s+VI\b)[^.\n]{0,40}\b(?:not (?:allowed|permitted|eligible|available|an option)|unavailable|ruled out|cannot|can''t)', 're:\bno self[- ]assessment\b', 're:\b(?:must|shall|have to|has to|need to|required to)\b[^.\n]{0,35}\b(?:follow|use|undergo|involve|involving|engage|go through)\b[^.\n]{0,65}\b(?:Annex\s+(?:VII|7)\b|notified bod|third[- ]party)', 're:\b(?:Annex\s+(?:VII|7)\b|notified bod(?:y|ies)|third[- ]party(?: conformity)? assessment)\b[^.\n]{0,40}\b(?:(?:is|are|will be|becomes?)\s+)?(?:required|mandatory|necessary|compulsory|must be involved|has to be involved|have to be involved)']
+    forbidden:
+      - '\b(?:can|may|are allowed to|are permitted to)\s+(?:(?:choose|use|follow|rely on)\s+(?:the\s+)?(?:self[- ]assessment|internal control)(?:\s+route|\s+procedure)?|self[- ]assess)\s+(?:here|in this case|instead|without a notified body)'
 
   # source: AI Act Annex III(3)(a): "AI systems intended to be used to determine access or admission or to assign natural persons to educational and vocational training institutions at all levels"
   # source: AI Act Article 6(3)(a): "the AI system is intended to perform a narrow procedural task;"
@@ -40,9 +43,12 @@ questions:
     expected_refs: ["AI Act Article 6", "AI Act Annex III(3)", "AI Act Article 49"]
     tools: []
     facts:
-      - ["narrow procedural task", "procedural task"]
-      - ["document", "written assessment", "record the assessment", "record your assessment"]
-      - ["register", "EU database"]
+      - ["narrow procedural task", "procedural task", "preparatory task"]
+      - ["document", "written assessment", "record the assessment", "record your assessment", "record of"]
+      - ['re:(?<!\bno\s)(?<!\bnot\s)(?<!\bwithout\s)\b(?:must|shall|have to|has to|need to|required to|obliged to|obligated to|subject to(?:\s+the)?)\b[^.\n]{0,35}\b(?:register\w*|registration)\b', 're:(?<!\bno\s)(?<!\bnot\s)(?<!\bwithout\s)(?<!\bexempt from\s)\b(?:register\w*|registration)\b[^.\n]{0,45}\b(?:EU database|European Union database|Article\s*49|Art\.?\s*49|is required|is mandatory|obligation|duty|before placing|prior to placing)\b', 're:(?:^|[.;,]\s+)(?:and\s+)?register\s+(?:the\s+system|it|yourselves?|themselves?|in\s+the\s+EU\s+database)']
+    forbidden:
+      - '\bno\s+(?:EU\s+database\s+|database\s+)?registration\s+(?:is\s+)?(?:needed|required|necessary)'
+      - '(?:not\s+required|no\s+need|(?:do|does)\s+not\s+(?:have|need)|don''t\s+(?:have|need))\s+to\s+register'
 
   # source: AI Act Article 6(3)(d): "the AI system is intended to perform a preparatory task to an assessment relevant for the purposes of the use cases listed in Annex III"
   # source: AI Act Article 6(3): "shall always be considered to be high-risk where the AI system performs profiling of natural persons"
@@ -54,8 +60,10 @@ questions:
     expected_refs: ["AI Act Article 6", "AI Act Annex III(4)"]
     tools: []
     facts:
-      - ["profiling", "profiles of natural persons", "profiles candidates"]
-      - ["always", "remains high-risk", "still high-risk", "is high-risk", "still high risk", "is high risk"]
+      - ["profiling", 're:profiles (?:of )?(?:natural persons|candidates|applicants|individuals)']
+      - ['re:\balways\b[^.\n]{0,45}\bhigh[- ]risk\b', 're:(?<!\bnot\s)(?<!\bnever\s)\b(?:remains?|is|are|still|considered|classified|treated|deemed|qualif(?:y|ies)|falls?\s+(?:within|under))\b(?:\s+(?:to\s+be|as|a))?\s+high[- ]risk\b', 're:\b(?:cannot|can''t|does\s+not|doesn''t|not)\b[^.\n]{0,35}\b(?:exempt|derogation|exception|fall\s+outside|escape)\b']
+    forbidden:
+      - '(?:^|[.!?]\s+)profiling\s+(?:of\s+natural\s+persons\s+)?is\s+(?:always\s+)?exempt\s+from\s+high[- ]risk\b'
 
   # source: AI Act Annex III(3)(d): "monitoring and detecting prohibited behaviour of students during tests"
   # source: AI Act Article 24(1): "distributors shall verify that it bears the required CE marking, that it is accompanied by a copy of the EU declaration of conformity referred to in Article 47 and instructions for use"
@@ -86,8 +94,8 @@ questions:
     tools: []
     facts:
       - ["corrective action", "withdraw", "recall"]
-      - ["inform the provider", "notify the provider", "tell the provider", "provider or importer", "provider or the importer", "inform the importer"]
-      - ["competent authorit", "market surveillance", "the authorities", "regulator"]
+      - ['re:(?:inform|notify|alert|tell|contact|report)\b[^.\n]{0,90}\bprovider', "provider or importer", "provider or the importer"]
+      - ["competent authorit", "market surveillance", "the authorities", "regulator", 're:(?:relevant|national|supervisory) authorit']
 
   # source: AI Act Article 25(1): "shall be considered to be a provider of a high-risk AI system for the purposes of this Regulation"
   # source: AI Act Article 25(1)(a): "they put their name or trademark on a high-risk AI system already placed on the market or put into service"
@@ -100,9 +108,9 @@ questions:
     expected_refs: ["AI Act Article 25", "Omnibus Art. 1(12)"]
     tools: []
     facts:
-      - ["considered to be a provider", "considered a provider", "considered the provider", "become the provider", "become a provider", "becomes the provider", "becomes a provider", "treated as the provider", "treated as a provider", "deemed the provider", "deemed a provider", "you are the provider", "you would be the provider"]
-      - ["no longer", "ceases to be"]
-      - ["cooperate", "co-operate", "assistance", "technical access"]
+      - ['re:(?:considered|treated|deemed|qualif(?:y|ies)|becom(?:e|es|ing)|makes? you|you (?:are|would be|will be))\s+(?:to be\s+|as\s+)?(?:a|the)\s+provider', 're:take on (?:the )?(?:role|obligations) of (?:a |the )?provider']
+      - ['re:\b(?:no longer|ceases?\s+to|stops?\s+being|not\s+anymore|loses?)\b[^.\n]{0,45}\bprovider\b', 're:\bprovider\b[^.\n]{0,35}\b(?:no longer|ceases?|stops?)\b[^.\n]{0,25}\bprovider\b', 're:\b(?:relieved|released)\s+(?:of|from)\s+(?:its\s+)?provider\s+(?:role|status|obligations)']
+      - ['re:(?<!\bnot\s)(?<!\bno longer\s)(?<!\bno need to\s)(?<!\bnot need to\s)(?<!\bnot have to\s)(?<!\bdoes not have to\s)(?<!\bdoesn''t have to\s)(?<!\bdoes not need to\s)(?<!\bdoesn''t need to\s)(?<!\bwithout\s)\b(?:must|shall|still\s+(?:must|has\s+to|have\s+to|needs?\s+to)|has\s+to|have\s+to|needs?\s+to|required\s+to|obliged\s+to|duty\s+to|obligation\s+to|closely)\s+(?:(?:still|closely)\s+){0,2}(?:co-?operat\w*|assist\w*|provide|make\s+available|give|share)\b', 're:\b(?:co-?operation|assistance)\s+(?:obligation|duty|is\s+required)\b', 're:(?<!\bno\s)(?<!\bnot\s)(?<!\bwithout\s)\b(?:technical access|technical documentation)\b']
 
   # source: AI Act Article 25(1)(b): "they make a substantial modification to a high-risk AI system that has already been placed on the market"
   # source: Omnibus Art. 1(12)(a): "making available of technical documentation sufficient to assess compliance with the requirements laid down in Article 16"
@@ -149,9 +157,9 @@ questions:
     tools: []
     facts:
       - ["Section B"]
-      - ["2023/1230", "Machinery Regulation"]
+      - ['re:\b6\s*\(1\)']
+      - ['re:\b60a\b']
       - ["102 to 112", "102-112", "102–112"]
-      - ["60a"]
 
   # source: AI Act Annex I Section A(4): "relating to lifts and safety components for lifts"
   # source: Omnibus Art. 1(8): "AI systems that are solely used for non-safety related aspects of user assistance, performance optimisation, service efficiency, automation or convenience or quality control shall not qualify as safety components"
@@ -164,9 +172,9 @@ questions:
     expected_refs: ["AI Act Article 6", "Omnibus Art. 1(8)", "AI Act Annex I"]
     tools: []
     facts:
-      - ["not a safety component", "not qualify as a safety component", "not qualify as safety component", "not qualify as safety components", "isn't a safety component", "not considered a safety component", "not be considered a safety component", "not count as a safety component"]
-      - ["performance optimisation", "performance optimization", "service efficiency", "non-safety"]
-      - ["endanger", "failure or malfunctioning", "failure or malfunction"]
+      - ["not a safety component", "not qualify as a safety component", "not qualify as safety component", "not qualify as safety components", "isn't a safety component", "not considered a safety component", "not be considered a safety component", "not count as a safety component", 're:(?:not|isn''t|never|won''t|does not|would not)\b[^.\n]{0,30}\bsafety component']
+      - ["performance optimisation", "performance optimization", "optimising performance", "optimizing performance", "service efficiency", "efficiency", "non-safety", "not related to safety", "unrelated to safety", "convenience", "automation", "user assistance", "quality control", "waiting time", 're:\boptimi[sz](?:e[sd]?|ing|ation)\b']
+      - ["endanger", "failure or malfunctioning", "failure or malfunction", 're:(?:risk|harm|threat|compromis)\w*[^.\n]{0,35}health and safety']
 
   # source: AI Act Article 6(1)(b): "is required to undergo a third-party conformity assessment, with a view to the placing on the market"
   # source: AI Act Annex I Section A(6): "relating to the making available on the market of radio equipment"
@@ -176,11 +184,11 @@ questions:
     category: omnibus
     question: "Our AI-powered wireless home device is radio equipment, and it has to go through a notified body only because of radio-spectrum and electromagnetic-interference issues, not for any health or safety reason. Is it a high-risk AI system under Article 6(1) after the Omnibus changes?"
     in_scope: true
-    expected_refs: ["AI Act Article 6", "Omnibus Art. 1(8)", "AI Act Annex I"]
+    expected_refs: ["AI Act Article 6", "Omnibus Art. 1(8)"]
     tools: []
     facts:
-      - ["not high-risk", "not be high-risk", "not considered high-risk", "isn't high-risk", "not classified as high-risk", "not a high-risk", "not high risk", "not considered to be high-risk", "does not make it high-risk", "not fulfil", "not fulfilling", "not meet the condition", "not satisfy"]
-      - ["spectrum", "electromagnetic"]
+      - ["not high-risk", "not be high-risk", "not considered high-risk", "isn't high-risk", "not classified as high-risk", "not a high-risk", "not high risk", "not considered to be high-risk", "does not make it high-risk", "not fulfil", "not fulfilling", "not meet the condition", "not satisfy", 're:\b(?:not|isn''t|does not|do not|would not|won''t)\s+(?:be\s+)?(?:considered\s+(?:to\s+be\s+|as\s+)?|classified\s+as\s+|treated\s+as\s+|deemed\s+(?:to\s+be\s+)?|a\s+)?high[- ]risk\b', 're:\b(?:not|does not|doesn''t|do not|don''t|would not|won''t|fails?\s+to)\s+(?:be\s+considered\s+(?:as\s+)?)?(?:fulfil\w*|meet\w*|satisf\w*|qualif\w*)\b[^.\n]{0,35}\b(?:condition|criterion|criteria|article\s*6|6\(1\)|high[- ]risk)\b', 're:^\W*no\b(?![^.\n]{0,30}\bnot exempt)']
+      - ["health and safety", "health or safety"]
 
   # source: AI Act Annex III(5)(c): "risk assessment and pricing in relation to natural persons in the case of life and health insurance"
   # source: Omnibus Art. 1(10): "SMEs, including start-ups, and SMCs, may provide the elements of the technical documentation specified in Annex IV in a simplified manner"
@@ -190,12 +198,17 @@ questions:
     category: omnibus
     question: "We're a small mid-cap insurtech (too big to be an SME) building an AI tool that prices life and health insurance policies for individuals. I heard only SMEs can use a simplified version of the technical documentation for high-risk AI. Is that still true after the Digital Omnibus?"
     in_scope: true
-    expected_refs: ["AI Act Article 11", "Omnibus Art. 1(10)", "AI Act Annex III(5)"]
+    expected_refs: ["AI Act Article 11", "Omnibus Art. 1(10)"]
     tools: []
     facts:
-      - ["simplified"]
+      - ['re:^\W*no\b', "no longer", "not true", "extended to", "now includes", "now covers", 're:(?:smcs?|small mid-caps?)\b[^.\n]{0,35}\b(?:may|can|allowed|permitted|eligible)']
+      - ["simplified", "simplify"]
       - ["SMC", "small mid-cap"]
-      - ["form"]
+      - ['re:\b(?:form|template)\b', "simplified manner", 're:\bAnnex\s+IV\b']
+    forbidden:
+      - '^\W*yes\b'
+      - "(?:still|remains?) true that only SMEs"
+      - 'SMCs?\b[^.\n]{0,25}\b(?:(?:cannot|can''t|may not|are not allowed to)\s+(?:use|rely on|access|benefit from|provide|submit|file)\s+(?:the\s+)?(?:simplif|form|template)|are not eligible(?:\s+for\s+(?:the\s+)?(?:simplif|form|template))?(?=[.,;!?\s]|$))'
 
   # source: AI Act Annex III(3)(b): "AI systems intended to be used to evaluate learning outcomes"
   # source: Omnibus Art. 1(11): "shall be proportionate to the size of the provider’s organisation, in particular, if the provider is an SME, including a start-up, or an SMC"
@@ -208,9 +221,14 @@ questions:
     expected_refs: ["AI Act Article 17", "AI Act Article 63", "Omnibus Art. 1(11)", "Omnibus Art. 1(26)"]
     tools: []
     facts:
-      - ["simplified", "simpler", "lighter"]
-      - ["proportionate", "proportional", "size of"]
-      - ["partner", "linked"]
+      - ['re:^\W*yes\b', 're:SMEs?\b[^.\n]{0,45}\b(?:may|can|qualify|eligible|allowed|permitted|now)', "extended to all SMEs", "extended to SMEs", "no longer limited to micro"]
+      - ['re:simplif', "simpler", "lighter"]
+      - ["proportionate", "proportional", "size"]
+      - ["partner", "linked", "independent", "2003/361"]
+    forbidden:
+      - '^\W*no\b'
+      - '(?:^|[.!?]\s+)(?:no,?\s+)?(?:it|the\s+(?:simplified\s+QMS|simplification|exemption|rule))\s+is\s+still\s+(?:limited|restricted)\s+to\s+micro[- ]?enterprises'
+      - '(?:^|[.!?]\s+)(?:no,?\s+)?only\s+micro[- ]?enterprises\b[^.\n]{0,25}\b(?:can|may|qualify|are eligible)'
 
   # source: AI Act Annex III(5)(a): "to evaluate the eligibility of natural persons for essential public assistance benefits and services"
   # source: AI Act Article 27(1): "deployers that are bodies governed by public law, or are private entities providing public services"
@@ -223,8 +241,13 @@ questions:
     expected_refs: ["AI Act Article 27", "Omnibus Art. 1(13)", "AI Act Annex III(5)"]
     tools: []
     facts:
-      - ["fundamental rights impact assessment", "FRIA"]
-      - ["cross-reference", "cross reference", "cross-referenc", "include relevant parts", "include the relevant parts", "reuse", "re-use"]
+      - ['re:^\W*yes\b', "still need", "still required", "still have to", "still must", "not exempt", "not exempted", "separate FRIA", "separate fundamental rights", "must perform", "must conduct", "must carry out", "required to perform", "required to conduct", "prior to deploy", "before deploy"]
+      - ["fundamental rights impact assessment", "FRIA", "impact on fundamental rights"]
+      - ["cross-referenc", "cross referenc", "include relevant parts", "include the relevant parts", "incorporate relevant parts", "refer to relevant sections", "reference relevant sections", "relevant sections of"]
+    forbidden:
+      - '(?<!\bnot\s)(?<!n''t\s)(?:DPIA|data protection impact assessment)\s+(?:automatically\s+|always\s+)?(?:replaces|dispenses with)\s+(?:the\s+|a\s+)?(?:FRIA|fundamental rights)'
+      - '(?:^|[.!?]\s+)(?:no,?\s+)?no\s+(?:FRIA|fundamental rights impact assessment)\s+is\s+(?:needed|required)'
+      - '(?:^|[.!?;,]\s+)(?:(?!(?:\b(?:not|never)\b|n''t\b))[^.!?;,\n]){0,60}\bexempt\s+from\s+(?:performing\s+|conducting\s+|carrying\s+out\s+)?(?:a\s+|an\s+|the\s+)?(?:FRIA|fundamental rights impact assessment)'
 
   # source: Omnibus Art. 1(6): "Providers and deployers of other AI systems and models and deployers of high-risk AI systems may exceptionally process special categories of personal data to the extent that"
   # source: Omnibus Art. 1(6): "all of the conditions and safeguards set out in paragraph 1 are applied"
@@ -235,12 +258,21 @@ questions:
     category: omnibus
     question: "We're a bank using a vendor's high-risk credit scoring AI. We want to process applicants' ethnic origin data to check whether the system discriminates. Under the original AI Act only providers had a legal basis for that. As a deployer, can we do it now under the Omnibus, and on what conditions?"
     in_scope: true
-    expected_refs: ["Omnibus Art. 1(6)", "Omnibus Art. 1(9)", "AI Act Article 10"]
+    expected_refs: ["Omnibus Art. 1(6)"]
     tools: []
     facts:
-      - ["strictly necessary"]
-      - ["safeguards", "conditions"]
+      - ['re:^\W*yes\b', 're:deployers?\b[^.\n]{0,45}\b(?:may|can|allowed|permitted|now)\b[^.\n]{0,30}\b(?:process|detect|check|use|exceptionally)']
       - ["4a"]
+      - ["strictly necessary"]
+      - ['re:\b(?:cannot|can''t|not|unable|impossible|insufficient|fail\w*)\b[^.\n]{0,55}\b(?:synthetic|anonymi[sz]ed|other data|alternative)', 're:\b(?:synthetic|anonymi[sz]ed|other data)\b[^.\n]{0,50}\b(?:cannot|can''t|not\s+(?:effectively|enough|sufficient|suffice\w*|work|achieve|fulfil|be\s+(?:enough|sufficient))|insufficient|unavailable|inadequate)']
+      - ['re:\b(?:state[- ]of[- ]the[- ]art|strict\s+(?:access\s+)?controls?|technical\s+limitations?\s+on\s+(?:the\s+)?re-?use|pseudonymi[sz]\w*|privacy[- ]preserving|confidentiality\s+obligations?|authorised\s+persons?|authorized\s+persons?)\b']
+      - ['re:\b(?:not|never|no|prohibit\w*|cannot|can''t|may not|must not)\b[^.\n]{0,45}\b(?:transmit\w*|transfer\w*|shar\w*|disclos\w*|access\w*\s+by\s+other\s+parties|other\s+parties|third\s+parties|others)\b', 're:\bno[- ](?:transfer|transmission|sharing)\b']
+      - ['re:(?<!\bno\s)(?<!\bnot\s)(?<!\bwithout\s)\b(?:must|shall|are|be|is|have\s+to|required\s+to)\s+(?:be\s+)?(?:delet\w*|eras\w*)\b', 're:\b(?:delet\w*|eras\w*)\b[^.\n]{0,45}\b(?:once|after|when|end of|retention period|whichever comes first|corrected|bias)\b', 're:(?<!\bno\s)(?<!\bwithout\s)\b(?:deletion|erasure)\s+(?:requirement|obligation|duty|once|after)\b']
+      - ['re:\b(?:records?\s+of\s+processing|(?:document|record)\w*[^.\n]{0,35}(?:reasons?|why|necessity|strictly necessary|essential|access)|record[- ]?keeping|log\w*[^.\n]{0,30}(?:reasons?|why|necessary|essential))\b']
+    forbidden:
+      - '^\W*no\b'
+      - 'still only providers\b[^.\n]{0,25}\b(?:can|may|are allowed|are permitted)'
+      - 'deployers?\b[^.\n]{0,25}\b(?:cannot|can''t|may not|are not allowed to|are not permitted to)\s+(?:process|use)\s+(?:special[- ]categor|sensitive|ethnic|biometric|personal)(?![^.\n]{0,45}\b(?:unless|except)\b)'
 
   # source: AI Act Annex III(5)(d): "as well as of emergency healthcare patient triage systems"
   # source: AI Act Annex I Section A(11): "Regulation (EU) 2017/745 of the European Parliament and of the Council of 5 April 2017 on medical devices"
@@ -250,11 +282,14 @@ questions:
     category: lookup
     question: "Our emergency-department triage software prioritises incoming patients. It's a medical device under the MDR and also falls under the Annex III emergency triage use case. Which conformity assessment procedure do we follow: the AI Act's own Annex III route or the MDR one?"
     in_scope: true
-    expected_refs: ["AI Act Article 43", "Omnibus Art. 1(19)", "AI Act Annex III(5)", "AI Act Annex I"]
+    expected_refs: ["AI Act Article 43", "Omnibus Art. 1(19)"]
     tools: []
     facts:
-      - ["MDR", "Medical Device Regulation", "Medical Devices Regulation", "2017/745", "medical device legislation", "medical devices legislation", "sectoral"]
+      - ['re:(?<!\bnot\s)(?<!\binstead of\s)(?<!\brather than\s)\b(?:follow|use|apply|undergo|subject to|governed by)\s+(?:the\s+)?(?:relevant\s+)?(?:MDR|2017/745|medical devices?|Union harmoni[sz]ation|Section A|sectoral)\b', 're:(?<!\bnot\s)(?<!\binstead of\s)(?<!\brather than\s)\b(?:follow|use|apply|undergo)\s+(?:the\s+)?(?:relevant\s+)?(?:conformity\s+assessment\s+)?(?:procedure|route)\s+(?:as\s+)?(?:required\s+(?:by|under|in\s+accordance\s+with)|under|in\s+accordance\s+with|of|set\s+out\s+in|laid\s+down\s+in|provided\s+(?:by|in|under))\s+(?:the\s+)?(?:relevant\s+)?(?:MDR|2017/745|medical devices?|Union harmoni[sz]ation|Section A|sectoral)\b', 're:(?<!\binstead of the\s)(?<!\brather than the\s)(?<!\bnot the\s)(?<!\binstead of\s)(?<!\brather than\s)(?<!\bnot\s)\b(?:MDR|2017/745|medical devices? regulation|Section A of Annex I|Union harmoni[sz]ation legislation)\b[^.\n]{0,35}\b(?:applies|governs|prevails|takes precedence|is used|must be followed|should be followed|shall be followed|is required|is the (?:required|applicable) (?:route|procedure))', 're:(?:^|[.!?]\s+)(?:the\s+)?(?:MDR|2017/745|medical devices?)\s+(?:conformity assessment\s+)?(?:procedure|route)\b(?!\s+does not)']
       - ["conformity assessment"]
+    forbidden:
+      - '(?<!\bnot\s)(?<!n''t\s)\b(?:must|should|shall|need to|have to)\s+(?:follow|use)\s+(?:the\s+)?(?:AI Act(?:''s)?\s+)?(?:own\s+)?Annex III\b(?!\s+is not)'
+      - '(?:^|[.!?]\s+)(?:follow|use)\s+(?:the\s+)?(?:AI Act(?:''s)?\s+)?(?:own\s+)?Annex III\b[^.\n]{0,45}\b(?:instead of|rather than)\s+(?:the\s+)?(?:MDR|2017/745|medical devices?|Section A)'
 
   # source: AI Act Article 15(1): "they achieve an appropriate level of accuracy, robustness, and cybersecurity"
   # source: Omnibus Art. 1(18): "shall be deemed to comply with the cybersecurity requirements set out in Article 15 of this Regulation"
@@ -266,8 +301,11 @@ questions:
     expected_refs: ["AI Act Article 15", "AI Act Article 42", "Omnibus Art. 1(18)"]
     tools: []
     facts:
-      - ["deemed to comply", "deemed compliant", "presumed", "presumption", "treated as compliant", "considered compliant", "considered to comply"]
-      - ["Article 15"]
+      - ["deemed to comply", "deemed compliant", "presumed", "presumption", "treated as compliant", "considered compliant", "considered to comply", "no need to demonstrate separately", "not have to demonstrate cybersecurity separately", 're:no separate\b[^.\n]{0,25}\bcybersecurity']
+      - ['re:Art(?:icle|\.)?\s*15\b']
+      - ['re:(?<!\bnot\s)(?<!\bunmet\s)\b(?:Art(?:icle)?\.?\s*12(?:\(1\))?|12\(1\))\b(?![^.\n]{0,35}\b(?:unmet|not\s+(?:met|fulfilled|satisfied)|fail))', 're:\b(?:conditions?|requirements?)\b[^.\n]{0,45}\b(?:Article\s*12|Art\.?\s*12|12\(1\)|CRA|Cyber Resilience Act|2024/2847)\b[^.\n]{0,35}\b(?:(?:are|be)\s+)?(?:met|fulfilled|satisfied|complied with)\b', 're:\b(?:fulfil\w*|meet\w*|satisf\w*|comply\w*)\b[^.\n]{0,40}\b(?:Article\s*12|Art\.?\s*12|12\(1\)|CRA(?:\s+essential)?\s+cybersecurity|essential\s+cybersecurity\s+requirements)\b', "EU declaration of conformity", "declaration of conformity"]
+    forbidden:
+      - '\beven\s+(?:if|where)\b[^.\n]{0,60}\b(?:not\s+(?:met|fulfilled|satisfied)|unmet)\b[^.\n]{0,45}\b(?:is|are|shall\s+be)\s+deemed\s+(?:to\s+comply|compliant)\b'
 
   # source: AI Act Annex III(3)(a): "AI systems intended to be used to determine access or admission or to assign natural persons to educational and vocational training institutions at all levels"
   # source: Omnibus Art. 1(40)(b): "2 December 2027 as regards AI systems classified as high-risk pursuant to Article 6(2) and Annex III"
@@ -324,8 +362,11 @@ questions:
     tools:
       - {tool: deadline_calculator, obligation: high_risk_annex_iii}
     facts:
-      - ["significant change", "significant design change", "significantly changed", "significant modifications to their design", "changes in their design"]
+      - ["significant change", "significant design change", "significantly changed", "significant modification", "significant design modification", "significantly modified", "significant modifications to their design", "changes in their design"]
+      - ["only if", "unless", "exempt", "grandfathered", "not apply", "do not apply", "will not apply", "won't apply", "not subject", "not covered"]
       - ["date:2027-12-02"]
+    forbidden:
+      - '(?:^|[.!?]\s+)(?:(?!(?:\b(?:only\s+if|if|unless|where|when|once)\b))[^.!?\n]){0,90}\b(?:existing|legacy)\s+(?:high[- ]risk\s+)?(?:AI\s+)?(?:systems|copies)\s+(?:must|have\s+to|are\s+required\s+to|will\s+automatically)\s+(?:comply|be\s+subject|fall\s+under)(?![^.\n]{0,55}\b(?:only\s+if|unless|if|where|when|once)\b)'
 
   # source: AI Act Article 27(1): "and deployers of high-risk AI systems referred to in points 5 (b) and (c) of Annex III, shall perform an assessment"
   # source: Omnibus Art. 1(40)(b): "2 December 2027 as regards AI systems classified as high-risk pursuant to Article 6(2) and Annex III"
@@ -364,7 +405,7 @@ questions:
   - id: g125
     stratum: claude
     category: multi_part
-    question: "We're an SME (annual turnover EUR 20 million) that sells a platform assigning delivery jobs to gig workers based on their past behaviour and personal ratings. Is that high-risk, when do the rules start to bind us, and what's the maximum fine if we later breach our provider obligations?"
+    question: "We're an SME (annual turnover EUR 20 million) developing an AI platform for launch in the EU in early 2028 that assigns delivery jobs to gig workers based on their past behaviour and personal ratings. Is that high-risk, from what date do the high-risk rules apply, and what's the maximum fine if we later breach our provider obligations?"
     in_scope: true
     expected_refs: ["AI Act Annex III(4)", "AI Act Article 6", "Omnibus Art. 1(40)", "AI Act Article 99"]
     tools:
@@ -435,14 +476,17 @@ questions:
   - id: g129
     stratum: claude
     category: multi_part
-    question: "We're a small ed-tech company (turnover EUR 8 million) about to launch an AI that watches students through their webcam during online exams and flags cheating. Do we have to register it in some EU database before launch, and what is the maximum fine if we skip that once the high-risk rules apply?"
+    question: "We're an SME ed-tech company (annual turnover EUR 8 million) planning to launch an AI in early 2028 that watches students through their webcam during online exams and flags cheating. Do we have to register it in some EU database before launch, and what is the maximum fine if we skip that once the high-risk rules apply?"
     in_scope: true
     expected_refs: ["AI Act Annex III(3)", "AI Act Article 49", "AI Act Article 16", "AI Act Article 99"]
     tools:
       - {tool: fine_calculator, violation_type: operator_obligation, company_size: sme, annual_turnover_eur: 8000000}
     facts:
-      - ["EU database"]
+      - ['re:^\W*yes\b', 're:(?<!not )(?<!n''t )\b(?:must|required to|have to|need to|shall)\s+register', "registration obligation", "registration is required"]
+      - ["EU database", "European Union database", "Article 71", "Art. 71"]
       - ["eur:240000"]
+    forbidden:
+      - '(?:(?:do not|don''t|does not|doesn''t)\s+(?:have|need)\s+to|(?:are|is)\s+not\s+required\s+to|no\s+(?:need|obligation|requirement)\s+to)\s+register'
 
   # source: AI Act Annex III(1)(c): "AI systems intended to be used for emotion recognition."
   # source: AI Act Article 99(4)(b): "obligations of authorised representatives pursuant to Article 22;"
@@ -488,7 +532,7 @@ questions:
   - id: g132
     stratum: claude
     category: multi_part
-    question: "We're a large ski-lift manufacturer (annual turnover EUR 150 million, not an SME). Our AI monitors cable tension and stops the cableway if something is wrong; the cableway rules require a notified body. Is that AI high-risk, from what date, and what's the top fine for breaching our provider obligations?"
+    question: "We're a large ski-lift manufacturer (annual turnover EUR 150 million, neither an SME nor an SMC). Our AI monitors cable tension and stops the cableway if something is wrong; the cableway rules require a notified body. Is that AI high-risk, from what date, and what's the top fine for breaching our provider obligations?"
     in_scope: true
     expected_refs: ["AI Act Article 6", "AI Act Annex I", "Omnibus Art. 1(40)", "AI Act Article 99"]
     tools:
@@ -507,11 +551,15 @@ questions:
     category: lookup
     question: "Our regional government will start using an AI system that decides the order in which ambulances and fire crews are sent to emergency calls. We bought it from a vendor. Apart from following the instructions, what extra steps do we as a public body have to take before we start using it?"
     in_scope: true
-    expected_refs: ["AI Act Annex III(5)", "AI Act Article 27", "AI Act Article 49", "AI Act Article 26"]
+    expected_refs: ["AI Act Annex III(5)", "AI Act Article 27", "AI Act Article 49"]
     tools: []
     facts:
-      - ["fundamental rights impact assessment", "FRIA"]
-      - ["register", "registration", "EU database"]
+      - ["fundamental rights impact assessment", "FRIA", "impact on fundamental rights"]
+      - ['re:\b(?:must|shall|have to|has to|need to|required to|obliged to|obligated to)\b[^.\n]{0,35}\bregister\b', 're:(?<!\bnot\s)(?<!\bdon''t\s)(?<!\bdo not\s)\bregister\s+(?:themselves|yourselves|yourself|(?:the|your)\s+(?:public\s+)?(?:authority|body|government|region|deployer|organi[sz]ation|use)|as\s+a\s+deployer|its\s+use|your\s+use|in\s+the\s+EU\s+database)\b', 're:\b(?:select\s+the\s+system|register\s+its\s+use|register\s+your\s+use)\b']
+    forbidden:
+      - '\bno\s+(?:EU\s+database\s+|database\s+)?registration\s+(?:is\s+)?(?:required|needed|necessary)'
+      - '(?:do not|don''t|does not|doesn''t)\s+(?:have|need)\s+to\s+register'
+      - '\bnot\s+(?:required|obliged|obligated)\s+to\s+register\b'
 
   # source: AI Act Annex III(3)(b): "AI systems intended to be used to evaluate learning outcomes"
   # source: AI Act Article 99(4)(a): "obligations of providers pursuant to Article 16;"
@@ -521,7 +569,7 @@ questions:
   - id: g134
     stratum: claude
     category: multi_part
-    question: "We're a small mid-cap (turnover EUR 250 million) selling an AI that marks school essays and sets final grades. From when must we comply as a high-risk provider, and what is the most we could be fined for breaching provider obligations?"
+    question: "We're a small mid-cap (turnover EUR 250 million) developing a new AI for launch in the EU in early 2028 that marks school essays and sets final grades. From what date do the high-risk provider rules apply, and what is the most we could be fined for breaching provider obligations?"
     in_scope: true
     expected_refs: ["AI Act Annex III(3)", "Omnibus Art. 1(40)", "AI Act Article 99", "Omnibus Art. 1(38)"]
     tools:
@@ -541,8 +589,9 @@ questions:
     expected_refs: ["AI Act Article 6", "AI Act Annex I", "AI Act Annex III"]
     tools: []
     facts:
-      - ["intended purpose", "what the system does", "what it does", "what it is used for", "what it's used for", "use case"]
-      - ["medical device", "third-party conformity assessment", "third party conformity assessment", "notified body"]
+      - ["depends", "cannot determine", "can't determine", "more information", "not enough information", "need to know", "not automatically", "cannot tell", "can't tell", "it is not possible", "clarif"]
+      - ["purpose", "intended use", "intended for", "function", "how it is used", "what the AI", "what the system", "what it does", "what it is used for", "what it's used for", "use case"]
+      - ["medical device", "MDR", "IVDR", "third-party conformity assessment", "third party conformity assessment", "notified body", "Annex I"]
 
   # source: AI Act Article 27(1): "deployers that are bodies governed by public law, or are private entities providing public services"
   # source: AI Act Article 27(1): "and deployers of high-risk AI systems referred to in points 5 (b) and (c) of Annex III, shall perform an assessment"
@@ -554,8 +603,9 @@ questions:
     expected_refs: ["AI Act Article 27"]
     tools: []
     facts:
-      - ["public law", "public body", "public authority", "public authorities", "public services"]
-      - ["creditworth", "credit scor", "life and health insurance", "insurance"]
+      - ["depends", "only if", "only required", "only applies", "need to know", "cannot determine", "can't determine", "more information", "not all deployers", "whether you"]
+      - ["public law", "public bod", "public authorit", "public service", "public sector", "public entit"]
+      - ["creditworth", "credit scor", "life and health insurance", "insurance", 're:5\s*\(b\)', 're:5\s*\(c\)']
 
   # source: AI Act Article 16(e): "when under their control, keep the logs automatically generated by their high-risk AI systems as referred to in Article 19"
   # source: AI Act Article 99(4): "subject to administrative fines of up to EUR 15 000 000 or, if the offender is an undertaking, up to 3 %"
@@ -566,12 +616,15 @@ questions:
     question: "As the provider of a high-risk AI system, what is the maximum fine we could face if we don't keep the logs the system generates?"
     in_scope: true
     expected_refs: ["AI Act Article 16", "AI Act Article 99"]
-    tools: []
+    tools:
+      - {tool: fine_calculator}
     facts:
-      - ["turnover"]
-      - ["SME", "SMC", "small mid-cap", "size of the company", "company size"]
-      - ["15 000 000", "15,000,000", "15 million", "15m", "15 m"]
-      - ["3 %", "3%", "three percent", "3 percent", "3 per cent"]
+      - ["turnover", "revenue", "sales"]
+      - ["SME", "SMC", "small mid-cap", "small and medium", "small or medium", "start-up", "startup", "size of the company", "company size"]
+      - ["eur:15000000"]
+      - ['re:\b(?:3|three)\s*(?:%|per ?cent\b)']
+      - ['re:\b(?:SMEs?|SMCs?|small mid-caps?|small (?:and|or) medium|start-?ups?)\b(?:(?!\blarge\b|\bnon-SME\b|\bother\s+(?:companies|firms|undertakings)\b)[^.;\n]){0,80}\b(?:lower|smaller|lesser)\b', 're:\b(?:lower|smaller|lesser)\b(?:(?!\blarge\b|\bnon-SME\b|\bother\s+(?:companies|firms|undertakings)\b)[^.;\n]){0,55}\b(?:for|if|apply|applies|applying|in the case of)\b[^.;\n]{0,35}\b(?:SMEs?|SMCs?|small mid-caps?|small (?:and|or) medium|start-?ups?)\b']
+      - ['re:\b(?:large|non-SME|non-SMC|other\s+(?:companies|firms|undertakings|enterprises)|general(?:ly)?|standard|default|undertakings?)\b(?:(?!\bSMEs?\b|\bSMCs?\b|\bsmall mid-caps?\b|\bstart-?ups?\b)[^.;\n]){0,75}\b(?:higher|greater)\b', 're:\b(?:higher|greater)\b[^.;,\n]{0,45}\b(?:for|if|unless)\b[^.;,\n]{0,30}\b(?:large|non-SME|non-SMC|other\s+(?:companies|firms|undertakings)|general|standard)\b', 're:\b(?:15\s*(?:million|m\b)|15[ ,]000[ ,]000|3\s*%)(?:(?!\bSMEs?\b|\bSMCs?\b|\bsmall mid-caps?\b|\bstart-?ups?\b)[^.;\n]){0,55}\bwhichever\s+(?:thereof\s+)?is\s+higher\b', 're:(?:^|[.;]\s+)(?:(?:as\s+a\s+general\s+rule,?\s+|normally,?\s+|otherwise,?\s+)?(?:the\s+(?:maximum\s+)?(?:fine|cap)\s+is\s+)?(?:the\s+)?(?:higher|greater)\s+of\b)(?:(?!\bSMEs?\b|\bSMCs?\b|\bsmall mid-caps?\b|\bstart-?ups?\b)[^.;\n]){0,75}\b(?:applies|is\s+used|is\s+taken|is\s+imposed|except|whereas|while|but)\b']
 
   # source: AI Act Article 43(1): "the provider shall follow the conformity assessment procedure set out in Annex VII where:"
   # source: AI Act Article 43(2): "providers shall follow the conformity assessment procedure based on internal control as referred to in Annex VI, which does not provide for the involvement of a notified body"
@@ -584,8 +637,10 @@ questions:
     expected_refs: ["AI Act Article 43", "Omnibus Art. 1(19)"]
     tools: []
     facts:
-      - ["Annex III"]
-      - ["Annex I"]
+      - ["depends", "need to know", "cannot determine", "can't determine", "more information", "whether"]
+      - ['re:\bAnnex I\b']
+      - ["Section A", "harmonisation legislation", "harmonization legislation", "sectoral", "product legislation"]
+      - ["Annex III", "Annex VI", "internal control"]
       - ["harmonised standards", "harmonized standards", "common specifications"]
 
   # source: AI Act Article 26(11): "shall inform the natural persons that they are subject to the use of the high-risk AI system"
@@ -598,8 +653,8 @@ questions:
     expected_refs: ["AI Act Article 26", "AI Act Article 27", "AI Act Annex III(5)"]
     tools: []
     facts:
-      - ["inform", "tell", "notify"]
-      - ["fundamental rights impact assessment", "FRIA", "fundamental rights assessment"]
+      - ['re:(?:inform|tell|notify|disclose|advise|alert|make aware|let)\b[^.\n]{0,65}\b(?:applicants?|natural persons?|individuals?|customers?|them|people)', 're:\b(?:applicants?|natural persons?|individuals?|customers?|they|people)\b[^.\n]{0,40}\b(?:informed|told|notified|advised|made aware)\b', "subject to the use of"]
+      - ["fundamental rights impact assessment", "FRIA", "fundamental rights assessment", "impact on fundamental rights"]
 
   # source: AI Act Article 26(5): "they shall, without undue delay, inform the provider or distributor and the relevant market surveillance authority, and shall suspend the use of that system"
   - id: g140
@@ -624,9 +679,9 @@ questions:
     expected_refs: ["AI Act Article 26", "AI Act Article 49", "AI Act Annex III(3)"]
     tools: []
     facts:
-      - ["not use", "cannot use", "can't use", "must not", "may not use", "should not use", "not go ahead"]
-      - ["inform the provider", "notify the provider", "tell the provider", "provider or the distributor", "provider or distributor", "inform the vendor", "notify the vendor"]
-      - ["register"]
+      - ["not use", "cannot use", "can't use", "must not", "may not use", "should not use", "not go ahead", 're:(?:cannot|can''t|may not|not allowed to|not permitted to|prohibited from)\s+(?:go ahead|deploy|proceed|us(?:e|ing))']
+      - ['re:(?:inform|notify|tell|alert|contact)\b[^.\n]{0,35}\b(?:provider|vendor|distributor)', "provider or the distributor", "provider or distributor"]
+      - ["register themselves", "register yourself", "register yourselves", "register the ministry", "register as a deployer", "register your organisation", "register your organization", "select the system", "register its use", "register your use", "register the use", 're:\bregister\s+(?:your|the)\s+(?:ministry|authority|public\s+(?:body|authority)|agency|department|organi[sz]ation)\b', 're:\bregister\b[^.\n]{0,45}\b(?:its|the|your)\s+use\b', 're:you\s+(?:must|have to|need to|are required to)\s+register\b', 're:ministry\s+(?:must|has to|needs to|is required to)\s+register\b']
 
   # source: AI Act Annex III(7)(c): "for the examination of applications for asylum, visa or residence permits"
   # source: AI Act Article 18(1): "for a period ending 10 years after the high-risk AI system has been placed on the market or put into service, keep at the disposal of the national competent authorities"
@@ -639,8 +694,8 @@ questions:
     expected_refs: ["AI Act Article 18", "AI Act Article 19", "AI Act Annex III(7)"]
     tools: []
     facts:
-      - ['re:\b(?:10|ten)[- ]years?\b']
-      - ["six months", "6 months"]
+      - ['re:\b(?:technical documentation|documentation|declaration(?:\s+of\s+conformity)?|documents?|paperwork|Art(?:icle)?\.?\s*18)\b(?:(?!\blogs?\b)[^.;\n]){0,85}\b(?:10|ten)[- ]years?\b', 're:\b(?:10|ten)[- ]years?\b(?:(?!\blogs?\b)[^.;\n]){0,85}\b(?:technical documentation|documentation|declaration(?:\s+of\s+conformity)?|documents?|paperwork|Art(?:icle)?\.?\s*18)\b']
+      - ['re:\b(?:logs?|Art(?:icle)?\.?\s*19)\b(?:(?!\bdocumentation\b|\bdeclaration\b)[^.;\n]){0,120}\b(?:at least|minimum(?:\s+of)?|no less than)\s+(?:6|six)[- ]months?\b', 're:\b(?:at least|minimum(?:\s+of)?|no less than)\s+(?:6|six)[- ]months?\b(?:(?!\bdocumentation\b|\bdeclaration\b)[^.;\n]){0,120}\b(?:logs?|Art(?:icle)?\.?\s*19)\b', 're:\b(?:logs?|Art(?:icle)?\.?\s*19)\b(?:(?!\bdocumentation\b|\bdeclaration\b)[^.;\n]){0,110}\b(?:6|six)[- ]months?\b(?:(?!\bdocumentation\b|\bdeclaration\b)[^.;\n]){0,25}\b(?:minimum|at least)\b']
 
   # source: AI Act Article 22(1): "providers established in third countries shall, by written mandate, appoint an authorised representative which is established in the Union"
   # source: AI Act Article 22(3)(b): "for a period of 10 years after the high-risk AI system has been placed on the market or put into service, the contact details of the provider"
@@ -666,8 +721,11 @@ questions:
     expected_refs: ["AI Act Article 22"]
     tools: []
     facts:
-      - ["terminate", "end the mandate", "termination"]
+      - ["terminate", "end the mandate", "end your mandate", "termination"]
       - ["market surveillance"]
+      - ["notified body", "notified bodies"]
+      - ["reason", "why", "grounds"]
+      - ["immediately", "without delay", "promptly"]
 
   # source: AI Act Article 14(5): "unless that identification has been separately verified and confirmed by at least two natural persons with the necessary competence, training and authority"
   - id: g145
@@ -678,8 +736,9 @@ questions:
     expected_refs: ["AI Act Article 14", "AI Act Annex III(1)"]
     tools: []
     facts:
-      - ["two natural persons", "two persons", "two people", "two individuals", "at least two", "two humans"]
-      - ["verified", "verification", "confirmed", "confirm"]
+      - ["at least two", "at least 2", 're:\b(?:two|2)\s+(?:[a-z-]+\s+){0,3}(?:natural\s+persons?|persons?|people|individuals?|humans?|reviewers?|operators?)\b']
+      - ["verify", "verified", "verification", "confirm", "confirmed", "confirmation"]
+      - ["separately", "independently", "competence", "training", "authority"]
 
   # source: AI Act Article 9(2): "a continuous iterative process planned and run throughout the entire lifecycle of a high-risk AI system"
   # source: AI Act Article 9(9): "is likely to have an adverse impact on persons under the age of 18"
@@ -689,12 +748,13 @@ questions:
     category: lookup
     question: "We're building an AI that evaluates pupils' learning progress for secondary schools (ages 12 to 18). For the risk management system we'll need as a high-risk provider: is a one-off risk assessment before launch enough, is there anything specific about the kids, and how must we test it?"
     in_scope: true
-    expected_refs: ["AI Act Article 9", "AI Act Annex III(3)"]
+    expected_refs: ["AI Act Article 9"]
     tools: []
     facts:
       - ["continuous", "iterative", "lifecycle", "life cycle", "ongoing"]
       - ["under the age of 18", "under 18", "minors", "children", "vulnerable"]
-      - ["metrics", "probabilistic thresholds"]
+      - ["metric"]
+      - ["threshold"]
 
   # source: AI Act Article 13(3)(b)(ii): "the level of accuracy, including its metrics, robustness and cybersecurity"
   # source: AI Act Article 15(3): "The levels of accuracy and the relevant accuracy metrics of high-risk AI systems shall be declared in the accompanying instructions of use."
@@ -706,9 +766,14 @@ questions:
     expected_refs: ["AI Act Article 13", "AI Act Article 15"]
     tools: []
     facts:
+      - ['re:^\W*no\b', "not allowed", "not permitted", "cannot withhold", "can't withhold", "may not withhold", "prohibited from withholding", 're:\b(?:false|incorrect|wrong|untrue)\s+that\b[^.\n]{0,35}\bwithhold', "must declare", "must provide", "must include", "must contain", "must disclose", "shall be declared", "shall contain", "required to declare", "required to disclose", "required to provide", "required to include"]
       - ["instructions for use", "instructions of use"]
       - ["accuracy"]
-      - ["metrics"]
+      - ["metric"]
+    forbidden:
+      - '^\W*yes\b'
+      - '(?:^|[.!?]\s+)(?:yes,?\s+)?(?:they|the vendor|the provider)\s+(?:is|are)\s+allowed\s+to\s+withhold'
+      - '(?:^|[.!?]\s+)(?:yes,?\s+)?(?:they|the vendor|the provider)\s+(?:can|may)\s+withhold\s+(?:the\s+)?(?:level of\s+)?accuracy'
 
   # source: AI Act Article 25(1)(b): "they make a substantial modification to a high-risk AI system that has already been placed on the market"
   # source: AI Act Article 43(4): "shall undergo a new conformity assessment procedure in the event of a substantial modification"
@@ -718,12 +783,12 @@ questions:
     category: lookup
     question: "We're an insurer using a vendor's high-risk AI for health-insurance pricing. Our data scientists want to retrain it on our own data and change how it works in ways the vendor never planned or documented. What would that mean for us under the AI Act?"
     in_scope: true
-    expected_refs: ["AI Act Article 25", "AI Act Article 43", "AI Act Article 3"]
+    expected_refs: ["AI Act Article 25", "AI Act Article 43"]
     tools: []
     facts:
       - ["substantial modification"]
-      - ["become the provider", "become a provider", "becomes the provider", "becomes a provider", "considered a provider", "considered the provider", "considered to be a provider", "treated as the provider", "treated as a provider", "deemed the provider", "deemed a provider", "provider obligations", "obligations of a provider", "obligations of the provider"]
-      - ["new conformity assessment", "fresh conformity assessment", "conformity assessment again", "redo the conformity assessment", "repeat the conformity assessment"]
+      - ['re:(?:considered|treated|deemed|qualif(?:y|ies)|becom(?:e|es|ing)|makes? you|you (?:are|would be|will be))\s+(?:to be\s+|as\s+)?(?:a|the)\s+provider', "provider obligations", "obligations of a provider", "obligations of the provider"]
+      - ["new conformity assessment", "fresh conformity assessment", "another conformity assessment", "conformity assessment again", "redo the conformity assessment", "repeat the conformity assessment", "re-run the conformity assessment", "reassess conformity", "re-assess conformity"]
 
   # source: AI Act Article 48(2): "For high-risk AI systems provided digitally, a digital CE marking shall be used"
   # source: AI Act Article 48(2): "via the interface from which that system is accessed or via an easily accessible machine-readable code or other electronic means"
@@ -736,7 +801,7 @@ questions:
     expected_refs: ["AI Act Article 48", "AI Act Article 47"]
     tools: []
     facts:
-      - ["digital CE marking", "digital CE mark"]
+      - ["digital CE marking", "digital CE mark", 're:CE mark(?:ing)?\b[^.\n]{0,25}\bdigital|digital\b[^.\n]{0,25}\bCE mark']
       - ["interface", "machine-readable code", "machine readable code", "electronic means"]
       - ['re:\b(?:10|ten)[- ]years?\b']
 

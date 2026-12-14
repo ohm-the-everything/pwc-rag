@@ -36,12 +36,15 @@ questions:
     category: lookup
     question: "We run a chain of electronics stores and want cameras with AI that reads shoppers' facial expressions to tell whether they're interested or annoyed in front of displays. It's only aimed at customers, not our employees. Is this banned like emotion recognition at work, and if not, what do we have to do?"
     in_scope: true
-    expected_refs: ["AI Act Article 50", "AI Act Article 5", "AI Act Article 3"]
+    expected_refs: ["AI Act Article 50", "AI Act Article 5"]
     tools: []
     facts:
-      - ["workplace"]
-      - ["education", "school"]
-      - ["inform", "notify", "tell the", "make customers aware", "make shoppers aware"]
+      - ["not banned", "not prohibited", "allowed", "permitted", "does not ban", "does not prohibit", "not covered by the ban", "only applies to", "limited to"]
+      - ["workplace", "at work", "employment", "employees"]
+      - ["inform", "notify", "tell the", "tell customers", "tell shoppers", "disclose", "make customers aware", "make shoppers aware"]
+    forbidden:
+      - '^\W*yes\b'
+      - '(?:this|it|your system|retail emotion recognition)\s+is\s+(?:banned|prohibited|not allowed)(?!\s+(?:in\s+(?:the\s+)?(?:workplaces?|education(?:al\s+institutions?)?|schools?)|at\s+work|for\s+(?:employees?|workers?|staff|students?))\b)'
 
   # source: AI Act Article 5(1)(e): "AI systems that create or expand facial recognition databases through the untargeted scraping of facial images from the internet or CCTV footage"
   - id: g204
@@ -62,11 +65,11 @@ questions:
     category: lookup
     question: "I'm a private person. I used an AI app to make a fake video of my dad 'singing' at his 70th birthday party, and I'm sharing it only in our family WhatsApp group. Do I personally have to label it as AI-generated under the AI Act?"
     in_scope: true
-    expected_refs: ["AI Act Article 2", "AI Act Article 3"]
+    expected_refs: ["AI Act Article 2"]
     tools: []
     facts:
-      - ["personal non-professional", "personal, non-professional", "purely personal", "private, non-professional", "personal use"]
-      - ["does not apply", "do not apply", "doesn't apply", "don't apply", "not apply", "exempt", "not required", "no obligation", "not obliged"]
+      - ["personal non-professional", "personal, non-professional", "personal and non-professional", "purely personal", "private, non-professional", "private non-professional", "non-professional activity", "personal use", "private use"]
+      - ['re:^\W*no\b', "does not apply", "do not apply", "doesn't apply", "don't apply", "not apply", "exempt", "not required", "no obligation", "not obliged", "not obligated", "do not have to", "don't have to", "need not", "don't need to", "outside the scope", "outside the Act", "outside the AI Act", "outside the Regulation", "falls outside", "out of scope"]
 
   # source: AI Act Article 2(3): "used with or without modification exclusively for military, defence or national security purposes, regardless of the type of entity carrying out those activities"
   - id: g206
@@ -77,9 +80,10 @@ questions:
     expected_refs: ["AI Act Article 2"]
     tools: []
     facts:
+      - ["does not apply", "not apply", "excluded", "exempt", "out of scope", "outside the scope", "not covered", "not subject to"]
       - ["exclusively", "solely", "only for military"]
       - ["military, defence or national security", "military", "defence"]
-      - ["in scope", "within the scope", "within scope", "is covered", "are covered", "would be covered", "fully applies", "subject to the AI Act", "falls under the AI Act", "AI Act applies"]
+      - ['re:(?<!\bnot\s)(?<!\bnever\s)(?<!\bdoesn''t\s)(?<!\bdoes not\s)(?<!\bwill not\s)(?<!\bwon''t\s)(?<!\bwould not\s)\b(?:in scope|within (?:the )?scope|subject to the (?:AI )?Act|subject to the Regulation|falls? under the (?:AI )?Act|fully applies|does apply|will apply|would apply|is covered|are covered|would be covered)\b', 're:\b(?:AI Act|Act|Regulation)\s+(?:does\s+|will\s+|would\s+|fully\s+)?appl(?:y|ies)\b', "not exempt", "not excluded"]
 
   # source: AI Act Article 2(6): "specifically developed and put into service for the sole purpose of scientific research and development"
   # source: AI Act Article 2(8): "Testing in real world conditions shall not be covered by that exclusion."
@@ -91,9 +95,10 @@ questions:
     expected_refs: ["AI Act Article 2"]
     tools: []
     facts:
-      - ["scientific research"]
-      - ["real world conditions", "real-world conditions", "real-world testing", "real world testing", "testing in real"]
-      - ["placed on the market", "placing on the market", "put into service", "putting into service", "commercialis", "commercializ", "sell"]
+      - ["does not apply", "not apply", "exempt", "exclud", "outside the scope", "out of scope", "not covered"]
+      - ["scientific research", "research and development", "scientific R&D"]
+      - ['re:\b(?:real[- ]world\s+(?:conditions|testing)|testing\s+in\s+real[- ]world|real\s+patients|clinic)\b[^.\n]{0,70}\b(?:not\s+(?:be\s+)?(?:covered\s+by\s+(?:that|the)\s+(?:exclusion|exemption)|exempt|excluded)|in\s+scope|AI\s+Act\s+applies|Regulation\s+applies|Act\s+applies|does\s+apply|will\s+apply|applies|subject\s+to|change[sd]?|loses?\s+(?:the\s+)?(?:exemption|exclusion)|no\s+longer\s+exempt|exception\s+(?:ends|no\s+longer))\b', 're:\b(?:exclusion|exemption|exception)\b[^.\n]{0,55}\b(?:does\s+not\s+(?:cover|apply)|doesn''t\s+(?:cover|apply)|not\s+cover)\b[^.\n]{0,55}\b(?:real[- ]world|testing\s+in\s+real|real\s+patients)\b', 're:\b(?:AI\s+Act|Regulation|Act|it)\s+(?:does\s+|will\s+|starts?\s+to\s+|begins?\s+to\s+)?appl(?:y|ies)\b[^.\n]{0,55}\b(?:real[- ]world|testing\s+in\s+real|real\s+patients)\b']
+      - ['re:\b(?:placed?\s+on\s+the\s+market|placing\s+on\s+the\s+market|put(?:ting)?\s+into\s+service|commerciali[sz]\w*|spin(?:ning)?\s+(?:it\s+)?off|sell\w*|sold)\b[^.\n]{0,70}\b(?:not\s+(?:exempt|excluded)|no\s+longer\s+(?:exempt|excluded)|in\s+scope|AI\s+Act\s+applies|Regulation\s+applies|Act\s+applies|does\s+apply|will\s+apply|applies|subject\s+to|change[sd]?|triggers?|covered|loses?)\b', 're:\b(?:AI\s+Act|Regulation|Act|it)\s+(?:does\s+|will\s+|would\s+|starts?\s+to\s+|begins?\s+to\s+)?appl(?:y|ies)\b[^.\n]{0,65}\b(?:placed?\s+on\s+the\s+market|placing\s+on\s+the\s+market|put(?:ting)?\s+into\s+service|commerciali[sz]\w*|spin(?:ning)?\s+(?:it\s+)?off|sell\w*|sold)\b', 're:\bprior\s+to\s+(?:their\s+)?being\s+placed\s+on\s+the\s+market\b']
 
   # source: AI Act Article 2(12): "This Regulation does not apply to AI systems released under free and open-source licences"
   # source: AI Act Article 2(12): "unless they are placed on the market or put into service as high-risk AI systems or as an AI system that falls under Article 5"
@@ -105,9 +110,10 @@ questions:
     expected_refs: ["AI Act Article 2", "AI Act Article 50"]
     tools: []
     facts:
-      - ["Article 50", "transparency"]
-      - ["high-risk", "high risk"]
-      - ["Article 5", "prohibited"]
+      - ['re:\b(?:does not|doesn''t|not)\s+(?:completely\s+|entirely\s+|fully\s+)?exempt\b', 're:\b(?:still\s+(?:appl(?:y|ies)|subject|covered|bound|required|obliged|must)|(?:Art(?:icle)?\.?\s*50|transparency(?:\s+obligations?|\s+rules?)?)\s+(?:still\s+)?(?:appl(?:y|ies)|is\s+not\s+exempt|are\s+not\s+exempt|remains?\s+applicable|remains?\s+in\s+force))', 're:\b(?:unless|except\s+(?:where|for|when))\b[^.\n]{0,75}\b(?:Art(?:icle)?s?\.?\s*(?:5\s+(?:or|and)\s+)?50\b|transparency)\b', 're:^\W*no\b(?![^.\n]{0,35}\b(?:does not|doesn''t)\s+apply)']
+      - ['re:Art(?:icle)?s?\.?\s*(?:5\s+(?:or|and)\s+)?50\b', "transparency"]
+    forbidden:
+      - '(?:^|[.!?;]\s+)(?:(?!(?:\b(?:does\s+not|doesn''t|do\s+not|don''t|not)\s+(?:mean|imply|exempt)|(?:false|wrong|incorrect|untrue|not\s+true|not\s+correct|not\s+the\s+case)\s+that)\b)[^.!?\n]){0,75}(?:Art(?:icle)?\.?\s*50|transparency(?:\s+obligations?|\s+rules?)?)\s+(?:does\s+not|doesn''t|do\s+not|don''t|will\s+not|won''t)\s+apply'
 
   # source: AI Act Article 3(60): "means AI-generated or manipulated image, audio or video content that resembles existing persons"
   # source: AI Act Article 50(4): "shall disclose that the content has been artificially generated or manipulated"
@@ -118,12 +124,13 @@ questions:
     category: lookup
     question: "We produce a satirical TV comedy show and want to use AI to create realistic videos of well-known politicians saying absurd things. Do we have to put a big 'AI-generated' warning over every sketch, or is there some lighter rule for satire?"
     in_scope: true
-    expected_refs: ["AI Act Article 50", "AI Act Article 3"]
+    expected_refs: ["AI Act Article 50"]
     tools: []
     facts:
       - ["deep fake", "deepfake", "deep-fake"]
+      - ['re:(?<!\bno\s)(?<!\bnot\s)(?<!\bwithout\s)(?<!\bnever\s)\b(?:must|shall|still\s+(?:must|have\s+to|need\s+to|required\s+to)|have\s+to|need\s+to|required\s+to|obliged\s+to|limited\s+to)\b[^.\n]{0,35}\b(?:disclos\w*|inform\w*|label\w*|indicat\w*)', 're:\b(?:still\s+)?(?:disclos\w*|label\w*|indicat\w*)\b[^.\n]{0,55}\b(?:appropriate\s+manner|lighter|without\s+hampering|not\s+hamper|end\s+credits|credits|subtle|existence)\b', 're:(?<!\bno\s)(?<!\bwithout\s)\b(?:disclosure|transparency)\s+(?:obligation|duty|rule|is\s+still\s+required|still\s+applies|applies|is\s+limited\s+to)\b']
       - ["satirical", "satire", "artistic", "creative"]
-      - ["does not hamper", "not hamper", "without hampering", "doesn't hamper", "not spoil", "without spoiling", "doesn't spoil", "not interfere", "doesn't interfere", "enjoyment"]
+      - ["does not hamper", "not hamper", "without hampering", "doesn't hamper", "not spoil", "without spoiling", "doesn't spoil", "not interfere", "doesn't interfere", "not hinder", "without hindering", "not impede", "without impeding", 're:\bnot\b[^.\n]{0,25}\b(?:hamper|spoil|ruin|disrupt|impair|diminish)\b[^.\n]{0,30}\b(?:display|enjoyment|work|sketch|show)\b']
 
   # source: AI Act Article 50(4): "Deployers of an AI system that generates or manipulates text which is published with the purpose of informing the public on matters of public interest"
   # source: AI Act Article 50(4): "where the AI-generated content has undergone a process of human review or editorial control"
@@ -136,8 +143,12 @@ questions:
     expected_refs: ["AI Act Article 50"]
     tools: []
     facts:
+      - ['re:^\W*no\b', "not apply", "no obligation", "no duty", "no need", "no label", "no labelling", "no labeling", "not required", "do not need", "don't need", "not need to label", "not have to", "exempt", "exception", "need not"]
       - ["human review", "editorial control", "reviewed by a human", "editorial review", "human editorial"]
-      - ["editorial responsibility", "editorially responsible"]
+      - ["editorial responsibility", "editorially responsible", "responsibility for the publication", "responsible for publication"]
+    forbidden:
+      - '^\W*yes\b'
+      - "you (?:must|still have to|are required to|need to) (?:label|disclose) (?:these|the) articles"
 
   # source: AI Act Article 53(1)(a): "draw up and keep up-to-date the technical documentation of the model, including its training and testing process and the results of its evaluation"
   # source: AI Act Article 53(1)(b): "make available information and documentation to providers of AI systems who intend to integrate the general-purpose AI model into their AI systems"
@@ -149,13 +160,15 @@ questions:
     category: lookup
     question: "We're a Paris-based start-up offering our own proprietary large language model to other companies through an API. It is not open source and is well below the systemic-risk threshold. What are our core obligations as the model provider?"
     in_scope: true
-    expected_refs: ["AI Act Article 53", "AI Act Annex XI", "AI Act Annex XII"]
+    expected_refs: ["AI Act Article 53"]
     tools: []
     facts:
       - ["technical documentation"]
       - ["downstream", "integrate", "providers of AI systems"]
       - ["copyright"]
-      - ["summary of the training", "training content", "training data", "content used for training", "summary about the content"]
+      - ['re:\b(?:publish\w*|publicly\s+available|make\s+public\w*|public)\b[^.\n]{0,55}\b(?:summary\b[^.\n]{0,35}\b(?:training|used\s+to\s+train)|training\s+(?:content|data)\s+summary|training\s+summary)\b', 're:\b(?:summary\s+(?:of|about)\s+(?:the\s+)?(?:content\s+used\s+(?:for\s+training|to\s+train)|training\s+(?:content|data))|training\s+(?:content|data)\s+summary|training\s+summary)\b[^.\n]{0,45}\b(?:publicly\s+available|publish\w*|public|template|53\(1\)\(d\))\b', 're:\b(?:draw\s+up|provide|produce|prepare)\b[^.\n]{0,35}\b(?:sufficiently\s+detailed\s+)?summary\b[^.\n]{0,35}\b(?:training|used\s+to\s+train)\b']
+    forbidden:
+      - '\b(?:no\s+(?:duty|obligation|requirement|need)\s+to|not\s+(?:required|obliged|obligated)\s+to|(?:do|does)\s+not\s+(?:have|need)\s+to|don''t\s+(?:have|need)\s+to|need\s+not)\s+(?:draw\s+up\s+(?:or|and)\s+)?(?:publish|make\s+publicly\s+available)\b[^.\n]{0,40}\b(?:summary|training)'
 
   # source: AI Act Article 54(1): "providers established in third countries shall, by written mandate, appoint an authorised representative which is established in the Union"
   # source: AI Act Article 54(3)(b): "for a period of 10 years after the general-purpose AI model has been placed on the market"
@@ -180,13 +193,13 @@ questions:
     category: lookup
     question: "We publish our general-purpose AI model's weights, architecture and usage information openly under an open-source licence that allows anyone to use, modify and redistribute it. The model isn't a systemic-risk model. Which general-purpose AI model obligations still apply to us?"
     in_scope: true
-    expected_refs: ["AI Act Article 53", "AI Act Article 54"]
+    expected_refs: ["AI Act Article 53"]
     tools: []
     facts:
       - ["copyright"]
-      - ["summary of the training", "training content", "content used for training", "training data", "summary about the content", "training summary"]
-      - ["technical documentation"]
-      - ["authorised representative", "authorized representative"]
+      - ['re:\b(?:publish\w*|publicly\s+available|make\s+public\w*|public)\b[^.\n]{0,55}\b(?:summary\b[^.\n]{0,35}\b(?:training|used\s+to\s+train)|training\s+(?:content|data)\s+summary|training\s+summary)\b', 're:\b(?:summary\s+(?:of|about)\s+(?:the\s+)?(?:content\s+used\s+(?:for\s+training|to\s+train)|training\s+(?:content|data))|training\s+(?:content|data)\s+summary|training\s+summary)\b[^.\n]{0,45}\b(?:publicly\s+available|publish\w*|public|template|53\(1\)\(d\))\b', 're:\b(?:draw\s+up|provide|produce|prepare)\b[^.\n]{0,35}\b(?:sufficiently\s+detailed\s+)?summary\b[^.\n]{0,35}\b(?:training|used\s+to\s+train)\b']
+    forbidden:
+      - '\b(?:no\s+(?:duty|obligation|requirement|need)\s+to|not\s+(?:required|obliged|obligated)\s+to|(?:do|does)\s+not\s+(?:have|need)\s+to|don''t\s+(?:have|need)\s+to|need\s+not)\s+(?:draw\s+up\s+(?:or|and)\s+)?(?:publish|make\s+publicly\s+available)\b[^.\n]{0,40}\b(?:summary|training)'
 
   # source: AI Act Article 51(2): "when the cumulative amount of computation used for its training measured in floating point operations is greater than"
   # source: AI Act Article 52(1): "notify the Commission without delay and in any event within two weeks after that requirement is met"
@@ -199,10 +212,11 @@ questions:
     expected_refs: ["AI Act Article 51", "AI Act Article 52"]
     tools: []
     facts:
-      - ["systemic risk"]
+      - ["systemic risk", "systemic-risk"]
+      - ["Commission"]
       - ["two weeks", "2 weeks", "14 days"]
-      - ["notify", "notification"]
-      - ["arguments", "argue", "rebut", "contest", "demonstrate that"]
+      - ["notify", "notifying", "notification", "inform"]
+      - ["argument", "argue", "rebut", "contest", "challenge", "dispute", "disputing", "overturn", "refute", "demonstrate that"]
 
   # source: AI Act Article 55(1)(a): "including conducting and documenting adversarial testing of the model with a view to identifying and mitigating systemic risks"
   # source: AI Act Article 55(1)(b): "assess and mitigate possible systemic risks at Union level, including their sources"
@@ -216,10 +230,10 @@ questions:
     expected_refs: ["AI Act Article 55"]
     tools: []
     facts:
-      - ["adversarial testing", "red teaming", "red-teaming", "model evaluation"]
-      - ["assess and mitigate", "mitigate", "risk assessment"]
+      - ["adversarial test", "red teaming", "red-teaming", "model evaluation"]
+      - ["mitigat", "risk assessment"]
       - ["serious incident"]
-      - ["cybersecurity", "cyber security"]
+      - ["cybersecurity", "cyber security", "cyber-security"]
 
   # source: AI Act Article 3(3): "places it on the market or puts the AI system into service under its own name or trademark"
   - id: g216
@@ -230,8 +244,10 @@ questions:
     expected_refs: ["AI Act Article 3"]
     tools: []
     facts:
-      - ["provider"]
-      - ["own name", "trademark", "own brand", "your brand", "under your name"]
+      - ['re:\b(?:you|your\s+(?:company|business|firm|organi[sz]ation))\b(?:\s*\([^)]*\))?(?:,\s*not[^,.\n]*,)?\s+(?:are|is|count|counts|qualify|qualifies|would\s+be|will\s+be)\b(?:(?!\bnot\b|\bnever\b|\bno\b)[^.\n]){0,40}\b(?:the\s+|a\s+)?[''"‘’“”]?provider\b', 're:\byou[''’]re\b(?:(?!\bnot\b|\bnever\b|\bno\b)[^.\n]){0,40}\b(?:the\s+|a\s+)?[''"‘’“”]?provider\b', 're:\bprovider\s+(?:is|would\s+be)\s+(?:you|your\s+(?:company|business|firm|organi[sz]ation))\b', 're:\b(?:agency|they)\s+(?:is|are)\s+(?:right|correct)\b', 're:\byou\s+are\s+responsible\b']
+      - ["own name", "trademark", "own brand", "your brand", "under your name", "brand name"]
+    forbidden:
+      - "(?:the )?(?:outside )?(?:software )?agency (?:is|counts as|qualifies as|would be) (?:the )?provider"
 
   # source: AI Act Article 58(2)(d): "access to the AI regulatory sandboxes is free of charge for SMEs, including start-ups"
   # source: AI Act Article 58(2)(a): "national competent authorities inform applicants of their decision within three months of the application"
@@ -244,9 +260,9 @@ questions:
     expected_refs: ["AI Act Article 58", "AI Act Article 62"]
     tools: []
     facts:
-      - ["free of charge", "without charge", "no fee", "at no cost", "for free", "free"]
-      - ["priority"]
-      - ["three months", "3 months"]
+      - ["free of charge", "without charge", "no charge", "no fee", "at no cost", "no cost", "for free", "free"]
+      - ['re:priorit', "preferential", "preference"]
+      - ["three months", "3 months", "three-month", "3-month"]
 
   # source: AI Act Article 57(12): "shall remain liable under applicable Union and national liability law for any damage inflicted on third parties"
   # source: AI Act Article 57(12): "no administrative fines shall be imposed by the authorities for infringements of this Regulation"
@@ -259,9 +275,12 @@ questions:
     expected_refs: ["AI Act Article 57"]
     tools: []
     facts:
-      - ["no administrative fines", "no fines", "not be fined", "won't be fined", "will not be fined", "no fine", "shall not be imposed", "not impose"]
-      - ["liable", "liability"]
+      - ["no administrative fines", "no fines", "not be fined", "won't be fined", "will not be fined", "no fine", "shall not be imposed", "cannot be imposed", "will not be imposed", "not impose", "exempt from", "not subject to", "immune from"]
+      - ['re:(?<!\bno\s)(?<!\bnot\s)(?<!\bwithout\s)(?<!\bfree from\s)(?<!\bexempt from\s)(?<!\bimmune from\s)\b(?:remain|remains|still|are|be|yes,?\s+you\s+(?:remain|are|still))\b[^.\n]{0,35}\b(?:liable|on the hook|responsible)\b', 're:(?<!\bno\s)(?<!\bnot\s)(?<!\bwithout\s)(?<!\bexempt from\s)\b(?:liable|liability)\b[^.\n]{0,45}\b(?:remains?|continues?|still\s+applies|applies|is\s+not\s+(?:waived|removed|affected)|for\s+(?:any\s+)?(?:damage|harm))\b', 're:\bunder\s+(?:applicable\s+)?(?:Union|national)\s+liability\s+law\b']
       - ["good faith"]
+      - ["sandbox plan", "specific plan", "agreed plan", "testing plan", "terms and conditions", "participation terms", "conditions for participation", "conditions of participation", 're:\bobserve\b[^.\n]{0,35}\bplan\b', 're:\bfollow\b[^.\n]{0,35}\bplan\b']
+    forbidden:
+      - '\bnot\s+(?:be\s+)?liable\s+(?:for\s+(?:any\s+)?(?:third[- ]party\s+)?(?:harm|damage|damages|injury|loss)|to\s+third\s+parties)\b'
 
   # source: AI Act Article 60(4)(f): "in any case not longer than six months, which may be extended for an additional period of six months"
   # source: AI Act Article 60(4)(b): "where the market surveillance authority has not provided an answer within 30 days"
@@ -271,13 +290,14 @@ questions:
     category: lookup
     question: "We're developing an AI tool that ranks job applicants, and before launch we want to pilot it with two client employers on real hiring rounds, outside any sandbox. How long can such a pilot run, and what happens if the regulator never answers our request to approve the test plan?"
     in_scope: true
-    expected_refs: ["AI Act Article 60", "Omnibus Art. 1(24)"]
+    expected_refs: ["AI Act Article 60"]
     tools: []
     facts:
-      - ["six months", "6 months"]
-      - ["extended", "extension", "further six months", "additional six months", "additional period"]
-      - ["30 days", "thirty days"]
-      - ["approved", "tacit", "deemed"]
+      - ["six months", "6 months", "six-month", "6-month"]
+      - ["extend", "extension", "further six months", "additional six months", "another six months", "another 6 months", "additional period", "12 months"]
+      - ["30 days", "thirty days", "30-day", "thirty-day"]
+      - ["approved", "approval", "tacit", "deemed"]
+      - ['re:\b(?:unless|except\s+(?:where|if)|where|if)\b[^.\n]{0,45}\bnational\s+law\b[^.\n]{0,55}\b(?:not|no|doesn''t|does not|disallow|prohibit|preclude|authori[sz]ation|(?:express|explicit)\s+(?:approval|consent))\b', 're:\bnational\s+law\b[^.\n]{0,50}\b(?:does not|doesn''t|not)\s+(?:provide\s+for|allow|recogni[sz]e|permit)\s+(?:a\s+)?tacit\s+approval\b', 're:\b(?:tacit\s+approval)\b[^.\n]{0,55}\b(?:not\s+(?:provided|allowed|permitted|available)|subject\s+to\s+(?:an?\s+)?(?:explicit\s+)?authori[sz]ation)\b', 're:\bremain\w*\s+subject\s+to\s+(?:an?\s+)?authori[sz]ation\b']
 
   # source: AI Act Article 61(1)(c): "the right to withdraw from, testing in real world conditions at any time without any resulting detriment and without having to provide any justification"
   # source: AI Act Article 61(2): "The informed consent shall be dated and documented and a copy shall be given to the subjects of testing"
@@ -291,10 +311,10 @@ questions:
     tools: []
     facts:
       - ["withdraw", "drop out", "pull out", "opt out"]
-      - ["justification", "without explaining", "without giving reasons", "without giving a reason", "no reason"]
+      - ["justification", "without explaining", "without having to explain", "without explanation", "no explanation", "without giving reasons", "without giving a reason", "without providing a reason", "no reason"]
       - ["delet", "erase", "erasure"]
-      - ["dated and documented", "documented", "written record"]
-      - ["copy"]
+      - ['re:(?<!\bnot\s)(?<!\bneed not\s)(?<!\bnot be\s)(?<!\bno\s)\b(?:must|shall|has\s+to|have\s+to|need\s+to|required\s+to)\s+(?:be\s+)?(?:dated\s+and\s+)?(?:document\w*|record\w*|keep\s+(?:a\s+)?(?:written\s+)?record)\b', 're:(?<!\bno\s)(?<!\bnot\s)(?<!\bwithout\s)\b(?:dated\s+and\s+documented|keep\s+(?:a\s+)?(?:dated\s+)?(?:written\s+)?record|written\s+record\s+(?:is\s+required|must\s+be\s+kept))\b', 're:(?<!\bnot\s)(?<!\bneed not\s)(?<!\bdon''t\s)(?<!\bdo not\s)\b(?:document\s+and\s+date|date\s+and\s+document)\b', 're:\bcopy\b[^.\n]{0,40}\b(?:given|provided|handed)\s+to\s+(?:the\s+)?(?:subjects?|volunteers?|participants?)\b']
+      - ["dated", "date of consent", "date the consent", "date and document", "include the date", "with the date"]
 
   # source: AI Act Article 5(1)(c): "the evaluation or classification of natural persons or groups of persons over a certain period of time based on their social behaviour"
   # source: AI Act Article 5(1)(c)(i): "in social contexts that are unrelated to the contexts in which the data was originally generated or collected"
@@ -331,7 +351,7 @@ questions:
       - {tool: deadline_calculator, obligation: transparency}
       - {tool: fine_calculator, violation_type: operator_obligation, company_size: sme, annual_turnover_eur: 20000000}
     facts:
-      - ["interacting with an AI", "interacting with AI", "talking to an AI", "speaking with an AI", "is an AI", "inform"]
+      - ["interacting with an AI", "interacting with AI", "talking to an AI", "speaking with an AI", "is an AI", "inform", "disclos", "transparency"]
       - ["date:2026-08-02"]
       - ["eur:600000"]
 
@@ -368,9 +388,13 @@ questions:
       - {tool: deadline_calculator, obligation: prohibited_practices}
       - {tool: fine_calculator, violation_type: prohibited_practice, company_size: smc, annual_turnover_eur: 400000000}
     facts:
-      - ["prohibit", "banned", "not allowed", "forbidden", "not permitted"]
+      - ["prohibit", 're:\bban(?:s|ned|ning)?\b', "not allowed", "forbidden", "not permitted", "unlawful", "illegal"]
       - ["date:2025-02-02"]
       - ["eur:35000000"]
+      - ['re:paragraphs?\s*\(?4\)?\s*(?:and|&)\s*\(?5\)?', 're:paras?\.?\s*\(?4\)?\s*(?:and|&)\s*\(?5\)?', 're:99\(4\)\s*(?:and|&)\s*(?:(?:Art(?:icle)?\.?\s*)?99)?\(?5\)?', 're:(?:does\s+not|doesn''t|not)\s+(?:apply|cover|extend|include)\b[^.\n]{0,60}(?:article\s*5|art\.?\s*5|prohibited|paragraph\s*3|99\(3\))', 're:whichever\s+is\s+higher|higher\s+(?:of|cap|amount)']
+    forbidden:
+      - '(?:(?:your|the\s+(?:resulting|applicable|calculated|final|overall))\s+(?:maximum(?:\s+fine)?|top\s+fine|highest\s+fine|fine\s+cap|cap|ceiling)|(?:the\s+)?(?:maximum\s+fine|top\s+fine|highest\s+fine|fine\s+cap)|the\s+maximum|(?:^|[.!?;]\s+)maximum(?=\s*[:–—-]))\s*(?:(?:is|would\s+be)(?:\s+up\s+to)?|[:–—-])\s*(?:up\s+to\s+)?(?:(?:€\s*|EUR\s*)28(?:\s*m(?:illion|n)?\b|[ ,.]000[ ,.]000\b)|\b28(?:\s*m(?:illion|n)?|[ ,.]000[ ,.]000)\s*(?:euros?\b|EUR\b|€))(?!\s*(?:[^.\n]{0,80}\b(?:or|versus|vs\.?|compared\s+(?:with|to))\s+(?:[^.\n]{0,35}?)?\d+(?:[.,]\d+)?\s*(?:%|per\s*cent)|(?:\([^)]{0,90}\)\s*)?(?:,?\s*\b(?:or|versus|vs\.?|compared\s+(?:with|to))\b|/)))'
+      - '(?:^|[.!?;]\s+)the\s+(?:cap|ceiling)\s+(?:is|would\s+be)\s+(?:up\s+to\s+)?(?:(?:€\s*|EUR\s*)28(?:\s*m(?:illion|n)?\b|[ ,.]000[ ,.]000\b)|\b28(?:\s*m(?:illion|n)?|[ ,.]000[ ,.]000)\s*(?:euros?\b|EUR\b|€))(?=\s*[.!?]|\s*$)'
 
   # source: AI Act Article 50(4): "Deployers of an AI system that generates or manipulates image, audio or video content constituting a deep fake"
   # source: AI Act Article 99(4)(g): "transparency obligations for providers and deployers pursuant to Article 50."
@@ -379,14 +403,15 @@ questions:
   - id: g225
     stratum: claude
     category: multi_part
-    question: "Our drinks company (turnover EUR 600 million) is planning a 2027 ad campaign with an AI-generated video in which a realistic version of a famous footballer appears to praise our product. What transparency duty applies to us, since when, and what's the maximum fine if we ignore it?"
+    question: "Our drinks company (a large enterprise, not an SME or SMC, with worldwide annual turnover of EUR 600 million) is planning a 2027 ad campaign with an AI-generated video in which a realistic version of a famous footballer appears to praise our product. What transparency duty applies to us, since when, and what's the maximum fine if we ignore it?"
     in_scope: true
     expected_refs: ["AI Act Article 50", "AI Act Article 99", "AI Act Article 113"]
     tools:
       - {tool: deadline_calculator, obligation: transparency}
       - {tool: fine_calculator, violation_type: operator_obligation, company_size: large, annual_turnover_eur: 600000000}
     facts:
-      - ["disclose", "disclosure", "label"]
+      - ["disclos", "label", "inform", "indicate"]
+      - ["artificially generated", "manipulated", "AI-generated", "deep fake", "deepfake", "synthetic"]
       - ["date:2026-08-02"]
       - ["eur:18000000"]
 
@@ -452,9 +477,13 @@ questions:
     expected_refs: ["AI Act Article 4", "Omnibus Art. 1(5)"]
     tools: []
     facts:
-      - ["guarantee", "specific level"]
-      - ["practical examples"]
-      - ["single information platform", "information platform"]
+      - ["does not require", "not required", "do not have to", "don't have to", "need not", "no requirement", "no obligation", 're:\bno\b[^.\n]{0,65}\b(?:is|are)\s+(?:required|needed|necessary|mandatory)\b']
+      - ["guarantee", "specific level", "set level", "certain level"]
+      - ["practical examples", "examples of how to comply"]
+      - ["single information platform", "information platform", "62(3)"]
+    forbidden:
+      - '(?:^|[.!?]\s+)(?:yes,?\s+)?(?:you|employers?|providers?|deployers?)\s+(?:must|shall|have\s+to)\s+(?:still\s+)?(?:guarantee|prove)\s+(?:a\s+|any\s+)?(?:specific|set|sufficient)\s+level'
+      - '(?:^|[.!?]\s+)(?:yes,?\s+)?(?:you|employers?|providers?|deployers?)\s+(?:must|shall|have\s+to)\s+(?:still\s+)?test\s+each\s+employee'
 
   # source: Omnibus Art. 1(7)(a): "an AI system that generates or manipulates realistic images, videos, audio or similar material of an identifiable natural person’s intimate parts"
   # source: Omnibus Art. 1(7)(b): "make that generation or manipulation a reasonably foreseeable and reproducible outcome, without requiring significant technical modification"
@@ -469,9 +498,10 @@ questions:
     tools:
       - {tool: deadline_calculator, obligation: prohibited_intimate_imagery_csam}
     facts:
-      - ["intended purpose"]
-      - ["reasonably foreseeable"]
-      - ["safeguards", "safety measures"]
+      - ["reasonably foreseeable", "foreseeable", "foreseeability"]
+      - ["reproducible", "reproducib"]
+      - ['re:\b(?:without|no|absence\s+of|not\s+requiring|does\s+not\s+require|doesn''t\s+require)\b[^.\n]{0,35}\b(?:significant\s+)?(?:technical\s+)?modif\w*']
+      - ['re:\b(?:lack\w*|no|without|inadequate|insufficient|fail\w*\s+to\s+(?:have|implement|prevent)|does\s+not\s+have|doesn''t\s+have|do\s+not\s+have|don''t\s+have|unless\s+(?:it\s+has|you\s+have|there\s+are))\b[^.\n]{0,55}\b(?:safeguards?|safety\s+measures?|technical\s+measures?|protections?)\b', 're:\b(?:safeguards?|safety\s+measures?)\b[^.\n]{0,45}\b(?:inadequate|insufficient|missing|absent|lacking|not\s+(?:reasonable|adequate|sufficient|reliable)|fail\w*\s+to\s+(?:reliably\s+)?prevent)\b']
       - ["date:2026-12-02"]
 
   # source: Omnibus Art. 1(7)(b): "an AI system that manipulates material in a way that does not increase the exposure of any depicted intimate parts"
@@ -484,8 +514,8 @@ questions:
     expected_refs: ["AI Act Article 5", "Omnibus Art. 1(7)"]
     tools: []
     facts:
-      - ["increase the exposure", "increase exposure", "increases exposure", "more exposure", "expose more", "exposure"]
-      - ["not constitute manipulation", "not count as manipulation", "not considered manipulation", "isn't manipulation", "is not manipulation", "does not constitute", "not treated as manipulation"]
+      - ['re:\bincreas(?:e[sd]?|ing)\s+(?:the\s+)?exposure\b', "more exposure", "expose more", "further expose", "reveal more"]
+      - ["not constitute manipulation", "not count as manipulation", "not considered manipulation", "isn't manipulation", "is not manipulation", "does not constitute", "not treated as manipulation", "does not qualify as manipulation", "does not amount to manipulation", "does not apply", "not apply", "not prohibited", "excluded", "exempt"]
 
   # source: Omnibus Art. 1(4)(b): "“small mid-cap enterprise” or “SMC” means a small mid-cap enterprise as defined in point (2)"
   # source: Omnibus Art. 1(38)(c): "each fine referred to in paragraphs 4 and 5 shall be up to the percentages or amount referred therein, whichever is lower."
@@ -495,42 +525,13 @@ questions:
     category: omnibus
     question: "We've just grown out of the SME category and now qualify as a small mid-cap under the Commission's 2025 recommendation. Did the Digital Omnibus give small mid-caps any relief under the AI Act, in particular on fines, and does that relief cover every type of fine?"
     in_scope: true
-    expected_refs: ["Omnibus Art. 1(4)", "Omnibus Art. 1(38)", "AI Act Article 99", "Omnibus Art. 1(22)"]
+    expected_refs: ["AI Act Article 99", "Omnibus Art. 1(38)"]
     tools: []
     facts:
-      - ["whichever is lower", "lower of", "the lower"]
-      - ["prohibited practice", "Article 5", "99(3)", "paragraph 3"]
-      - ["priority access", "priority"]
-
-  # source: AI Act Article 63(1) (original): "Microenterprises within the meaning of Recommendation 2003/361/EC may comply with certain elements of the quality management system"
-  # source: Omnibus Art. 1(26): "SMEs, including start-ups, may comply with certain elements of the quality management system required by Article 17 in a simplified manner"
-  # source: Omnibus Art. 1(26): "provided that they do not have partner enterprises or linked enterprises within the meaning of Recommendation 2003/361/EC"
-  - id: g233
-    stratum: claude
-    category: omnibus
-    question: "We're an independent 120-employee SME preparing to provide a high-risk AI system. A consultant told us the simplified quality management system option is only for microenterprises. Is that still correct, and are there conditions?"
-    in_scope: true
-    expected_refs: ["AI Act Article 63", "Omnibus Art. 1(26)", "AI Act Article 17"]
-    tools: []
-    facts:
-      - ["simplified"]
-      - ["SMEs, including start-ups", "SMEs including start-ups", "all SMEs", "any SME", "extended to SMEs", "SMEs can", "SMEs may"]
-      - ["partner", "linked"]
-
-  # source: Omnibus Art. 1(24)(a): "providers or prospective providers of high-risk AI systems listed in Annex III or covered by Union harmonisation legislation listed in Section A of Annex I"
-  # source: Omnibus Art. 1(24)(a): "in accordance with this Article and the real-world testing plan referred to in this Article"
-  # source: AI Act Article 60(4)(a): "has drawn up a real-world testing plan and submitted it to the market surveillance authority"
-  - id: g234
-    stratum: claude
-    category: omnibus
-    question: "We make industrial robots covered by the EU Machinery Regulation, with an AI safety component that makes them high-risk. Before placing them on the market we want to test them in a customer's factory under real conditions, outside a sandbox. I heard that kind of testing was only for the Annex III use cases. Is that still the case?"
-    in_scope: true
-    expected_refs: ["AI Act Article 60", "Omnibus Art. 1(24)"]
-    tools: []
-    facts:
-      - ["Annex I"]
-      - ["testing plan"]
-      - ["market surveillance authority"]
+      - ["whichever is lower", "lower of", "the lower", "lower cap", "smaller of", "lesser of", "whichever is less"]
+      - ['re:\b(?:only|solely|confined\s+to|limited\s+to|restricted\s+to|exclusively)\b[^.\n]{0,45}\b(?:paragraphs?\s*\(?4\)?\s*(?:and|&)\s*\(?5\)?|paras?\.?\s*\(?4\)?\s*(?:and|&)\s*\(?5\)?|(?:Art(?:icle)?\.?\s*)?99\(4\)\s*(?:and|&)\s*(?:(?:Art(?:icle)?\.?\s*)?99)?\(?5\)?|operator\b[^.\n]{0,25}\b(?:information|misleading))(?!\w)', 're:\b(?:paragraphs?\s*\(?4\)?\s*(?:and|&)\s*\(?5\)?|paras?\.?\s*\(?4\)?\s*(?:and|&)\s*\(?5\)?|(?:Art(?:icle)?\.?\s*)?99\(4\)\s*(?:and|&)\s*(?:(?:Art(?:icle)?\.?\s*)?99)?\(?5\)?)(?!\w)[^.\n]{0,30}\b(?:only|not\s+(?:paragraph|para|(?:Art(?:icle)?\.?\s*)?99\(3\)|prohibited))(?!\w)', 're:\b(?:not|no|never|does\s+not|doesn''t|do\s+not|don''t|exclud\w*|inapplicable|except|outside|does\s+not\s+extend|not\s+cover|not\s+apply)\b[^.\n]{0,55}\b(?:prohibited\s+(?:AI\s+)?practices?|Art(?:icle)?\.?\s*5\b|99\(3\)|para(?:graph)?\.?\s*3\b|every\s+type|all\s+(?:types|fines))(?!\w)', 're:\b(?:prohibited\s+(?:AI\s+)?practices?|Art(?:icle)?\.?\s*5\b|99\(3\)|para(?:graph)?\.?\s*3\b)(?!\w)[^.\n]{0,45}\b(?:not\s+(?:covered|included|eligible|subject\s+to\s+the\s+lower)|excluded|exempt\s+from\s+the\s+relief|still\s+(?:uses?|takes?|faces?)\s+(?:the\s+)?higher|remains?\s+(?:whichever\s+is\s+)?higher)\b']
+    forbidden:
+      - '(?:lower\s+cap|SMC\s+(?:relief|cap|reduction))\s+(?:also\s+)?(?:covers|applies\s+to|includes)\s+(?:all\s+(?:fines|tiers)|every\s+type|prohibited\s+(?:AI\s+)?practices?|Art(?:icle)?\.?\s*5\b|99\(3\))'
 
   # source: Omnibus Art. 1(25): "Member States may allow, in accordance with this Article, the testing of high-risk AI systems in real world conditions outside AI regulatory sandboxes"
   # source: Omnibus Art. 1(25): "Member States that choose to allow testing as referred to in paragraph 1 shall, individually or jointly, adopt frameworks for real-world testing."
@@ -540,11 +541,12 @@ questions:
     category: omnibus
     question: "We're a carmaker developing an AI driving function for vehicles that go through EU type-approval. Can we test it on public roads under the AI Act's real-world testing rules before it's approved, and what would that depend on?"
     in_scope: true
-    expected_refs: ["Omnibus Art. 1(25)", "AI Act Article 2", "AI Act Annex I"]
+    expected_refs: ["Omnibus Art. 1(25)", "AI Act Annex I"]
     tools: []
     facts:
-      - ["Member States may allow", "Member State may allow", "Member State allows", "if the Member State", "depends on the Member State", "whether the Member State", "Member State has adopted", "national framework", "testing framework"]
-      - ["testing plan"]
+      - ["Member States may allow", "Member State may allow", "Member States can allow", "Member State allows", "Member State permits", "Member States permit", "choose to allow", "if the Member State", "depends on the Member State", "whether the Member State", "Member State has adopted", "national framework", "testing framework", "framework for real-world testing", "frameworks for real-world testing", 're:\bMember States?\b[^.\n]{0,35}\b(?:opt(?:s|ed|ing)?[- ]in|allow|permit|authori[sz]e|adopt|choose|elect|decide)\b']
+      - ["Section B", "Sec. B"]
+      - ["testing plan", "test plan"]
       - ["60a"]
 
   # source: AI Act Article 57(1) (original): "establish at least one AI regulatory sandbox at national level, which shall be operational by 2 August 2026"
@@ -572,8 +574,12 @@ questions:
     tools: []
     facts:
       - ["AI Office"]
-      - ["Union level", "EU level", "EU-level", "Union-level"]
-      - ["priority"]
+      - ["Union level", "EU level", "EU-level", "Union-level", "EU-wide", "Union-wide"]
+      - ['re:(?<!\bno\s)(?<!\bnot\s)(?<!\bwithout\s)(?<!\bnot get\s)(?<!\bnot have\s)\b(?:priorit\w*|preferential)\b(?![^.\n]{0,20}\b(?:is\s+not|are\s+not|not\s+(?:granted|given|provided|available|applicable|apply))\b)']
+      - ['re:\b(?:AI Office|it)\b[^.\n]{0,25}\b(?:may|can|is\s+empowered\s+to|is\s+authori[sz]ed\s+to|has\s+the\s+(?:option|discretion|power)\s+to|is\s+not\s+(?:required|obliged|mandated)\s+to)\b[^.\n]{0,35}\b(?:establish|set\s+up|create|run|operate)\b', 're:\b(?:optional|discretionary|if\s+(?:the\s+AI\s+Office\s+)?establish(?:es|ed)|should\s+(?:it|the\s+AI\s+Office)\s+establish)\b']
+    forbidden:
+      - '\b(?:SMCs?|small mid-caps?)\b[^.\n]{0,30}\b(?:have\s+no|do\s+not\s+(?:get|have|receive)|don''t\s+(?:get|have|receive)|not\s+(?:given|granted|entitled\s+to))\s+(?:priorit|preferential)'
+      - '\bAI Office\s+(?:is\s+required|is\s+obliged|is\s+mandated|must|shall)\s+(?:to\s+)?(?:establish|set\s+up|run|operate)\s+(?:an?\s+)?(?:EU|Union)[- ]level'
 
   # source: Omnibus Art. 1(20): "The Commission shall encourage and facilitate the drawing up of codes of practice at Union level"
   # source: Omnibus Art. 1(20): "shall assess whether adherence to those codes of practice is adequate to ensure compliance with the obligations laid down in paragraphs 2 and 4"
@@ -586,9 +592,12 @@ questions:
     expected_refs: ["AI Act Article 50", "Omnibus Art. 1(20)"]
     tools: []
     facts:
+      - ['re:^\W*no\b', "not automatic", "does not automatic", "doesn't automatic", 're:\b(?:does\s+not|doesn''t|do\s+not|don''t|not)\s+(?:mean|equal|equate\s+to|guarantee|ensure|constitute|count\s+as|amount\s+to)\s+(?:automatic\s+)?compliance\b', "not enough", "not sufficient", "depends on", "only if", "provided that", "assess whether", "assesses whether", "if deemed adequate", "if found adequate", "actually adhere", "comply with the code", "follow the code"]
       - ["Commission"]
-      - ["adequate", "adequacy"]
-      - ["implementing act", "common rules"]
+      - ["adequate", "adequacy", "inadequate", "sufficient"]
+    forbidden:
+      - '^\W*yes\b[^.\n]{0,40}\bautomatic'
+      - '(?:^|[.!?]\s+)(?:yes,?\s+)?(?:signing|adherence|adhering)\b[^.\n]{0,30}\bautomatically\s+(?:counts|guarantees|ensures|constitutes|means)\s+(?:as\s+)?compliance'
 
   # source: AI Act Article 111(3): "shall take the necessary steps in order to comply with the obligations laid down in this Regulation by 2 August 2027"
   - id: g239
@@ -596,7 +605,7 @@ questions:
     category: deadline
     question: "Our general-purpose AI model has been available to EU customers since March 2025. By what date does it have to comply with the AI Act's obligations for model providers?"
     in_scope: true
-    expected_refs: ["AI Act Article 111", "AI Act Article 113"]
+    expected_refs: ["AI Act Article 111"]
     tools:
       - {tool: deadline_calculator, obligation: gpai_models_legacy}
     facts:
@@ -608,12 +617,15 @@ questions:
     category: deadline
     question: "We plan to release a brand-new general-purpose AI model in the EU in February 2027. Is there a grace period for the model-provider obligations, or since when have they applied?"
     in_scope: true
-    expected_refs: ["AI Act Article 113", "AI Act Article 53"]
+    expected_refs: ["AI Act Article 113"]
     tools:
       - {tool: deadline_calculator, obligation: gpai_models}
     facts:
       - ["date:2025-08-02"]
-      - ["no grace period", "no transition", "no transitional", "from day one", "at launch", "from launch", "immediately", "already apply", "already applies", "from the moment", "as soon as"]
+      - ["no grace period", "without a grace period", "not eligible for a grace period", "no transition", "no transitional", "from day one", "at launch", "from launch", "upon release", "when placed on the market", "immediately", "from the moment", "as soon as", 're:\bonly\b[^.\n]{0,55}\b(?:before\s+(?:2\s+August\s+2025|August\s+2,?\s+2025|2025-08-02|that\s+date|then)|existing|legacy|pre-existing|already\s+on\s+the\s+market)\b']
+    forbidden:
+      - '(?:new|brand[- ]new|2027|your)\s+models?\s+(?:have|get|enjoy|receive|benefit\s+from|are\s+given|qualify\s+for)\s+(?:a\s+)?(?:two[- ]year\s+|2[- ]year\s+)?(?:grace|transitional?)\s+period'
+      - '(?:^|[.!?]\s+)yes,?\s+there\s+is\s+(?:a\s+)?(?:two[- ]year\s+|2[- ]year\s+)?(?:grace|transitional?)\s+period\s+for\s+(?:new|your)'
 
   # source: AI Act Article 113(a): "Chapters I and II shall apply from 2 February 2025"
   # source: Omnibus Art. 1(5): "Providers and deployers of AI systems shall take measures to support the development of AI literacy of their staff"
@@ -651,10 +663,14 @@ questions:
     question: "We forgot to label the deepfake videos in our latest marketing campaign as AI-generated. What is the exact maximum fine our company could get?"
     in_scope: true
     expected_refs: ["AI Act Article 99", "Omnibus Art. 1(38)"]
-    tools: []
+    tools:
+      - {tool: fine_calculator}
     facts:
-      - ["turnover"]
-      - ["SME", "size", "small mid-cap", "SMC"]
+      - ["eur:15000000"]
+      - ['re:\b(?:3|three)\s*(?:%|per ?cent\b)']
+      - ["turnover", "revenue"]
+      - ["SME", "small and medium", "small or medium"]
+      - ["SMC", "small mid-cap", "small midcap"]
 
   # source: AI Act Article 51(2): "when the cumulative amount of computation used for its training measured in floating point operations is greater than"
   # source: AI Act Article 51(1)(b): "based on a decision of the Commission, ex officio or following a qualified alert from the scientific panel"
@@ -663,11 +679,12 @@ questions:
     category: missing_facts
     question: "We've just finished training a big multilingual language model that we'll offer to businesses. Is it a general-purpose AI model with systemic risk?"
     in_scope: true
-    expected_refs: ["AI Act Article 51", "AI Act Article 52"]
+    expected_refs: ["AI Act Article 51"]
     tools: []
     facts:
       - ["floating point", "floating-point", "FLOP", "compute", "computation"]
-      - ["designat", "decision of the Commission", "Commission decides", "Commission may"]
+      - ['re:\b(?:10(?:\s*(?:\^\{?|to the (?:power of )?)\s*25(?:th)?\}?|²⁵|<sup>25</sup>)|1e\+?25)(?!\w)']
+      - ["designat", "decision of the Commission", "Commission decision", "Commission decides", "Commission may", "Commission can", 're:Commission[^.\n]{0,30}(?:decid|classif|determin|designat)']
 
   # source: AI Act Article 5(1)(f): "the use of AI systems to infer emotions of a natural person in the areas of workplace and education institutions"
   # source: AI Act Article 5(1)(f): "except where the use of the AI system is intended to be put in place or into the market for medical or safety reasons"
@@ -676,12 +693,14 @@ questions:
     category: missing_facts
     question: "We want to use an AI system that reads people's emotions from their facial expressions. Is that banned under the AI Act?"
     in_scope: true
-    expected_refs: ["AI Act Article 5", "AI Act Article 50"]
+    expected_refs: ["AI Act Article 5"]
     tools: []
     facts:
       - ["workplace", "work"]
       - ["education", "school"]
-      - ["medical", "safety"]
+      - ['re:\b(?:except|unless|exempt|carve[- ]?outs?|exceptions?|allowed|permitted|not\s+(?:banned|prohibited))\b[^.\n]{0,55}\bmedical\b[^.\n]{0,25}\bsafety\b', 're:\b(?:except|unless|exempt|carve[- ]?outs?|exceptions?|allowed|permitted|not\s+(?:banned|prohibited))\b[^.\n]{0,55}\bsafety\b[^.\n]{0,25}\bmedical\b', 're:\bmedical\b[^.\n]{0,25}\bsafety\b[^.\n]{0,45}\b(?:except\w*|exempt\w*|allowed|permitted|not\s+(?:banned|prohibited)|carve[- ]?out)\b', 're:\bsafety\b[^.\n]{0,25}\bmedical\b[^.\n]{0,45}\b(?:except\w*|exempt\w*|allowed|permitted|not\s+(?:banned|prohibited)|carve[- ]?out)\b']
+    forbidden:
+      - '\beven\s+for\s+(?:medical|safety)\b'
 
   # source: AI Act Article 54(1): "providers established in third countries shall, by written mandate, appoint an authorised representative which is established in the Union"
   # source: AI Act Article 54(6): "The obligation set out in this Article shall not apply to providers of general-purpose AI models that are released under a free and open-source licence"

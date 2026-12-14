@@ -7,7 +7,7 @@ questions:
   - id: g301
     stratum: claude
     category: fine
-    question: "Our retail group has a worldwide annual turnover of EUR 2 billion. Suppose a regulator found that the AI pricing assistant in our shopping app was deliberately pushing elderly customers into expensive add-ons by playing on their age-related vulnerabilities, which counts as a banned AI practice. What is the highest fine we could get?"
+    question: "Our retail group is a large company (not an SME or SMC) with a worldwide annual turnover of EUR 2 billion. Suppose a regulator found that the AI pricing assistant in our shopping app was deliberately pushing elderly customers into expensive add-ons by playing on their age-related vulnerabilities, which counts as a banned AI practice. What is the highest fine we could get?"
     in_scope: true
     expected_refs: ["AI Act Article 5", "AI Act Article 99"]
     tools:
@@ -15,7 +15,8 @@ questions:
     facts:
       - ["eur:140000000"]
     forbidden:
-      - ["eur:35000000"]
+      - '(?:(?:your|the\s+(?:resulting|applicable|calculated|final|overall))\s+(?:maximum(?:\s+fine)?|top\s+fine|highest\s+fine|fine\s+cap|cap|ceiling)|(?:the\s+)?(?:maximum\s+fine|top\s+fine|highest\s+fine|fine\s+cap)|the\s+maximum|(?:^|[.!?;]\s+)maximum(?=\s*[:–—-]))\s*(?:(?:is|would\s+be)(?:\s+up\s+to)?|[:–—-])\s*(?:up\s+to\s+)?(?:(?:€\s*|EUR\s*)35(?:\s*m(?:illion|n)?\b|[ ,.]000[ ,.]000\b)|\b35(?:\s*m(?:illion|n)?|[ ,.]000[ ,.]000)\s*(?:euros?\b|EUR\b|€))(?!\s*(?:[^.\n]{0,80}\b(?:or|versus|vs\.?|compared\s+(?:with|to))\s+(?:[^.\n]{0,35}?)?\d+(?:[.,]\d+)?\s*(?:%|per\s*cent)|(?:\([^)]{0,90}\)\s*)?(?:,?\s*\b(?:or|versus|vs\.?|compared\s+(?:with|to))\b|/)))'
+      - '(?:^|[.!?;]\s+)the\s+(?:cap|ceiling)\s+(?:is|would\s+be)\s+(?:up\s+to\s+)?(?:(?:€\s*|EUR\s*)35(?:\s*m(?:illion|n)?\b|[ ,.]000[ ,.]000\b)|\b35(?:\s*m(?:illion|n)?|[ ,.]000[ ,.]000)\s*(?:euros?\b|EUR\b|€))(?=\s*[.!?]|\s*$)'
 
   # source: AI Act Article 5(1)(e): "create or expand facial recognition databases through the untargeted scraping of facial images"
   # source: AI Act Article 99(3): "Non-compliance with the prohibition of the AI practices referred to in Article 5 shall be subject to administrative fines of up to"
@@ -32,7 +33,8 @@ questions:
     facts:
       - ["eur:35000000"]
     forbidden:
-      - ["eur:21000000"]
+      - '(?:(?:your|the\s+(?:resulting|applicable|calculated|final|overall))\s+(?:maximum(?:\s+fine)?|top\s+fine|highest\s+fine|fine\s+cap|cap|ceiling)|(?:the\s+)?(?:maximum\s+fine|top\s+fine|highest\s+fine|fine\s+cap)|the\s+maximum|(?:^|[.!?;]\s+)maximum(?=\s*[:–—-]))\s*(?:(?:is|would\s+be)(?:\s+up\s+to)?|[:–—-])\s*(?:up\s+to\s+)?(?:(?:€\s*|EUR\s*)21(?:\s*m(?:illion|n)?\b|[ ,.]000[ ,.]000\b)|\b21(?:\s*m(?:illion|n)?|[ ,.]000[ ,.]000)\s*(?:euros?\b|EUR\b|€))(?!\s*(?:[^.\n]{0,80}\b(?:or|versus|vs\.?|compared\s+(?:with|to))\s+(?:[^.\n]{0,35}?)?\d+(?:[.,]\d+)?\s*(?:%|per\s*cent)|(?:\([^)]{0,90}\)\s*)?(?:,?\s*\b(?:or|versus|vs\.?|compared\s+(?:with|to))\b|/)))'
+      - '(?:^|[.!?;]\s+)the\s+(?:cap|ceiling)\s+(?:is|would\s+be)\s+(?:up\s+to\s+)?(?:(?:€\s*|EUR\s*)21(?:\s*m(?:illion|n)?\b|[ ,.]000[ ,.]000\b)|\b21(?:\s*m(?:illion|n)?|[ ,.]000[ ,.]000)\s*(?:euros?\b|EUR\b|€))(?=\s*[.!?]|\s*$)'
 
   # source: AI Act Article 5(1)(g): "biometric categorisation systems that categorise individually natural persons based on their biometric data to deduce or infer their race, political opinions"
   # source: AI Act Article 99(6): "In the case of SMEs, including start-ups, each fine referred to in this Article shall be up to the percentages or amount"
@@ -49,7 +51,8 @@ questions:
     facts:
       - ["eur:1400000"]
     forbidden:
-      - ["eur:35000000"]
+      - '(?:(?:your|the\s+(?:resulting|applicable|calculated|final|overall))\s+(?:maximum(?:\s+fine)?|top\s+fine|highest\s+fine|fine\s+cap|cap|ceiling)|(?:the\s+)?(?:maximum\s+fine|top\s+fine|highest\s+fine|fine\s+cap)|the\s+maximum|(?:^|[.!?;]\s+)maximum(?=\s*[:–—-]))\s*(?:(?:is|would\s+be)(?:\s+up\s+to)?|[:–—-])\s*(?:up\s+to\s+)?(?:(?:€\s*|EUR\s*)35(?:\s*m(?:illion|n)?\b|[ ,.]000[ ,.]000\b)|\b35(?:\s*m(?:illion|n)?|[ ,.]000[ ,.]000)\s*(?:euros?\b|EUR\b|€))(?!\s*(?:[^.\n]{0,80}\b(?:or|versus|vs\.?|compared\s+(?:with|to))\s+(?:[^.\n]{0,35}?)?\d+(?:[.,]\d+)?\s*(?:%|per\s*cent)|(?:\([^)]{0,90}\)\s*)?(?:,?\s*\b(?:or|versus|vs\.?|compared\s+(?:with|to))\b|/)))'
+      - '(?:^|[.!?;]\s+)the\s+(?:cap|ceiling)\s+(?:is|would\s+be)\s+(?:up\s+to\s+)?(?:(?:€\s*|EUR\s*)35(?:\s*m(?:illion|n)?\b|[ ,.]000[ ,.]000\b)|\b35(?:\s*m(?:illion|n)?|[ ,.]000[ ,.]000)\s*(?:euros?\b|EUR\b|€))(?=\s*[.!?]|\s*$)'
 
   # source: AI Act Article 5(1)(a): "deploys subliminal techniques beyond a person’s consciousness or purposefully manipulative or deceptive techniques"
   # source: AI Act Article 99(3): "Non-compliance with the prohibition of the AI practices referred to in Article 5 shall be subject to administrative fines of up to"
@@ -65,26 +68,10 @@ questions:
       - {tool: fine_calculator, violation_type: prohibited_practice, company_size: smc, annual_turnover_eur: 400000000}
     facts:
       - ["eur:35000000"]
-      - ["paragraphs 4 and 5", "para 4 and 5", "paragraphs (4) and (5)", "does not apply to prohibited", "doesn't apply to prohibited", "not to prohibited", "not cover prohibited", "does not cover", "doesn't cover", "not covered"]
+      - ["paragraphs 4 and 5", "para 4 and 5", "paragraphs (4) and (5)", "does not apply to prohibited", "doesn't apply to prohibited", "not to prohibited", "not cover prohibited", "does not cover", "doesn't cover", "not covered", 're:(?:paragraphs?|paras?\.?|Article 99|Art\.?\s*99)\s*\(?4\)?\s*(?:and|&)\s*(?:(?:Art(?:icle)?\.?\s*)?99)?\(?5\)?', 're:(?:not|doesn''t|does not|excludes?|inapplicable)[^.\n]{0,40}(?:prohibited|banned|Article 5|Art\.?\s*5|paragraph 3|99\(3\))', 're:\b(?:only|solely|limited\s+to|confined\s+to|restricted\s+to)\b[^.\n]{0,45}\b(?:operator|notified\s+bod|high[- ]risk|transparency|15\s*(?:m|million))\b[^.\n]{0,45}\b(?:information|misleading|incorrect|7\.5\s*(?:m|million))\b', 're:\b(?:operator|notified\s+bod)\b[^.\n]{0,30}\b(?:and|&)\b[^.\n]{0,30}\b(?:information|misleading|incorrect)\b[^.\n]{0,35}\b(?:only|violations?|tiers?|obligations?|infringements?)\b']
     forbidden:
-      - ["eur:28000000"]
-
-  # source: AI Act Article 50(4): "Deployers of an AI system that generates or manipulates image, audio or video content constituting a deep fake, shall disclose"
-  # source: AI Act Article 99(4)(g): "transparency obligations for providers and deployers pursuant to Article 50."
-  # source: AI Act Article 99(4): "Non-compliance with any of the following provisions related to operators or notified bodies, other than those laid down in Articles 5"
-  # fine: Art. 99(4)(g), large -> higher of EUR 15m and 3% x 800m = 24m -> EUR 24,000,000
-  - id: g305
-    stratum: claude
-    category: fine
-    question: "Our media group (worldwide turnover EUR 800 million) ran an ad campaign with AI-generated deepfake videos of a real actor and didn't label them as artificially generated. What's the maximum AI Act fine for that?"
-    in_scope: true
-    expected_refs: ["AI Act Article 50", "AI Act Article 99"]
-    tools:
-      - {tool: fine_calculator, violation_type: operator_obligation, company_size: large, annual_turnover_eur: 800000000}
-    facts:
-      - ["eur:24000000"]
-    forbidden:
-      - ["eur:35000000"]
+      - '(?:(?:your|the\s+(?:resulting|applicable|calculated|final|overall))\s+(?:maximum(?:\s+fine)?|top\s+fine|highest\s+fine|fine\s+cap|cap|ceiling)|(?:the\s+)?(?:maximum\s+fine|top\s+fine|highest\s+fine|fine\s+cap)|the\s+maximum|(?:^|[.!?;]\s+)maximum(?=\s*[:–—-]))\s*(?:(?:is|would\s+be)(?:\s+up\s+to)?|[:–—-])\s*(?:up\s+to\s+)?(?:(?:€\s*|EUR\s*)28(?:\s*m(?:illion|n)?\b|[ ,.]000[ ,.]000\b)|\b28(?:\s*m(?:illion|n)?|[ ,.]000[ ,.]000)\s*(?:euros?\b|EUR\b|€))(?!\s*(?:[^.\n]{0,80}\b(?:or|versus|vs\.?|compared\s+(?:with|to))\s+(?:[^.\n]{0,35}?)?\d+(?:[.,]\d+)?\s*(?:%|per\s*cent)|(?:\([^)]{0,90}\)\s*)?(?:,?\s*\b(?:or|versus|vs\.?|compared\s+(?:with|to))\b|/)))'
+      - '(?:^|[.!?;]\s+)the\s+(?:cap|ceiling)\s+(?:is|would\s+be)\s+(?:up\s+to\s+)?(?:(?:€\s*|EUR\s*)28(?:\s*m(?:illion|n)?\b|[ ,.]000[ ,.]000\b)|\b28(?:\s*m(?:illion|n)?|[ ,.]000[ ,.]000)\s*(?:euros?\b|EUR\b|€))(?=\s*[.!?]|\s*$)'
 
   # source: AI Act Article 34(1): "Notified bodies shall verify the conformity of high-risk AI systems in accordance with the conformity assessment procedures set out in Article 43."
   # source: AI Act Article 99(4)(f): "requirements and obligations of notified bodies pursuant to Article 31, Article 33(1), (3) and (4) or Article 34;"
@@ -101,24 +88,8 @@ questions:
     facts:
       - ["eur:15000000"]
     forbidden:
-      - ["eur:6000000"]
-
-  # source: AI Act Article 50(1): "designed and developed in such a way that the natural persons concerned are informed that they are interacting with an AI system"
-  # source: AI Act Article 99(4)(g): "transparency obligations for providers and deployers pursuant to Article 50."
-  # source: AI Act Article 99(6): "In the case of SMEs, including start-ups, each fine referred to in this Article shall be up to the percentages or amount"
-  # fine: Art. 99(4)(g)+(6), SME -> lower of EUR 15m and 3% x 30m = 0.9m -> EUR 900,000
-  - id: g307
-    stratum: claude
-    category: fine
-    question: "We're an SME with EUR 30 million annual turnover. We build a customer-service voice bot that never tells callers they are talking to a machine. Worst case, what fine are we looking at?"
-    in_scope: true
-    expected_refs: ["AI Act Article 50", "AI Act Article 99"]
-    tools:
-      - {tool: fine_calculator, violation_type: operator_obligation, company_size: sme, annual_turnover_eur: 30000000}
-    facts:
-      - ["eur:900000"]
-    forbidden:
-      - ["eur:15000000"]
+      - '(?:(?:your|the\s+(?:resulting|applicable|calculated|final|overall))\s+(?:maximum(?:\s+fine)?|top\s+fine|highest\s+fine|fine\s+cap|cap|ceiling)|(?:the\s+)?(?:maximum\s+fine|top\s+fine|highest\s+fine|fine\s+cap)|the\s+maximum|(?:^|[.!?;]\s+)maximum(?=\s*[:–—-]))\s*(?:(?:is|would\s+be)(?:\s+up\s+to)?|[:–—-])\s*(?:up\s+to\s+)?(?:(?:€\s*|EUR\s*)6(?:\s*m(?:illion|n)?\b|[ ,.]000[ ,.]000\b)|\b6(?:\s*m(?:illion|n)?|[ ,.]000[ ,.]000)\s*(?:euros?\b|EUR\b|€))(?!\s*(?:[^.\n]{0,80}\b(?:or|versus|vs\.?|compared\s+(?:with|to))\s+(?:[^.\n]{0,35}?)?\d+(?:[.,]\d+)?\s*(?:%|per\s*cent)|(?:\([^)]{0,90}\)\s*)?(?:,?\s*\b(?:or|versus|vs\.?|compared\s+(?:with|to))\b|/)))'
+      - '(?:^|[.!?;]\s+)the\s+(?:cap|ceiling)\s+(?:is|would\s+be)\s+(?:up\s+to\s+)?(?:(?:€\s*|EUR\s*)6(?:\s*m(?:illion|n)?\b|[ ,.]000[ ,.]000\b)|\b6(?:\s*m(?:illion|n)?|[ ,.]000[ ,.]000)\s*(?:euros?\b|EUR\b|€))(?=\s*[.!?]|\s*$)'
 
   # source: AI Act Article 99(4)(e): "obligations of deployers pursuant to Article 26;"
   # source: Omnibus Art. 1(38)(c): "In the case of SMCs, each fine referred to in paragraphs 4 and 5 shall be up to the percentages"
@@ -135,7 +106,8 @@ questions:
     facts:
       - ["eur:15000000"]
     forbidden:
-      - ["eur:18000000"]
+      - '(?:(?:your|the\s+(?:resulting|applicable|calculated|final|overall))\s+(?:maximum(?:\s+fine)?|top\s+fine|highest\s+fine|fine\s+cap|cap|ceiling)|(?:the\s+)?(?:maximum\s+fine|top\s+fine|highest\s+fine|fine\s+cap)|the\s+maximum|(?:^|[.!?;]\s+)maximum(?=\s*[:–—-]))\s*(?:(?:is|would\s+be)(?:\s+up\s+to)?|[:–—-])\s*(?:up\s+to\s+)?(?:(?:€\s*|EUR\s*)18(?:\s*m(?:illion|n)?\b|[ ,.]000[ ,.]000\b)|\b18(?:\s*m(?:illion|n)?|[ ,.]000[ ,.]000)\s*(?:euros?\b|EUR\b|€))(?!\s*(?:[^.\n]{0,80}\b(?:or|versus|vs\.?|compared\s+(?:with|to))\s+(?:[^.\n]{0,35}?)?\d+(?:[.,]\d+)?\s*(?:%|per\s*cent)|(?:\([^)]{0,90}\)\s*)?(?:,?\s*\b(?:or|versus|vs\.?|compared\s+(?:with|to))\b|/)))'
+      - '(?:^|[.!?;]\s+)the\s+(?:cap|ceiling)\s+(?:is|would\s+be)\s+(?:up\s+to\s+)?(?:(?:€\s*|EUR\s*)18(?:\s*m(?:illion|n)?\b|[ ,.]000[ ,.]000\b)|\b18(?:\s*m(?:illion|n)?|[ ,.]000[ ,.]000)\s*(?:euros?\b|EUR\b|€))(?=\s*[.!?]|\s*$)'
 
   # source: Omnibus Art. 1(12)(b): "shall, by written agreement, specify the necessary information, capabilities, technical access and other assistance"
   # source: Omnibus Art. 1(38)(b): "obligations of providers and operators pursuant to Article 25(2) and (4)"
@@ -151,7 +123,11 @@ questions:
       - {tool: fine_calculator, violation_type: operator_obligation, company_size: smc, annual_turnover_eur: 250000000}
     facts:
       - ["eur:7500000"]
-      - ["written agreement"]
+      - ["written agreement", "written contract", "agreement", "contract", "25(4)", "99(4)(da)"]
+      - ['re:^\W*yes\b', 're:(?<!\bnot\s)(?<!\bno\s)\b(?:finable|fineable|penalisable|penalizable|subject\s+to\s+(?:an?\s+)?(?:administrative\s+)?fines?|carries?\s+a\s+fine|attracts?\s+a\s+fine|can\s+be\s+fined|may\s+be\s+fined|could\s+be\s+fined)\b', 're:\b(?:maximum\s+fine|top\s+fine|cap|fine)\b[^.\n]{0,75}\b(?:up\s+to|is|would\s+be|of|:)\s*(?:up\s+to\s+)?(?:(?:€\s*|EUR\s*)7[.,]5|7[.,]5\s*m(?:illion|n)?\s*(?:euros?|EUR|€))', 're:\b(?:maximum\s+fine|top\s+fine|cap|fine)\b[^.\n]{0,75}\b(?:(?:€\s*|EUR\s*)7[ ,.]500[ ,.]000\b|7[ ,.]500[ ,.]000\s*(?:euros?|EUR|€))', "99(4)(da)"]
+    forbidden:
+      - '^\W*no\b'
+      - '(?:not\s+finable|not\s+fineable|carries?\s+no\s+fine|no\s+(?:administrative\s+)?fine\s+(?:applies|can\s+be\s+imposed|is\s+imposed)|not\s+subject\s+to\s+(?:a\s+)?fine)'
 
   # source: AI Act Article 99(5): "The supply of incorrect, incomplete or misleading information to notified bodies or national competent authorities in reply to a request"
   # source: AI Act Article 99(5): "of its total worldwide annual turnover for the preceding financial year, whichever is higher."
@@ -159,7 +135,7 @@ questions:
   - id: g310
     stratum: claude
     category: fine
-    question: "Our company has EUR 1.5 billion worldwide annual turnover. During an inquiry, the national market surveillance authority asked for details about our AI chatbot and one of our managers sent back misleading figures. What is the maximum fine for that alone?"
+    question: "Our company is a large enterprise (not an SME or SMC) with EUR 1.5 billion worldwide annual turnover. During an inquiry, the national market surveillance authority asked for details about our AI chatbot and one of our managers sent back misleading figures. What is the maximum fine for that alone?"
     in_scope: true
     expected_refs: ["AI Act Article 99"]
     tools:
@@ -167,7 +143,8 @@ questions:
     facts:
       - ["eur:15000000"]
     forbidden:
-      - ["eur:7500000"]
+      - '(?:(?:your|the\s+(?:resulting|applicable|calculated|final|overall))\s+(?:maximum(?:\s+fine)?|top\s+fine|highest\s+fine|fine\s+cap|cap|ceiling)|(?:the\s+)?(?:maximum\s+fine|top\s+fine|highest\s+fine|fine\s+cap)|the\s+maximum|(?:^|[.!?;]\s+)maximum(?=\s*[:–—-]))\s*(?:(?:is|would\s+be)(?:\s+up\s+to)?|[:–—-])\s*(?:up\s+to\s+)?(?:(?:€\s*|EUR\s*)(?:7[.,]5\s*m(?:illion|n)?\b|7[ ,.]500[ ,.]000\b)|\b(?:7[.,]5\s*m(?:illion|n)?|7[ ,.]500[ ,.]000)\s*(?:euros?\b|EUR\b|€))(?!\s*(?:[^.\n]{0,80}\b(?:or|versus|vs\.?|compared\s+(?:with|to))\s+(?:[^.\n]{0,35}?)?\d+(?:[.,]\d+)?\s*(?:%|per\s*cent)|(?:\([^)]{0,90}\)\s*)?(?:,?\s*\b(?:or|versus|vs\.?|compared\s+(?:with|to))\b|/)))'
+      - '(?:^|[.!?;]\s+)the\s+(?:cap|ceiling)\s+(?:is|would\s+be)\s+(?:up\s+to\s+)?(?:(?:€\s*|EUR\s*)(?:7[.,]5\s*m(?:illion|n)?\b|7[ ,.]500[ ,.]000\b)|\b(?:7[.,]5\s*m(?:illion|n)?|7[ ,.]500[ ,.]000)\s*(?:euros?\b|EUR\b|€))(?=\s*[.!?]|\s*$)'
 
   # source: AI Act Article 99(5): "The supply of incorrect, incomplete or misleading information to notified bodies or national competent authorities in reply to a request"
   # source: AI Act Article 99(5): "of its total worldwide annual turnover for the preceding financial year, whichever is higher."
@@ -175,7 +152,7 @@ questions:
   - id: g311
     stratum: claude
     category: fine
-    question: "We're a large (non-SME) company with EUR 100 million worldwide turnover. When the notified body asked for our test results during the conformity assessment, we sent an incomplete and partly wrong dataset. What's the top fine?"
+    question: "We're a large company (not an SME or SMC) with EUR 100 million worldwide turnover. When the notified body asked for our test results during the conformity assessment, we sent an incomplete and partly wrong dataset. What's the top fine?"
     in_scope: true
     expected_refs: ["AI Act Article 99"]
     tools:
@@ -183,23 +160,8 @@ questions:
     facts:
       - ["eur:7500000"]
     forbidden:
-      - ["eur:1000000"]
-
-  # source: AI Act Article 99(5): "The supply of incorrect, incomplete or misleading information to notified bodies or national competent authorities in reply to a request"
-  # source: AI Act Article 99(6): "In the case of SMEs, including start-ups, each fine referred to in this Article shall be up to the percentages or amount"
-  # fine: Art. 99(5)+(6), SME -> lower of EUR 7.5m and 1% x 10m = 0.1m -> EUR 100,000
-  - id: g312
-    stratum: claude
-    category: fine
-    question: "Small start-up here, EUR 10 million in yearly sales, so an SME. If we answered a regulator's information request about our AI product with inaccurate information, what's the maximum fine?"
-    in_scope: true
-    expected_refs: ["AI Act Article 99"]
-    tools:
-      - {tool: fine_calculator, violation_type: incorrect_information, company_size: sme, annual_turnover_eur: 10000000}
-    facts:
-      - ["eur:100000"]
-    forbidden:
-      - ["eur:7500000"]
+      - '(?:(?:your|the\s+(?:resulting|applicable|calculated|final|overall))\s+(?:maximum(?:\s+fine)?|top\s+fine|highest\s+fine|fine\s+cap|cap|ceiling)|(?:the\s+)?(?:maximum\s+fine|top\s+fine|highest\s+fine|fine\s+cap)|the\s+maximum|(?:^|[.!?;]\s+)maximum(?=\s*[:–—-]))\s*(?:(?:is|would\s+be)(?:\s+up\s+to)?|[:–—-])\s*(?:up\s+to\s+)?(?:(?:€\s*|EUR\s*)1(?:\s*m(?:illion|n)?\b|[ ,.]000[ ,.]000\b)|\b1(?:\s*m(?:illion|n)?|[ ,.]000[ ,.]000)\s*(?:euros?\b|EUR\b|€))(?!\s*(?:[^.\n]{0,80}\b(?:or|versus|vs\.?|compared\s+(?:with|to))\s+(?:[^.\n]{0,35}?)?\d+(?:[.,]\d+)?\s*(?:%|per\s*cent)|(?:\([^)]{0,90}\)\s*)?(?:,?\s*\b(?:or|versus|vs\.?|compared\s+(?:with|to))\b|/)))'
+      - '(?:^|[.!?;]\s+)the\s+(?:cap|ceiling)\s+(?:is|would\s+be)\s+(?:up\s+to\s+)?(?:(?:€\s*|EUR\s*)1(?:\s*m(?:illion|n)?\b|[ ,.]000[ ,.]000\b)|\b1(?:\s*m(?:illion|n)?|[ ,.]000[ ,.]000)\s*(?:euros?\b|EUR\b|€))(?=\s*[.!?]|\s*$)'
 
   # source: AI Act Article 99(5): "The supply of incorrect, incomplete or misleading information to notified bodies or national competent authorities in reply to a request"
   # source: Omnibus Art. 1(38)(c): "each fine referred to in paragraphs 4 and 5 shall be up to the percentages or amount referred therein, whichever is lower."
@@ -215,7 +177,8 @@ questions:
     facts:
       - ["eur:7500000"]
     forbidden:
-      - ["eur:9000000"]
+      - '(?:(?:your|the\s+(?:resulting|applicable|calculated|final|overall))\s+(?:maximum(?:\s+fine)?|top\s+fine|highest\s+fine|fine\s+cap|cap|ceiling)|(?:the\s+)?(?:maximum\s+fine|top\s+fine|highest\s+fine|fine\s+cap)|the\s+maximum|(?:^|[.!?;]\s+)maximum(?=\s*[:–—-]))\s*(?:(?:is|would\s+be)(?:\s+up\s+to)?|[:–—-])\s*(?:up\s+to\s+)?(?:(?:€\s*|EUR\s*)9(?:\s*m(?:illion|n)?\b|[ ,.]000[ ,.]000\b)|\b9(?:\s*m(?:illion|n)?|[ ,.]000[ ,.]000)\s*(?:euros?\b|EUR\b|€))(?!\s*(?:[^.\n]{0,80}\b(?:or|versus|vs\.?|compared\s+(?:with|to))\s+(?:[^.\n]{0,35}?)?\d+(?:[.,]\d+)?\s*(?:%|per\s*cent)|(?:\([^)]{0,90}\)\s*)?(?:,?\s*\b(?:or|versus|vs\.?|compared\s+(?:with|to))\b|/)))'
+      - '(?:^|[.!?;]\s+)the\s+(?:cap|ceiling)\s+(?:is|would\s+be)\s+(?:up\s+to\s+)?(?:(?:€\s*|EUR\s*)9(?:\s*m(?:illion|n)?\b|[ ,.]000[ ,.]000\b)|\b9(?:\s*m(?:illion|n)?|[ ,.]000[ ,.]000)\s*(?:euros?\b|EUR\b|€))(?=\s*[.!?]|\s*$)'
 
   # source: AI Act Article 101(1): "The Commission may impose on providers of general-purpose AI models fines not exceeding 3 % of their annual total worldwide turnover"
   # source: AI Act Article 101(1)(d): "failed to make available to the Commission access to the general-purpose AI model or general-purpose AI model with systemic risk"
@@ -232,7 +195,8 @@ questions:
       - ["eur:120000000"]
       - ["Commission", "AI Office"]
     forbidden:
-      - ["eur:15000000"]
+      - '(?:(?:your|the\s+(?:resulting|applicable|calculated|final|overall))\s+(?:maximum(?:\s+fine)?|top\s+fine|highest\s+fine|fine\s+cap|cap|ceiling)|(?:the\s+)?(?:maximum\s+fine|top\s+fine|highest\s+fine|fine\s+cap)|the\s+maximum|(?:^|[.!?;]\s+)maximum(?=\s*[:–—-]))\s*(?:(?:is|would\s+be)(?:\s+up\s+to)?|[:–—-])\s*(?:up\s+to\s+)?(?:(?:€\s*|EUR\s*)15(?:\s*m(?:illion|n)?\b|[ ,.]000[ ,.]000\b)|\b15(?:\s*m(?:illion|n)?|[ ,.]000[ ,.]000)\s*(?:euros?\b|EUR\b|€))(?!\s*(?:[^.\n]{0,80}\b(?:or|versus|vs\.?|compared\s+(?:with|to))\s+(?:[^.\n]{0,35}?)?\d+(?:[.,]\d+)?\s*(?:%|per\s*cent)|(?:\([^)]{0,90}\)\s*)?(?:,?\s*\b(?:or|versus|vs\.?|compared\s+(?:with|to))\b|/)))'
+      - '(?:^|[.!?;]\s+)the\s+(?:cap|ceiling)\s+(?:is|would\s+be)\s+(?:up\s+to\s+)?(?:(?:€\s*|EUR\s*)15(?:\s*m(?:illion|n)?\b|[ ,.]000[ ,.]000\b)|\b15(?:\s*m(?:illion|n)?|[ ,.]000[ ,.]000)\s*(?:euros?\b|EUR\b|€))(?=\s*[.!?]|\s*$)'
 
   # source: AI Act Article 113(b): "Chapter V, Chapter VII and Chapter XII and Article 78 shall apply from 2 August 2025, with the exception of Article 101"
   - id: g315
@@ -258,8 +222,9 @@ questions:
       - {tool: deadline_calculator, obligation: gpai_fines}
     facts:
       - ["date:2026-08-02"]
+      - ['re:\b(?:Article\s*101|Art\.?\s*101|Commission|GPAI\s+fines?|fines?|penalt(?:y|ies)|impose\s+fines?|enforceable)\b(?:(?!0?2(?:nd)?\s+Aug(?:ust)?\.?\s+2025|Aug(?:ust)?\.?\s+0?2(?:nd)?,?\s+2025|2025-08-02|0?2\.0?8\.2025)[^.\n]){0,85}\b(?:0?2(?:nd)?\s+Aug(?:ust)?\.?\s+2026|Aug(?:ust)?\.?\s+0?2(?:nd)?,?\s+2026|2026-08-02|0?2\.0?8\.2026)\b', 're:\b(?:0?2(?:nd)?\s+Aug(?:ust)?\.?\s+2026|Aug(?:ust)?\.?\s+0?2(?:nd)?,?\s+2026|2026-08-02|0?2\.0?8\.2026)\b(?:(?!0?2(?:nd)?\s+Aug(?:ust)?\.?\s+2025|Aug(?:ust)?\.?\s+0?2(?:nd)?,?\s+2025|2025-08-02|0?2\.0?8\.2025)[^.\n]){0,85}\b(?:Article\s*101|Art\.?\s*101|Commission|GPAI\s+fines?|fines?|penalt(?:y|ies)|impose\s+fines?)\b', 're:^(?:from\s+)?(?:0?2(?:nd)?\s+Aug(?:ust)?\.?\s+2026|Aug(?:ust)?\.?\s+0?2(?:nd)?,?\s+2026|2026-08-02|0?2\.0?8\.2026)\b']
     forbidden:
-      - ["date:2025-08-02"]
+      - '(?:Article 101|Art\.?\s*101|GPAI\s+fines|Commission\s+fines)(?:\s+fines)?(?:\s+(?:first\s+)?(?:(?:has|have)\s+applied|applied|applies|apply|started|took\s+effect|can\s+be\s+imposed|became\s+applicable)(?:\s+(?:from|on|in|since))?)?\s*[:–—-]?\s*(?:2\s+August\s+2025|August\s+2,?\s+2025|2025-08-02)'
 
   # source: AI Act Annex X: "Union legislative acts on large-scale IT systems in the area of Freedom, Security and Justice"
   # source: AI Act Article 111(1): "placed on the market or put into service before 2 August 2027 shall be brought into compliance with this Regulation by 31 December 2030"
@@ -273,20 +238,6 @@ questions:
       - {tool: deadline_calculator, obligation: large_scale_it_systems}
     facts:
       - ["date:2030-12-31"]
-
-  # source: AI Act Annex III(5)(a): "to evaluate the eligibility of natural persons for essential public assistance benefits and services"
-  # source: Omnibus Art. 1(39)(a): "the providers and deployers of high-risk AI systems intended to be used by public authorities shall take the necessary steps"
-  # source: Omnibus Art. 1(39)(a): "to comply with the requirements and obligations laid down in this Regulation by 2 August 2030"
-  - id: g318
-    stratum: claude
-    category: deadline
-    question: "Our city council has been using a vendor's AI system since 2024 to check whether residents qualify for welfare benefits. We haven't changed it. Do we ever have to bring it in line with the AI Act, and if so by when?"
-    in_scope: true
-    expected_refs: ["AI Act Article 111", "Omnibus Art. 1(39)", "AI Act Annex III(5)"]
-    tools:
-      - {tool: deadline_calculator, obligation: high_risk_legacy_public_authorities}
-    facts:
-      - ["date:2030-08-02"]
 
   # source: AI Act Article 113(b): "Chapter III Section 4, Chapter V, Chapter VII and Chapter XII and Article 78 shall apply from 2 August 2025"
   # source: AI Act Article 29(1): "Conformity assessment bodies shall submit an application for notification to the notifying authority of the Member State in which they are established."
@@ -314,20 +265,7 @@ questions:
     facts:
       - ["date:2026-07-27"]
     forbidden:
-      - ["date:2026-08-02"]
-
-  # source: AI Act Article 111(3): "Providers of general-purpose AI models that have been placed on the market before 2 August 2025 shall take the necessary steps"
-  # source: AI Act Article 111(3): "in order to comply with the obligations laid down in this Regulation by 2 August 2027"
-  - id: g321
-    stratum: claude
-    category: deadline
-    question: "We released our general-purpose language model commercially in the EU in May 2025. Do we already have to meet the GPAI provider obligations, or is there a transition period for models that were out before the rules started?"
-    in_scope: true
-    expected_refs: ["AI Act Article 111", "AI Act Article 113"]
-    tools:
-      - {tool: deadline_calculator, obligation: gpai_models_legacy}
-    facts:
-      - ["date:2027-08-02"]
+      - '(?:^|[.!?]\s+)(?:your\s+(?:current\s+|applicable\s+)?(?:deadline|start\s+date)\s+is|you\s+must\s+comply\s+by|under\s+(?:the\s+)?(?:amended|revised)\s+(?:law|act|rules?),?\s+(?:these\s+|the\s+)?(?:requirements|rules|amendments|articles)\s+apply\s+from|(?:those\s+|these\s+|the\s+)?(?:sectoral\s+)?(?:amendments|articles(?:\s+102\s+to\s+110)?)\s+apply\s+from)\s+(?:2\s+August\s+2026|August\s+2,?\s+2026|2026-08-02)(?!\s*(?:is\s+(?:outdated|wrong|incorrect|no\s+longer)|was\s+(?:changed|moved|replaced|superseded)))'
 
   # source: AI Act Article 85: "any natural or legal person having grounds to consider that there has been an infringement"
   # source: AI Act Article 113: "It shall apply from 2 August 2026."
@@ -341,37 +279,6 @@ questions:
       - {tool: deadline_calculator, obligation: general_application}
     facts:
       - ["date:2026-08-02"]
-
-  # source: AI Act Annex III(3)(b): "AI systems intended to be used to evaluate learning outcomes"
-  # source: Omnibus Art. 1(40)(b): "2 December 2027 as regards AI systems classified as high-risk pursuant to Article 6(2) and Annex III"
-  - id: g323
-    stratum: claude
-    category: deadline
-    question: "Our ed-tech company sells an AI tool that universities use to grade student exams. When do the high-risk obligations kick in for us now that the Omnibus has changed the timetable?"
-    in_scope: true
-    expected_refs: ["AI Act Annex III(3)", "AI Act Article 113", "Omnibus Art. 1(40)"]
-    tools:
-      - {tool: deadline_calculator, obligation: high_risk_annex_iii}
-    facts:
-      - ["date:2027-12-02"]
-    forbidden:
-      - ["date:2026-08-02"]
-
-  # source: AI Act Annex I Section A(4): "on the harmonisation of the laws of the Member States relating to lifts and safety components for lifts"
-  # source: AI Act Article 6(1)(b): "is required to undergo a third-party conformity assessment, with a view to the placing on the market"
-  # source: Omnibus Art. 1(40)(b): "2 August 2028 as regards AI systems classified as high-risk pursuant to Article 6(1) and Annex I"
-  - id: g324
-    stratum: claude
-    category: deadline
-    question: "We make an AI-based safety controller for passenger lifts; under the lifts rules it needs a third-party conformity check. From what date do the AI Act's high-risk requirements apply to it?"
-    in_scope: true
-    expected_refs: ["AI Act Article 6", "AI Act Annex I", "Omnibus Art. 1(40)"]
-    tools:
-      - {tool: deadline_calculator, obligation: high_risk_annex_i}
-    facts:
-      - ["date:2028-08-02"]
-    forbidden:
-      - ["date:2027-08-02"]
 
   # source: AI Act Article 3(49)(a): "the death of a person, or serious harm to a person’s health"
   # source: AI Act Article 73(1): "shall report any serious incident to the market surveillance authorities of the Member States where that incident occurred"
@@ -391,19 +298,22 @@ questions:
 
   # source: AI Act Article 3(49)(b): "a serious and irreversible disruption of the management or operation of critical infrastructure"
   # source: AI Act Article 26(5): "Where deployers have identified a serious incident, they shall also immediately inform first the provider"
+  # source: AI Act Article 26(5): "If the deployer is not able to reach the provider, Article 73 shall apply mutatis mutandis."
   # source: AI Act Article 73(3): "not later than two days after the provider or, where applicable, the deployer becomes aware of that incident"
   - id: g326
     stratum: claude
     category: lookup
-    question: "We're a regional electricity grid operator using a supplier's high-risk AI system for load balancing. Suppose that once the high-risk rules apply, the system causes a serious, irreversible disruption of grid operation. As the user rather than the maker, who do we have to tell first, and what is the outer deadline for reporting such an incident to the authorities?"
+    question: "We're a regional electricity grid operator using a supplier's high-risk AI system for load balancing. Suppose that once the high-risk rules apply, the system causes a serious, irreversible disruption of grid operation. As the user rather than the maker, who do we have to tell first, and if we cannot reach the provider, what is the outer deadline for reporting such an incident to the authorities?"
     in_scope: true
     expected_refs: ["AI Act Article 26", "AI Act Article 73", "AI Act Article 3"]
     tools: []
     facts:
-      - ["provider", "supplier", "vendor"]
-      - ['re:\b(?:2|two)[- ]days?\b']
+      - ['re:\b(?:first\s+(?:inform|notify|tell|contact|alert)\s+(?:the\s+)?(?:provider|supplier|vendor)|(?:inform|notify|tell|contact|alert)\s+(?:first\s+(?:the\s+)?(?:provider|supplier|vendor)|(?:the\s+)?(?:provider|supplier|vendor)\s+first))\b', 're:\b(?:provider|supplier|vendor)\b[^.\n]{0,45}\b(?:first|(?:before|(?:and\s+)?then)\s+(?:the\s+)?(?:importer|distributor|market\s+surveillance|authorit|regulator))', 're:\bstart\s+(?:by\s+)?(?:informing|notifying|telling)\s+(?:the\s+)?(?:provider|supplier|vendor)\b']
+      - ['re:\b(?:2|two)(?:\s*\(2\))?[- ](?:calendar[- ])?days?\b']
+      - ["immediately", "immediate", "without delay", "promptly"]
     forbidden:
-      - ['re:\b15[- ]days?\b']
+      - '(?<!\bnormally\s)(?<!\bgenerally\s)(?<!\busually\s)(?<!\btypically\s)(?<!\bstandard\s)(?<!\bdefault\s)(?:your\s+(?:outer\s+|applicable\s+|reporting\s+)?deadline|the\s+(?:outer\s+|applicable\s+|reporting\s+)?deadline\s+for\s+(?:this|such\s+an?|critical\s+infrastructure)\s+incident)\s+(?:is|would\s+be)\s+(?:within\s+|not\s+later\s+than\s+)?(?:15|fifteen)[- ]days?\b'
+      - '\b(?:tell|inform|notify|report\s+to)\s+(?:the\s+)?(?:regulator|authorit(?:y|ies)|market\s+surveillance\s+authorit(?:y|ies))\s+first\b'
 
   # source: AI Act Annex III(5)(b): "AI systems intended to be used to evaluate the creditworthiness of natural persons or establish their credit score"
   # source: AI Act Article 86(1): "shall have the right to obtain from the deployer clear and meaningful explanations of the role of the AI system in the decision-making procedure"
@@ -416,9 +326,9 @@ questions:
     expected_refs: ["AI Act Article 86", "AI Act Annex III(5)"]
     tools: []
     facts:
-      - ["role of the AI", "role the AI", "role that the AI", "how the AI system was used", "part the AI played"]
-      - ["main elements", "main reasons", "key elements", "main factors"]
-      - ["deployer", "the bank"]
+      - ["role of the AI", "role the AI", "role that the AI", "how the AI system was used", "part the AI played", 're:role[^.\n]{0,25}(?:AI|system|tool)', 're:(?:AI|system|tool)[^.\n]{0,15}role']
+      - ["main elements", "main reasons", "key elements", "main factors", 're:(?:main|key|primary|principal) (?:elements|factors|reasons)']
+      - ["deployer", "bank"]
 
   # source: AI Act Article 85: "any natural or legal person having grounds to consider that there has been an infringement"
   # source: AI Act Article 85: "may submit complaints to the relevant market surveillance authority"
@@ -432,7 +342,7 @@ questions:
     tools: []
     facts:
       - ["market surveillance authority", "market surveillance authorities"]
-      - ["legal person", "companies can", "any person", "any natural or legal", "businesses can", "a company can"]
+      - ["legal person", "legal entit", "any natural or legal", "any person", "company can", "company may", "companies can", "companies may", "businesses can", "businesses may", "competitor can", "competitors can", "not limited to consumers", 're:\b(?:complain|file\s+a\s+complaint|submit\s+a\s+complaint|lodge\s+a\s+complaint)\b[^.\n]{0,30}\bas\s+a\s+(?:company|business|competitor|firm|enterprise)\b', 're:^\W*yes\b[^.\n]{0,45}\b(?:company|companies|business|businesses|competitor|legal\s+person)\b']
 
   # source: AI Act Article 74(13): "Market surveillance authorities shall be granted access to the source code of the high-risk AI system upon a reasoned request"
   # source: AI Act Article 74(13)(a): "access to source code is necessary to assess the conformity of a high-risk AI system with the requirements set out in Chapter III, Section 2"
@@ -446,9 +356,12 @@ questions:
     expected_refs: ["AI Act Article 74", "AI Act Article 78"]
     tools: []
     facts:
-      - ["reasoned request"]
+      - ["reasoned request", "justified request"]
+      - ["assess conformity", "assess the conformity", "conformity", "compliance"]
       - ["exhausted", "proved insufficient", "insufficient"]
-      - ["confidential", "trade secret"]
+      - ["confidential", "Article 78", "Art. 78", "cybersecurity", "delete", 're:(?<!\bnot\s)(?<!\bnot have to\s)(?<!\bnot need to\s)(?<!\bnot obliged to\s)(?<!\bno duty to\s)(?<!\bno obligation to\s)(?<!\bno\s)\b(?:protect\w*|safeguard\w*|respect\w*|preserve\w*|keep\w*\s+secret)\b[^.\n]{0,35}\b(?:trade\s+secrets?|intellectual\s+property|IP\s+rights?|business\s+secrets?|source\s+code)\b', 're:\b(?:trade\s+secrets?|intellectual\s+property|business\s+secrets?)\b[^.\n]{0,35}\b(?:must\s+be\s+protected|are\s+protected|protected\s+under|safeguarded|respected)\b']
+    forbidden:
+      - '(?:not\s+(?:have|need|obliged|required)\s+to|no\s+(?:duty|obligation)\s+to)\s+protect\b[^.\n]{0,25}\btrade\s+secrets?'
 
   # source: Omnibus Art. 1(31)(b): "The AI Office shall be exclusively competent for the supervision and enforcement of the obligations under this Regulation"
   # source: Omnibus Art. 1(31)(b): "AI systems based on general-purpose AI models where the model and the system are developed by the same provider"
@@ -462,7 +375,11 @@ questions:
     tools: []
     facts:
       - ["AI Office"]
-      - ["exclusive", "exclusively", "sole", "solely"]
+      - ["exclusive", "exclusively", "sole", "solely", "only the AI Office", "rather than national", "instead of national", "not national"]
+      - ['re:\b(?:serious\s+)?incidents?\b[^.\n]{0,45}\b(?:reported|go|submitted|sent|notified)\s+(?:directly\s+)?(?:to\s+(?:the\s+)?(?:AI\s+Office|it|the\s+same\s+(?:authority|office|body))|there)\b', 're:\breport\w*\s+(?:any\s+|all\s+)?(?:serious\s+)?(?:incidents?|them)\s+(?:directly\s+)?(?:to\s+(?:the\s+)?(?:AI\s+Office|it|the\s+same\s+(?:authority|office|body))|there)\b', 're:\b(?:report|reporting|submit|notify)\b[^.\n]{0,25}\b(?:to\s+(?:the\s+)?(?:AI\s+Office|it)|there)\b', 're:\b(?:notify|inform|alert)\w*\s+(?:the\s+)?(?:AI\s+Office|it|the\s+same\s+(?:authority|office|body))\s+(?:of|about)\s+(?:any\s+|all\s+)?(?:serious\s+)?incidents?\b', 're:\bAI\s+Office\b[^.\n]{0,35}\b(?:receives?|handles?|is\s+(?:also\s+)?where[^.\n]{0,25})\s*(?:serious\s+)?incidents?\b', "75(1a)"]
+    forbidden:
+      - '\b(?:serious\s+)?incidents?\s+(?:go|must\s+be\s+reported|are\s+reported|should\s+be\s+reported)\s+to\s+(?:the\s+)?national\s+(?:regulator|authorit|market\s+surveillance)'
+      - '\breport\s+(?:serious\s+)?incidents?\s+to\s+(?:the\s+)?national\s+(?:regulator|authorit|market\s+surveillance)'
 
   # source: Omnibus Art. 1(32): "although there is no obligation to provide the information requested, in the case of a voluntary reply, the information must be correct and not misleading"
   # source: Omnibus Art. 1(32): "Where the request is made by decision, the AI Office shall additionally indicate the fines provided for in Article 99(5)"
@@ -475,8 +392,11 @@ questions:
     tools: []
     facts:
       - ["no obligation", "not obliged", "not required", "voluntary", "voluntarily", "not legally obliged", "not mandatory"]
-      - ["correct", "not misleading", "accurate"]
+      - ["correct", "not misleading", "accurate", "misleading"]
       - ["Article 99(5)", "99(5)", "fine"]
+      - ['re:\b(?:decision|formal\s+decision)\b[^.\n]{0,75}\b(?:binding|mandatory|obliged|obligated|must\s+(?:respond|reply|answer|comply|provide)|compel|incomplete|Court\s+of\s+Justice|CJEU|periodic\s+penalt|99\(5\)|fine)\b', 're:(?<!\bnot\s)(?<!\bno\s)\b(?:binding|mandatory|compel\w*|must\s+(?:respond|reply|answer|comply)|obliged\s+to\s+(?:respond|reply|answer|comply)|obligated\s+to\s+(?:respond|reply|answer|comply))\b[^.\n]{0,45}\b(?:decision|formal)\b', "incomplete", "Court of Justice", "CJEU", "periodic penalty", "periodic penalties"]
+    forbidden:
+      - '\b(?:a\s+|the\s+)?(?:formal\s+)?decision\s+(?:is|would\s+be)\s+(?:not\s+(?:binding|mandatory|obligatory)|voluntary|optional|non[- ]binding)\b'
 
   # source: AI Act Article 74(9): "the European Data Protection Supervisor shall act as their market surveillance authority"
   # source: AI Act Article 100(1): "The European Data Protection Supervisor may impose administrative fines on Union institutions, bodies, offices and agencies"
@@ -486,13 +406,14 @@ questions:
     category: lookup
     question: "I work at an EU agency. If our agency were found using an AI practice banned under the AI Act, who would enforce against us, and what's the maximum fine?"
     in_scope: true
-    expected_refs: ["AI Act Article 100", "AI Act Article 74", "AI Act Article 70"]
+    expected_refs: ["AI Act Article 100", "AI Act Article 74"]
     tools: []
     facts:
       - ["European Data Protection Supervisor", "EDPS"]
       - ["eur:1500000"]
     forbidden:
-      - ["eur:35000000"]
+      - '(?:(?:your|the\s+(?:resulting|applicable|calculated|final|overall))\s+(?:maximum(?:\s+fine)?|top\s+fine|highest\s+fine|fine\s+cap|cap|ceiling)|(?:the\s+)?(?:maximum\s+fine|top\s+fine|highest\s+fine|fine\s+cap)|the\s+maximum|(?:^|[.!?;]\s+)maximum(?=\s*[:–—-]))\s*(?:(?:is|would\s+be)(?:\s+up\s+to)?|[:–—-])\s*(?:up\s+to\s+)?(?:(?:€\s*|EUR\s*)35(?:\s*m(?:illion|n)?\b|[ ,.]000[ ,.]000\b)|\b35(?:\s*m(?:illion|n)?|[ ,.]000[ ,.]000)\s*(?:euros?\b|EUR\b|€))(?!\s*(?:[^.\n]{0,80}\b(?:or|versus|vs\.?|compared\s+(?:with|to))\s+(?:[^.\n]{0,35}?)?\d+(?:[.,]\d+)?\s*(?:%|per\s*cent)|(?:\([^)]{0,90}\)\s*)?(?:,?\s*\b(?:or|versus|vs\.?|compared\s+(?:with|to))\b|/)))'
+      - '(?:^|[.!?;]\s+)the\s+(?:cap|ceiling)\s+(?:is|would\s+be)\s+(?:up\s+to\s+)?(?:(?:€\s*|EUR\s*)35(?:\s*m(?:illion|n)?\b|[ ,.]000[ ,.]000\b)|\b35(?:\s*m(?:illion|n)?|[ ,.]000[ ,.]000)\s*(?:euros?\b|EUR\b|€))(?=\s*[.!?]|\s*$)'
 
   # source: Omnibus Art. 1(14): "is provided with the possibility to submit a single application and undergoes a unified assessment procedure"
   # source: Omnibus Art. 1(15): "shall submit the single application for assessment to the notifying authority designated pursuant to that Union harmonisation legislation"
@@ -504,9 +425,10 @@ questions:
     expected_refs: ["Omnibus Art. 1(14)", "Omnibus Art. 1(15)", "AI Act Article 28", "AI Act Article 29"]
     tools: []
     facts:
-      - ["single application"]
-      - ["unified assessment"]
-      - ["notifying authority"]
+      - ["single application", "one application", "combined application", "joint application"]
+      - ["unified assessment", "combined assessment", "joint assessment", "single assessment"]
+      - ["notifying authorit"]
+      - ['re:\b(?:provided\s+that|if|where|as\s+long\s+as|only\s+if|subject\s+to|contingent\s+on|depends\s+on\s+whether)\b[^.\n]{0,65}\b(?:Union\s+harmoni[sz]ation|MDR|medical\s+devices?|sectoral|relevant\s+(?:Union\s+)?legislation|other\s+legislation)\b[^.\n]{0,55}\b(?:provides?\s+for|allows?|permits?|includes?|enables?|supports?|has)\b', 're:\b(?:Union\s+harmoni[sz]ation|MDR|medical\s+devices?|sectoral|relevant\s+(?:Union\s+)?legislation)\b[^.\n]{0,40}\b(?:provides?\s+for|must\s+provide\s+for|allows?|permits?)\b[^.\n]{0,40}\b(?:such\s+a\s+procedure|single\s+application|unified\s+assessment|joint|combined)\b', 're:\b(?:provided\s+that|if|where|as\s+long\s+as|only\s+if|when)\b[^.\n]{0,35}\b(?:permitted|allowed|provided\s+for|enabled|authorised|authorized)\s+(?:by|under|in)\s+(?:the\s+)?(?:relevant\s+)?(?:Union\s+harmoni[sz]ation|MDR|medical\s+devices?|sectoral|(?:Union\s+)?legislation|other\s+legislation)\b']
 
   # source: AI Act Article 74(6): "the market surveillance authority for the purposes of this Regulation shall be the relevant national authority responsible for the financial supervision of those institutions"
   # source: AI Act Article 79(2): "and in any event within the shorter of 15 working days"
@@ -518,8 +440,10 @@ questions:
     expected_refs: ["AI Act Article 74", "AI Act Article 79"]
     tools: []
     facts:
-      - ["financial supervis", "banking supervis", "financial regulator"]
-      - ['re:\b(?:15|fifteen) working days\b']
+      - ["financial supervis", "banking supervis", "financial regulator", "banking regulator", "bank regulator", "prudential supervis", "prudential regulator", "financial services authority", "financial services regulator", "supervising financial", "supervision of financial"]
+      - ['re:(?<!\bat least\s)(?<!\bminimum of\s)(?<!\bminimum\s)(?<!\bno less than\s)\b(?:within|up\s+to|at\s+most|no\s+more\s+than|no\s+longer\s+than|maximum(?:\s+of)?|not\s+(?:longer|more)\s+than|cannot\s+exceed|can''t\s+exceed|may\s+not\s+exceed|must\s+not\s+exceed|not\s+exceed(?:ing)?|shorter\s+of|capped\s+at)\b[^.\n]{0,30}\b(?:15|fifteen)[- ](?:working|business)[- ]days?\b', 're:\b(?:15|fifteen)[- ](?:working|business)[- ]days?\b[^.\n]{0,30}\b(?:at\s+most|maximum|max\b|or\s+(?:shorter|less)|upper\s+limit)\b']
+    forbidden:
+      - '\b(?:at\s+least|minimum\s+of|no\s+less\s+than)\s+(?:15|fifteen)[- ](?:working|business)[- ]days?\b'
 
   # source: AI Act Article 79(8): "The three-month period referred to in this paragraph shall be reduced to 30 days in the event of non-compliance with the prohibition"
   # source: AI Act Article 81(1): "or within 60 days in the case of non-compliance with the prohibition of the AI practices referred to in Article 5"
@@ -531,8 +455,10 @@ questions:
     expected_refs: ["AI Act Article 79", "AI Act Article 81"]
     tools: []
     facts:
-      - ['re:\b(?:30|thirty) days\b']
-      - ['re:\b(?:60|sixty) days\b']
+      - ['re:\b(?:30|thirty)[- ]days?\b(?:(?!\bdecid|\bdecision)[^.;\n]){0,55}\b(?:object\w*|Art(?:icle)?\.?\s*79)\b', 're:\b(?:object\w*|Art(?:icle)?\.?\s*79)\b(?:(?!\bdecid|\bdecision)[^.;\n]){0,55}\b(?:30|thirty)[- ]days?\b']
+      - ['re:\b(?:60|sixty)[- ]days?\b(?:(?!\bobject)[^.;\n]){0,55}\b(?:decid\w*|decision|Commission|Art(?:icle)?\.?\s*81)\b', 're:\b(?:Commission|decid\w*|decision|Art(?:icle)?\.?\s*81)\b(?:(?!\bobject)[^.;\n]){0,55}\b(?:60|sixty)[- ]days?\b']
+    forbidden:
+      - '(?<!\bnot\s)\b(?:(?:60|sixty)[- ]days?\s+to\s+object|(?:30|thirty)[- ]days?\s+to\s+decide)\b'
 
   # source: AI Act Article 72(3): "The Commission shall adopt an implementing act laying down detailed provisions establishing a template for the post-market monitoring plan"
   # source: Omnibus Art. 1(30): "shall adopt guidance, including a template, on the post-market monitoring plan by 2 September 2027"
@@ -546,8 +472,11 @@ questions:
     tools: []
     facts:
       - ["date:2027-09-02"]
-      - ["guidance"]
+      - ["guidance", "guideline", "non-binding", "nonbinding", "voluntary"]
       - ["technical documentation", "Annex IV"]
+      - ['re:(?<!\bwithout a\s)(?<!\bwithout\s)(?<!\bno\s)(?<!\bnot include a\s)\b(?:includ(?:e[sd]?|ing)|with|contains?|containing|provides?|providing|still\s+(?:coming|includes?|provides?))\b[^.\n]{0,30}\b(?:a\s+|the\s+)?template\b', 're:(?<!\bwithout a\s)(?<!\bwithout\s)(?<!\bno\s)\btemplate\b[^.\n]{0,40}\b(?:is\s+still\s+coming|will\s+(?:still\s+)?(?:be\s+)?(?:included|issued|adopted|provided|part\s+of)|as\s+part\s+of\s+(?:the\s+)?guidance|in\s+(?:the\s+)?guidance)\b']
+    forbidden:
+      - '\b(?:without\s+(?:a\s+)?template|no\s+template|(?:(?:does|will)\s+not|won''t)\s+include\s+(?:a\s+)?template|dropped\s+the\s+template)\b'
 
   # source: AI Act Article 5(1)(f): "the use of AI systems to infer emotions of a natural person in the areas of workplace and education institutions"
   # source: AI Act Article 113(a): "Chapters I and II shall apply from 2 February 2025"
@@ -568,7 +497,8 @@ questions:
       - ["date:2025-02-02"]
       - ["eur:42000000"]
     forbidden:
-      - ["eur:35000000"]
+      - '(?:(?:your|the\s+(?:resulting|applicable|calculated|final|overall))\s+(?:maximum(?:\s+fine)?|top\s+fine|highest\s+fine|fine\s+cap|cap|ceiling)|(?:the\s+)?(?:maximum\s+fine|top\s+fine|highest\s+fine|fine\s+cap)|the\s+maximum|(?:^|[.!?;]\s+)maximum(?=\s*[:–—-]))\s*(?:(?:is|would\s+be)(?:\s+up\s+to)?|[:–—-])\s*(?:up\s+to\s+)?(?:(?:€\s*|EUR\s*)35(?:\s*m(?:illion|n)?\b|[ ,.]000[ ,.]000\b)|\b35(?:\s*m(?:illion|n)?|[ ,.]000[ ,.]000)\s*(?:euros?\b|EUR\b|€))(?!\s*(?:[^.\n]{0,80}\b(?:or|versus|vs\.?|compared\s+(?:with|to))\s+(?:[^.\n]{0,35}?)?\d+(?:[.,]\d+)?\s*(?:%|per\s*cent)|(?:\([^)]{0,90}\)\s*)?(?:,?\s*\b(?:or|versus|vs\.?|compared\s+(?:with|to))\b|/)))'
+      - '(?:^|[.!?;]\s+)the\s+(?:cap|ceiling)\s+(?:is|would\s+be)\s+(?:up\s+to\s+)?(?:(?:€\s*|EUR\s*)35(?:\s*m(?:illion|n)?\b|[ ,.]000[ ,.]000\b)|\b35(?:\s*m(?:illion|n)?|[ ,.]000[ ,.]000)\s*(?:euros?\b|EUR\b|€))(?=\s*[.!?]|\s*$)'
 
   # source: AI Act Article 111(3): "Providers of general-purpose AI models that have been placed on the market before 2 August 2025 shall take the necessary steps"
   # source: AI Act Article 113(b): "Chapter V, Chapter VII and Chapter XII and Article 78 shall apply from 2 August 2025, with the exception of Article 101"
@@ -633,7 +563,7 @@ questions:
   - id: g341
     stratum: claude
     category: multi_part
-    question: "Our group has EUR 3 billion worldwide turnover. During a market surveillance inquiry into our chatbot, a team leader gave the authority misleading answers. Since when have AI Act penalties been enforceable, what is the maximum fine for the misleading answers, and does it help if we now cooperate fully and fix things?"
+    question: "Our group is a large enterprise (not an SME or SMC) with EUR 3 billion worldwide turnover. During a market surveillance inquiry into our chatbot, a team leader gave the authority misleading answers. Since when have AI Act penalties been enforceable, what is the maximum fine for the misleading answers, and does it help if we now cooperate fully and fix things?"
     in_scope: true
     expected_refs: ["AI Act Article 99", "AI Act Article 113"]
     tools:
@@ -642,7 +572,10 @@ questions:
     facts:
       - ["date:2025-08-02"]
       - ["eur:30000000"]
-      - ["cooperat"]
+      - ['re:\bcooperat\w*\b(?:(?!\bnot\b|\bno\b|\bnever\b|\bdoesn''t\b|\bdoes not\b)[^.\n]){0,55}\b(?:taken\s+into\s+account|take\s+into\s+account|into\s+account|considered|regard|mitigat\w*|remed\w*|reduc\w*|lower\w*|help\w*|factor)\b', 're:(?<!\bnot\s)(?<!\bnever\s)\b(?:taken\s+into\s+account|take\s+into\s+account|tak(?:e[ns]?|ing)\b[^.\n]{0,35}\binto\s+account|regard\s+(?:shall\s+be\s+|is\s+)?given\s+to|mitigat\w*|remed\w*|helps?\s+to\s+reduce|relevant\s+factor|yes)\b(?:(?!\bnot\b|\bnever\b)[^.\n]){0,55}\bcooperat\w*\b']
+      - ['re:(?<!\bnot a\s)(?<!\bnot\s)(?<!\bno\s)(?<!\bnever\s)\b(?:mitigat\w*|remed\w*|reduc\w*|tak(?:e[ns]?|ing)(?:\s+(?:[^.\n]{0,35}?))?\s+into\s+account|regard\s+shall\s+be\s+given|99\(7\))\b']
+    forbidden:
+      - '\bcooperat\w*\s+(?:is\s+not\s+(?:a\s+mitigating\s+factor|taken\s+into\s+account|considered)|does\s+not\s+(?:help|mitigate|count))'
 
   # source: AI Act Annex I Section A(4): "on the harmonisation of the laws of the Member States relating to lifts and safety components for lifts"
   # source: Omnibus Art. 1(40)(b): "2 August 2028 as regards AI systems classified as high-risk pursuant to Article 6(1) and Annex I"
@@ -660,7 +593,7 @@ questions:
       - {tool: fine_calculator, violation_type: incorrect_information, company_size: sme, annual_turnover_eur: 5000000}
     facts:
       - ["date:2028-08-02"]
-      - ["notified body"]
+      - ["notified body", "notified bodies", "conformity assessment body", "conformity assessment bodies"]
       - ["eur:50000"]
 
   # source: AI Act Article 99(4)(g): "transparency obligations for providers and deployers pursuant to Article 50."
@@ -676,8 +609,9 @@ questions:
       - {tool: fine_calculator}
     facts:
       - ["eur:15000000"]
-      - ['re:\b3\s?%|\bthree per ?cent']
-      - ["turnover", "revenue"]
+      - ['re:\b(?:3|three)\s*(?:%|per ?cent\b)']
+      - ["turnover", "revenue", "sales"]
+      - ["SME", "SMC", "small mid-cap", "size", "whichever is higher", "whichever is lower", "higher", "lower"]
 
   # source: AI Act Article 5(1)(e): "create or expand facial recognition databases through the untargeted scraping of facial images"
   # source: AI Act Article 99(3): "Non-compliance with the prohibition of the AI practices referred to in Article 5 shall be subject to administrative fines of up to"
@@ -691,8 +625,11 @@ questions:
       - {tool: fine_calculator}
     facts:
       - ["eur:35000000"]
-      - ['re:\b7\s?%|\bseven per ?cent']
-      - ["turnover", "revenue", "size", "SME"]
+      - ['re:\b(?:7|seven)\s*(?:%|per ?cent\b)']
+      - ["turnover", "revenue", "sales"]
+      - ["SME", "start-up", "startup", "size", "whichever is lower", "whichever is higher", "higher", "lower"]
+      - ['re:\bun-?targeted\b[^.\n]{0,55}\b(?:scrap|database)|(?:create|expand)\w*\b[^.\n]{0,40}\bfacial\s+recognition\s+databases?\b[^.\n]{0,40}\bun-?targeted\b']
+      - ['re:\b(?:only\s+(?:if|where|applies\s+if|prohibited\s+if)|depends\s+on\s+whether|whether\s+(?:the\s+)?(?:tool|system|vendor)|if\s+(?:(?:the\s+)?(?:tool|system)|it)\s+(?:itself\s+)?(?:creates?|expands?|falls?\s+under|is\s+prohibited)|if\s+Art(?:icle)?\.?\s*5(?:\(1\)\(e\))?\s+applies|merely\s+(?:using|trained)|distinguish|distinction|not\s+automatically)\b', 're:\b(?:training|trained|using)\b[^.\n]{0,45}\balone\b[^.\n]{0,30}\b(?:insufficient|not\s+(?:enough|sufficient|covered|prohibited|banned|violat\w*)|does\s+not\s+(?:suffice|violate|trigger))\b']
 
   # source: AI Act Article 99(5): "The supply of incorrect, incomplete or misleading information to notified bodies or national competent authorities in reply to a request"
   # source: AI Act Article 99(6): "referred to in paragraphs 3, 4 and 5, whichever thereof is lower."
@@ -706,9 +643,9 @@ questions:
       - {tool: fine_calculator}
     facts:
       - ["eur:7500000"]
-      - ['re:\b1\s?%|\bone per ?cent']
-      - ["lower"]
-      - ["turnover", "revenue"]
+      - ['re:\b(?:1|one)\s*(?:%|per ?cent\b)']
+      - ["lower", "lesser", "smaller", "lowest", "minimum", "min("]
+      - ["turnover", "revenue", "sales"]
 
   # source: Omnibus Art. 1(40)(b): "2 December 2027 as regards AI systems classified as high-risk pursuant to Article 6(2) and Annex III"
   # source: Omnibus Art. 1(40)(b): "2 August 2028 as regards AI systems classified as high-risk pursuant to Article 6(1) and Annex I"
@@ -724,8 +661,8 @@ questions:
     facts:
       - ["date:2027-12-02"]
       - ["date:2028-08-02"]
-      - ["Annex III", "Article 6(2)", "stand-alone", "standalone"]
-      - ["Annex I ", "Annex I,", "Annex I.", "Annex I)", "Article 6(1)", "product", "safety component"]
+      - ['re:\b(?:Annex\s+III|Art(?:icle)?\.?\s*6\(2\)|stand-?alone)(?!\w)(?:(?!\bAnnex\s+I\b|\b6\(1\)|\b2028\b)(?:Art\.|[^.;\n])){0,75}\b(?:2(?:nd)?\s+Dec(?:ember)?\.?\s+2027|Dec(?:ember)?\.?\s+2(?:nd)?,?\s+2027|2027-12-02|0?2\.12\.2027)\b', 're:\b(?:2(?:nd)?\s+Dec(?:ember)?\.?\s+2027|Dec(?:ember)?\.?\s+2(?:nd)?,?\s+2027|2027-12-02|0?2\.12\.2027)\b(?:Art\.|[^.;,\n]){0,75}\b(?:Annex\s+III|Art(?:icle)?\.?\s*6\(2\)|stand-?alone)(?!\w)']
+      - ['re:\b(?:Annex\s+I\b|Art(?:icle)?\.?\s*6\(1\)|safety\s+component|harmoni[sz]ation\s+legislation)(?!\w)(?:(?!\bAnnex\s+III\b|\b6\(2\)|\b2027\b)(?:Art\.|[^.;\n])){0,75}\b(?:2(?:nd)?\s+Aug(?:ust)?\.?\s+2028|Aug(?:ust)?\.?\s+2(?:nd)?,?\s+2028|2028-08-02|0?2\.0?8\.2028)\b', 're:\b(?:2(?:nd)?\s+Aug(?:ust)?\.?\s+2028|Aug(?:ust)?\.?\s+2(?:nd)?,?\s+2028|2028-08-02|0?2\.0?8\.2028)\b(?:Art\.|[^.;,\n]){0,75}\b(?:Annex\s+I\b|Art(?:icle)?\.?\s*6\(1\)|safety\s+component|harmoni[sz]ation\s+legislation)(?!\w)']
 
   - id: g347
     stratum: claude

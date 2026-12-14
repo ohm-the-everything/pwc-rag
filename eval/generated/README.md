@@ -18,7 +18,21 @@ Checks so far:
   Gemini 4 Neon through the Antigravity CLI for all files; Gemma 4 31B and Gemini 3.1 Pro
   (API) for the sample. Verdicts per question are in `*.review-*.jsonl`.
 
-Status: NOT YET USED for any reported result. Next steps: apply or verify each reviewer
-"fix", drop rejects, spot-check a sample by hand, then report these questions as their own
-stratum, separately from the hand-written held-out set, keeping part of them held out.
-They were written by an LLM: that is disclosed wherever they are used.
+Status (14 December 2026): ready for scoring, not yet used for a reported result.
+
+- The Neon triage (`triage.md`) was applied: 9 questions dropped, 100 edited, 151 remain.
+- Astra reviewed the edits twice against the law texts; Neon fixed the findings (gold errors,
+  correct answers that the rubric rejected, and wrong answers that one forbidden phrase can
+  catch). Every reviewer example is a regression test in `tests/test_generated_questions.py`.
+- Keyword rubrics cannot judge reasoning. Seven questions are known to be rubric-limited
+  (some wrong answers can still pass): g03, g102, g211, g213, g230, g244, g344. More
+  generally, a fact check confirms that an answer states the right things, not that it
+  reasons correctly; this holds for the hand-written sets too.
+
+**Split.** `split.py` divides the 151 questions, stratified by category with a fixed seed, into
+`claude-dev.yaml` (77, for tuning and failure analysis) and `claude-locked.yaml` (74, run
+only to report results; its failures are not read while changing the system). Run with
+`--questions eval/generated/claude-dev.yaml`. Results name the set, e.g.
+`agent-claude-dev-<tag>.json`.
+
+These questions were written by an LLM; that is disclosed wherever they are used.

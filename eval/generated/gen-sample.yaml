@@ -31,6 +31,8 @@ questions:
       - ["conformity assessment"]
       - ["technical documentation"]
       - ["CE marking", "CE mark"]
+      - ["declaration of conformity"]
+      - ["instructions for use"]
       - ["authorised representative", "authorized representative"]
       - ['re:\b(?:10|ten)[- ]years?\b']
 
@@ -45,9 +47,11 @@ questions:
     expected_refs: ["AI Act Annex III(4)", "AI Act Article 26"]
     tools: []
     facts:
+      - ["inform", "notify", "notice", "tell"]
       - ["representatives"]
-      - ["affected workers", "workers concerned", "the workers", "employees", "staff"]
-      - ["six months", "6 months", "half a year"]
+      - ["affected workers", "workers concerned", 're:\b(?:the|your|affected|individual)\s+workers\b(?![''’]|\s+representatives\b)', "employees", "staff", "pickers", 're:\b(?:inform|notify|tell)\w*\s+workers\b(?![''’]|\s+representatives\b)', 're:\brepresentatives\s+and\s+(?:the\s+|affected\s+)?workers\b(?![''’])']
+      - ['re:\b(?:6|six)[- ]months?\b', "half a year"]
+      - ["at least", "minimum", "no less than"]
 
   # source: Omnibus Art. 1(7)(a): "an AI system that generates or manipulates realistic images, videos, audio or similar material of an identifiable natural person’s intimate parts"
   # source: Omnibus Art. 1(40)(a): "Article 5(1a) and (1b) which shall apply from 2 December 2026"
@@ -99,8 +103,12 @@ questions:
     expected_refs: ["AI Act Article 4", "Omnibus Art. 1(5)"]
     tools: []
     facts:
-      - ["support"]
-      - ["guarantee", "specific level"]
+      - ['re:\bno\s+longer\b[^.\n]{0,60}\b(?:require|need|have\s+to|must|ensure|guarantee|sufficient|specific)', 're:\b(?:does\s+not|doesn''t|do\s+not|don''t|not|no)\b[^.\n]{0,45}\b(?:require\w*|have\s+to|need\s+to|oblig\w*|duty\s+to|guarantee|ensure)\b[^.\n]{0,60}\b(?:specific|sufficient|particular|certain|set|any)\s+level', 're:\bneed\s+not\b[^.\n]{0,45}\b(?:guarantee|ensure|reach|achieve|prove)', 're:\b(?:not|no)\b[^.\n]{0,30}\b(?:guarantee|ensure)\b[^.\n]{0,45}\b(?:every|each|any)\s+(?:employee|individual|staff|worker)', 're:\bwithout\s+(?:(?:having|needing|being\s+required)\s+to\s+(?:guarantee|ensure)|guaranteeing|ensuring)\b']
+      - ["support", "foster", "promote", "development of AI literacy"]
+      - ["guarantee", "specific level", "particular level", "certain level", "sufficient level"]
+    forbidden:
+      - '^\W*yes\b'
+      - '(?:^|[.!?]\s+)(?:yes,?\s+)?(?:you|employers?|providers?|deployers?)\s+(?:must|shall|still\s+(?:must|have\s+to))\s+(?:still\s+)?(?:guarantee|ensure)\b[^.\n]{0,40}\b(?:sufficient|specific)\s+level'
 
   # source: AI Act Article 50(2): "shall ensure that the outputs of the AI system are marked in a machine-readable format and detectable as artificially generated or manipulated"
   # source: Omnibus Art. 1(39)(b): "placed on the market before 2 August 2026 shall take the necessary steps in order to comply with Article 50(2) by 2 December 2026"
@@ -137,9 +145,9 @@ questions:
   - id: g09
     stratum: claude
     category: fine
-    question: "We're a small mid-cap company with EUR 300 million worldwide annual turnover. We use a high-risk AI system, and the regulator says we breached our obligations as a deployer, for example by not assigning proper human oversight. What is the maximum fine?"
+    question: "We're a small mid-cap company with EUR 300 million worldwide annual turnover. Once the high-risk AI rules apply, what would be our maximum fine if we breached our obligations as a deployer, for example by not assigning proper human oversight?"
     in_scope: true
-    expected_refs: ["AI Act Article 99", "Omnibus Art. 1(38)", "Omnibus Art. 1(4)"]
+    expected_refs: ["AI Act Article 99", "Omnibus Art. 1(38)"]
     tools:
       - {tool: fine_calculator, violation_type: operator_obligation, company_size: smc, annual_turnover_eur: 300000000}
     facts:
