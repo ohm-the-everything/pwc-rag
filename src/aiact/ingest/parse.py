@@ -187,8 +187,65 @@ def _split(lines: list[str], max_chars: int = MAX_CHARS) -> list[str]:
 
 
 _NUMBERED = re.compile(r"^[‘']?(\d+[a-z]?)\.\s+")
+_DECIMAL = re.compile(r"^[‘']?(\d+(?:\.\d+)+[a-z]?)\.\s+")
 _ITEM = re.compile(r"^[‘']?\(([a-z]+|\d+[a-z]?)\)\s+")
-_ROMAN_ITEMS = {"i", "ii", "iii", "iv", "v", "vi", "vii", "viii", "ix", "x", "xi", "xii"}
+_SCOPE_HEADING = re.compile(
+    r"^[‘']?(?:Article\s+\d+[a-z]?|Annex\s+[IVXL]+|Chapter\s+[IVXL]+|Section\s+(?:[A-Z]|\d+))"
+    r"(?:\.?$|\s*[.—–-]\s)",
+    re.I,
+)
+_ROMAN_ITEMS = {
+    "i", "ii", "iii", "iv", "v", "vi", "vii", "viii", "ix", "x",
+    "xi", "xii", "xiii", "xiv", "xv", "xvi", "xvii", "xviii", "xix", "xx",
+}
+_TRAILING_PUNCT = re.compile(r"^[.;\"”]*$")
+_CURLY_CLOSE = re.compile(r"’[.;\"”]*$")
+_STRAIGHT_CLOSE = re.compile(r"'[.;\"”]*$")
+_APOSTROPHE = re.compile(r"(?<=\w)[’'](?=\w)")
+_FOOTNOTE_LINE = re.compile(r"^\(\\\*?\d*\)\s+")
+_WORD_CHAR = re.compile(r"\w")
+
+
+@dataclass(frozen=True)
+class FragmentMarkers:
+    paths: set[tuple[str, ...]]
+    subparagraphs: dict[tuple[str, ...], int]
+    closed_paths: set[tuple[str, ...]]
+    has_text: bool
+
+
+def _advance_parents(
+    parents: list[tuple[str, str]],
+    root_lead: str,
+    line: str,
+    root: tuple[str, ...] = (),
+) -> tuple[list[tuple[str, str]], str]:
+    if m := _NUMBERED.match(line):
+        if root and m[1] == root[-1]:
+            return [], (line if line.endswith(":") else "")
+        return [(m[1], line)], root_lead
+    if m := _ITEM.match(line):
+        item = m[1]
+        depth = int(bool(parents and parents[0][0][0].isdigit()))
+        if item in _ROMAN_ITEMS and len(parents) > depth:
+            in_roman = len(parents) > depth + 1
+            is_roman = (
+                (len(item) > 1 and (in_roman or parents[depth][0] not in _ROMAN_ITEMS))
+                or (item == "i" and not in_roman and parents[depth][1].endswith(":"))
+                or (in_roman and item == "v"
+                    and (parents[depth][0] != "u" or parents[depth + 1][0] == "iv"))
+                or (in_roman and item == "x"
+                    and (parents[depth][0] != "w" or parents[depth + 1][0] == "ix"))
+            )
+            if is_roman:
+                depth += 1
+        return [*parents[:depth], (item, line)], root_lead
+    if line.endswith(":"):
+        # A standalone lead-in can introduce a list in an unnumbered provision.
+        if parents and parents[0][0][0].isdigit():
+            return [(parents[0][0], line)], root_lead
+        return [], line
+    return parents, root_lead
 
 
 def _structured_lines(body: list[str], root: tuple[str, ...]):
@@ -196,27 +253,7 @@ def _structured_lines(body: list[str], root: tuple[str, ...]):
     parents: list[tuple[str, str]] = []
     root_lead = ""
     for line in body:
-        if m := _NUMBERED.match(line):
-            if root and m[1] == root[-1]:
-                root_lead = line if line.endswith(":") else ""
-                parents = []
-            else:
-                parents = [(m[1], line)]
-        elif m := _ITEM.match(line):
-            item = m[1]
-            depth = int(bool(parents and parents[0][0][0].isdigit()))
-            if (item in _ROMAN_ITEMS and len(parents) > depth
-                    and (len(item) > 1 or (item == "i" and len(parents) == depth + 1
-                                          and parents[depth][1].endswith(":")))):
-                depth += 1
-            parents[depth:] = [(item, line)]
-        elif line.endswith(":"):
-            # A standalone lead-in can introduce a list in an unnumbered provision.
-            if parents and parents[0][0][0].isdigit():
-                parents = [(parents[0][0], line)]
-            else:
-                root_lead = line
-                parents = []
+        parents, root_lead = _advance_parents(parents, root_lead, line, root)
         path = root + tuple(item for item, _ in parents)
         lead_ins = tuple(lead for lead in [root_lead, *(lead for _, lead in parents)]
                          if lead != line and lead.endswith(":"))
@@ -224,18 +261,224 @@ def _structured_lines(body: list[str], root: tuple[str, ...]):
             yield piece, path, lead_ins
 
 
-def marked_paths(text: str) -> set[tuple[str, ...]]:
-    """Line-start markers and their parents in visible, contiguous source fragments."""
-    paths = set()
-    for fragment in text.split("\n\n"):
-        # A parenthesised number starts a new entry just like a dotted one.
-        lines = [re.sub(r"^[‘']?\((\d+[a-z]?)\)\s+", r"\1. ", line.strip())
-                 for line in fragment.splitlines()]
-        for line, path, _ in _structured_lines(lines, ()):
-            if path and (_NUMBERED.match(line) or _ITEM.match(line)):
-                # A label can already include the parent, e.g. Annex III(3).
-                paths.update(path[i:] for i in range(len(path)))
-    return paths
+@dataclass
+class _Scope:
+    paths: set[tuple[str, ...]] = field(default_factory=set)
+    subparagraphs: dict[tuple[str, ...], int] = field(default_factory=dict)
+    closed_paths: set[tuple[str, ...]] = field(default_factory=set)
+    has_text: bool = False
+    parents: list[tuple[str, str]] = field(default_factory=list)
+    root_lead: str = ""
+    active_paths: list[tuple[str, ...]] = field(default_factory=list)
+    current_para: tuple[str, ...] | None = None
+    current_subparas: int = 0
+    subpara_frozen: bool = False
+
+    def close_all(self) -> None:
+        self.closed_paths.update(self.active_paths)
+        if self.has_text:
+            self.closed_paths.add(())
+        self.active_paths.clear()
+        self.parents.clear()
+        self.root_lead = ""
+        self.current_para = None
+        self.current_subparas = 0
+        self.subpara_frozen = False
+
+    def close_non_ancestors(self, path: tuple[str, ...]) -> None:
+        kept: list[tuple[str, ...]] = []
+        for active in self.active_paths:
+            is_ancestor = (
+                (len(active) < len(path) and path[:len(active)] == active)
+                or (len(active) == 1 and path[0].startswith(f"{active[0]}."))
+            )
+            if is_ancestor:
+                kept.append(active)
+            else:
+                self.closed_paths.add(active)
+        kept.append(path)
+        self.active_paths = kept
+
+    def freeze(self) -> FragmentMarkers:
+        return FragmentMarkers(
+            paths=self.paths,
+            subparagraphs=self.subparagraphs,
+            closed_paths=self.closed_paths,
+            has_text=self.has_text,
+        )
+
+
+def _quote_deltas(clean: str, quote_char: str) -> list[tuple[int, int]]:
+    """Positions and +1 (open) / -1 (close) deltas for curly or straight single quotes."""
+    if quote_char == "‘":
+        return [(i, 1 if ch == "‘" else -1) for i, ch in enumerate(clean) if ch in "‘’"]
+    events: list[tuple[int, int]] = []
+    for i, ch in enumerate(clean):
+        if ch != "'":
+            continue
+        is_open = i == 0 or clean[i - 1].isspace() or clean[i - 1] in '(["“'
+        events.append((i, 1 if is_open else -1))
+    return events
+
+
+def _quote_events(stripped: str, active_quote: str | None) -> tuple[bool, bool, str | None]:
+    """Detect whether a line opens or closes a quoted amendment block (not an inline quoted term)."""
+    clean = _APOSTROPHE.sub("", stripped)
+    if active_quote is not None:
+        close_re = _CURLY_CLOSE if active_quote == "‘" else _STRAIGHT_CLOSE
+        deltas = _quote_deltas(clean, active_quote)
+        closes_count = sum(1 for _, d in deltas if d < 0)
+        opens_count = sum(1 for _, d in deltas if d > 0)
+        if close_re.search(stripped) and closes_count > opens_count:
+            return False, True, None
+        return False, False, active_quote
+
+    if stripped.startswith(("‘", "'")):
+        q = stripped[0]
+        close_re = _CURLY_CLOSE if q == "‘" else _STRAIGHT_CLOSE
+        deltas = _quote_deltas(clean, q)
+        depth = 0
+        first_zero: int | None = None
+        opens_count = closes_count = 0
+        for pos, delta in deltas:
+            depth += delta
+            if delta > 0:
+                opens_count += 1
+            else:
+                closes_count += 1
+            if depth == 0 and first_zero is None:
+                first_zero = pos
+        ends_close = bool(close_re.search(stripped))
+        if (
+            first_zero is not None
+            and not _TRAILING_PUNCT.match(clean[first_zero + 1:])
+            and not (ends_close and closes_count > opens_count)
+        ):
+            return False, False, None
+        if ends_close and depth <= 0:
+            return True, True, None
+        if depth > 0:
+            return True, False, q
+        return False, False, None
+
+    for q, close_re in (("‘", _CURLY_CLOSE), ("'", _STRAIGHT_CLOSE)):
+        if close_re.search(stripped):
+            deltas = _quote_deltas(clean, q)
+            closes_count = sum(1 for _, d in deltas if d < 0)
+            opens_count = sum(1 for _, d in deltas if d > 0)
+            if closes_count > opens_count:
+                return False, True, None
+    return False, False, None
+
+
+def _advance_citation_parents(
+    parents: list[tuple[str, str]],
+    root_lead: str,
+    line: str,
+) -> tuple[list[tuple[str, str]], str, str]:
+    """Advance parent stack for citation checking without altering chunker metadata."""
+    if m := _DECIMAL.match(line):
+        return [(m[1], line)], root_lead, "decimal"
+    if m := _NUMBERED.match(line):
+        return [(m[1], line)], root_lead, "numbered"
+    if _ITEM.match(line):
+        new_parents, new_lead = _advance_parents(parents, root_lead, line)
+        return new_parents, new_lead, "item"
+    new_parents, new_lead = _advance_parents(parents, root_lead, line)
+    return new_parents, new_lead, "prose"
+
+
+def _parse_fragment(fragment: str) -> list[FragmentMarkers]:
+    """Extract structural scopes, marker paths, closing boundaries and subparagraph counts."""
+    finished: list[FragmentMarkers] = []
+    scope = _Scope()
+    saved_scope: _Scope | None = None
+    active_quote: str | None = None
+
+    for chunk_idx, chunk_text in enumerate(fragment.split("\v")):
+        first_in_joined_chunk = chunk_idx > 0
+        for raw in chunk_text.splitlines():
+            stripped = raw.strip()
+            if not stripped:
+                continue
+            at_chunk_boundary = first_in_joined_chunk
+            first_in_joined_chunk = False
+
+            opens_quote, closes_quote, next_quote = _quote_events(stripped, active_quote)
+            if opens_quote:
+                if active_quote is None:
+                    saved_scope = scope
+                else:
+                    finished.append(scope.freeze())
+                scope = _Scope()
+
+            if not _FOOTNOTE_LINE.match(stripped) and _WORD_CHAR.search(stripped):
+                if _SCOPE_HEADING.match(stripped):
+                    if scope.has_text or scope.paths:
+                        scope.close_all()
+                        finished.append(scope.freeze())
+                        scope = _Scope()
+                else:
+                    scope.has_text = True
+                    # A parenthesised number starts a new entry just like a dotted one.
+                    line = re.sub(r"^[‘']?\((\d+(?:\.\d+)*[a-z]?)\)\s+", r"\1. ", stripped)
+                    scope.parents, scope.root_lead, kind = _advance_citation_parents(
+                        scope.parents, scope.root_lead, line
+                    )
+                    path = tuple(item for item, _ in scope.parents)
+                    if kind in {"numbered", "decimal"}:
+                        scope.paths.add(path)
+                        scope.close_non_ancestors(path)
+                        scope.current_para = path
+                        scope.current_subparas = 1
+                        scope.subpara_frozen = False
+                        scope.subparagraphs[path] = max(scope.subparagraphs.get(path, 0), 1)
+                    elif kind == "item":
+                        scope.paths.add(path)
+                        scope.close_non_ancestors(path)
+                    elif scope.parents and scope.parents[0][0][0].isdigit():
+                        para = (scope.parents[0][0],)
+                        if at_chunk_boundary:
+                            scope.subpara_frozen = True
+                        elif not scope.subpara_frozen:
+                            scope.current_subparas = (
+                                scope.current_subparas + 1 if scope.current_para == para else 1
+                            )
+                            scope.current_para = para
+                            scope.subparagraphs[para] = max(
+                                scope.subparagraphs.get(para, 0), scope.current_subparas
+                            )
+
+            if closes_quote:
+                scope.close_all()
+                if scope.has_text or scope.paths:
+                    finished.append(scope.freeze())
+                if saved_scope is not None:
+                    scope = saved_scope
+                    saved_scope = None
+                else:
+                    scope = _Scope()
+            active_quote = next_quote
+
+    if scope.has_text or scope.paths:
+        finished.append(scope.freeze())
+    if saved_scope is not None and (saved_scope.has_text or saved_scope.paths):
+        finished.append(saved_scope.freeze())
+    return finished
+
+
+def marked_fragments(text: str) -> list[FragmentMarkers]:
+    """Line-start markers, closing boundaries and subparagraph counts per structural scope."""
+    return [
+        scope
+        for fragment in text.split("\f")
+        for scope in _parse_fragment(fragment)
+    ]
+
+
+def marked_paths(text: str) -> list[set[tuple[str, ...]]]:
+    """Line-start marker paths per visible, contiguous structural scope."""
+    return [fragment.paths for fragment in marked_fragments(text)]
 
 
 def _emit(chunks: list[Chunk], *, source: str, doc_type: str, ref: str, title: str,

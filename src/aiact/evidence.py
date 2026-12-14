@@ -4,7 +4,7 @@ import json
 import re
 
 from aiact.config import Settings, get_settings
-from aiact.ingest.parse import marked_paths
+from aiact.ingest.parse import FragmentMarkers, marked_fragments
 
 MAX_LINKED_PER_SEARCH = 4  # linked amendments / base articles
 # The longest bundled chunk is 1,501 characters. A shorter cut once dropped Art. 99(6a).
@@ -32,42 +32,171 @@ def extract_citations(answer: str) -> list[str]:
     return list(dict.fromkeys(out))
 
 
-# Numbered points, one- or two-letter points, and Roman numerals through xx.
-_POINT = r"(?:\d+[a-z]?|[a-z]{1,2}|x?(?:i{1,3}|iv|vi{0,3}|ix))"
-_PARAGRAPH = re.compile(r"^,?\s+(?:paragraphs?|para\.)\s+(\d+[a-z]?)\b", re.I)
-_QUALIFIER = re.compile(r",?\s+(?:(?:first|second|third) subparagraph|last sentence)$")
+# Numbered points (including decimals like 4.2), one- or two-letter points, and Roman numerals through xx.
+_POINT = r"(?:\d+(?:\.\d+)*[a-z]?|[a-z]{1,2}|x?(?:i{1,3}|iv|vi{0,3}|ix))"
+_LEAD_PARA = re.compile(r"^,?\s+(?=(?:paragraphs?|para\.)\s+\d)", re.I)
+_PART_PARA = re.compile(r"^(?:paragraphs?|para\.)\s+(?=\d)", re.I)
+_BARE_NUM_RANGE = re.compile(r"^(\d+(?:\.\d+)*[a-z]?)\s*[-–]\s*(\d+(?:\.\d+)*[a-z]?)$")
+_BARE_NUM = re.compile(r"^(\d+(?:\.\d+)*[a-z]?)(?=\(|$)")
+_BARE_RANGE_NUM = re.compile(r"(?<=[-–])\s*(\d+(?:\.\d+)*[a-z]?)(?=\()")
+_SUBPARA_ORD = {"first": 1, "second": 2, "third": 3}
+_QUALIFIER = re.compile(r",?\s+(?:(first|second|third) subparagraph|(last sentence))$")
 _LIST = re.compile(r"\s*,\s*(?:and\s+)?|\s+(?:and|&)\s+")
-_MEMBER = re.compile(rf"((?:\({_POINT}\))+)(?:\s*[-–]\s*\(({_POINT})\))?")
+_MEMBER = re.compile(rf"((?:\({_POINT}\))+)(?:\s*[-–]\s*((?:\({_POINT}\))+))?")
+_LABEL_PARENT = re.compile(rf"((?:\({_POINT}\))+)$")
+_ROMAN = (
+    "i", "ii", "iii", "iv", "v", "vi", "vii", "viii", "ix", "x",
+    "xi", "xii", "xiii", "xiv", "xv", "xvi", "xvii", "xviii", "xix", "xx",
+)
+_ROMAN_INDEX = {num: idx for idx, num in enumerate(_ROMAN)}
 
 
-def _members(suffix: str) -> list[tuple[str, ...]]:
+def _token_kinds(token: str) -> set[str]:
+    if token[0].isdigit():
+        return {"num"}
+    if token in _ROMAN_INDEX:
+        return {"roman", "letter"} if len(token) == 1 else {"roman"}
+    return {"letter"}
+
+
+def _path_kinds(path: tuple[str, ...]) -> list[set[str]]:
+    kinds: list[set[str]] = []
+    for token in path:
+        if token[0].isdigit():
+            kinds.append({"num"})
+        elif kinds and "letter" in kinds[-1] and token in _ROMAN_INDEX:
+            kinds.append({"roman"})
+        elif token in _ROMAN_INDEX:
+            kinds.append({"roman", "letter"} if len(token) == 1 else {"roman"})
+        else:
+            kinds.append({"letter"})
+    return kinds
+
+
+def _extract_qualifier(suffix: str) -> tuple[str, tuple[str, int] | None]:
+    match = _QUALIFIER.search(suffix)
+    if not match:
+        return suffix, None
+    qualifier = ("subparagraph", _SUBPARA_ORD[match[1]]) if match[1] else ("sentence", 1)
+    return suffix[:match.start()], qualifier
+
+
+def _valid_child(parent: tuple[str, ...], path: tuple[str, ...]) -> bool:
+    """Require paths appended to a label-embedded parent to be relative children."""
+    if not parent:
+        return True
+    first = path[0]
+    if first[0].isdigit():
+        return False
+    parent_kind = _path_kinds(parent)[-1]
+    first_kind = _token_kinds(first)
+    if "num" in parent_kind:
+        return "letter" in first_kind
+    if "letter" in parent_kind:
+        return "roman" in first_kind
+    return False
+
+
+def _members(suffix: str, parent: tuple[str, ...] = ()) -> list[tuple[str, ...]]:
     """Expand sibling shorthand, e.g. 'paragraph 1(a)-(c), (e)' under the same 1."""
-    suffix = _PARAGRAPH.sub(r"(\1)", _QUALIFIER.sub("", suffix))
-    paths = []
+    suffix, lead_para = _LEAD_PARA.subn("", suffix, count=1)
+    paths: list[tuple[str, ...]] = []
     for part in _LIST.split(suffix):
-        if paths and re.fullmatch(r"\d+[a-z]?", part):
-            part = f"({part})"
+        part, had_para = _PART_PARA.subn("", part, count=1) if (lead_para or paths) else (part, 0)
+        if had_para or paths:
+            if m := _BARE_NUM_RANGE.fullmatch(part):
+                part = f"({m[1]})-({m[2]})"
+            else:
+                part = _BARE_NUM.sub(r"(\1)", part, count=1)
+                part = _BARE_RANGE_NUM.sub(r"(\1)", part, count=1)
         match = _MEMBER.fullmatch(part)
         if not match:
             return []
         path = tuple(match[1][1:-1].split(")("))
-        if paths and len(path) == 1:
-            if path[0][0].isdigit() != paths[-1][-1][0].isdigit():
+        if paths:
+            target = _token_kinds(path[0])
+            if len(path) > 1:
+                target = target - {"roman"}
+            ancestors = _path_kinds(parent + paths[-1])[len(parent):]
+            idx = next((i for i in range(len(ancestors) - 1, -1, -1)
+                        if target & ancestors[i]), None)
+            if idx is None:
                 return []
-            path = paths[-1][:-1] + path
+            path = paths[-1][:idx] + path
+        if not _valid_child(parent, path):
+            return []
         paths.append(path)
-        start, end = path[-1], match[2]
-        if end is None:
+        if match[2] is None:
             continue
+        end_raw = tuple(match[2][1:-1].split(")("))
+        end_prefix, end = end_raw[:-1], end_raw[-1]
+        full_prefix = parent + path[:-1]
+        if end_prefix and (
+            len(end_prefix) > len(full_prefix) or full_prefix[-len(end_prefix):] != end_prefix
+        ):
+            return []
+        start = path[-1]
+        full_kinds = _path_kinds(parent + path)
+        under_letter = len(full_kinds) >= 2 and "letter" in full_kinds[-2]
         if start.isdecimal() and end.isdecimal() and max(len(start), len(end)) <= 4:
             if int(start) >= int(end):
                 return []
             paths.extend((*path[:-1], str(i)) for i in range(int(start) + 1, int(end) + 1))
-        elif len(start) == len(end) == 1 and "a" <= start < end <= "z":
-            paths.extend((*path[:-1], chr(i)) for i in range(ord(start) + 1, ord(end) + 1))
+        elif "." in start and "." in end:
+            sp, sn = start.rsplit(".", 1)
+            ep, en = end.rsplit(".", 1)
+            if not (sp == ep and sn.isdecimal() and en.isdecimal()
+                    and max(len(sn), len(en)) <= 4 and int(sn) < int(en)):
+                return []
+            paths.extend((*path[:-1], f"{sp}.{i}") for i in range(int(sn) + 1, int(en) + 1))
+        elif (start in _ROMAN_INDEX and end in _ROMAN_INDEX
+              and (len(start) > 1 or len(end) > 1 or under_letter)):
+            if _ROMAN_INDEX[start] >= _ROMAN_INDEX[end]:
+                return []
+            paths.extend(
+                (*path[:-1], _ROMAN[i])
+                for i in range(_ROMAN_INDEX[start] + 1, _ROMAN_INDEX[end] + 1)
+            )
+        elif (not under_letter and start[:-1] == end[:-1] and "a" <= start[-1] < end[-1] <= "z"
+              and ((start[:-1].isdecimal() and len(start[:-1]) <= 4)
+                   or (not (start in _ROMAN_INDEX and len(start) > 1)
+                       and not (end in _ROMAN_INDEX and len(end) > 1)))):
+            prefix = start[:-1]
+            paths.extend(
+                (*path[:-1], f"{prefix}{chr(i)}")
+                for i in range(ord(start[-1]) + 1, ord(end[-1]) + 1)
+            )
         else:
             return []
     return paths
+
+
+def _compatible_root(parent: tuple[str, ...], root: str) -> bool:
+    if _valid_child(parent, (root,)):
+        return True
+    return parent[-1][0].isdigit() and root.startswith(f"{parent[-1]}.")
+
+
+def _fragment_prefix(
+    parent: tuple[str, ...], markers: set[tuple[str, ...]]
+) -> tuple[str, ...] | None:
+    """Longest embedded-parent suffix present in this scope, () if omitted, or None if conflicting."""
+    if not parent:
+        return ()
+    for i in range(len(parent)):
+        if parent[i:] in markers:
+            return parent[i:]
+    if any(not _compatible_root(parent, p[0]) for p in markers):
+        return None
+    return ()
+
+
+def _qualifier_valid(qualifier: tuple[str, int], target: tuple[str, ...],
+                     fragment: FragmentMarkers) -> bool:
+    kind, required = qualifier
+    if kind == "sentence":
+        return target in fragment.closed_paths
+    return fragment.subparagraphs.get(target, 0) >= required
 
 
 def citation_label(cited: str, labels: set[str] | dict[str, str]) -> str | None:
@@ -77,14 +206,33 @@ def citation_label(cited: str, labels: set[str] | dict[str, str]) -> str | None:
     for lab in sorted(labels, key=len, reverse=True):
         if not cited.startswith(lab) or lab in TOOL_LABELS.values():
             continue
-        paths = _members(cited[len(lab):])
-        if not paths:
+        body, qualifier = _extract_qualifier(cited[len(lab):])
+        parent_match = _LABEL_PARENT.search(lab)
+        parent = tuple(parent_match[1][1:-1].split(")(")) if parent_match else ()
+        if not body:
+            if qualifier is None:
+                continue
+            if not isinstance(labels, dict):
+                return lab
+            for fragment in marked_fragments(labels[lab]):
+                target = _fragment_prefix(parent, fragment.paths)
+                if target is not None and _qualifier_valid(qualifier, target, fragment):
+                    return lab
+            continue
+        paths = _members(body, parent)
+        if not paths or (qualifier is not None and len(paths) != 1):
             continue
         if not isinstance(labels, dict):
             return lab
-        markers = marked_paths(labels[lab])
-        if all(path in markers for path in paths):
-            return lab
+        for fragment in marked_fragments(labels[lab]):
+            prefix = _fragment_prefix(parent, fragment.paths)
+            if prefix is None:
+                continue
+            resolved = [prefix + path for path in paths]
+            if all(p in fragment.paths for p in resolved) and (
+                qualifier is None or _qualifier_valid(qualifier, resolved[0], fragment)
+            ):
+                return lab
     return None
 
 
@@ -258,7 +406,14 @@ def build_evidence(results: list[dict], grounded: bool | None = None, *,
         labels[label] = ""
         previous = None
         for part, text in sorted(chunks, key=lambda pair: pair[0]):
-            gap = previous is not None and part > previous + 1
-            labels[label] += ("\n\n" if gap else "\n") + text
+            if previous is None:
+                sep = "\f" if part > 0 else "\n"
+            elif part > previous + 1:
+                sep = "\f"
+            elif part == previous + 1:
+                sep = "\v"
+            else:
+                sep = "\n"
+            labels[label] += sep + text.strip("\r\n")
             previous = part
     return "\n\n".join(blocks), labels

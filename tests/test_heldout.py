@@ -243,3 +243,45 @@ def test_replan_retains_tool_result_without_retroactively_showing_it(runner, tmp
         runner.rescore([str(path)])
         (replayed,) = json.loads(path.with_suffix(".rescored.json").read_text())["rows"]
         assert replayed["invalid_citations"] == expected
+
+
+def test_failed_tool_fallback_label_only_rescore_and_parent_embedded_labels(runner, tmp_path):
+    from aiact.evidence import citation_label, citation_valid
+
+    # An errored round-0 tool must not outrank a round-1 search when the budget fits only one block.
+    failed_tool = [
+        {"id": 0, "round": 0, "kind": "fine", "query": "fine", "error": "invalid args"},
+        {"id": 1, "round": 1, "kind": "search", "output": {"passages": [
+            {"id": "article:0", "doc_type": "article", "citation": "Article 1", "text": "x" * 50}]}},
+    ]
+    meta = {"settings": {"llm_num_ctx": 5660}}  # 84 chars
+    evidence, labels = runner.build_evidence(failed_tool, settings=runner._evidence_settings(meta))
+    assert set(labels) == {"Article 1"}
+    assert "invalid args" not in evidence
+
+    # Label-only set[str] validation and rescore path (saved runs without passage text).
+    label_set = {"fine_calculator", "AI Act Article 27", "AI Act Annex III(3)"}
+    assert citation_valid("fine_calculator", label_set)
+    assert not citation_valid("fine_calculator(7)", label_set)
+    assert citation_label("AI Act Annex III(3)(a)", label_set) == "AI Act Annex III(3)"
+    assert citation_valid("AI Act Article 27(1)(a)-(c)", label_set)
+    assert not citation_valid("AI Act Article 27(invalid)", label_set)
+
+    row = {
+        "id": "q01", "latency_s": 0, "llm_calls": 0, "in_scope": True,
+        "answer": "Rule [AI Act Annex III(3)(a)] and [fine_calculator(7)].",
+        "citations": ["AI Act Annex III(3)(a)", "fine_calculator(7)"],
+        "evidence_labels": sorted(label_set),
+    }
+    path = tmp_path / "label_only.json"
+    path.write_text(json.dumps({"meta": {}, "rows": [row]}))
+    runner.rescore([str(path)])
+    (replayed,) = json.loads(path.with_suffix(".rescored.json").read_text())["rows"]
+    assert replayed["citation_check"] == "label"
+    assert replayed["invalid_citations"] == ["fine_calculator(7)"]
+
+    # Parent-embedded labels match their own parent prefix, not a different parent.
+    annex = {"AI Act Annex III(3)": "3. Education:\n(a) admissions"}
+    assert citation_label("AI Act Annex III(3)(a)", annex) == "AI Act Annex III(3)"
+    assert not citation_valid("AI Act Annex III(3)(b)", annex)
+    assert not citation_valid("AI Act Annex III(3)(a)", {"AI Act Annex III(3)": "4. Other:\n(a) work"})
