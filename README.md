@@ -335,7 +335,11 @@ Metrics are computed per node and end to end (`eval/run_eval.py`). Fact and
 contradiction checks ignore Markdown emphasis, backticks and whitespace differences.
 To reproduce the comparisons, run `uv run python eval/run_eval.py rescore` with the
 original JSON files, then use explicit `*.rescored.json` patterns in
-`eval/aggregate_runs.py`. The current citation checker also recognises lettered points.
+`eval/aggregate_runs.py`. The current citation checker also recognises lettered points,
+lists and ranges ("Article 27(1)(a), (b)", "(a)-(g)"), spelled-out paragraphs
+("paragraph 4", "para. 10") and subparagraph qualifiers. Every member must appear under the
+cited parent in one contiguous passage the writer saw; when the text cannot settle it, the
+citation counts as invalid.
 
 **Agent J (step 8, saved answers).** 5 rounds on all sets, free text: dev 15.6 of 16, held-out
 40.2 of 48, external 17.6 of 20. On held-out, 6.7% of answers cite a provision not in

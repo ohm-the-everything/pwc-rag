@@ -8,7 +8,7 @@
 <header class="top"><button id="menu" aria-label="Menu">☰</button>
 <a class="brand" href="index.html">⚖️ EU AI Act <span>assistant</span></a>
 <span class="tag">LangGraph · local LLM · docs</span><span class="spacer"></span>
-<span class="meta">built 2026-12-12 19:52</span></header>
+<span class="meta">built 2026-12-14 09:44</span></header>
 <div class="layout">
 <nav class="side" id="side"><div class="group">Start</div><a href="index.html">Start here</a><div class="group"><img class="nav-ico" src="img/icon-use.svg" alt="Use section" width="16" height="16">Use</div><a href="overview.html" class="active">Overview & results</a><a href="user-guide.html">User guide</a><div class="group"><img class="nav-ico" src="img/icon-understand.svg" alt="Understand section" width="16" height="16">Understand</div><a href="technical-spec.html">Technical specification</a><a href="design.html">Design</a><a href="technologies.html">Technologies & trade-offs</a><div class="group"><img class="nav-ico" src="img/icon-eval.svg" alt="Evidence section" width="16" height="16">Evidence</div><a href="eval-journal.html">Eval journal</a><a href="loadtest.html">Load test</a><a href="review.html">External review</a></nav>
 <main><article><h1>EU AI Act compliance assistant: an agentic RAG prototype</h1>
@@ -498,7 +498,11 @@ set for further prompt and retrieval tuning. After a rubric fix, rescore all run
 contradiction checks ignore Markdown emphasis, backticks and whitespace differences.
 To reproduce the comparisons, run <code>uv run python eval/run_eval.py rescore</code> with the
 original JSON files, then use explicit <code>*.rescored.json</code> patterns in
-<code>eval/aggregate_runs.py</code>. The current citation checker also recognises lettered points.</p>
+<code>eval/aggregate_runs.py</code>. The current citation checker also recognises lettered points,
+lists and ranges (&quot;Article 27(1)(a), (b)&quot;, &quot;(a)-(g)&quot;), spelled-out paragraphs
+(&quot;paragraph 4&quot;, &quot;para. 10&quot;) and subparagraph qualifiers. Every member must appear under the
+cited parent in one contiguous passage the writer saw; when the text cannot settle it, the
+citation counts as invalid.</p>
 <p><strong>Agent J (step 8, saved answers).</strong> 5 rounds on all sets, free text: dev 15.6 of 16, held-out
 40.2 of 48, external 17.6 of 20. On held-out, 6.7% of answers cite a provision not in
 the evidence and 17.8% carry a &quot;not verified&quot; note. The comparison with plain RAG is in

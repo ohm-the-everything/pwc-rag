@@ -11,7 +11,7 @@
     "evidence_recall": 0.90625,
     "retrieved_recall": 0.96875,
     "citation_recall": 0.8125,
-    "invalid_citation_rate": 0.0,
+    "invalid_citation_rate": 0.0625,
     "citation_check": [
       "paragraph"
     ],
@@ -1342,7 +1342,14 @@
       "contradictions": [],
       "fully_correct": true,
       "citation_recall": 1.0,
-      "invalid_citations": [],
+      "invalid_citations": [
+        "AI Act Article 5(a)",
+        "AI Act Article 5(c)",
+        "AI Act Article 5(h)",
+        "AI Act Article 5(b)",
+        "AI Act Article 5(e)",
+        "AI Act Article 5(f)"
+      ],
       "ungrounded_figures": [],
       "tier_misattributions": [],
       "verifier_path": [
@@ -13818,6 +13825,6 @@
       "questions_file": "questions.yaml",
       "questions_sha256": "cef6df49283b2f8cdeeebbbc52d7ee9bf4cc9d209a5058dab841dda9454e3f51"
     },
-    "rescored_at": "2026-12-12T19:59:53+01:00"
+    "rescored_at": "2026-12-14T09:28:16+01:00"
   }
 }

@@ -1470,7 +1470,7 @@ Fully correct (in scope), mean of 5 rounds, and other per-answer rates:
 | held-out facts covered | 87% | 92% | 81% |
 | held-out answers with a figure found in no source | 0% | 0% | 15.8% |
 | dev answers with a figure found in no source | 1.3% | 0% | 12.5% |
-| held-out answers with an invalid citation | 3.8% | 6.7% | 7.5% |
+| held-out answers with an invalid citation ² | 1.7% | 4.6% | 9.2% |
 | held-out verifier give-ups ("not verified" note) | 20.0% | 17.8% | – |
 | held-out p50 latency | 20.6 s | 26.0 s | 2.9 s |
 | held-out LLM calls per question | 4.22 | 4.77 | 1.00 |
@@ -1505,7 +1505,7 @@ Fixes in J, each behind a setting for ablation:
 * `GUARD_ACT_TERMS`: the guard's refusal is overridden when the question names an AI Act role or procedure (importer, deployer, distributor, authorised representative, notified body, conformity assessment, CE marking, GPAI, regulatory sandbox, the regulation numbers). "AI system" and "AI" alone are not on the list, so "How do I deploy an AI system on Kubernetes?" is still refused. The guard prompt also names operators' practical duties (storage, transport, records).
 * `QUESTION_SEARCH`: on the first plan, a search with the user's question is added when the plan has fewer than 4 subtasks and does not already contain it. Replans are unchanged.
 
-Result: external rose from 13.4 to 17.6 (x10, x15, x17 and x20 flipped to mostly correct), with dev and held-out unchanged within noise. Both fixes were derived from external failures, so the external gain is partly in-sample, and the external set is no longer independent for later work. The held-out set (J − G +0.038) informed the step 7 floor decision but played no part in designing these two fixes. Cost: on held-out about 0.55 more LLM calls per question and 5 s more at the median. Invalid citations on held-out moved from 3.8% to 6.7%, within the range of the step 7 arms (2.9–9.2%).
+Result: external rose from 13.4 to 17.6 (x10, x15, x17 and x20 flipped to mostly correct), with dev and held-out unchanged within noise. Both fixes were derived from external failures, so the external gain is partly in-sample, and the external set is no longer independent for later work. The held-out set (J − G +0.038) informed the step 7 floor decision but played no part in designing these two fixes. Cost: on held-out about 0.55 more LLM calls per question and 5 s more at the median. Invalid citations on held-out moved from 1.7% to 4.6% under the 2026-12-14 checker (3.8% to 6.7% as first reported), within the range of the step 7 arms (2.9–9.2%, older checker).
 
 Conclusion: on fines, dates, amendments and multi-part questions, the agent beats plain RAG and states no unsourced figures (plain RAG does so in about one answer in six), while on simple single-article lookups plain RAG is about as accurate and 7–9 times faster. Result files: `eval/results/*-ab-{g,h,j}-free-text-r{1..5}.json`.
 
@@ -1626,3 +1626,69 @@ H − J −0.500 [−0.722, −0.278] / −0.438 [−0.662, −0.212] (before: �
 single-run dev results recorded earlier in this journal (for example `agent-final`,
 `agent-quotes`, `agent-none-fix`) keep the figures they were reported with; their rescored
 files now also pass q10.
+
+## 2026-12-14: stricter citation checker; citation fixes measured on an H200
+
+**Why the checker changed.** Most invalid citations in the first H200 batch were valid
+citations the checker could not read: lists ("Article 27(1)(a), (b)", "52(2) and (3)"),
+ranges ("(a)-(g)") and spelled-out paragraphs ("Article 100, paragraph 4", "para. 10"). The
+checker now reads these forms. A citation is valid only if every member appears as a
+line-start marker under the cited parent, within one contiguous passage the writer saw.
+Markers from separate passages, different articles in one Omnibus amendment, or an amendment
+instruction and its quoted replacement text are not pooled. Subparagraph and "last sentence"
+qualifiers are checked against the text; when the visible passage cannot settle them, the
+citation counts as invalid. One known conservative case: "last sentence" of an article shown
+whole is rejected.
+
+The change went through four review rounds (Neon once, Astra three times; fixes by Astra,
+then Neon). Most findings were cases the first version accepted wrongly, so the final checker
+is stricter than the first fix, not just more lenient than the old one.
+
+**Parser fix found on the way.** Roman numerals v, x and xiii–xx were read as letters, so
+Articles 13(3)(b)(v)–(vii), 59(1)(a)(v), 66 and 68 carried wrong references in five chunks.
+Chunk text and ids are unchanged (pinned by `tests/test_parse.py`). The live index needs a
+re-ingest to pick up the corrected metadata; the evals below used the existing index.
+
+**Runtime changes** in the same commit: successful calculator results stay ahead of later
+searches in the evidence, and the writer is told not to cite paragraph markers that are not
+in the passage or calculators that are not in the evidence.
+
+**Effect on saved runs.** All saved runs were rescored. Fully correct counts did not change in
+any batch. Invalid-citation rates on held-out (answers with at least one invalid citation):
+
+| Batch | Arm | Before → after |
+|---|---|---|
+| Step 8, Ollama | G / J / H | 3.8 / 6.7 / 7.5% → 1.7 / 4.6 / 9.2% |
+| H200 (12 Dec) | P / G / H | 6.2 / 7.5 / 10.0% → 2.1 / 0.8 / 4.2% |
+
+Plain RAG rose on step 8 because the stricter scope rules now reject some of its citations
+that the old checker passed. Older tables earlier in this journal keep the checker they were
+reported with; ² marks a figure restated with the current checker.
+
+**H200 batch, 14 Dec.** Same setup as 12 Dec (H200 SXM, vLLM 0.35.0, Qwen3.5-9B BF16, 32
+parallel requests, 5 rounds, free text). Arms: **K** = main before the citation fixes
+(`bf8fe02`, worktree `../pwc-rag-precit`), **G** = with them (`3a6a909`), **H** = plain RAG
+with the new writer prompt. Scored with the final checker.
+
+| Set | K | G | H |
+|---|---|---|---|
+| Dev (of 16) | 15.8 | 15.8 | 8.0 |
+| Held-out (of 48) | 43.2 | 42.6 | 35.6 |
+| External (of 20) | 18.0 | 19.0 | 17.0 |
+| Held-out invalid citations | 1.2% | 2.5% | 4.2% |
+| External invalid citations | 8.0% | 20.0% | 15.0% |
+
+G minus K, in scope: dev 0.000; held-out −0.012, 95% CI [−0.046, +0.017], no question flipped;
+external +0.050, 95% CI [0.000, +0.150], x20 flipped to passing. The runtime changes made no
+measurable difference to correctness.
+
+External invalid citations for G come from one question, x11: under the new prompt the model
+writes "Article 100, point 4" for a paragraph, which the checker rightly rejects. This is a
+side effect of the prompt rule and worth fixing in the prompt (say "paragraph" for numbered
+paragraphs).
+
+Plain RAG on held-out fell from 39.0 (12 Dec) to 35.6. The two batches ran on different pods,
+and the CI of the paired difference includes zero (+0.071, 95% CI [−0.017, +0.163]), so this
+is a warning sign about the new prompt for plain RAG, not an established loss.
+
+**Cost.** About USD 3 for this batch. Total RunPod spend is about USD 17.7 of the USD 25 cap.

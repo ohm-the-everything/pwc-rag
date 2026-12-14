@@ -11,7 +11,7 @@
     "evidence_recall": 0.75,
     "retrieved_recall": 0.8,
     "citation_recall": 0.75,
-    "invalid_citation_rate": 0.0,
+    "invalid_citation_rate": 0.05,
     "citation_check": [
       "label",
       "paragraph"
@@ -8226,7 +8226,9 @@
       "contradictions": [],
       "fully_correct": true,
       "citation_recall": 1.0,
-      "invalid_citations": [],
+      "invalid_citations": [
+        "AI Act Article 53(d)"
+      ],
       "ungrounded_figures": [],
       "tier_misattributions": [],
       "verifier_path": [
@@ -9570,6 +9572,6 @@
       "questions_file": "external.yaml",
       "questions_sha256": "2584898d7923754a0537128c66c9e6b045d980daed7ceaa15714811698dd6dfc"
     },
-    "rescored_at": "2026-12-12T19:59:51+01:00"
+    "rescored_at": "2026-12-14T09:28:14+01:00"
   }
 }
