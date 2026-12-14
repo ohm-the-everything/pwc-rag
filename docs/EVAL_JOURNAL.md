@@ -1692,3 +1692,44 @@ and the CI of the paired difference includes zero (+0.071, 95% CI [−0.017, +0.
 is a warning sign about the new prompt for plain RAG, not an established loss.
 
 **Cost.** About USD 3 for this batch. Total RunPod spend is about USD 17.7 of the USD 25 cap.
+
+## 2026-12-14: first run on the Claude-written questions (H200)
+
+The 151 reviewed questions in `eval/generated/` (see its README) were split by
+`eval/generated/split.py` into `claude-dev.yaml` (77, for tuning and reading failures) and
+`claude-locked.yaml` (74, run only to report). This is the first measurement on questions
+nothing in the system was tuned on, and the sets are three times the size of held-out.
+
+**Setup.** H200 SXM, vLLM 0.35.0, Qwen3.5-9B BF16, 32 parallel requests, 3 rounds, free text.
+Arms: **G** = the agent at `32ddac8`, **H** = plain RAG. Results:
+`eval/results/{agent,baseline}-claude-{dev,locked}-h200d-*`.
+
+| Metric | Dev G | Dev H | Locked G | Locked H |
+|---|---|---|---|---|
+| Fully correct, in scope | 48.3 of 72 | 25.7 of 72 | 44.0 of 70 | 23.0 of 70 |
+| Facts coverage | 0.850 | 0.635 | 0.806 | 0.569 |
+| Contradictions | 1.4% | 4.6% | 0.0% | 1.4% |
+| Invalid citations | 6.0% | 5.1% | 12.4% | 3.3% |
+| Answers with unsourced figures | 0.5% | 23.6% | 0.5% | 21.9% |
+| Verifier give-ups | 23% | – | 35% | – |
+| p50 latency | 25.6 s | 2.2 s | 29.2 s | 2.2 s |
+
+Paired difference H − G, in scope: dev −0.315, 95% CI [−0.454, −0.171]; locked −0.300, 95% CI
+[−0.429, −0.167]. Including the out-of-scope questions: dev −0.359, locked −0.324. On the
+hand-written held-out set the agent's lead over plain RAG was about 7 points of 48 and its CI
+touched zero; on these questions it is about 30 points of 100, and clearly not zero.
+
+Round-to-round spread stayed small (at most 3 questions on locked G, 1 elsewhere), so 3 rounds
+were enough.
+
+**What this does not show.** The questions were written by Claude and reviewed by two other
+models, not by a lawyer; seven are known to let some wrong answers pass (listed in the
+generated README). The scorer is keyword-based. Plain RAG wins two locked questions outright
+(g208, g332), which are worth reading.
+
+**Leads for the dev half.** Verifier give-ups are high (23% dev, 35% locked) against the
+hand-written sets, and the agent's invalid-citation rate on locked (12.4%) is well above plain
+RAG's. Both are for reading on the dev half, not on locked.
+
+**Cost.** About USD 2.5 (balance 31.51 → 29.06, ~25 min of pod time). Total RunPod spend is
+about USD 20 of the USD 25 cap.
