@@ -1824,4 +1824,18 @@ time; the plain-RAG baseline with the same model. Files `*-cli-sonnet-r1.json`.
 9B agent is already at the ceiling there, and the set was used for tuning. Plain RAG stays at about
 half with either model, so the agent's lead comes from the graph, not only from the model. A
 real comparison needs the held-out and external sets (not written by Claude, so free of
-self-preference). Those were not run yet.
+self-preference).
+
+**Held-out set, same day.** One round, agent and plain RAG; the external set was stopped at
+the start to save subscription usage and is not reported.
+
+| Held-out, 48 in scope | Agent | Plain RAG |
+|---|---|---|
+| Sonnet 5.5, 1 round | 44 | 35 |
+| Qwen3.5-9B, H200, 5 rounds (`h200c`, rescored) | 42.6 (41-44) | 35.6 (35-38) |
+
+No errors and no invalid citations in either arm. Unsourced figures: none in the agent's answers
+and 7 in plain RAG's. Median 17.8 s for an agent answer and 5.3 s for plain RAG, with CLI start-up
+included. **Reading:** the Sonnet agent matches the best of the 9B agent's five rounds, and plain
+RAG scores the same with both models. On these questions the local 9B agent is not measurably
+worse than a hosted frontier model in the same graph. The reference stays the local 9B agent.
