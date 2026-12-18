@@ -1792,3 +1792,36 @@ RunPod spend is about USD 21.6 of the USD 25 cap (the balance updates late).
 stays the Qwen3.5-9B agent, which runs on the Mac mini or a 24 GB GPU. Flash-Next needs 50 to 60 GB
 of GPU or unified memory; this result is recorded as the upgrade path for a deployment that has
 that hardware, not as the shipped configuration.
+
+## 2026-12-18: Claude Sonnet 5.5 through the Claude Code CLI, dev set (reference only)
+
+**Why.** To see how a hosted frontier model does in the same graph, without buying API credits.
+A new backend, `LLM_BACKEND=claude-cli`, sends each model call through the local Claude Code CLI
+(`claude -p`), billed to the user's Claude subscription. Our own prompt replaces Claude Code's
+system prompt; tools, MCP servers, skills and settings files are switched off, and it runs in an
+empty folder. Structured calls use `--json-schema` (Pydantic's `discriminator` keyword is removed,
+because the CLI's strict check rejects it). Model `sonnet` (Claude Sonnet 5.5), effort `low`.
+Retrieval, prompts and scoring are unchanged. Not a shipped configuration: the brief requires a
+local model.
+
+**Run.** Dev set (18 questions: 16 in scope, 2 to refuse), one round, free text, 4 questions at a
+time; the plain-RAG baseline with the same model. Files `*-cli-sonnet-r1.json`.
+
+| Dev set, 16 in scope | Agent | Plain RAG |
+|---|---|---|
+| Sonnet 5.5, 1 round | 15 | 7 |
+| Qwen3.5-9B, H200, mean of 5 rounds (`h200c`) | 15.8 | 8.0 |
+
+- Both out-of-scope questions were refused. No errors, no unsourced figures, no invalid citations.
+- The one agent miss, q10, is a rubric false positive: a forbidden-phrase pattern caught a correct
+  sentence ("a provider who considers an Annex III system not high-risk must document the
+  assessment", Article 6(4)). The rubric was not changed after the run.
+- 76 model calls for the agent and 18 for plain RAG; about 281,000 input and 32,000 output tokens.
+- Median 16.8 s per agent answer. That includes starting a CLI process for every call, so it is
+  not comparable with the served models.
+
+**Reading.** On the dev set Sonnet and the 9B model score the same within one question: the
+9B agent is already at the ceiling there, and the set was used for tuning. Plain RAG stays at about
+half with either model, so the agent's lead comes from the graph, not only from the model. A
+real comparison needs the held-out and external sets (not written by Claude, so free of
+self-preference). Those were not run yet.

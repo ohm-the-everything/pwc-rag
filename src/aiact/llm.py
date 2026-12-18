@@ -4,6 +4,8 @@
   Structured calls use Ollama's JSON-schema constrained decoding.
 * OpenAILLM - an OpenAI-compatible HTTP server (vLLM / SGLang) over httpx.AsyncClient,
   using response_format json_schema for structured calls.
+* ClaudeCliLLM - reference runs through the local Claude Code CLI (`claude -p`) with our
+  system prompt, no tools and --json-schema for structured calls. Not for production.
 * DummyLLM  - deterministic, rule-based stand-in so the stack, tests and CI run
   without a model (allowed by the assignment).
 
@@ -276,6 +278,84 @@ class OpenAILLM(LLM):
         return content
 
 
+# --------------------------------------------------------------------------- Claude CLI
+
+
+def _strict_schema(node):
+    """Pydantic's JSON schema without the OpenAPI-only `discriminator` keyword, which
+    Claude Code's strict schema check rejects. Each union member's fixed `kind` still
+    tells the members apart, and Pydantic validates the result afterwards anyway."""
+    if isinstance(node, dict):
+        return {k: _strict_schema(v) for k, v in node.items() if k != "discriminator"}
+    if isinstance(node, list):
+        return [_strict_schema(v) for v in node]
+    return node
+
+
+class ClaudeCliLLM(LLM):
+    """One `claude -p` process per call. Our prompt replaces Claude Code's system prompt;
+    tools, MCP servers, skills and settings files are switched off, and it runs in an
+    empty folder so no project instructions are read. The user message goes on stdin."""
+
+    def __init__(self, s: Settings):
+        import shutil
+        import tempfile
+
+        self.name = f"claude-cli:{s.claude_cli_model}"
+        self._s = s
+        self._exe = shutil.which("claude") or "claude"
+        self._cwd = tempfile.mkdtemp(prefix="claude-cli-llm-")
+
+    async def _run(self, system: str, user: str, schema: dict | None) -> dict:
+        import asyncio
+        import json
+
+        args = [self._exe, "-p", "--model", self._s.claude_cli_model,
+                "--effort", self._s.claude_cli_effort, "--system-prompt", system,
+                "--tools", "", "--strict-mcp-config", "--disable-slash-commands",
+                "--setting-sources", "", "--no-session-persistence", "--output-format", "json"]
+        if schema is not None:
+            args += ["--json-schema", json.dumps(_strict_schema(schema))]
+        proc = await asyncio.create_subprocess_exec(
+            *args, cwd=self._cwd, stdin=asyncio.subprocess.PIPE,
+            stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE)
+        try:
+            out, err = await asyncio.wait_for(proc.communicate(user.encode()),
+                                              self._s.llm_timeout_s)
+        except TimeoutError:
+            proc.kill()
+            raise
+        try:
+            data = json.loads(out)
+        except json.JSONDecodeError as e:
+            raise RuntimeError(f"claude -p exited {proc.returncode}: {err.decode()[-300:]}") from e
+        if data.get("is_error") and schema is None:
+            raise RuntimeError(f"claude -p error: {str(data.get('result'))[:300]}")
+        return data
+
+    @staticmethod
+    def _stats(kind: str, schema: str, data: dict, latency: float, started_at: float) -> CallStats:
+        u = data.get("usage") or {}
+        return CallStats(
+            kind=kind, schema=schema, latency_s=latency, started_at=started_at,
+            prompt_tokens=(u.get("input_tokens", 0) + u.get("cache_read_input_tokens", 0)
+                           + u.get("cache_creation_input_tokens", 0)),
+            completion_tokens=u.get("output_tokens", 0),
+            stop_reason="length" if data.get("stop_reason") == "max_tokens" else "stop")
+
+    async def _structured(self, system: str, user: str, schema: type[T], ctx: dict | None) -> T:
+        wall, t0 = time.time(), time.perf_counter()
+        data = await self._run(system, user, schema.model_json_schema())
+        _record(self._stats("structured", schema.__name__, data, time.perf_counter() - t0, wall))
+        return schema.model_validate(data.get("structured_output"))
+
+    async def text(self, system: str, user: str, ctx: dict | None = None) -> str:
+        wall, t0 = time.time(), time.perf_counter()
+        data = await self._run(system, user, None)
+        _record(self._stats("text", "text", data, time.perf_counter() - t0, wall))
+        return str(data.get("result") or "").strip()
+
+
 # --------------------------------------------------------------------------- Dummy
 
 
@@ -317,6 +397,8 @@ def get_llm() -> LLM:
         s.openai_model,
         s.openai_api_key,
         s.openai_enable_thinking,
+        s.claude_cli_model,
+        s.claude_cli_effort,
         s.llm_temperature,
         s.llm_num_ctx,
         s.llm_timeout_s,
@@ -331,6 +413,8 @@ def get_llm() -> LLM:
             _LLMS[key] = OpenAILLM(s)
         elif s.llm_backend == "ollama":
             _LLMS[key] = OllamaLLM(s)
+        elif s.llm_backend == "claude-cli":
+            _LLMS[key] = ClaudeCliLLM(s)
         else:
             raise ValueError(f"Unknown llm_backend: {s.llm_backend!r}")
     return _LLMS[key]

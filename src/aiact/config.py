@@ -16,13 +16,17 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
     # LLM
-    llm_backend: str = "ollama"  # "ollama" | "openai" | "dummy"
+    llm_backend: str = "ollama"  # "ollama" | "openai" | "claude-cli" | "dummy"
     ollama_base_url: str = "http://localhost:11434"
     ollama_model: str = "qwen3.5:9b"
     openai_base_url: str = "http://localhost:8000/v1"
     openai_model: str = "Qwen/Qwen3.5-9B"
     openai_api_key: SecretStr | None = None
     openai_enable_thinking: bool = False
+    # claude-cli: reference runs through the local Claude Code CLI (`claude -p`), billed to
+    # the signed-in Claude subscription. Not the shipped configuration.
+    claude_cli_model: str = "sonnet"
+    claude_cli_effort: str = "low"
     llm_temperature: float = 0.0
     llm_num_ctx: int = 8192
     llm_timeout_s: float = 300.0
@@ -71,9 +75,10 @@ class Settings(BaseSettings):
 
     @model_validator(mode="after")
     def validate_runtime_domains(self):
-        if self.llm_backend not in ("ollama", "openai", "dummy"):
+        if self.llm_backend not in ("ollama", "openai", "claude-cli", "dummy"):
             raise ValueError(
-                f"llm_backend: must be one of ollama, openai, dummy (got {self.llm_backend!r})"
+                "llm_backend: must be one of ollama, openai, claude-cli, dummy "
+                f"(got {self.llm_backend!r})"
             )
         self.openai_base_url = self.openai_base_url.rstrip("/")
         for key in SETTINGS:

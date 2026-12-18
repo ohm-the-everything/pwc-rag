@@ -304,7 +304,8 @@ def provenance(started: datetime) -> dict:
             # where the LLM ran, e.g. "Mac mini M6" or "RunPod RTX 4090" (EVAL_HARDWARE)
             "hardware": os.environ.get("EVAL_HARDWARE"),
             "backend": s.llm_backend,
-            "model_id": s.openai_model if s.llm_backend == "openai" else s.ollama_model,
+            "model_id": {"openai": s.openai_model, "claude-cli": s.claude_cli_model}.get(
+                s.llm_backend, s.ollama_model),
             "settings": {k: v for k, v in s.model_dump().items()
                          if k not in ("raw_dir", "qdrant_path", "fastembed_cache",
                                       "openai_api_key", "runtime_config_token")}}
