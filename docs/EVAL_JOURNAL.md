@@ -1839,3 +1839,40 @@ and 7 in plain RAG's. Median 17.8 s for an agent answer and 5.3 s for plain RAG,
 included. **Reading:** the Sonnet agent matches the best of the 9B agent's five rounds, and plain
 RAG scores the same with both models. On these questions the local 9B agent is not measurably
 worse than a hosted frontier model in the same graph. The reference stays the local 9B agent.
+
+## 2026-12-18: cross-reference fallback tried and dropped (no LLM run)
+
+**Question.** Neon (Gemini 4) was asked whether a legal knowledge graph would help. Its answer
+was not to build one: the document tree, amendment links, enumerations and the fine and deadline
+tables are already deterministic code. The one gap it named was small: a retrieved passage says
+"as referred to in Article X" but Article X is never fetched, or the answer hinges on a term
+defined in Article 3 whose definition is not in the evidence. It suggested a capped, deterministic
+fallback and an offline gate before any LLM run: adopt only if writer recall goes up with no
+deciding passage pushed out of the budget.
+
+**What was built** (Codex, branch `xref-fallback`, not merged): at most two extra passages, after
+all other completion, only in spare evidence budget; outbound AI Act references from the passages
+the writer sees, then Article 3 definitions of terms in the question. Off by default.
+
+**Offline gate** (`eval/plan_replay.py`, saved planner plans, no LLM):
+
+| Floor | Set | Writer recall off → on | kchars off → on | Plans with an addition |
+|---|---|---|---|---|
+| 1.0 | Dev | 0.873 → 0.873 | 5.7 → 6.6 | 113/194 |
+| 1.0 | Held-out | 0.682 → 0.682 | 3.8 → 5.2 | 39/48 |
+| -2 | Dev | 0.897 → 0.897 | 6.2 → 6.9 | 102/194 |
+| -2 | Held-out | 0.776 → 0.776 | 4.8 → 5.8 | 34/48 |
+
+Not one question's recall changed. The fallback fired in most plans, made the evidence 16-37%
+longer, and never fetched a gold passage: the passages the writer misses are not the ones the
+retrieved text points to.
+
+**Review.** Neon reviewed the diff and found real bugs, which also explain the high fire rate:
+cross-referenced provisions were added without the Omnibus points that amend them, and term
+matching hit common words inside compounds ("risk" in "high-risk"). The gate cannot see a benefit
+from definitions, because the gold annotation lists only deciding passages; it also cannot see the
+harm of a longer prompt to the 9B model.
+
+**Decision.** Dropped, no LLM eval. Recall did not move, the prompt grew, and fixing the bugs would
+not change which passages are missing. A narrow Article 3 definition fallback is worth revisiting
+only if error analysis shows wrong answers caused by a missing definition.
