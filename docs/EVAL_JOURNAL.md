@@ -1787,3 +1787,8 @@ Not worth pursuing; nothing was added to the project.
 
 **Cost.** About USD 1.3 for this batch, including a first pod stopped during its download. Total
 RunPod spend is about USD 21.6 of the USD 25 cap (the balance updates late).
+
+**Decision (2026-12-18).** The assignment asks for a system that runs locally, so the reference
+stays the Qwen3.5-9B agent, which runs on the Mac mini or a 24 GB GPU. Flash-Next needs 50 to 60 GB
+of GPU or unified memory; this result is recorded as the upgrade path for a deployment that has
+that hardware, not as the shipped configuration.
