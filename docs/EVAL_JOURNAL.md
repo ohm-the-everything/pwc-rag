@@ -1733,3 +1733,57 @@ RAG's. Both are for reading on the dev half, not on locked.
 
 **Cost.** About USD 2.5 (balance 31.51 → 29.06, ~25 min of pod time). Total RunPod spend is
 about USD 20 of the USD 25 cap.
+
+## 2026-12-18: a much larger model (Qwen3.8-Flash-Next) served by Strata
+
+**Question.** Does a much larger model improve answers, with the agent and plain RAG unchanged?
+
+**Setup.** `scripts/runpod.sh` gained `BACKEND=strata` (commit `90ed667`): the Strata engine's Docker
+image (`ghcr.io/niko1221/strata:0.2.33-cuda13`) on an RTX PRO 6000 Blackwell (96 GB, USD 2.69/h),
+serving Qwen3.8-Flash-Next in ISTA-DASLab's IQ3_XXS quantisation (served as
+`qwen3.8-flash-next-iq3_xxs`), thinking off, 8 parallel requests. The ~76 GB download and load took
+about 8 minutes. One round, free text, arms G (agent at `32ddac8`) and H (plain RAG). Results:
+`eval/results/*strata1*`. The comparison is with the 9B model (Qwen3.5-9B BF16, vLLM on an H200):
+5 rounds on dev, held-out and external (`h200c`), 3 on the Claude-written halves (`h200d`).
+
+Strata's JSON output is schema prompting plus server validation, not grammar-constrained decoding
+as in vLLM; no run had an invalid LLM output.
+
+| Set | Flash agent | 9B agent | Flash plain RAG | 9B plain RAG |
+|---|---|---|---|---|
+| Dev (of 16) | 16 | 15.8 | 8 | 8.0 |
+| Held-out (of 48) | 45 | 42.6 | 37 | 35.6 |
+| External (of 20) | 19 | 19.0 | 16 | 17.0 |
+| Claude dev (of 72) | 55 | 48.3 | 28 | 25.7 |
+| Claude locked (of 70) | **59** | 44.0 | 26 | 23.0 |
+
+| Agent metric (Claude locked) | Flash | 9B |
+|---|---|---|
+| Facts coverage | 0.915 | 0.806 |
+| Invalid citations | 1.4% | 12.4% |
+| Verifier give-ups | 8.6% | 34.8% |
+| Output tokens per question | 537 | 662 |
+| p50 latency | 25.3 s | 29.2 s |
+
+Paired difference, agent, 9B minus Flash, in scope: locked −0.214, 95% CI [−0.333, −0.095];
+dev −0.093 [−0.194, +0.005]; held-out −0.050 [−0.129, +0.025]; external 0. Plain RAG gains little
+from the larger model (locked −0.043 [−0.114, +0.014]; held-out −0.029 [−0.125, +0.067]).
+
+**Reading.** The larger model helps the agent much more than it helps plain RAG. Most of the gain
+shows up where the 9B agent was weakest: the verifier gives up far less often (35% to 9% on
+locked) and invalid citations fall from 12% to 1%. On the hand-written sets the 9B agent was
+already near the ceiling, so the difference there is small and not significant.
+
+**Caveats.** One round of Flash against 3 to 5 of 9B, on different hardware and a different
+serving engine; a 2-3 bit quantisation of the large model; the Claude-written questions carry the
+limits listed in `eval/generated/README.md`. Latency is not comparable across the two setups (8
+parallel requests on an RTX PRO 6000 against 32 on an H200); per answer it came out about the same.
+
+**Also tried, not adopted: laya as the scope guard.** laya-mlx (an open "decision model", Apache 2.0)
+was tested zero-shot on the Mac as a replacement for the LLM guard, on all 241 labelled questions.
+Best variant: 93.8% accuracy, letting 10 of 15 out-of-scope questions through; the current guard is
+wrong on 3 of 2,253 agent answers (one question, g249) and costs a median 0.6 s of an 18 s answer.
+Not worth pursuing; nothing was added to the project.
+
+**Cost.** About USD 1.3 for this batch, including a first pod stopped during its download. Total
+RunPod spend is about USD 21.6 of the USD 25 cap (the balance updates late).
