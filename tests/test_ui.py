@@ -39,3 +39,23 @@ def test_answer_modes_inherit_server_until_selected(monkeypatch, page, button, m
         at.selectbox(key=mode_key).select(selection).run()
         run()
         assert calls and all(value is expected for value in calls)
+
+
+def test_ask_button_enabled_while_empty_and_warns(monkeypatch):
+    """A text area reports its value only on blur, so the Ask button must not be disabled
+    on an empty value (it would stay disabled while the user types)."""
+    monkeypatch.syspath_prepend(str(UI))
+    import common
+    calls = []
+    monkeypatch.setattr(common, 'stream_chat', lambda q, **kw: (calls.append(q), (None, 'offline'))[1])
+    at = AppTest.from_file(str(UI / 'views' / 'ask.py')).run()
+    ask = next(b for b in at.button if b.label == 'Ask')
+    assert not ask.disabled
+    ask.click().run()
+    assert not calls and any('Type a question' in w.value for w in at.warning)
+    at.text_area[0].set_value('   ').run()
+    next(b for b in at.button if b.label == 'Ask').click().run()
+    assert not calls
+    at.text_area[0].set_value('What is AI literacy?').run()
+    next(b for b in at.button if b.label == 'Ask').click().run()
+    assert calls == ['What is AI literacy?'] and not at.exception

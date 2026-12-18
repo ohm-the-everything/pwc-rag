@@ -28,7 +28,12 @@ with st.sidebar:
 
 question = st.text_area("Question", key="question", height=90,
                         placeholder="e.g. Is an AI system for credit scoring high-risk?")
-if st.button("Ask", type="primary", disabled=not question):
+# Not disabled while empty: a text area only reports its value on blur or Ctrl+Enter, so a
+# button disabled on an empty value stays disabled while the user types (and cannot be clicked).
+asked = st.button("Ask", type="primary")
+if asked and not question.strip():
+    st.warning("Type a question first.")
+elif asked:
     box = st.status("Agent running…", expanded=True)
     final, error = stream_chat(question, on_step=live_steps(box), grounded=grounded)
     if error:
