@@ -3,7 +3,9 @@
 import json
 import os
 import shlex
+import signal
 import subprocess
+import time
 from pathlib import Path
 
 import pytest
@@ -354,3 +356,205 @@ else:
         env={'BACKEND': 'vllm', 'MOCK_WARMUP_CONTENT': 'not-json'},
     )
     assert bad_json_res.returncode != 0
+
+
+def test_gql_removes_temp_body_on_interrupt_and_failure(tmp_path):
+    key = tmp_path / 'key'
+    key.write_text('test-only-key')
+    defs = SCRIPT.read_text().split('\ncase "${1:-}" in\n')[0]
+
+    # Failure path: curl exits non-zero, temp body file must be removed.
+    body_path_file = tmp_path / 'body_path'
+    fail_harness = tmp_path / 'fail.sh'
+    fail_harness.write_text(defs + f'''
+curl() {{
+  for a in "$@"; do
+    case "$a" in @-) ;; @*) printf '%s' "${{a#@}}" > "{body_path_file}" ;; esac
+  done
+  cat >/dev/null
+  return 22
+}}
+gql '{{ myself {{ pods {{ id }} }} }}'
+''')
+    res = subprocess.run(['bash', str(fail_harness)], env={**os.environ, 'RUNPOD_KEY_FILE': str(key),
+        'STATE_DIR': str(tmp_path)}, capture_output=True, text=True, timeout=5)
+    assert res.returncode == 22
+    body_path = Path(body_path_file.read_text())
+    assert body_path.is_absolute() and not body_path.exists()
+
+    # Interrupt path: SIGINT while curl is running must remove temp body file.
+    int_harness = tmp_path / 'int.sh'
+    int_harness.write_text(defs + '''
+curl() {
+  for a in "$@"; do
+    case "$a" in @-) ;; @*) echo "${a#@}" ;; esac
+  done
+  cat >/dev/null
+  sleep 10
+}
+gql '{ myself { pods { id } } }'
+''')
+    proc = subprocess.Popen(['bash', str(int_harness)], env={**os.environ, 'RUNPOD_KEY_FILE': str(key),
+        'STATE_DIR': str(tmp_path)}, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, start_new_session=True)
+    int_body = Path(proc.stdout.readline().strip())
+    assert int_body.is_absolute() and int_body.exists()
+    os.killpg(proc.pid, signal.SIGINT)
+    proc.wait(timeout=5)
+    time.sleep(0.1)
+    assert not int_body.exists()
+
+
+@pytest.mark.parametrize('create_empty', [False, True])
+def test_ready_strata_requires_nonempty_key_before_polling(tmp_path, create_empty):
+    if create_empty:
+        (tmp_path / 'strata_api_key').write_text('')
+    extra = 'curl() { touch "$STATE_DIR/polled"; return 1; }'
+    result, _, _ = run_fake(tmp_path, [], 'cmd_ready pod1', extra, env={'BACKEND': 'strata'})
+    assert result.returncode == 1
+    assert 'Strata API key' in result.stderr
+    assert not (tmp_path / 'polled').exists()
+
+
+@pytest.mark.parametrize('bad_id', ['', '../pod', 'pod?x=1', 'pod@evil.com', 'pod/1'])
+def test_ready_and_eval_reject_invalid_pod_id(tmp_path, bad_id):
+    (tmp_path / 'strata_api_key').write_text('fake-strata-key')
+    extra = '''
+url() { touch "$STATE_DIR/called"; echo "https://bad"; }
+curl() { touch "$STATE_DIR/called"; return 1; }
+'''
+    ready_res, _, _ = run_fake(tmp_path, [], f'cmd_ready {shlex.quote(bad_id)}', extra, env={'BACKEND': 'strata'})
+    assert ready_res.returncode == 1
+    assert 'invalid pod id' in ready_res.stderr
+    assert not (tmp_path / 'called').exists()
+
+    eval_res, _, _ = run_fake(
+        tmp_path, [], f'cmd_eval {shlex.quote(bad_id)} pfx grounded 1 1', extra, env={'BACKEND': 'strata'},
+    )
+    assert eval_res.returncode == 1
+    assert 'invalid pod id' in eval_res.stderr
+    assert not (tmp_path / 'called').exists()
+
+
+def test_ready_strata_clears_stale_model_and_writes_only_after_warmup(tmp_path):
+    (tmp_path / 'strata_api_key').write_text('fake-strata-key')
+    model_file = tmp_path / 'strata_model_pod1'
+    mock_curl = tmp_path / 'mock_strata_curl.py'
+    mock_curl.write_text('''import json, os, sys
+args = sys.argv[1:]
+url = next(a for a in args if a.startswith("http"))
+if url.endswith("/v1/models"):
+    print(json.dumps({"data": [{"id": "served-strata-model"}]}))
+elif url.endswith("/v1/chat/completions"):
+    content = os.environ["MOCK_WARMUP_CONTENT"]
+    print(json.dumps({"choices": [{"message": {"content": content}}]}))
+else:
+    sys.exit(22)
+''')
+    extra = f'curl() {{ python3 "{mock_curl}" "$@"; }}'
+
+    # Stale model file must be removed and not rewritten if warm-up fails.
+    model_file.write_text('stale-model\n')
+    fail_res, _, _ = run_fake(
+        tmp_path, [], 'cmd_ready pod1', extra,
+        env={'BACKEND': 'strata', 'MOCK_WARMUP_CONTENT': '<think>leak</think>{"in_scope": true}'},
+    )
+    assert fail_res.returncode == 1
+    assert not model_file.exists()
+
+    # On warm-up success, served model is written.
+    ok_res, _, _ = run_fake(
+        tmp_path, [], 'cmd_ready pod1', extra,
+        env={'BACKEND': 'strata', 'MOCK_WARMUP_CONTENT': '{"in_scope": true}'},
+    )
+    assert ok_res.returncode == 0, ok_res.stderr
+    assert model_file.read_text().strip() == 'served-strata-model'
+
+
+def test_up_and_eval_strata_deploy_metadata(tmp_path):
+    # Invalid STRATA_* value is rejected before calling gql.
+    bad_up, _, _ = run_fake(
+        tmp_path, [], 'cmd_up',
+        extra='gql() { touch "$STATE_DIR/gql_called"; }',
+        env={'BACKEND': 'strata', 'STRATA_MODEL': 'bad value', 'GPUS': 'SECURE:NVIDIA RTX PRO 6000 Blackwell Server Edition'},
+    )
+    assert bad_up.returncode == 1
+    assert 'invalid STRATA_MODEL' in bad_up.stderr
+    assert not (tmp_path / 'gql_called').exists()
+
+    # Valid up writes $STATE_DIR/strata_deploy_<id>.
+    deploy_reply = {'query': 'podFindAndDeployOnDemand', 'body': {'data': {'podFindAndDeployOnDemand': {
+        'id': 'strata1', 'costPerHr': 1.5, 'machine': {'gpuDisplayName': 'RTX PRO 6000'},
+    }}}}
+    up_env = {
+        'BACKEND': 'strata',
+        'GPUS': 'SECURE:NVIDIA RTX PRO 6000 Blackwell Server Edition',
+        'STRATA_IMAGE': 'ghcr.io/niko1221/strata:0.2.99-cuda13',
+        'STRATA_FAMILY': 'qwen3',
+        'STRATA_MODEL': 'IQ4_XS',
+        'STRATA_PARALLEL': '12',
+        'STRATA_CONTEXT': '64k',
+    }
+    up_res, remaining, _ = run_fake(tmp_path, [deploy_reply], 'cmd_up', env=up_env)
+    assert up_res.returncode == 0, up_res.stderr
+    assert not remaining
+    deploy_file = tmp_path / 'strata_deploy_strata1'
+    assert deploy_file.read_text().splitlines() == [
+        'STRATA_IMAGE=ghcr.io/niko1221/strata:0.2.99-cuda13',
+        'STRATA_FAMILY=qwen3',
+        'STRATA_MODEL=IQ4_XS',
+        'STRATA_PARALLEL=12',
+        'STRATA_CONTEXT=64k',
+    ]
+
+    # cmd_eval uses deploy file metadata and ignores conflicting eval-time STRATA_* env vars.
+    (tmp_path / 'eval' / 'results').mkdir(parents=True)
+    (tmp_path / 'eval' / 'questions.yaml').write_text('as_of: "2026-01-01"\nquestions: []\n')
+    (tmp_path / 'strata_model_strata1').write_text('Qwen3-Served\n')
+    pods_reply = {'query': 'pods', 'body': {'data': {'myself': {'pods': [
+        {'id': 'strata1', 'machine': {'gpuDisplayName': 'RTX PRO 6000'}}]}}}}
+    extra = '''
+export EVAL_ROOT="$STATE_DIR"
+uv() {
+  printf '%s\n' "$*" > "$STATE_DIR/uv_args"
+  printf 'PRECISION=%s\nHARDWARE=%s\n' "$EVAL_PRECISION" "$EVAL_HARDWARE" > "$STATE_DIR/eval_env"
+  cat > "$STATE_DIR/eval/results/agent-pfx-grounded-r1.json" <<'JSON'
+{"meta": {"grounded": true}, "summary": {"fully_correct_n": 1, "n_in_scope": 1, "errors": 0}}
+JSON
+}
+'''
+    eval_res, remaining, _ = run_fake(
+        tmp_path, [pods_reply], 'cmd_eval strata1 pfx grounded 1 1', extra,
+        env={
+            'BACKEND': 'strata',
+            'STRATA_IMAGE': 'ghcr.io/evil/other:9.9.9',
+            'STRATA_FAMILY': 'other',
+            'STRATA_MODEL': 'WRONG',
+            'STRATA_PARALLEL': '99',
+            'STRATA_CONTEXT': '1k',
+        },
+    )
+    assert eval_res.returncode == 0, eval_res.stderr
+    assert not remaining
+    assert '--concurrency 12' in (tmp_path / 'uv_args').read_text()
+    eval_env = dict(line.split('=', 1) for line in (tmp_path / 'eval_env').read_text().splitlines())
+    assert eval_env['PRECISION'] == 'IQ4_XS'
+    assert eval_env['HARDWARE'] == 'RunPod RTX PRO 6000, Strata 0.2.99-cuda13, Qwen3-Served (qwen3 IQ4_XS)'
+
+    # Missing deploy file dies.
+    deploy_file.unlink()
+    missing_res, _, _ = run_fake(tmp_path, [], 'cmd_eval strata1 pfx grounded 1 1', extra, env={'BACKEND': 'strata'})
+    assert missing_res.returncode == 1
+    assert 'missing deploy metadata' in missing_res.stderr
+
+    # Shell injection in deploy file is rejected without executing.
+    pwned = tmp_path / 'pwned'
+    deploy_file.write_text(
+        f'STRATA_IMAGE=ghcr.io/niko1221/strata:0.2.33\n'
+        f'STRATA_FAMILY=qwen\n'
+        f'STRATA_MODEL=$(touch {pwned})\n'
+        f'STRATA_PARALLEL=8\n'
+        f'STRATA_CONTEXT=32k\n'
+    )
+    inj_res, _, _ = run_fake(tmp_path, [], 'cmd_eval strata1 pfx grounded 1 1', extra, env={'BACKEND': 'strata'})
+    assert inj_res.returncode == 1
+    assert not pwned.exists()
