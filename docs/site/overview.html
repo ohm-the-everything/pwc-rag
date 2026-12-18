@@ -8,7 +8,7 @@
 <header class="top"><button id="menu" aria-label="Menu">☰</button>
 <a class="brand" href="index.html">⚖️ EU AI Act <span>assistant</span></a>
 <span class="tag">LangGraph · local LLM · docs</span><span class="spacer"></span>
-<span class="meta">built 2026-12-18 09:20</span></header>
+<span class="meta">built 2026-12-18 09:57</span></header>
 <div class="layout">
 <nav class="side" id="side"><div class="group">Start</div><a href="index.html">Start here</a><div class="group"><img class="nav-ico" src="img/icon-use.svg" alt="Use section" width="16" height="16">Use</div><a href="overview.html" class="active">Overview & results</a><a href="user-guide.html">User guide</a><div class="group"><img class="nav-ico" src="img/icon-understand.svg" alt="Understand section" width="16" height="16">Understand</div><a href="technical-spec.html">Technical specification</a><a href="design.html">Design</a><a href="technologies.html">Technologies & trade-offs</a><div class="group"><img class="nav-ico" src="img/icon-eval.svg" alt="Evidence section" width="16" height="16">Evidence</div><a href="eval-journal.html">Eval journal</a><a href="loadtest.html">Load test</a><a href="review.html">External review</a></nav>
 <main><article><h1>EU AI Act compliance assistant: an agentic RAG prototype</h1>
@@ -510,6 +510,47 @@ citation counts as invalid.</p>
 the evidence and 17.8% carry a &quot;not verified&quot; note. The comparison with plain RAG is in
 <a href="#agent-or-plain-rag-measured">Agent or plain RAG</a>. The step 7 tables below cover the
 code before the architecture-review and step 8 fixes.</p>
+<p><strong>Model comparison (same graph, same retrieval, current code).</strong> Fully correct answers to
+in-scope questions; agent / plain RAG. The shipped configuration is the local 9B model; the
+other two are reference runs (EVAL_JOURNAL, 14 and 18 December 2026).</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Model</th>
+<th>dev (16)</th>
+<th>held-out (48)</th>
+<th>external (20)</th>
+<th>Claude-written locked (70)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Qwen3.5-9B, local model</strong> (H200, mean of 3-5 rounds)</td>
+<td><strong>15.8 / 8.0</strong></td>
+<td><strong>42.6 / 35.6</strong></td>
+<td><strong>19.0 / 17.0</strong></td>
+<td><strong>44.0 / 23.0</strong></td>
+</tr>
+<tr>
+<td>Qwen3.8-Flash-Next, 2-3 bit (Strata, RTX PRO 6000, 1 round)</td>
+<td>16 / 8</td>
+<td>45 / 37</td>
+<td>19 / 16</td>
+<td>59 / 26</td>
+</tr>
+<tr>
+<td>Claude Sonnet 5.5 (Claude Code CLI, 1 round)</td>
+<td>15 / 7</td>
+<td>44 / 35</td>
+<td>not run</td>
+<td>not run</td>
+</tr>
+</tbody>
+</table></div>
+<p>On the hand-written sets the 9B agent is within one or two questions of both larger models.
+The larger open model pulls ahead on the harder Claude-written questions, where the 9B
+verifier gives up more often. Sonnet was not run on Claude-written questions, to avoid a
+model judging questions written by its own family.</p>
 <p><strong>Earlier system, repeated runs (step 7 A/B, raw runs in <code>eval/results/ab-step7-runs.tar.gz</code>).</strong>
 Default mode (free text), GGUF model on rented GPUs, rescored with the current rubric.
 &quot;Final&quot; is commit 78facc2, 5 interleaved rounds on five GPU types; &quot;final + planner fix&quot;

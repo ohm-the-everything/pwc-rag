@@ -349,6 +349,21 @@ the evidence and 17.8% carry a "not verified" note. The comparison with plain RA
 [Agent or plain RAG](#agent-or-plain-rag-measured). The step 7 tables below cover the
 code before the architecture-review and step 8 fixes.
 
+**Model comparison (same graph, same retrieval, current code).** Fully correct answers to
+in-scope questions; agent / plain RAG. The shipped configuration is the local 9B model; the
+other two are reference runs (EVAL_JOURNAL, 14 and 18 December 2026).
+
+| Model | dev (16) | held-out (48) | external (20) | Claude-written locked (70) |
+|---|---|---|---|---|
+| **Qwen3.5-9B, local model** (H200, mean of 3-5 rounds) | **15.8 / 8.0** | **42.6 / 35.6** | **19.0 / 17.0** | **44.0 / 23.0** |
+| Qwen3.8-Flash-Next, 2-3 bit (Strata, RTX PRO 6000, 1 round) | 16 / 8 | 45 / 37 | 19 / 16 | 59 / 26 |
+| Claude Sonnet 5.5 (Claude Code CLI, 1 round) | 15 / 7 | 44 / 35 | not run | not run |
+
+On the hand-written sets the 9B agent is within one or two questions of both larger models.
+The larger open model pulls ahead on the harder Claude-written questions, where the 9B
+verifier gives up more often. Sonnet was not run on Claude-written questions, to avoid a
+model judging questions written by its own family.
+
 **Earlier system, repeated runs (step 7 A/B, raw runs in `eval/results/ab-step7-runs.tar.gz`).**
 Default mode (free text), GGUF model on rented GPUs, rescored with the current rubric.
 "Final" is commit 78facc2, 5 interleaved rounds on five GPU types; "final + planner fix"
