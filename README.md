@@ -12,6 +12,8 @@ Everything runs locally on an open-weight model (`qwen3.5:9b` via Ollama), with 
 **Documentation.** The same documents are available as a website, with a one-page
 mental model to start from: https://ohm-the-everything.github.io/pwc-rag/ (see
 [Documentation website](#documentation-website) below).
+Every component of the chain, with what it does and why, is also on one illustrated
+page: https://claude.ai/artifact/Trx6AE1WqraKWE7xfhHkZ1
 
 | Document | Contents |
 |---|---|
