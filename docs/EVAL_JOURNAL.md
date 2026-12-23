@@ -910,7 +910,7 @@ from the answers and keep counting truncation fallbacks.
 ## Summary
 
 This summary covers Runs 1–15 (8 December). Later results are in the dated sections below;
-the current figures are in the README's model comparison.
+the current figures are in the README's results table.
 
 | | Run 1 | Run 5 (as reported at 10:45) | Run 5 (rescored) | Run 9 | Run 10 | Run 11 |
 |---|---|---|---|---|---|---|
@@ -1629,7 +1629,7 @@ is in the dev set, which already informs development, so held-out and external a
 
 Step 8 dev CIs, all / in scope: H − G −0.511 [−0.744, −0.289] / −0.450 [−0.688, −0.213];
 H − J −0.500 [−0.722, −0.278] / −0.438 [−0.662, −0.212] (before: −0.533 / −0.475 and
-−0.522 / −0.463). The step 8 tables above and the README show the repaired values. Older
+−0.522 / −0.463). The step 8 tables above and in [RESULTS.md](RESULTS.md) show the repaired values. Older
 single-run dev results recorded earlier in this journal (for example `agent-final`,
 `agent-quotes`, `agent-none-fix`) keep the figures they were reported with; their rescored
 files now also pass q10.
@@ -1689,10 +1689,12 @@ G minus K, in scope: dev 0.000; held-out −0.012, 95% CI [−0.046, +0.017], no
 external +0.050, 95% CI [0.000, +0.150], x20 flipped to passing. The runtime changes made no
 measurable difference to correctness.
 
-External invalid citations for G come from one question, x11: under the new prompt the model
-writes "Article 100, point 4" for a paragraph, which the checker rightly rejects. This is a
-side effect of the prompt rule and worth fixing in the prompt (say "paragraph" for numbered
-paragraphs).
+External invalid citations for G come from four questions, x11, x12, x13 and x19, in all five
+rounds (20 of 100 answers). x12 and x19 also fail in K. x11 and x13 are new: under the new
+prompt the model writes "Article 100, point 4" for a paragraph, which the checker rightly
+rejects. This is a side effect of the prompt rule and worth fixing in the prompt (say
+"paragraph" for numbered paragraphs). (Corrected on 23 December: this paragraph first named
+x11 only.)
 
 Plain RAG on held-out fell from 39.0 (12 Dec) to 35.6. The two batches ran on different pods,
 and the CI of the paired difference includes zero (+0.071, 95% CI [−0.017, +0.163]), so this

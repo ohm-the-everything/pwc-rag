@@ -9,192 +9,56 @@
 <a class="brand" href="index.html">⚖️ EU AI Act <span>assistant</span></a>
 <span class="tag">LangGraph · local LLM · docs</span><span class="spacer"></span></header>
 <div class="layout">
-<nav class="side" id="side"><div class="group">Start</div><a href="index.html">Start here</a><div class="group"><img class="nav-ico" src="img/icon-use.svg" alt="Use section" width="16" height="16">Use</div><a href="overview.html" class="active">Overview & results</a><a href="user-guide.html">User guide</a><div class="group"><img class="nav-ico" src="img/icon-understand.svg" alt="Understand section" width="16" height="16">Understand</div><a href="technical-spec.html">Technical specification</a><a href="design.html">Design</a><a href="technologies.html">Technologies & trade-offs</a><div class="group"><img class="nav-ico" src="img/icon-eval.svg" alt="Evidence section" width="16" height="16">Evidence</div><a href="eval-journal.html">Eval journal</a><a href="loadtest.html">Load test</a><a href="review.html">External review</a></nav>
+<nav class="side" id="side"><div class="group">Start</div><a href="index.html">Start here</a><div class="group"><img class="nav-ico" src="img/icon-use.svg" alt="Use section" width="16" height="16">Use</div><a href="overview.html" class="active">Overview & results</a><a href="user-guide.html">User guide</a><div class="group"><img class="nav-ico" src="img/icon-understand.svg" alt="Understand section" width="16" height="16">Understand</div><a href="technical-spec.html">Technical specification</a><a href="design.html">Design</a><a href="decisions.html">Design decisions</a><a href="technologies.html">Technologies & trade-offs</a><div class="group"><img class="nav-ico" src="img/icon-eval.svg" alt="Evidence section" width="16" height="16">Evidence</div><a href="results.html">Detailed results</a><a href="eval-journal.html">Eval journal</a><a href="loadtest.html">Load test</a><a href="review.html">External review</a></nav>
 <main><article><h1>EU AI Act compliance assistant: an agentic RAG prototype</h1>
 <p>A LangGraph agent that answers compliance questions about the <strong>EU AI Act
 (Regulation (EU) 2024/1689)</strong> <em>as amended by the</em> <strong>Digital Omnibus on AI
 (Regulation (EU) 2026/1744)</strong>. It splits a question into subtasks, runs them in parallel
 through a corrective-RAG subgraph and two deterministic legal calculators, writes an
-answer with article-level citations, and fact-checks that answer before returning it.
+answer with article-level citations, and fact-checks it before returning it.
 Everything runs locally on an open-weight model (<code>qwen3.5:9b</code> via Ollama), with no paid APIs.</p>
 <blockquote>
 <p>Prototype for a take-home assignment. Not legal advice.</p>
 </blockquote>
-<p><strong>Documentation.</strong> The same documents are available as a website, with a one-page
-mental model to start from: https://ohm-the-everything.github.io/pwc-rag/ (see
-<a href="#documentation-website">Documentation website</a> below).
-Every component of the chain, with what it does and why, is also on one illustrated
-page: https://claude.ai/artifact/Trx6AE1WqraKWE7xfhHkZ1</p>
-<div class="table-wrap"><table>
-<thead>
-<tr>
-<th>Document</th>
-<th>Contents</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>this README</td>
-<td>problem, architecture, design rationale, results summary, quick start</td>
-</tr>
-<tr>
-<td><a href="user-guide.html">docs/USER_GUIDE.md</a></td>
-<td>the system in two minutes, install and run (native / Docker / dummy), UI walkthrough (Ask, Test bench, Configuration), API, configuration, troubleshooting</td>
-</tr>
-<tr>
-<td><a href="technical-spec.html">docs/TECHNICAL_SPEC.md</a></td>
-<td>components, data pipeline, state and node contracts, tools, API contract, config reference, failure handling</td>
-</tr>
-<tr>
-<td><a href="technologies.html">docs/TECHNOLOGIES.md</a></td>
-<td>every technology used, alternatives considered, trade-offs taken</td>
-</tr>
-<tr>
-<td><a href="eval-journal.html">docs/EVAL_JOURNAL.md</a></td>
-<td>timed journal of all evaluation runs and the changes each one triggered</td>
-</tr>
-<tr>
-<td><a href="loadtest.html">docs/LOADTEST.md</a></td>
-<td>load-test method, latency results, bottleneck analysis, optimisations</td>
-</tr>
-<tr>
-<td><a href="design.html">docs/DESIGN.md</a></td>
-<td>the original design note and the external design review</td>
-</tr>
-<tr>
-<td><a href="review.html">docs/REVIEW.md</a></td>
-<td>final independent review of code and docs, and how each finding was handled</td>
-</tr>
-</tbody>
-</table></div>
-<h2 id="documentation-website">Documentation website <a class="header-anchor" href="#documentation-website">#</a></h2>
-<p>The documents above are also published as a website on GitHub Pages:
-<strong>https://ohm-the-everything.github.io/pwc-rag/</strong>. It starts with a one-page mental
-model of the system, then has a page for each document.</p>
-<ul>
-<li><strong>Source.</strong> <code>docs/build_site.py</code> renders the Markdown documents into static HTML in
-<code>docs/site/</code>, and that output is committed to the repository.</li>
-<li><strong>Publishing.</strong> The workflow <code>.github/workflows/pages.yml</code> uploads <code>docs/site/</code> to
-GitHub Pages on every push to <code>main</code> that changes it. It can also be started by hand
-from the Actions tab.</li>
-<li><strong>Updating.</strong> After editing a document, run <code>uv run python docs/build_site.py</code>, commit
-<code>docs/site/</code> together with the Markdown change, and push to <code>main</code>.</li>
-<li><strong>Offline.</strong> The same pages are served by the API at http://localhost:8000/guide/, or
-can be opened from <code>docs/site/index.html</code> without any server.</li>
-</ul>
-<hr />
-<h2 id="for-graders-a-15-minute-path">For graders: a 15-minute path <a class="header-anchor" href="#for-graders-a-15-minute-path">#</a></h2>
-<p>Read in this order:</p>
-<ol>
-<li><strong>This README, sections 1–3:</strong> the problem, the graph, and the results in brief.</li>
-<li><strong><a href="eval-journal.html">docs/EVAL_JOURNAL.md</a>:</strong> every evaluation run with a time
-stamp, what it showed and what changed because of it. The last two sections cover the
-passage-level retrieval eval and the deterministic evidence-completion step.</li>
-<li><strong><a href="loadtest.html">docs/LOADTEST.md</a>:</strong> the load-test method, the bottleneck
-analysis, and the sweep over the number of parallel model slots.</li>
-<li><strong>The code:</strong> <code>src/aiact/graph/main_graph.py</code> (the main graph),
-<code>src/aiact/graph/rag_subgraph.py</code> (the RAG subgraph), <code>src/aiact/graph/completion.py</code>
-(deterministic evidence completion) and <code>src/aiact/tools/</code> (fines and deadlines).</li>
-</ol>
-<p>These checks need no GPU and no LLM. The two eval scripts do not use the served index
-(<code>data/qdrant</code>, built by <code>uv run python -m aiact.ingest.build_index</code> in about 35 s on the
-M6 mini): <code>eval/retrieval_eval.py</code> builds its own index under <code>data/bakeoff/</code> for every
-embedding it tests, and <code>eval/plan_replay.py</code> uses the baseline one there, building it
-if it is missing. The first run downloads the retrieval models.</p>
-<div class="table-wrap"><table>
-<thead>
-<tr>
-<th>check</th>
-<th>command</th>
-<th>what it shows</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>unit and graph tests</td>
-<td><code>uv sync --all-extras &amp;&amp; uv run pytest</code></td>
-<td>parser, tools, every graph route (dummy LLM, fake store), API, UI views</td>
-</tr>
-<tr>
-<td>the whole app without a model</td>
-<td><code>LLM_BACKEND=dummy docker compose up --build</code></td>
-<td>UI at http://localhost:8501 with the agent's steps; the dummy LLM answers from rules</td>
-</tr>
-<tr>
-<td>retrieval, per passage</td>
-<td><code>uv run python eval/retrieval_eval.py</code></td>
-<td>whether the gold passages reach the writer, for the dev, held-out and external sets</td>
-</tr>
-<tr>
-<td>evidence per plan</td>
-<td><code>uv run python eval/plan_replay.py</code></td>
-<td>the saved planner outputs replayed through the real subtask code, with and without evidence completion</td>
-</tr>
-</tbody>
-</table></div>
-<p><strong>Clean-clone check (2026-12-10, commit bd98955).</strong> A fresh <code>git clone</code> built with
-<code>docker compose build --no-cache --pull</code> in about 60 s on the M6 mini (image 2.5 GB,
-retrieval models included). <code>LLM_BACKEND=dummy docker compose up</code> then built the index
-in the Qdrant container. <code>/health</code> reported 798 chunks; a multi-part question ran through
-search, the fine calculator and evidence completion; the UI and <code>/guide/</code> answered;
-and the API container reached the host's Ollama at <code>host.docker.internal:11434</code>.</p>
-<p>The answer-quality evaluation needs the model (Ollama with <code>qwen3.5:9b</code>):
-<code>uv run python eval/run_eval.py agent</code> scores the 18 development questions; add
-<code>--questions eval/heldout.yaml</code> (52) or <code>--questions eval/external.yaml</code> (20) for the
-other two sets. <code>eval/compare.py</code> prints runs side by side (aggregate metrics only);
-<code>eval/aggregate_runs.py</code> gives the mean and spread of repeated runs and the
-per-question paired differences with bootstrap confidence intervals.</p>
-<p><strong>What to keep in mind when reading the numbers.</strong></p>
-<ul>
-<li>The 18 development questions were used throughout development, so scores on them are
-optimistic. Step 7 used accuracy on the 38 novel held-out questions as the primary
-metric for choosing the reranker floor. The original floor of 1.0 stayed in place.
-Failures on the external set informed the two step 8 fixes. The later amendment,
-deadline and fine fixes came from held-out failures. Future held-out results are
-<strong>partly in-sample</strong>. The tables below use saved answers generated before those fixes.</li>
-<li>One run of 16 questions moves by ±1 from run to run. Repeated runs (5–10 per
-configuration, on a rented GPU) are in the journal, with mean, spread and range.</li>
-<li>Each number in this README has its result file in <code>eval/results/</code> or
-<code>loadtest/results/</code>. Each run records its commit, the hash of its question set and its
-settings.</li>
-</ul>
-<h2 id="1-problem-and-goal">1. Problem and goal <a class="header-anchor" href="#1-problem-and-goal">#</a></h2>
-<p><strong>Why it matters.</strong> The AI Act is now being applied in stages. Prohibitions and AI
-literacy apply from Feb 2025, GPAI rules from Aug 2025, and most other obligations from
-Aug 2026. In July 2026 the Digital Omnibus changed it again: Annex III high-risk
-deadlines moved to <strong>2 Dec 2027</strong>, Annex I to <strong>2 Aug 2028</strong>, new prohibitions were added
-(non-consensual intimate deepfakes, CSAM), fines got a small mid-cap (SMC) carve-out, and
-AI literacy was rewritten. Product, legal and compliance teams have to answer the same
-three questions for every AI system: <em>does it fall in scope or a risk class, what must we
-do by when, and what is the exposure?</em></p>
-<p><strong>User need.</strong> A typical question mixes all three:</p>
+<h2 id="quick-start">Quick start <a class="header-anchor" href="#quick-start">#</a></h2>
+<pre><code class="language-bash"># no model at all: the whole app with a rule-based stand-in for the LLM
+LLM_BACKEND=dummy docker compose up --build         # UI http://localhost:8501, API :8000
+
+# Docker Compose with Ollama on the host
+docker compose up --build
+
+# native (macOS, Apple Silicon): best performance
+brew install uv ollama &amp;&amp; brew services start ollama &amp;&amp; ollama pull qwen3.5:9b
+uv sync --all-extras
+uv run python -m aiact.ingest.build_index
+uv run uvicorn aiact.api.server:app --port 8000 &amp;   # add ALLOW_RUNTIME_CONFIG=true to edit prompts/settings in the UI
+uv run streamlit run ui/app.py
+
+# tests (no model, no index needed)
+uv sync --all-extras &amp;&amp; uv run pytest
+</code></pre>
+<p>Other modes, configuration and troubleshooting: <a href="user-guide.html">docs/USER_GUIDE.md</a>.</p>
+<h2 id="the-problem">The problem <a class="header-anchor" href="#the-problem">#</a></h2>
+<p>The AI Act is being applied in stages, and in July 2026 the Digital Omnibus changed it
+again: later high-risk deadlines, new prohibitions, a fine carve-out for small mid-caps.
+A typical question mixes three kinds of work:</p>
 <blockquote>
 <p>&quot;We sell a CV-screening tool. Is it high-risk, from when must we comply, and what is
 our maximum fine at €2bn turnover?&quot;</p>
 </blockquote>
-<p>Answering it takes a legal lookup (Art. 6 + Annex III point 4), a date that has to
-reconcile the 2024 text with the 2026 amendment, and an arithmetic rule (&quot;€15M or 3 %,
-whichever is higher; lower for SMEs and, since the Omnibus, for SMCs, except for
-prohibited practices&quot;). People need a fast first answer that is <strong>cited and checkable</strong>.</p>
-<p><strong>Why agentic RAG rather than plain RAG?</strong></p>
+<p>That takes a legal lookup (Art. 6 and Annex III point 4), a date that reconciles the 2024
+text with the 2026 amendment, and an arithmetic rule (&quot;€15M or 3 %, whichever is higher&quot;).
+Plain RAG struggles with it for four reasons, and each one shaped the design:</p>
 <ul>
-<li><strong>One retrieval can't cover three sub-questions.</strong> The agent plans subtasks and runs
-them in parallel.</li>
-<li><strong>Amendments sit in a different document from the text they amend.</strong> The RAG
-subgraph joins every retrieved AI Act article to its Omnibus amendment before grading.</li>
-<li><strong>Small models are unreliable at dates and arithmetic, and their training predates
-2026.</strong> Dates and fines come from deterministic tools, which the planner calls with
-typed arguments.</li>
-<li><strong>Legal answers must be grounded.</strong> A verifier checks citations, tool figures and
-claim support, and either accepts the answer, re-plans to fetch missing evidence, or
-sends it back for repair.</li>
+<li><strong>One retrieval can't cover three sub-questions.</strong> The agent plans subtasks and runs them
+in parallel.</li>
+<li><strong>Amendments sit in a different document from the text they amend.</strong> The RAG subgraph
+joins each retrieved article to its Omnibus amendment.</li>
+<li><strong>Small models are unreliable at dates and arithmetic.</strong> Both come from tested code.</li>
+<li><strong>Legal answers must be grounded.</strong> A verifier checks citations, figures and claims, then
+accepts the answer, plans again or sends it back for repair.</li>
 </ul>
-<p>With the same model, retriever and reranker, plain RAG got 33.6 of 48 held-out questions
-fully correct, against 40.2 for the step 8 agent. About one plain-RAG answer in six stated a
-figure not in any source (none for the agent). On simple one-article lookups, plain RAG
-is about as accurate and 7–9 times faster.
-See <a href="#agent-or-plain-rag-measured">Agent or plain RAG</a> below.</p>
-<h2 id="2-architecture">2. Architecture <a class="header-anchor" href="#2-architecture">#</a></h2>
+<h2 id="architecture">Architecture <a class="header-anchor" href="#architecture">#</a></h2>
 <pre><code>                         ┌──────────┐  out of scope   ┌────────┐
   question ───────────▶  │  guard   │ ──────────────▶ │ refuse │ ──▶ END
                          └────┬─────┘                 └────────┘
@@ -274,753 +138,270 @@ See <a href="#agent-or-plain-rag-measured">Agent or plain RAG</a> below.</p>
 </tr>
 </tbody>
 </table></div>
-<h3 id="design-decisions">Design decisions <a class="header-anchor" href="#design-decisions">#</a></h3>
-<ul>
-<li>
-<p><strong>Structure-aware ingestion, versioned index.</strong> The two regulations are parsed from
-the EUR-Lex text into 798 chunks that follow the legal structure: an article split at
-its numbered paragraphs, one annex point, one recital, or one Omnibus amendment point
-tagged with the provisions it amends. Every chunk carries a citable label
-(<code>AI Act Annex III(4)</code>). Each build writes to a new Qdrant collection named after a
-SHA-256 fingerprint of the models and chunk texts, so an unchanged corpus is not
-re-embedded. An alias then switches to it in one call, so readers never see a
-half-built index. Adding a source means adding a parser to <code>load_corpus</code>
-(<code>src/aiact/ingest/parse.py</code>); the rest of the pipeline (payload, vectors, versioned
-build) is shared. A full rebuild takes 35–45 s here; a larger corpus would need
-incremental upserts. Details: <a href="technical-spec.html">technical spec §3</a>.</p>
-</li>
-<li>
-<p><strong>Plan-and-execute, not a free tool-calling loop.</strong> A 9B model handles one structured
-decision at a time well, but often picks the wrong tool or loops in an open-ended ReAct
-loop. Every LLM decision here is a JSON-schema-constrained call (Ollama <code>format=</code>), and
-the plan is validated in code: a tool call with missing arguments becomes a search,
-duplicate subtasks are dropped, and turnover is parsed from the question as a fallback.
-Each step is a separate node, so it can be timed and evaluated on its own.</p>
-</li>
-<li>
-<p><strong>Deterministic legal tools.</strong> &quot;Whichever is higher/lower&quot;, the Omnibus SMC rule
-(Art. 99(6a) covers paragraphs 4 and 5 only), and the post-2026 dates are encoded and
-unit-tested in <code>tools/</code>. Before calculation, plan validation checks whether the
-question describes an incorrect, incomplete or misleading reply to a regulator's
-request. The verifier checks the answer against the saved calculation. A paragraph
-number in the draft cannot change the fine tier.</p>
-</li>
-<li>
-<p><strong>Amendment-aware retrieval.</strong> Chunks follow the legal structure: one per article or
-paragraph group, one per annex point (so <code>Annex III(4)</code> is citable), one per recital,
-and one per Omnibus amendment point, tagged with <code>amends=[&quot;Article 99&quot;]</code>. The
-<code>link_amendments</code> node is a metadata join: when retrieval finds a provision, the
-chunks of the Omnibus points that amend it are attached (and vice versa). The
-selector budgets the retrieved changes first. If the context or four-link limit
-excludes a change, it withholds the affected base text.
-Retrieval also still has to find one of the two (see the remaining failures).</p>
-</li>
-<li>
-<p><strong>Evidence completion by code, before the writer.</strong> A search can return part of a
-list or miss the provision the question names. The <code>complete_evidence</code> node fixes
-both without an LLM. It fetches provisions named in the question and the legal basis
-each tool cites, if the writer would not otherwise see them. For list questions
-(&quot;which practices are prohibited&quot;) it adds the rest of the list in document order,
-for example every point of Art. 5(1) or of one annex section. It attaches their
-Omnibus amendments too. On replayed plans the writer then sees more of the needed
-passages: on the dev questions 0.745 → 0.883 (7 better, 0 worse), on held-out 0.552 →
-0.682 (10 better, 0 worse), for about 0.3 (dev) and 0.6 (held-out) extra passages per
-plan.
-<code>COMPLETE_EVIDENCE=false</code> turns it off.</p>
-</li>
-<li>
-<p><strong>Relevance gate = cross-encoder, not LLM.</strong> The RAG <code>grade</code> node keeps passages
-above a reranker threshold and only calls the LLM to <em>rewrite</em> the query when
-retrieval is weak. The evaluation showed that LLM grading cost 1.5 extra calls per
-question and gave <em>worse</em> answers (12 vs 13 of 16 fully correct). See the eval journal.</p>
-</li>
-<li>
-<p><strong>Hybrid retrieval + rerank.</strong> Legal text mixes exact terms (article numbers, &quot;Annex
-III&quot;, &quot;deployer&quot;) with paraphrase. Dense <code>bge-small-en-v1.5</code> + BM25 sparse vectors
-are fused with RRF in Qdrant, and an <code>ms-marco-MiniLM-L-6-v2</code> cross-encoder reranks
-the top 20 down to 5. Queries that name a provision (&quot;Article 50&quot;) also get an exact
-metadata lookup. All models are ONNX via fastembed: no PyTorch, small image.</p>
-</li>
-<li>
-<p><strong>Corrective loops with budgets.</strong> RAG: 1 query rewrite. Main: 1 revision (replan
-when evidence is <em>missing</em>, repair when the wording is <em>unsupported</em>). Worst-case cost
-is bounded, which matters for the load test.</p>
-</li>
-<li>
-<p><strong>Verifier = code + LLM.</strong> Code checks:</p>
-<ul>
-<li>every cited label (and paragraph) exists in the evidence, and there is at least one
-citation</li>
-<li>tool amounts and dates appear unchanged</li>
-<li>any fine cap written as &quot;EUR X or n%&quot; is a pair the evidence states</li>
-</ul>
-<p>The LLM checks claim support. When the budget is spent, the answer goes out with an
-explicit list of unverified claims.</p>
-</li>
-<li>
-<p><a id="agent-or-plain-rag-measured"></a><strong>Agent or plain RAG: measured.</strong> The brief
-asks for an agentic architecture; to test whether it pays for its cost, step 8
-compared three systems on all 90 questions (5 interleaved rounds each, rented GPUs,
-free-text mode). All three used the same model, retriever and reranker. &quot;Plain RAG&quot; is
-one retrieval on the question and one writer call, with no guard, planner, tools,
-evidence completion or verifier.</p>
+<p>The reasons behind each choice, with the measurements, are in
+<a href="decisions.html">docs/DECISIONS.md</a>.</p>
+<h2 id="results">Results <a class="header-anchor" href="#results">#</a></h2>
+<p>Fully correct answers to in-scope questions, current code, Qwen3.5-9B (full precision, rented
+H200), mean of 5 rounds (3 on the last row). Plain RAG is one retrieval and one writer
+call with the same model, retriever and reranker.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>mean of 5 rounds</th>
-<th>agent G</th>
-<th><strong>agent J (step 8)</strong></th>
-<th>plain RAG</th>
+<th>Question set</th>
+<th>Agent</th>
+<th>Plain RAG</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>dev, fully correct (of 16)</td>
-<td>15.8</td>
-<td><strong>15.6</strong></td>
-<td>8.6</td>
+<td>Development (16)</td>
+<td><strong>15.8</strong></td>
+<td>8.0</td>
 </tr>
 <tr>
-<td>held-out, fully correct (of 48)</td>
-<td>38.2</td>
-<td><strong>40.2</strong></td>
-<td>33.6</td>
+<td>Held-out (48)</td>
+<td><strong>42.6</strong></td>
+<td>35.6</td>
 </tr>
 <tr>
-<td>external benchmark, fully correct (of 20)</td>
-<td>13.4</td>
-<td><strong>17.6</strong></td>
-<td>16.6</td>
+<td>External benchmark (20)</td>
+<td><strong>19.0</strong></td>
+<td>17.0</td>
 </tr>
 <tr>
-<td>held-out answers stating a figure found in no source</td>
-<td>0%</td>
+<td>Claude-written, locked (70)</td>
+<td><strong>44.0</strong></td>
+<td>23.0</td>
+</tr>
+</tbody>
+</table></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>On the held-out set</th>
+<th>Agent</th>
+<th>Plain RAG</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>answers stating a figure found in no source</td>
 <td><strong>0%</strong></td>
-<td>16%</td>
+<td>19%</td>
 </tr>
 <tr>
-<td>held-out answers citing a provision not in the evidence</td>
-<td>3.8%</td>
-<td>6.7%</td>
-<td>7.5%</td>
+<td>answers citing something not in the evidence</td>
+<td><strong>2.5%</strong></td>
+<td>4.2%</td>
 </tr>
 <tr>
-<td>held-out median latency / LLM calls per question</td>
-<td>21 s / 4.2</td>
-<td>26 s / 4.8</td>
-<td>3 s / 1.0</td>
-</tr>
-</tbody>
-</table></div>
-<ul>
-<li><strong>Where the agent wins:</strong> fines, dates, amendments and multi-part questions. On the
-48 in-scope held-out questions, agent J leads plain RAG by 0.138 per
-question (paired bootstrap, 95% CI [0.004, 0.275]). Including four refusal tests
-that plain RAG always fails raises the lead to 0.204 [0.065, 0.346]. Plain RAG
-invents an amount or date in about one answer in six. The agent's checks remove those.</li>
-<li><strong>Where it does not:</strong> simple one-article lookups. On the external benchmark, which
-is mostly such questions, plain RAG beat the agent before fixes (16.6 vs 13.4; not
-significant). Two agent faults caused most of the gap. The guard refused an
-importer's storage and transport question as off-topic. The planner's rewritten
-query named the wrong article for the regulatory-sandbox date, so the Omnibus
-amendment was never retrieved.</li>
-<li><strong>Routing simple questions to plain RAG was rejected.</strong> We simulated sending every
-single-search plan to plain RAG, using the recorded answers. It gained on external
-(67 → 78 of 100 answers) but lost on dev (89 → 85 of 90) and held-out (211 → 198 of
-260). Many questions look simple but still need amendment linking or the verifier.</li>
-<li><strong>Two fixes instead.</strong> The guard can no longer refuse a question that names an AI
-Act role or procedure, such as importer, deployer or notified body
-(<code>GUARD_ACT_TERMS</code>). The planner also searches with the user's own question, as
-plain RAG does, when the plan has room (<code>QUESTION_SEARCH</code>). External rose to 17.6
-(+0.21 per question, CI [0.06, 0.38]). Dev and held-out intervals include zero. Both
-fixes came from external failures, so part of that gain is in-sample. The held-out
-questions played no part in designing these two fixes. The extra search costs about
-0.5 LLM calls and 5 s at the median on held-out questions.</li>
-<li><strong>Conclusion.</strong> Beyond meeting the brief, the agent is more accurate than plain RAG
-on held-out questions and avoids invented figures, at the cost of about 4–5 LLM
-calls and 7–9 times the latency per question. A production system could route simple
-lookups to a cheaper path, but only with a better signal than &quot;the plan has one
-search&quot;.</li>
-</ul>
-<p>Journal: &quot;Agent versus plain RAG (step 8)&quot;.</p>
-</li>
-<li>
-<p><strong>Observability built in.</strong> A <code>@traced</code> wrapper records each node's wall time and every
-LLM call's prompt/completion tokens, prefill, decode and residual (queue + HTTP) time.
-The UI and the load-test analysis read the same trace.</p>
-</li>
-</ul>
-<h3 id="model-choice">Model choice <a class="header-anchor" href="#model-choice">#</a></h3>
-<p><code>qwen3.5:9b</code> (9.7B parameters, 4-bit <code>nvfp4</code>, 7.6 GB, Apache-2.0) on Ollama's MLX runner on the host GPU (Apple M6, 16 GB).</p>
-<div class="table-wrap"><table>
-<thead>
-<tr>
-<th>Option</th>
-<th>Why not / trade-off</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>qwen3.5:4b / 2b</td>
-<td>Faster (smaller decode cost per token), but expected to plan and grade multi-part legal questions less reliably; not measured</td>
+<td>answers returned with a &quot;not verified&quot; note</td>
+<td>14%</td>
+<td>no check</td>
 </tr>
 <tr>
-<td>qwen3.5:27b, gemma4 27b</td>
-<td>Better reasoning, but needs 17–20 GB, which doesn't fit next to Docker in 16 GB</td>
+<td>LLM calls per question</td>
+<td>4.9</td>
+<td><strong>1.0</strong></td>
 </tr>
 <tr>
-<td>Paid API models</td>
-<td>Not allowed by the brief</td>
-</tr>
-<tr>
-<td>LLM inside Docker</td>
-<td>Docker on macOS has no GPU access, so the model would run on the VM's CPU (not benchmarked here; CPU decode of a 9B model is typically several times slower than Metal)</td>
-</tr>
-</tbody>
-</table></div>
-<p>Thinking mode is disabled (<code>reasoning=False</code>): it multiplies decode tokens, and every
-call here is a narrow structured decision. Output is capped per call type (1,024 tokens
-for structured calls, 700 for the answer).</p>
-<h2 id="3-results">3. Results <a class="header-anchor" href="#3-results">#</a></h2>
-<h3 id="functional-evaluation-18-questions-gold-labelled">Functional evaluation (18 questions, gold-labelled) <a class="header-anchor" href="#functional-evaluation-18-questions-gold-labelled">#</a></h3>
-<p><code>eval/questions.yaml</code> has 16 in-scope questions (lookups, multi-part, fines, deadlines,
-Omnibus-specific, one with missing facts) and 2 out-of-scope traps. Each has gold
-provisions, expected tool calls with arguments, required facts, and checks for known
-wrong statements, such as a fine cap paired with the wrong percentage (rubric v3).</p>
-<p>To evaluate the other two sets, pass <code>--questions eval/heldout.yaml</code> (52 questions)
-or <code>--questions eval/external.yaml</code> (20 published benchmark questions) to the agent
-or baseline. Result filenames include <code>-heldout</code> or <code>-external</code>. Rescoring uses
-the recorded question file unless overridden with <code>--questions</code>. For runs with
-saved passages, it replays the recorded evidence limits, answer mode and amendment
-selection policy for citation and figure checks. Use the development
-set for further prompt and retrieval tuning. After a rubric fix, rescore all runs on that set.
-<code>Held-out review sheet</code> · <code>External review sheet</code></p>
-<p>Metrics are computed per node and end to end (<code>eval/run_eval.py</code>). Fact and
-contradiction checks ignore Markdown emphasis, backticks and whitespace differences.
-To reproduce the comparisons, run <code>uv run python eval/run_eval.py rescore</code> with the
-original JSON files, then use explicit <code>*.rescored.json</code> patterns in
-<code>eval/aggregate_runs.py</code>. The current citation checker also recognises lettered points,
-lists and ranges (&quot;Article 27(1)(a), (b)&quot;, &quot;(a)-(g)&quot;), spelled-out paragraphs
-(&quot;paragraph 4&quot;, &quot;para. 10&quot;) and subparagraph qualifiers. Every member must appear under the
-cited parent in one contiguous passage the writer saw; when the text cannot settle it, the
-citation counts as invalid.</p>
-<p><strong>Agent J (step 8, saved answers).</strong> 5 rounds on all sets, free text: dev 15.6 of 16, held-out
-40.2 of 48, external 17.6 of 20. On held-out, 6.7% of answers cite a provision not in
-the evidence and 17.8% carry a &quot;not verified&quot; note. The comparison with plain RAG is in
-<a href="#agent-or-plain-rag-measured">Agent or plain RAG</a>. The step 7 tables below cover the
-code before the architecture-review and step 8 fixes.</p>
-<p><strong>Model comparison (same graph, same retrieval, current code).</strong> Fully correct answers to
-in-scope questions; agent / plain RAG. The shipped configuration is the local 9B model; the
-other two are reference runs (EVAL_JOURNAL, 14 and 18 December 2026).</p>
-<div class="table-wrap"><table>
-<thead>
-<tr>
-<th>Model</th>
-<th>dev (16)</th>
-<th>held-out (48)</th>
-<th>external (20)</th>
-<th>Claude-written locked (70)</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><strong>Qwen3.5-9B, local model</strong> (H200, mean of 3-5 rounds)</td>
-<td><strong>15.8 / 8.0</strong></td>
-<td><strong>42.6 / 35.6</strong></td>
-<td><strong>19.0 / 17.0</strong></td>
-<td><strong>44.0 / 23.0</strong></td>
-</tr>
-<tr>
-<td>Qwen3.8-Flash-Next, 2-3 bit (Strata, RTX PRO 6000, 1 round)</td>
-<td>16 / 8</td>
-<td>45 / 37</td>
-<td>19 / 16</td>
-<td>59 / 26</td>
-</tr>
-<tr>
-<td>Claude Sonnet 5.5 (Claude Code CLI, 1 round)</td>
-<td>15 / 7</td>
-<td>44 / 35</td>
-<td>not run</td>
-<td>not run</td>
-</tr>
-</tbody>
-</table></div>
-<p>On the hand-written sets the 9B agent is within one or two questions of both larger models.
-The larger open model pulls ahead on the harder Claude-written questions, where the 9B
-verifier gives up more often. Sonnet was not run on Claude-written questions, to avoid a
-model judging questions written by its own family.</p>
-<p><strong>Earlier system, repeated runs (step 7 A/B, raw runs in <code>eval/results/ab-step7-runs.tar.gz</code>).</strong>
-Default mode (free text), GGUF model on rented GPUs, rescored with the current rubric.
-&quot;Final&quot; is commit 78facc2, 5 interleaved rounds on five GPU types; &quot;final + planner fix&quot;
-adds the Annex III/Annex I planner rule and has only 3 runs on one pod. The duration
-rule added after it (journal, &quot;Duration questions&quot;) was tested locally on dev and its
-own development set only. The <code>A/B plan</code> used the novel held-out
-questions to choose the reranker floor, which stayed at 1.0.</p>
-<div class="table-wrap"><table>
-<thead>
-<tr>
-<th></th>
-<th>dev (16 in scope)</th>
-<th>held-out (48 in scope)</th>
-<th>external (20)</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>fully correct, final</td>
-<td>14.8</td>
-<td>37.4</td>
-<td>13.6</td>
-</tr>
-<tr>
-<td>fully correct, final + planner fix</td>
-<td>15.7</td>
-<td>39.0</td>
-<td>12.7</td>
-</tr>
-<tr>
-<td>answers with invalid citations, final / fix</td>
-<td>5.0% / 2.1%</td>
-<td>5.4% / 4.2%</td>
-<td>4.0% / 1.7%</td>
-</tr>
-<tr>
-<td>answers returned with a &quot;not verified&quot; caveat (verifier give-ups), final / fix</td>
-<td>7.5% / 2.1%</td>
-<td>26.7% / 18.2%</td>
-<td>23.2% / 21.1%</td>
-</tr>
-<tr>
-<td>required facts covered, final / fix</td>
-<td>97% / 99%</td>
-<td>85% / 88%</td>
-<td>82% / 83%</td>
-</tr>
-</tbody>
-</table></div>
-<p>For those two configurations on held-out and external, 2–5% of answers fail
-the citation check and 18–27% go out with a &quot;not verified&quot; note. Across the
-five held-out arms of the A/B (before, final, two floor variants, fix) these rates range
-2.9–9.2% and 18.2–26.7%. In the opt-in quote-backed mode (held-out, 3 runs) invalid
-citations fall to 0% and give-ups to 20.6%. Dev scores are optimistic: every change was
-checked against those questions.</p>
-<p><strong>Earlier single runs on dev only (Runs 7, 9 and 15, older code).</strong> These are the runs
-the development decisions were made on. They predate evidence completion and the A/B.
-The table compares the quote-backed writer with two controls under the current rubric.</p>
-<div class="table-wrap"><table>
-<thead>
-<tr>
-<th></th>
-<th>single-shot RAG</th>
-<th>agent, LLM grading (Run 7)</th>
-<th><strong>agent, quote-backed (Run 15)</strong></th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>fully correct, rubric (of 16)</td>
-<td>9</td>
-<td>12</td>
-<td><strong>15</strong></td>
-</tr>
-<tr>
-<td>correct, human read of every answer (of 16)</td>
-<td>–</td>
-<td>–</td>
-<td><strong>13</strong> (+1 partly)</td>
-</tr>
-<tr>
-<td>answers stating a figure found in no source (code check)</td>
-<td>– ¹</td>
-<td>– ¹</td>
-<td><strong>1/16</strong> ¹</td>
-</tr>
-<tr>
-<td>claims whose quote is not in the cited source (first drafts, then repaired)</td>
-<td>–</td>
-<td>–</td>
-<td>3/71</td>
-</tr>
-<tr>
-<td>fine caps tied to the wrong provision (code check)</td>
-<td>0</td>
-<td>0</td>
-<td><strong>0</strong></td>
-</tr>
-<tr>
-<td>contradictions found by the rubric (wrong fine-cap pairs, forbidden statements)</td>
-<td>0</td>
-<td>2</td>
-<td><strong>0</strong></td>
-</tr>
-<tr>
-<td>required facts covered</td>
-<td>71%</td>
-<td>91%</td>
-<td><strong>97%</strong></td>
-</tr>
-<tr>
-<td>questions needing a fine or a date, fully correct</td>
-<td>4/9</td>
-<td>8/9</td>
-<td><strong>9/9</strong></td>
-</tr>
-<tr>
-<td>out-of-scope refused</td>
-<td>0/2</td>
-<td>2/2</td>
-<td><strong>2/2</strong></td>
-</tr>
-<tr>
-<td>gold provisions shown / cited</td>
-<td>0.72 / 0.66</td>
-<td>0.75 / 0.62</td>
-<td>0.69 / 0.62</td>
-</tr>
-<tr>
-<td>tool calls correct / arguments exact</td>
-<td>–</td>
-<td>9/11 / 9/10</td>
-<td><strong>10/10 / 10/10</strong></td>
-</tr>
-<tr>
-<td>answers with invalid citations</td>
-<td>1/16</td>
-<td>0/16</td>
-<td><strong>2/16</strong> ¹</td>
-</tr>
-<tr>
-<td>answers returned with a &quot;not verified&quot; caveat</td>
-<td>–</td>
-<td>2/16</td>
-<td><strong>0/16</strong></td>
-</tr>
-<tr>
-<td>LLM calls / question</td>
-<td>1.0</td>
-<td>6.2</td>
-<td>4.1</td>
-</tr>
-<tr>
-<td>output tokens / question</td>
-<td>–</td>
-<td>–</td>
-<td>696 (Run 13 without quotes: 396)</td>
-</tr>
-<tr>
-<td>latency p50 / max (sequential)</td>
-<td>7.3 s / 14.2 s</td>
-<td>15.0 s / 45.4 s</td>
-<td>18.7 s / 56.8 s</td>
-</tr>
-</tbody>
-</table></div>
-<p>The single-shot baseline is <code>baseline-v2</code> (Run 9 code). The LLM-grading column is Run 7.
-¹ Runs before Run 11 saved only evidence labels, so their figures cannot be checked and
-their citations are checked at label level. For Run 15, reconstructing evidence with
-the later context limit omits amendments recorded in the original writer labels for
-q08 and q16. This accounts for both citation flags and the date flag on q08.</p>
-<p><strong>Grounding.</strong> Two code checks (<code>aiact.grounding</code>), not the model's judgement:</p>
-<ul>
-<li><strong>Quote-backed claims</strong> (<code>QUOTE_CLAIMS=true</code>, opt-in): the writer returns each
-statement with its source and a quote copied from it. Code checks the quote is in
-that source word for word (ignoring case, punctuation and plurals). A claim whose
-quote is not found gets one repair, then is removed. The UI shows every claim next to
-its quote. It is an option per question: the <strong>Grounded facts</strong> toggle on the Ask and
-Test bench pages, <code>&quot;grounded&quot;: true|false</code> in the API, <code>--grounded</code> / <code>--free-text</code> in
-the eval. Free text is the default. Both modes check figures and citations.
-The repeated-run comparison is in the <a href="eval-journal.html">eval journal</a>.</li>
-<li><strong>Figures:</strong> every amount, percentage and date must appear in the evidence, a tool
-result or the question, under the same repair-then-remove rule.</li>
-</ul>
-<p>The original Runs 13–15 reported no unsourced figure or unquoted claim in final answers. Run 11,
-before the checks, shipped &quot;turnover &gt;€150M&quot; (q01), and Run 13 a wrong SME rule (q16).
-Quote-backing costs +76% output tokens and +4.7 s median latency; switch it off for speed.
-<strong>What it cannot catch:</strong> a genuine quote applied outside its scope (Run 15: q02 lists an
-exception as a prohibition, q05 omits that Art. 100 covers only Union institutions).</p>
-<p><strong>Read the two quality rows together.</strong> The rubric is keyword-based, so a human read of
-every answer goes with it. Run 15's human read:</p>
-<ul>
-<li><strong>Partly correct:</strong> q02 (one listed &quot;prohibition&quot; is an exception).</li>
-<li><strong>Wrong:</strong>
-<ul>
-<li>q05 and q10: retrieval missed the deciding passage. q10 says the evidence does not
-cover it. The current rubric passes q10 on a keyword match, so it is too generous there.</li>
-</ul>
-</li>
-</ul>
-<p>Per-answer verdicts are in <code>eval/results/agent-quotes-2.human.json</code>. With 16 questions,
-one run's ±1 is noise: Runs 11, 13 and 15 score 15, 14 and 15 on the current rubric, and 14, 13
-and 13 on the human read. The failures have moved from invented statements to retrieval
-gaps and misread context.</p>
-<ul>
-<li><strong>Single-shot RAG</strong> has no scope check and no tools. In its first run it invented a
-10% fine rate. In <code>baseline-v2</code> it misses 3 of the 4 dates the Omnibus changed or
-added, and 2 of the 4 fine amounts it is asked for.</li>
-<li><strong>The agent's value</strong> comes from decomposition plus deterministic tools. Run 7
-passes 8 of 9 fine or date questions and Run 15 passes all 9. Amendment
-linking puts the amending text next to the original.</li>
-<li><strong>The 18 questions are a development set</strong> (every change was checked against them).
-The human read found the rubric too generous on q16 twice; rubric v3 now requires the
-prohibited-practice tier. See the journal.</li>
-</ul>
-<p><strong>How we got there.</strong> Fifteen runs over one day, each driven by a failure the previous
-run exposed:</p>
-<ul>
-<li>JSON truncation and an under-described tool enum</li>
-<li>retrieval drift and citation-format false alarms</li>
-<li>an LLM grader that hurt more than it helped</li>
-</ul>
-<p>An independent review (Codex <code>gpt-6.2-astra</code>) then showed that the first rubric had
-rewarded two wrong fine rates and that one metric was broken. We fixed both, re-scored
-every run, fixed the defects the review exposed (truncated evidence, incomplete
-amendment linking, verifier gaps), and measured the fix. The first try made the verifier
-over-strict (Run 8), and the corrected version became Run 9. Run 10 fixed a wasted
-replan that turned up while writing the docs' worked example from a real trace. A second
-review of the final state led to Run 11, code checks on every figure to Run 13, and
-quote-backed claims to Run 15. The full timed record is in
-<a href="eval-journal.html">docs/EVAL_JOURNAL.md</a>; the review and dispositions are in
-<a href="review.html">docs/REVIEW.md</a>.</p>
-<p><strong>Retrieval ablation (node level, raw questions, top 5):</strong> dense recall 0.72 / MRR 0.52;
-BM25 0.75 / 0.53; hybrid RRF 0.72 / <strong>0.61</strong>; hybrid + cross-encoder <strong>0.78</strong> / 0.58.</p>
-<h3 id="end-to-end-ab-before-and-after-the-review-work">End-to-end A/B: before and after the review work <a class="header-anchor" href="#end-to-end-ab-before-and-after-the-review-work">#</a></h3>
-<p>Five runs per arm on rented GPUs (<code>docs/AB_PLAN.md</code>, journal &quot;End-to-end A/B on rented
-GPUs&quot;). Fully correct, free text, mean of 5 interleaved rounds on five GPU types; the
-planner-fix column is 3 runs on a single pod, so it is not measured the same way:</p>
-<div class="table-wrap"><table>
-<thead>
-<tr>
-<th>set</th>
-<th>before review (<code>ab-before</code>)</th>
-<th>final, floor 1.0</th>
-<th>final, no floor</th>
-<th>final + planner fix (3 runs, 1 pod)</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>held-out (of 48)</td>
-<td>35.8</td>
-<td>37.4</td>
-<td>38.4</td>
-<td>39.0</td>
-</tr>
-<tr>
-<td>dev (of 16)</td>
-<td>16.0</td>
-<td>14.8</td>
-<td>14.8</td>
-<td>15.7</td>
-</tr>
-<tr>
-<td>external benchmark (of 20)</td>
-<td>14.8</td>
-<td>13.6</td>
-<td>13.8</td>
-<td>12.7</td>
+<td>median latency (32 questions in parallel)</td>
+<td>28 s</td>
+<td><strong>1.6 s</strong></td>
 </tr>
 </tbody>
 </table></div>
 <ul>
-<li>On held-out the final system is ahead in every comparison, but no difference is
-significant at 5 runs (final − before on novel questions: +0.042, 95% CI
-[−0.053, +0.147]).</li>
-<li>Grounding got stricter: fewer invalid citations, and unquoted claims are removed.</li>
-<li>Accuracy on the novel held-out questions was the primary metric for choosing the
-reranker floor. Neither lower floor met the pre-set rule, so the floor stayed at 1.0.</li>
-<li>The A/B found a planner regression (a CV-screening tool treated as an Annex I product),
-caused by a review fix that removed a prompt example. A one-sentence rule fixes it on
-dev. Four questions that usually passed in the final arm (h35, x13, x16, x20)
-pass at most once in three runs with the fix. It gains on h05, h41, h52, x04 and x10.
-The journal gives the per-question results. The fix arm still needs the same five
-rounds as the others.</li>
-<li>The held-out &quot;novel&quot; comparison (n = 38) includes four out-of-scope refusal questions
-that every arm always passes, and the bootstrap resamples questions only, not rounds
-or GPU types; both make the intervals somewhat narrower than they should be.</li>
-<li>On the external benchmark no step 7 version beats the old system. Some external
-failures later informed the step 8 fixes.</li>
+<li><strong>The agent is more accurate, and slower.</strong> On the held-out questions in scope it leads by
+0.146 per question (paired bootstrap, 95% CI [0.033, 0.263]). It wins on fines, dates,
+amendments and multi-part questions. On simple one-article lookups plain RAG is about as
+good, and far faster.</li>
+<li><strong>Weak spots.</strong> On the locked Claude-written set, 35% of agent answers carry a &quot;not
+verified&quot; note and 12% have an invalid citation. On the external set it is 20%: the same four
+questions in every round.</li>
+<li><strong>A larger model helps the agent most.</strong> Qwen3.8-Flash-Next (one round) scores 59 of 70 on
+the locked set, but needs 50–60 GB of memory, so the local 9B model stays the reference.</li>
 </ul>
-<h3 id="load-test-and-bottleneck">Load test and bottleneck <a class="header-anchor" href="#load-test-and-bottleneck">#</a></h3>
-<p>See <a href="loadtest.html">docs/LOADTEST.md</a> for the full method, tables and charts.</p>
-<p>Two rounds, 850 requests, 0 errors. Closed loop, the same seeded workload, Mac mini M6.
-First round (2026-12-08), one model slot unless noted:</p>
+<p><strong>How far to trust these numbers.</strong></p>
+<ul>
+<li>The development set was used throughout, so its scores are optimistic. Accuracy on the
+novel held-out questions was the primary metric for choosing the reranker floor, which
+stayed at 1.0. Later fixes came from held-out and external failures, so both sets are now
+partly in-sample.</li>
+<li>Scoring uses keyword rubrics, checked against human reads of selected runs. They can be too
+generous.</li>
+<li>Plain RAG varies between batches: two days earlier, with an older writer prompt, it scored
+39.0 on the held-out set, which would narrow the agent's lead.</li>
+<li>The results come from the full-precision model on a GPU server. The Mac runs a 4-bit
+version of the same model.</li>
+</ul>
+<p>Every run, with the failure it exposed and the change it led to, is in
+<a href="eval-journal.html">docs/EVAL_JOURNAL.md</a>. Earlier systems, the ablations and the
+comparison with plain RAG in detail are in <a href="results.html">docs/RESULTS.md</a>.</p>
+<h3 id="load-test">Load test <a class="header-anchor" href="#load-test">#</a></h3>
+<p>850 requests on the Mac mini (M6, 16 GB), no errors:</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>run</th>
+<th>Setup</th>
 <th>p50</th>
 <th>p99</th>
-<th>throughput</th>
+<th>Throughput</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>1 user</td>
-<td>15.2 s</td>
+<td>1 user, 1 model slot</td>
+<td>19.3 s</td>
 <td>45.3 s</td>
-<td>3.09 q/min</td>
+<td>2.91 questions/min</td>
 </tr>
 <tr>
-<td>4 users</td>
-<td>66.2 s</td>
-<td>153.8 s</td>
-<td>3.28 q/min</td>
+<td>4 users, 1 slot</td>
+<td>66.0 s</td>
+<td>139.6 s</td>
+<td>3.44 questions/min</td>
 </tr>
 <tr>
-<td>4 users, LLM grading</td>
-<td>76.3 s</td>
-<td>197.2 s</td>
-<td>2.83 q/min</td>
-</tr>
-<tr>
-<td>4 users, 2 Ollama slots</td>
-<td>52.5 s</td>
-<td>169.8 s</td>
-<td>3.97 q/min</td>
+<td>4 users, 4 slots</td>
+<td><strong>47.4 s</strong></td>
+<td>138.0 s</td>
+<td><strong>4.46 questions/min</strong></td>
 </tr>
 </tbody>
 </table></div>
-<p>Second round (2026-12-10, current code), number of parallel slots in Ollama:</p>
+<p><strong>The model server is the bottleneck.</strong> An LLM call is in flight for 97–99% of request time,
+and about 70% of the LLM time is decoding. Under load, requests queue for the model. Four
+parallel slots add 30% throughput and cut the median by 28%, but do not shorten the tail.
+Method and analysis: <a href="loadtest.html">docs/LOADTEST.md</a>.</p>
+<h2 id="for-graders-a-15-minute-path">For graders: a 15-minute path <a class="header-anchor" href="#for-graders-a-15-minute-path">#</a></h2>
+<ol>
+<li><strong>This README</strong>, then <a href="decisions.html">docs/DECISIONS.md</a>.</li>
+<li><strong>The code:</strong> <code>src/aiact/graph/main_graph.py</code> (main graph), <code>rag_subgraph.py</code> (RAG
+subgraph) and <code>completion.py</code> (evidence completion) next to it, and <code>src/aiact/tools/</code>.</li>
+<li><strong><a href="eval-journal.html">docs/EVAL_JOURNAL.md</a>:</strong> how the evaluation drove the design.</li>
+<li><strong><a href="loadtest.html">docs/LOADTEST.md</a>:</strong> the bottleneck analysis.</li>
+</ol>
+<p>These checks need no GPU and no LLM. The first run of the two eval scripts downloads the
+retrieval models and builds a separate index under <code>data/bakeoff/</code>.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>run</th>
-<th>1 slot</th>
-<th>2 slots</th>
-<th>3 slots</th>
-<th>4 slots</th>
+<th>Check</th>
+<th>Command</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>1 user, p50</td>
-<td>19.3 s</td>
-<td>16.4 s</td>
-<td>–</td>
-<td>–</td>
+<td>unit and graph tests</td>
+<td><code>uv run pytest</code></td>
 </tr>
 <tr>
-<td>4 users, p50</td>
-<td>66.0 s</td>
-<td>55.3 s</td>
-<td>52.9 s</td>
-<td><strong>47.4 s</strong></td>
+<td>the whole app without a model</td>
+<td><code>LLM_BACKEND=dummy docker compose up --build</code></td>
 </tr>
 <tr>
-<td>4 users, p99</td>
-<td>139.6 s</td>
-<td>133.4 s</td>
-<td>138.8 s</td>
-<td>138.0 s</td>
+<td>do the gold passages reach the writer?</td>
+<td><code>uv run python eval/retrieval_eval.py</code></td>
 </tr>
 <tr>
-<td>4 users, throughput</td>
-<td>3.44 q/min</td>
-<td>3.96</td>
-<td>4.10</td>
-<td><strong>4.46</strong></td>
+<td>saved plans, with and without evidence completion</td>
+<td><code>uv run python eval/plan_replay.py</code></td>
 </tr>
 </tbody>
 </table></div>
-<ul>
-<li><strong>Bottleneck: the model server.</strong> 97–99% of request time has an LLM call in flight;
-the median time outside LLM calls is under 1 s. Decode is about 70% of the LLM
-time, and the synthesizer's ~340 output tokens are the largest item.</li>
-<li><strong>Under load it is queueing:</strong> one Ollama slot is saturated by one user, so 4 users add
-only 6–18% throughput (first and second round), and the time each request's LLM calls spend outside the model
-(queue + HTTP) rises from 0 to about 50 call-seconds.</li>
-<li><strong>Optimisations measured:</strong> cross-encoder grading instead of LLM grading keeps 2 LLM
-calls per request out of the queue (+16% throughput vs LLM grading, and better
-answers). Parallel slots turn queueing into shared decoding: with 4 slots the machine
-decodes 38% more tokens per second in total, throughput rises 30% and p50 falls 28%,
-and the first visible step comes after 1.1 s instead of 9.2 s. The tail stays where it
-was. For one user, the 2-slot run was 1.6 s faster per request, but its LLM calls
-never overlapped; most of the difference comes from the verifier asking for fewer
-revisions in that run, so it is run-to-run variation, not a slot effect.
-Recommended for several users: <code>OLLAMA_NUM_PARALLEL=4</code> (best of those measured at
-4 users). Memory and swap at 4 slots were not measured.</li>
-</ul>
-<h2 id="4-quick-start">4. Quick start <a class="header-anchor" href="#4-quick-start">#</a></h2>
-<pre><code class="language-bash"># native (macOS, Apple Silicon): best performance
-brew install uv ollama &amp;&amp; brew services start ollama &amp;&amp; ollama pull qwen3.5:9b
-uv sync --all-extras
-uv run python -m aiact.ingest.build_index
-uv run uvicorn aiact.api.server:app --port 8000 &amp;   # add ALLOW_RUNTIME_CONFIG=true to edit prompts/settings in the UI
-uv run streamlit run ui/app.py                      # http://localhost:8501
-
-# Docker Compose (Ollama on the host; Colima or Docker Desktop)
-docker compose up --build                           # UI http://localhost:8501, API :8000
-
-# no model at all
-LLM_BACKEND=dummy docker compose up --build
-
-# tests (no model, no index needed)
-uv run pytest
-</code></pre>
-<p>Details, the other modes, and troubleshooting: <a href="user-guide.html">docs/USER_GUIDE.md</a>.</p>
-<h2 id="5-repository-layout">5. Repository layout <a class="header-anchor" href="#5-repository-layout">#</a></h2>
+<p>With the model running, <code>uv run python eval/run_eval.py agent</code> scores the development
+questions; add <code>--questions eval/heldout.yaml</code> or <code>eval/external.yaml</code> for the other sets.
+<code>eval/aggregate_runs.py</code> compares repeated runs, with confidence intervals. Each saved run in
+<code>eval/results/</code> records its commit, question set and settings; the <code>*.rescored.json</code> next to
+it holds its scores under the current rubric.</p>
+<p><strong>Clean-clone check (2026-12-10, commit bd98955).</strong> A fresh <code>git clone</code> built with
+<code>docker compose build --no-cache --pull</code> in about 60 s on the M6 mini (image 2.5 GB,
+retrieval models included). <code>LLM_BACKEND=dummy docker compose up</code> then built the index
+in the Qdrant container. <code>/health</code> reported 798 chunks; a multi-part question ran through
+search, the fine calculator and evidence completion; the UI and <code>/guide/</code> answered;
+and the API container reached the host's Ollama at <code>host.docker.internal:11434</code>.</p>
+<h2 id="documentation">Documentation <a class="header-anchor" href="#documentation">#</a></h2>
+<p>The same documents are a website: https://ohm-the-everything.github.io/pwc-rag/. Every
+component is also on one illustrated page: https://claude.ai/artifact/Trx6AE1WqraKWE7xfhHkZ1</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Document</th>
+<th>Contents</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="user-guide.html">USER_GUIDE</a></td>
+<td>install, run, UI walkthrough, API, configuration, troubleshooting</td>
+</tr>
+<tr>
+<td><a href="technical-spec.html">TECHNICAL_SPEC</a></td>
+<td>components, state and node contracts, API, every setting, failure handling</td>
+</tr>
+<tr>
+<td><a href="decisions.html">DECISIONS</a></td>
+<td>why it is built this way, and the model choice</td>
+</tr>
+<tr>
+<td><a href="technologies.html">TECHNOLOGIES</a></td>
+<td>every technology used and the alternatives</td>
+</tr>
+<tr>
+<td><a href="results.html">RESULTS</a></td>
+<td>detailed results, earlier systems, limitations in full</td>
+</tr>
+<tr>
+<td><a href="eval-journal.html">EVAL_JOURNAL</a></td>
+<td>every evaluation run in order</td>
+</tr>
+<tr>
+<td><a href="loadtest.html">LOADTEST</a></td>
+<td>load-test method, results, bottleneck analysis</td>
+</tr>
+<tr>
+<td><a href="design.html">DESIGN</a>, <a href="review.html">REVIEW</a></td>
+<td>the original design note; the external review and what was done about it</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>docs/build_site.py</code> renders them into <code>docs/site/</code>, which is committed. CI fails if it is out
+of date, and a push to <code>main</code> publishes it. The API serves the same pages at <code>/guide/</code>.</p>
+<h2 id="repository-layout">Repository layout <a class="header-anchor" href="#repository-layout">#</a></h2>
 <pre><code>src/aiact/
-  config.py               settings (env vars)
-  llm.py                  Ollama / dummy LLM; JSON-schema output, retry + fallback, per-call stats
-  ingest/parse.py         EUR-Lex text → structure-aware, citable chunks
-  ingest/build_index.py   embeddings → Qdrant (dense + BM25 sparse)
-  retrieval/store.py      hybrid search, rerank, amendment join, exact lookup
-  tools/fines.py          Art. 99 / 101 fine calculator (as amended)
-  tools/deadlines.py      Art. 113 / 111 application dates (as amended)
-  graph/state.py          state + LLM output schemas
-  graph/main_graph.py     main agent graph
-  graph/rag_subgraph.py   corrective-RAG subgraph
-  graph/completion.py     deterministic evidence completion (named provisions, lists)
-  graph/prompts.py, tracing.py, dummy_rules.py
-  api/server.py           FastAPI, NDJSON streaming of node events
-  evidence.py             evidence rendering and citation validation
-  scoring.py              answer checks shared by the eval and the UI Test bench
-  runtime_config.py       prompts + settings at runtime (GET/PUT /config)
-ui/app.py, views/         Streamlit UI: Ask, Test bench, Configuration, Docs
-ui/scenarios.yaml         exploratory test scenarios with expected answers
-eval/                     questions.yaml (dev), heldout.yaml, external.yaml, run_eval.py, compare.py,
-                          aggregate_runs.py, retrieval_eval.py + gold_passages.yaml, plan_replay.py, results/
-loadtest/                 run_load.py, analyze.py, run_all.sh, sweep.sh, results/
-tests/                    parser, tools, graph paths (dummy LLM, fake store)
-data/raw/                 the two regulations as fetched from EUR-Lex (Markdown)
-docs/                     user guide, technical spec, technologies, eval journal, load test, design, review
-docs/build_site.py        → docs/site/: the same docs as an HTML site (served at /guide/)
+  graph/            main graph, RAG subgraph, evidence completion, prompts, state, tracing
+  tools/            fine and deadline calculators (the law as amended)
+  retrieval/        store.py (hybrid search, rerank, amendment join), query.py (references, fusion)
+  ingest/           EUR-Lex text → citable chunks → Qdrant index
+  evidence.py       what the writer sees, and citation validation
+  grounding.py      code checks on figures, quotes and fine tiers
+  llm.py            model backends: Ollama, OpenAI-compatible, Claude CLI, dummy
+  scoring.py        answer checks shared by the eval and the UI Test bench
+  config.py, setting_domains.py, runtime_config.py    settings, their limits, runtime changes
+  api/server.py     FastAPI, NDJSON streaming of node events
+ui/                 Streamlit: Ask, Test bench, Configuration, Docs
+eval/               question sets, runner, scoring reports, retrieval eval, results/
+loadtest/           load generator, analysis, results/
+scripts/            rented-GPU runs (RunPod), A/B rounds
+tests/              no model or index needed
+data/raw/           the two regulations as fetched from EUR-Lex
+docs/               the documents above; build_site.py → site/
 </code></pre>
-<h2 id="6-limitations-and-next-steps">6. Limitations and next steps <a class="header-anchor" href="#6-limitations-and-next-steps">#</a></h2>
+<h2 id="main-limitations">Main limitations <a class="header-anchor" href="#main-limitations">#</a></h2>
 <ul>
-<li><strong>Evaluation size and authorship:</strong> the 16 in-scope development questions and the 52
-held-out questions were written by one person, the held-out set after development.
-The 20 external questions come verbatim from a published benchmark (arXiv 2603.09435,
-CC BY 4.0). Scores are keyword rubrics checked by human reads, not an LLM judge. Next:
-a second author for the held-out set, and human or LLM-judge scoring of claim support.</li>
-<li><strong>Plain-RAG baseline without amendment linking:</strong> step 8 measured plain RAG on all
-three sets (see &quot;Agent or plain RAG&quot;). That baseline does not join amendments.
-Amendment linking is a deterministic join and could be added to plain RAG, which would
-narrow the gap on amendment questions. Next: an arm with plain RAG plus amendment
-linking.</li>
-<li><strong>External set no longer fully independent:</strong> the step 8 fixes were derived from
-external failures (x10, x17), so later external scores are partly in-sample.</li>
-<li><strong>Answers that go out unverified:</strong> on held-out questions, 18–27% of default-mode
-answers carry a &quot;not verified&quot; note and 3–9% fail the citation check
-(step 7 A/B).</li>
-<li><strong>The rerank floor drops some needed passages:</strong> the passage-level eval shows that the
-reranker's score floor (1.0) removes gold passages more often than it removes noise.
-Lower floors (−2, and none) were tested in the end-to-end A/B: none was significantly
-better on held-out questions, so the floor stays at 1.0. Three reranker arms met the
-pre-registered replacement rule in the retrieval bake-off but were not adopted; the
-journal gives the reasons.</li>
-<li><strong>Context budget:</strong> evidence is capped at about 7,700 characters for the 8k context.
-When a plan already fills it, completed provisions can push out lower-ranked
-passages (held-out h51 in the replay, with no rerank floor only).</li>
-<li><strong>Throughput:</strong> requests queue at the model. See the load-test recommendations.</li>
-<li><strong>Law as code:</strong> fine and date rules are hand-encoded and need review when the law
-changes. Next: generate the tool tables from the consolidated text, with tests.</li>
-<li><strong>No multi-turn memory or authentication.</strong> The graph accepts a checkpointer for
-conversation state, but it is not wired in.</li>
+<li><strong>Unverified answers:</strong> the verifier often gives up on harder questions and says so in the
+answer.</li>
+<li><strong>Retrieval:</strong> the reranker floor drops some needed passages, and evidence is capped at about
+7,700 characters.</li>
+<li><strong>Law as code:</strong> the fine and date rules are hand-encoded and need review when the law changes.</li>
+<li><strong>Evaluation:</strong> one author wrote the development and held-out questions, and no lawyer
+reviewed the answers.</li>
+<li><strong>No conversation memory or authentication.</strong></li>
 </ul>
+<p>The full list, with next steps: <a href="results.html#limitations-in-full">docs/RESULTS.md</a>.</p>
 <div class="pager"><a class="prev" href="index.html"><small>← Previous</small>Start here</a><a class="next" href="user-guide.html"><small>Next →</small>User guide</a></div></article></main>
-<aside class="toc"><div class="title">On this page</div><a class="h2" href="#documentation-website">Documentation website #</a><a class="h2" href="#for-graders-a-15-minute-path">For graders: a 15-minute path #</a><a class="h2" href="#1-problem-and-goal">1. Problem and goal #</a><a class="h2" href="#2-architecture">2. Architecture #</a><a class="h3" href="#design-decisions">Design decisions #</a><a class="h3" href="#model-choice">Model choice #</a><a class="h2" href="#3-results">3. Results #</a><a class="h3" href="#functional-evaluation-18-questions-gold-labelled">Functional evaluation (18 questions, gold-labelled) #</a><a class="h3" href="#end-to-end-ab-before-and-after-the-review-work">End-to-end A/B: before and after the review work #</a><a class="h3" href="#load-test-and-bottleneck">Load test and bottleneck #</a><a class="h2" href="#4-quick-start">4. Quick start #</a><a class="h2" href="#5-repository-layout">5. Repository layout #</a><a class="h2" href="#6-limitations-and-next-steps">6. Limitations and next steps #</a></aside>
+<aside class="toc"><div class="title">On this page</div><a class="h2" href="#quick-start">Quick start #</a><a class="h2" href="#the-problem">The problem #</a><a class="h2" href="#architecture">Architecture #</a><a class="h2" href="#results">Results #</a><a class="h3" href="#load-test">Load test #</a><a class="h2" href="#for-graders-a-15-minute-path">For graders: a 15-minute path #</a><a class="h2" href="#documentation">Documentation #</a><a class="h2" href="#repository-layout">Repository layout #</a><a class="h2" href="#main-limitations">Main limitations #</a></aside>
 </div>
 <script>document.getElementById('menu').onclick=()=>document.getElementById('side').classList.toggle('open');</script>
 </body></html>

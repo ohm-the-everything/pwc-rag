@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Detailed results · EU AI Act assistant</title>
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚖️</text></svg>">
+</head><body>
+<header class="top"><button id="menu" aria-label="Menu">☰</button>
+<a class="brand" href="index.html">⚖️ EU AI Act <span>assistant</span></a>
+<span class="tag">LangGraph · local LLM · docs</span><span class="spacer"></span></header>
+<div class="layout">
+<nav class="side" id="side"><div class="group">Start</div><a href="index.html">Start here</a><div class="group"><img class="nav-ico" src="img/icon-use.svg" alt="Use section" width="16" height="16">Use</div><a href="overview.html">Overview & results</a><a href="user-guide.html">User guide</a><div class="group"><img class="nav-ico" src="img/icon-understand.svg" alt="Understand section" width="16" height="16">Understand</div><a href="technical-spec.html">Technical specification</a><a href="design.html">Design</a><a href="decisions.html">Design decisions</a><a href="technologies.html">Technologies & trade-offs</a><div class="group"><img class="nav-ico" src="img/icon-eval.svg" alt="Evidence section" width="16" height="16">Evidence</div><a href="results.html" class="active">Detailed results</a><a href="eval-journal.html">Eval journal</a><a href="loadtest.html">Load test</a><a href="review.html">External review</a></nav>
+<main><article><h1>Detailed results</h1>
+<p>The README shows one table, for the current code. This page keeps the rest: how to read the
+numbers, the comparison with plain RAG, the earlier systems and the limitations. Each
+section says which version of the code it measured. The full record, run by run, is
+<a href="eval-journal.html">EVAL_JOURNAL.md</a>.</p>
+<p><strong>What to keep in mind when reading the numbers.</strong></p>
+<ul>
+<li>The 18 development questions were used throughout development, so scores on them are
+optimistic. Step 7 used accuracy on the 38 novel held-out questions as the primary
+metric for choosing the reranker floor. The original floor of 1.0 stayed in place.
+Failures on the external set informed the two step 8 fixes. The later amendment,
+deadline and fine fixes came from held-out failures. Future held-out results are
+<strong>partly in-sample</strong>. The step 7 and step 8 tables below use saved answers generated before those fixes.</li>
+<li>One run of 16 questions moves by ±1 from run to run. Repeated runs (5–10 per
+configuration, on a rented GPU) are in the journal, with mean, spread and range.</li>
+<li>Each number in this project's documents has its result file in <code>eval/results/</code> or
+<code>loadtest/results/</code>. Each run records its commit, the hash of its question set and its
+settings.</li>
+</ul>
+<p><a id="agent-or-plain-rag-measured"></a></p>
+<h2 id="agent-or-plain-rag-step-8">Agent or plain RAG (step 8) <a class="header-anchor" href="#agent-or-plain-rag-step-8">#</a></h2>
+<p>Measured on 11 December 2026, before the later fixes; the README has the newer numbers.</p>
+<p>The brief
+asks for an agentic architecture; to test whether it pays for its cost, step 8
+compared three systems on all 90 questions (5 interleaved rounds each, rented GPUs,
+free-text mode). All three used the same model, retriever and reranker. &quot;Plain RAG&quot; is
+one retrieval on the question and one writer call, with no guard, planner, tools,
+evidence completion or verifier.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>mean of 5 rounds</th>
+<th>agent G</th>
+<th><strong>agent J (step 8)</strong></th>
+<th>plain RAG</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>dev, fully correct (of 16)</td>
+<td>15.8</td>
+<td><strong>15.6</strong></td>
+<td>8.6</td>
+</tr>
+<tr>
+<td>held-out, fully correct (of 48)</td>
+<td>38.2</td>
+<td><strong>40.2</strong></td>
+<td>33.6</td>
+</tr>
+<tr>
+<td>external benchmark, fully correct (of 20)</td>
+<td>13.4</td>
+<td><strong>17.6</strong></td>
+<td>16.6</td>
+</tr>
+<tr>
+<td>held-out answers stating a figure found in no source</td>
+<td>0%</td>
+<td><strong>0%</strong></td>
+<td>16%</td>
+</tr>
+<tr>
+<td>held-out answers citing a provision not in the evidence</td>
+<td>3.8%</td>
+<td>6.7%</td>
+<td>7.5%</td>
+</tr>
+<tr>
+<td>held-out median latency / LLM calls per question</td>
+<td>21 s / 4.2</td>
+<td>26 s / 4.8</td>
+<td>3 s / 1.0</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Where the agent wins:</strong> fines, dates, amendments and multi-part questions. On the
+48 in-scope held-out questions, agent J leads plain RAG by 0.138 per
+question (paired bootstrap, 95% CI [0.004, 0.275]). Including four refusal tests
+that plain RAG always fails raises the lead to 0.204 [0.065, 0.346]. Plain RAG
+invents an amount or date in about one answer in six. The agent's checks remove those.</li>
+<li><strong>Where it does not:</strong> simple one-article lookups. On the external benchmark, which
+is mostly such questions, plain RAG beat the agent before fixes (16.6 vs 13.4; not
+significant). Two agent faults caused most of the gap. The guard refused an
+importer's storage and transport question as off-topic. The planner's rewritten
+query named the wrong article for the regulatory-sandbox date, so the Omnibus
+amendment was never retrieved.</li>
+<li><strong>Routing simple questions to plain RAG was rejected.</strong> We simulated sending every
+single-search plan to plain RAG, using the recorded answers. It gained on external
+(67 → 78 of 100 answers) but lost on dev (89 → 85 of 90) and held-out (211 → 198 of
+260). Many questions look simple but still need amendment linking or the verifier.</li>
+<li><strong>Two fixes instead.</strong> The guard can no longer refuse a question that names an AI
+Act role or procedure, such as importer, deployer or notified body
+(<code>GUARD_ACT_TERMS</code>). The planner also searches with the user's own question, as
+plain RAG does, when the plan has room (<code>QUESTION_SEARCH</code>). External rose to 17.6
+(+0.21 per question, CI [0.06, 0.38]). Dev and held-out intervals include zero. Both
+fixes came from external failures, so part of that gain is in-sample. The held-out
+questions played no part in designing these two fixes. The extra search costs about
+0.5 LLM calls and 5 s at the median on held-out questions.</li>
+<li><strong>Conclusion.</strong> Beyond meeting the brief, the agent is more accurate than plain RAG
+on held-out questions and avoids invented figures, at the cost of about 4–5 LLM
+calls and 7–9 times the latency per question. A production system could route simple
+lookups to a cheaper path, but only with a better signal than &quot;the plan has one
+search&quot;.</li>
+</ul>
+<p>Journal: &quot;Agent versus plain RAG (step 8)&quot;.</p>
+<h2 id="functional-evaluation-18-questions-gold-labelled">Functional evaluation (18 questions, gold-labelled) <a class="header-anchor" href="#functional-evaluation-18-questions-gold-labelled">#</a></h2>
+<p><code>eval/questions.yaml</code> has 16 in-scope questions (lookups, multi-part, fines, deadlines,
+Omnibus-specific, one with missing facts) and 2 out-of-scope traps. Each has gold
+provisions, expected tool calls with arguments, required facts, and checks for known
+wrong statements, such as a fine cap paired with the wrong percentage (rubric v3).</p>
+<p>To evaluate the other two sets, pass <code>--questions eval/heldout.yaml</code> (52 questions)
+or <code>--questions eval/external.yaml</code> (20 published benchmark questions) to the agent
+or baseline. Result filenames include <code>-heldout</code> or <code>-external</code>. Rescoring uses
+the recorded question file unless overridden with <code>--questions</code>. For runs with
+saved passages, it replays the recorded evidence limits, answer mode and amendment
+selection policy for citation and figure checks. Use the development
+set for further prompt and retrieval tuning. After a rubric fix, rescore all runs on that set.
+<code>Held-out review sheet</code> · <code>External review sheet</code></p>
+<p>Metrics are computed per node and end to end (<code>eval/run_eval.py</code>). Fact and
+contradiction checks ignore Markdown emphasis, backticks and whitespace differences.
+To reproduce the comparisons, run <code>uv run python eval/run_eval.py rescore</code> with the
+original JSON files, then use explicit <code>*.rescored.json</code> patterns in
+<code>eval/aggregate_runs.py</code>. The current citation checker also recognises lettered points,
+lists and ranges (&quot;Article 27(1)(a), (b)&quot;, &quot;(a)-(g)&quot;), spelled-out paragraphs
+(&quot;paragraph 4&quot;, &quot;para. 10&quot;) and subparagraph qualifiers. Every member must appear under the
+cited parent in one contiguous passage the writer saw; when the text cannot settle it, the
+citation counts as invalid.</p>
+<p><strong>Agent J (step 8, saved answers).</strong> 5 rounds on all sets, free text: dev 15.6 of 16, held-out
+40.2 of 48, external 17.6 of 20. On held-out, 6.7% of answers cite a provision not in
+the evidence and 17.8% carry a &quot;not verified&quot; note. The comparison with plain RAG is in
+<a href="#agent-or-plain-rag-measured">Agent or plain RAG</a>. The step 7 tables below cover the
+code before the architecture-review and step 8 fixes.</p>
+<p><strong>Model comparison (same graph, same retrieval, current code).</strong> Fully correct answers to
+in-scope questions; agent / plain RAG. The shipped configuration is the local 9B model; the
+other two are reference runs (EVAL_JOURNAL, 14 and 18 December 2026).</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Model</th>
+<th>dev (16)</th>
+<th>held-out (48)</th>
+<th>external (20)</th>
+<th>Claude-written locked (70)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Qwen3.5-9B, local model</strong> (H200, mean of 3-5 rounds)</td>
+<td><strong>15.8 / 8.0</strong></td>
+<td><strong>42.6 / 35.6</strong></td>
+<td><strong>19.0 / 17.0</strong></td>
+<td><strong>44.0 / 23.0</strong></td>
+</tr>
+<tr>
+<td>Qwen3.8-Flash-Next, 2-3 bit (Strata, RTX PRO 6000, 1 round)</td>
+<td>16 / 8</td>
+<td>45 / 37</td>
+<td>19 / 16</td>
+<td>59 / 26</td>
+</tr>
+<tr>
+<td>Claude Sonnet 5.5 (Claude Code CLI, 1 round)</td>
+<td>15 / 7</td>
+<td>44 / 35</td>
+<td>not run</td>
+<td>not run</td>
+</tr>
+</tbody>
+</table></div>
+<p>On the hand-written sets the 9B agent is within one or two questions of both larger models.
+The larger open model pulls ahead on the harder Claude-written questions, where the 9B
+verifier gives up more often. Sonnet was not run on Claude-written questions, to avoid a
+model judging questions written by its own family.</p>
+<p><strong>Earlier system, repeated runs (step 7 A/B, raw runs in <code>eval/results/ab-step7-runs.tar.gz</code>).</strong>
+Default mode (free text), GGUF model on rented GPUs, rescored with the current rubric.
+&quot;Final&quot; is commit 78facc2, 5 interleaved rounds on five GPU types; &quot;final + planner fix&quot;
+adds the Annex III/Annex I planner rule and has only 3 runs on one pod. The duration
+rule added after it (journal, &quot;Duration questions&quot;) was tested locally on dev and its
+own development set only. The <code>A/B plan</code> used the novel held-out
+questions to choose the reranker floor, which stayed at 1.0.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th></th>
+<th>dev (16 in scope)</th>
+<th>held-out (48 in scope)</th>
+<th>external (20)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>fully correct, final</td>
+<td>14.8</td>
+<td>37.4</td>
+<td>13.6</td>
+</tr>
+<tr>
+<td>fully correct, final + planner fix</td>
+<td>15.7</td>
+<td>39.0</td>
+<td>12.7</td>
+</tr>
+<tr>
+<td>answers with invalid citations, final / fix</td>
+<td>5.0% / 2.1%</td>
+<td>5.4% / 4.2%</td>
+<td>4.0% / 1.7%</td>
+</tr>
+<tr>
+<td>answers returned with a &quot;not verified&quot; caveat (verifier give-ups), final / fix</td>
+<td>7.5% / 2.1%</td>
+<td>26.7% / 18.2%</td>
+<td>23.2% / 21.1%</td>
+</tr>
+<tr>
+<td>required facts covered, final / fix</td>
+<td>97% / 99%</td>
+<td>85% / 88%</td>
+<td>82% / 83%</td>
+</tr>
+</tbody>
+</table></div>
+<p>For those two configurations on held-out and external, 2–5% of answers fail
+the citation check and 18–27% go out with a &quot;not verified&quot; note. Across the
+five held-out arms of the A/B (before, final, two floor variants, fix) these rates range
+2.9–9.2% and 18.2–26.7%. In the opt-in quote-backed mode (held-out, 3 runs) invalid
+citations fall to 0% and give-ups to 20.6%. Dev scores are optimistic: every change was
+checked against those questions.</p>
+<p><strong>Earlier single runs on dev only (Runs 7, 9 and 15, older code).</strong> These are the runs
+the development decisions were made on. They predate evidence completion and the A/B.
+The table compares the quote-backed writer with two controls under the current rubric.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th></th>
+<th>single-shot RAG</th>
+<th>agent, LLM grading (Run 7)</th>
+<th><strong>agent, quote-backed (Run 15)</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>fully correct, rubric (of 16)</td>
+<td>9</td>
+<td>12</td>
+<td><strong>15</strong></td>
+</tr>
+<tr>
+<td>correct, human read of every answer (of 16)</td>
+<td>–</td>
+<td>–</td>
+<td><strong>13</strong> (+1 partly)</td>
+</tr>
+<tr>
+<td>answers stating a figure found in no source (code check)</td>
+<td>– ¹</td>
+<td>– ¹</td>
+<td><strong>1/16</strong> ¹</td>
+</tr>
+<tr>
+<td>claims whose quote is not in the cited source (first drafts, then repaired)</td>
+<td>–</td>
+<td>–</td>
+<td>3/71</td>
+</tr>
+<tr>
+<td>fine caps tied to the wrong provision (code check)</td>
+<td>0</td>
+<td>0</td>
+<td><strong>0</strong></td>
+</tr>
+<tr>
+<td>contradictions found by the rubric (wrong fine-cap pairs, forbidden statements)</td>
+<td>0</td>
+<td>2</td>
+<td><strong>0</strong></td>
+</tr>
+<tr>
+<td>required facts covered</td>
+<td>71%</td>
+<td>91%</td>
+<td><strong>97%</strong></td>
+</tr>
+<tr>
+<td>questions needing a fine or a date, fully correct</td>
+<td>4/9</td>
+<td>8/9</td>
+<td><strong>9/9</strong></td>
+</tr>
+<tr>
+<td>out-of-scope refused</td>
+<td>0/2</td>
+<td>2/2</td>
+<td><strong>2/2</strong></td>
+</tr>
+<tr>
+<td>gold provisions shown / cited</td>
+<td>0.72 / 0.66</td>
+<td>0.75 / 0.62</td>
+<td>0.69 / 0.62</td>
+</tr>
+<tr>
+<td>tool calls correct / arguments exact</td>
+<td>–</td>
+<td>9/11 / 9/10</td>
+<td><strong>10/10 / 10/10</strong></td>
+</tr>
+<tr>
+<td>answers with invalid citations</td>
+<td>1/16</td>
+<td>0/16</td>
+<td><strong>2/16</strong> ¹</td>
+</tr>
+<tr>
+<td>answers returned with a &quot;not verified&quot; caveat</td>
+<td>–</td>
+<td>2/16</td>
+<td><strong>0/16</strong></td>
+</tr>
+<tr>
+<td>LLM calls / question</td>
+<td>1.0</td>
+<td>6.2</td>
+<td>4.1</td>
+</tr>
+<tr>
+<td>output tokens / question</td>
+<td>–</td>
+<td>–</td>
+<td>696 (Run 13 without quotes: 396)</td>
+</tr>
+<tr>
+<td>latency p50 / max (sequential)</td>
+<td>7.3 s / 14.2 s</td>
+<td>15.0 s / 45.4 s</td>
+<td>18.7 s / 56.8 s</td>
+</tr>
+</tbody>
+</table></div>
+<p>The single-shot baseline is <code>baseline-v2</code> (Run 9 code). The LLM-grading column is Run 7.
+¹ Runs before Run 11 saved only evidence labels, so their figures cannot be checked and
+their citations are checked at label level. For Run 15, reconstructing evidence with
+the later context limit omits amendments recorded in the original writer labels for
+q08 and q16. This accounts for both citation flags and the date flag on q08.</p>
+<p><strong>Grounding.</strong> Two code checks (<code>aiact.grounding</code>), not the model's judgement:</p>
+<ul>
+<li><strong>Quote-backed claims</strong> (<code>QUOTE_CLAIMS=true</code>, opt-in): the writer returns each
+statement with its source and a quote copied from it. Code checks the quote is in
+that source word for word (ignoring case, punctuation and plurals). A claim whose
+quote is not found gets one repair, then is removed. The UI shows every claim next to
+its quote. It is an option per question: the <strong>Grounded facts</strong> toggle on the Ask and
+Test bench pages, <code>&quot;grounded&quot;: true|false</code> in the API, <code>--grounded</code> / <code>--free-text</code> in
+the eval. Free text is the default. Both modes check figures and citations.
+The repeated-run comparison is in the <a href="eval-journal.html">eval journal</a>.</li>
+<li><strong>Figures:</strong> every amount, percentage and date must appear in the evidence, a tool
+result or the question, under the same repair-then-remove rule.</li>
+</ul>
+<p>The original Runs 13–15 reported no unsourced figure or unquoted claim in final answers. Run 11,
+before the checks, shipped &quot;turnover &gt;€150M&quot; (q01), and Run 13 a wrong SME rule (q16).
+Quote-backing costs +76% output tokens and +4.7 s median latency; switch it off for speed.
+<strong>What it cannot catch:</strong> a genuine quote applied outside its scope (Run 15: q02 lists an
+exception as a prohibition, q05 omits that Art. 100 covers only Union institutions).</p>
+<p><strong>Read the two quality rows together.</strong> The rubric is keyword-based, so a human read of
+every answer goes with it. Run 15's human read:</p>
+<ul>
+<li><strong>Partly correct:</strong> q02 (one listed &quot;prohibition&quot; is an exception).</li>
+<li><strong>Wrong:</strong>
+<ul>
+<li>q05 and q10: retrieval missed the deciding passage. q10 says the evidence does not
+cover it. The current rubric passes q10 on a keyword match, so it is too generous there.</li>
+</ul>
+</li>
+</ul>
+<p>Per-answer verdicts are in <code>eval/results/agent-quotes-2.human.json</code>. With 16 questions,
+one run's ±1 is noise: Runs 11, 13 and 15 score 15, 14 and 15 on the current rubric, and 14, 13
+and 13 on the human read. The failures have moved from invented statements to retrieval
+gaps and misread context.</p>
+<ul>
+<li><strong>Single-shot RAG</strong> has no scope check and no tools. In its first run it invented a
+10% fine rate. In <code>baseline-v2</code> it misses 3 of the 4 dates the Omnibus changed or
+added, and 2 of the 4 fine amounts it is asked for.</li>
+<li><strong>The agent's value</strong> comes from decomposition plus deterministic tools. Run 7
+passes 8 of 9 fine or date questions and Run 15 passes all 9. Amendment
+linking puts the amending text next to the original.</li>
+<li><strong>The 18 questions are a development set</strong> (every change was checked against them).
+The human read found the rubric too generous on q16 twice; rubric v3 now requires the
+prohibited-practice tier. See the journal.</li>
+</ul>
+<p><strong>How we got there.</strong> Fifteen runs over one day, each driven by a failure the previous
+run exposed:</p>
+<ul>
+<li>JSON truncation and an under-described tool enum</li>
+<li>retrieval drift and citation-format false alarms</li>
+<li>an LLM grader that hurt more than it helped</li>
+</ul>
+<p>An independent review (Codex <code>gpt-6.2-astra</code>) then showed that the first rubric had
+rewarded two wrong fine rates and that one metric was broken. We fixed both, re-scored
+every run, fixed the defects the review exposed (truncated evidence, incomplete
+amendment linking, verifier gaps), and measured the fix. The first try made the verifier
+over-strict (Run 8), and the corrected version became Run 9. Run 10 fixed a wasted
+replan that turned up while writing the docs' worked example from a real trace. A second
+review of the final state led to Run 11, code checks on every figure to Run 13, and
+quote-backed claims to Run 15. The full timed record is in
+<a href="eval-journal.html">docs/EVAL_JOURNAL.md</a>; the review and dispositions are in
+<a href="review.html">docs/REVIEW.md</a>.</p>
+<p><strong>Retrieval ablation (node level, raw questions, top 5):</strong> dense recall 0.72 / MRR 0.52;
+BM25 0.75 / 0.53; hybrid RRF 0.72 / <strong>0.61</strong>; hybrid + cross-encoder <strong>0.78</strong> / 0.58.</p>
+<h2 id="end-to-end-ab-before-and-after-the-review-work">End-to-end A/B: before and after the review work <a class="header-anchor" href="#end-to-end-ab-before-and-after-the-review-work">#</a></h2>
+<p>Five runs per arm on rented GPUs (<code>docs/AB_PLAN.md</code>, journal &quot;End-to-end A/B on rented
+GPUs&quot;). Fully correct, free text, mean of 5 interleaved rounds on five GPU types; the
+planner-fix column is 3 runs on a single pod, so it is not measured the same way:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>set</th>
+<th>before review (<code>ab-before</code>)</th>
+<th>final, floor 1.0</th>
+<th>final, no floor</th>
+<th>final + planner fix (3 runs, 1 pod)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>held-out (of 48)</td>
+<td>35.8</td>
+<td>37.4</td>
+<td>38.4</td>
+<td>39.0</td>
+</tr>
+<tr>
+<td>dev (of 16)</td>
+<td>16.0</td>
+<td>14.8</td>
+<td>14.8</td>
+<td>15.7</td>
+</tr>
+<tr>
+<td>external benchmark (of 20)</td>
+<td>14.8</td>
+<td>13.6</td>
+<td>13.8</td>
+<td>12.7</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>On held-out the final system is ahead in every comparison, but no difference is
+significant at 5 runs (final − before on novel questions: +0.042, 95% CI
+[−0.053, +0.147]).</li>
+<li>Grounding got stricter: fewer invalid citations, and unquoted claims are removed.</li>
+<li>Accuracy on the novel held-out questions was the primary metric for choosing the
+reranker floor. Neither lower floor met the pre-set rule, so the floor stayed at 1.0.</li>
+<li>The A/B found a planner regression (a CV-screening tool treated as an Annex I product),
+caused by a review fix that removed a prompt example. A one-sentence rule fixes it on
+dev. Four questions that usually passed in the final arm (h35, x13, x16, x20)
+pass at most once in three runs with the fix. It gains on h05, h41, h52, x04 and x10.
+The journal gives the per-question results. The fix arm still needs the same five
+rounds as the others.</li>
+<li>The held-out &quot;novel&quot; comparison (n = 38) includes four out-of-scope refusal questions
+that every arm always passes, and the bootstrap resamples questions only, not rounds
+or GPU types; both make the intervals somewhat narrower than they should be.</li>
+<li>On the external benchmark no step 7 version beats the old system. Some external
+failures later informed the step 8 fixes.</li>
+</ul>
+<h2 id="limitations-in-full">Limitations in full <a class="header-anchor" href="#limitations-in-full">#</a></h2>
+<ul>
+<li><strong>Evaluation size and authorship:</strong> the 16 in-scope development questions and the 52
+held-out questions were written by one person, the held-out set after development.
+The 20 external questions come verbatim from a published benchmark (arXiv 2603.09435,
+CC BY 4.0). Scores are keyword rubrics checked by human reads, not an LLM judge. Next:
+a second author for the held-out set, and human or LLM-judge scoring of claim support.</li>
+<li><strong>Plain-RAG baseline without amendment linking:</strong> step 8 measured plain RAG on all
+three sets (see &quot;Agent or plain RAG&quot;). That baseline does not join amendments.
+Amendment linking is a deterministic join and could be added to plain RAG, which would
+narrow the gap on amendment questions. Next: an arm with plain RAG plus amendment
+linking.</li>
+<li><strong>External set no longer fully independent:</strong> the step 8 fixes were derived from
+external failures (x10, x17), so later external scores are partly in-sample.</li>
+<li><strong>Answers that go out unverified:</strong> on held-out questions, 18–27% of default-mode
+answers carry a &quot;not verified&quot; note and 3–9% fail the citation check
+(step 7 A/B).</li>
+<li><strong>The rerank floor drops some needed passages:</strong> the passage-level eval shows that the
+reranker's score floor (1.0) removes gold passages more often than it removes noise.
+Lower floors (−2, and none) were tested in the end-to-end A/B: none was significantly
+better on held-out questions, so the floor stays at 1.0. Three reranker arms met the
+pre-registered replacement rule in the retrieval bake-off but were not adopted; the
+journal gives the reasons.</li>
+<li><strong>Context budget:</strong> evidence is capped at about 7,700 characters for the 8k context.
+When a plan already fills it, completed provisions can push out lower-ranked
+passages (held-out h51 in the replay, with no rerank floor only).</li>
+<li><strong>Throughput:</strong> requests queue at the model. See the load-test recommendations.</li>
+<li><strong>Law as code:</strong> fine and date rules are hand-encoded and need review when the law
+changes. Next: generate the tool tables from the consolidated text, with tests.</li>
+<li><strong>No multi-turn memory or authentication.</strong> The graph accepts a checkpointer for
+conversation state, but it is not wired in.</li>
+</ul>
+<div class="pager"><a class="prev" href="technologies.html"><small>← Previous</small>Technologies & trade-offs</a><a class="next" href="eval-journal.html"><small>Next →</small>Eval journal</a></div></article></main>
+<aside class="toc"><div class="title">On this page</div><a class="h2" href="#agent-or-plain-rag-step-8">Agent or plain RAG (step 8) #</a><a class="h2" href="#functional-evaluation-18-questions-gold-labelled">Functional evaluation (18 questions, gold-labelled) #</a><a class="h2" href="#end-to-end-ab-before-and-after-the-review-work">End-to-end A/B: before and after the review work #</a><a class="h2" href="#limitations-in-full">Limitations in full #</a></aside>
+</div>
+<script>document.getElementById('menu').onclick=()=>document.getElementById('side').classList.toggle('open');</script>
+</body></html>
