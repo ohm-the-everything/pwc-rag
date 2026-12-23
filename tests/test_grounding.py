@@ -7,7 +7,8 @@ import pytest
 
 from aiact import runtime_config
 from aiact.config import Settings
-from aiact.graph import main_graph
+from aiact.evidence import extract_citations
+from aiact.graph import nodes, planning, verification
 from aiact.graph.state import Claim, Draft, Subtask, Verdict
 from aiact.grounding import (
     cap_pairs,
@@ -92,16 +93,16 @@ async def test_verifier_and_scoring_check_formatted_tool_figures_and_caps(mark):
     answer = (f"EUR {mark}15{mark} million or {mark}3%{mark} [fine_calculator]. "
               f"From {mark}3 April{mark}\n2028 [deadline_calculator].")
     state = {"question": q["question"], "results": results, "answer": answer,
-             "citations": main_graph.extract_citations(answer)}
-    assert (await main_graph.verifier(state))["verdict"]["action"] == "accept"
+             "citations": extract_citations(answer)}
+    assert (await nodes.verifier(state))["verdict"]["action"] == "accept"
     row = score_row(q, answer, state["citations"], [], None, True, results)
     assert row["fully_correct"] and not row["ungrounded_figures"]
 
     wrong = (f"EUR {mark}15 million{mark} or {mark}7%{mark} [fine_calculator]. "
              f"EUR {mark}35,000,000{mark} or {mark}7%{mark} [AI Act Article 26]. "
              f"EUR {mark}900,000{mark} from {mark}3 April{mark} 2029 at {mark}50{mark}%.")
-    cited = main_graph.extract_citations(wrong)
-    verdict = (await main_graph.verifier({**state, "answer": wrong, "citations": cited}))["verdict"]
+    cited = extract_citations(wrong)
+    verdict = (await nodes.verifier({**state, "answer": wrong, "citations": cited}))["verdict"]
     row = score_row(q, wrong, cited, [], None, True, results)
     assert verdict["action"] == "repair"
     assert verdict["ungrounded_figures"] == row["ungrounded_figures"] == [
@@ -163,7 +164,7 @@ def test_wrapped_cap_and_citation_stay_in_their_own_list_item():
 
 def test_fine_question_without_facts_gets_all_tiers():
     q = "What is our maximum fine under the AI Act?"
-    plan = main_graph.validate_plan([Subtask(kind="search", query="AI Act fines")], q, 4)
+    plan = planning.validate_plan([Subtask(kind="search", query="AI Act fines")], q, 4)
     assert plan[0].kind == "fine" and plan[0].violation_type is None
     out = fine_tiers()
     assert {t["fixed_cap_eur"] for t in out["tiers"]} == {35e6, 15e6, 7.5e6}
@@ -171,7 +172,7 @@ def test_fine_question_without_facts_gets_all_tiers():
     # every tier figure the overview states is grounded by the overview itself
     assert ungrounded_figures(out["explanation"], [], [out]) == []
     # not for questions that only mention fines
-    assert not main_graph._FINE_AMOUNT_Q.search("Do fines apply to public authorities?")
+    assert not planning._FINE_AMOUNT_Q.search("Do fines apply to public authorities?")
 
 
 async def test_verifier_repairs_then_removes_an_invented_figure():
@@ -180,10 +181,10 @@ async def test_verifier_repairs_then_removes_an_invented_figure():
              "today": "2026-12-08", "citations": ["fine_calculator"], "round": 0,
              "answer": "The maximum is €60,000,000 [fine_calculator]. SMEs are firms under €150m.",
              "results": [{"id": 0, "kind": "fine", "query": "f", "output": tool}]}
-    out = await main_graph.verifier(state)
+    out = await nodes.verifier(state)
     assert out["verdict"]["action"] == "repair"
     assert "EUR 150,000,000" in out["verdict"]["ungrounded_figures"]
-    out = await main_graph.verifier({**state, "round": 1})  # the repair did not fix it
+    out = await nodes.verifier({**state, "round": 1})  # the repair did not fix it
     assert out["verdict"]["action"] == "give_up"
     assert "€150m" not in out["answer"] and "€60,000,000" in out["answer"]
     assert "Removed a statement" in out["answer"] and "⚠️" not in out["answer"]
@@ -198,7 +199,7 @@ async def test_verifier_handles_the_tier_overview():
                         "practices, EUR 15,000,000 or 3% for operator obligations "
                         "[fine_calculator]. Please give your turnover and company size."),
              "results": [{"id": 0, "kind": "fine", "query": "tiers", "output": tiers}]}
-    out = await main_graph.verifier(state)
+    out = await nodes.verifier(state)
     assert out["verdict"]["action"] == "accept", out["verdict"]
 
 
@@ -208,7 +209,7 @@ async def test_verifier_handles_the_tier_overview():
 @pytest.fixture
 def claims_on(monkeypatch):
     """Grounded facts is opt-in (QUOTE_CLAIMS=false by default); these tests switch it on."""
-    monkeypatch.setattr(main_graph, "_full_text", lambda label: None)
+    monkeypatch.setattr(verification, "_full_text", lambda label: None)
     runtime_config.apply(settings={"quote_claims": True})
     yield
     runtime_config.reset()
@@ -282,16 +283,16 @@ BAD = Claim(source="AI Act Article 99", quote="SMEs do not receive a reduction f
 
 async def test_claims_failed_quote_is_repaired_then_removed(monkeypatch, claims_on):
     llm = _Writer([Draft(claims=[GOOD, BAD]), Draft(claims=[GOOD, BAD])])
-    monkeypatch.setattr(main_graph, "get_llm", lambda: llm)
+    monkeypatch.setattr(nodes, "get_llm", lambda: llm)
     st = _state()
-    st.update(await main_graph.synthesizer(st))
+    st.update(await nodes.synthesizer(st))
     assert [c["quote_found"] for c in st["claims"]] == [True, False]
-    v = await main_graph.verifier(st)
+    v = await nodes.verifier(st)
     assert v["verdict"]["action"] == "repair"
     assert "claim 2: its quote is not in [AI Act Article 99] word for word" in v["verdict"]["unsupported_claims"]
     st.update(v)
-    st.update(await main_graph.synthesizer(st))  # the repair repeats the bad claim
-    v = await main_graph.verifier(st)
+    st.update(await nodes.synthesizer(st))  # the repair repeats the bad claim
+    v = await nodes.verifier(st)
     assert v["verdict"]["action"] == "give_up"
     assert "do not receive" not in v["answer"] and "every tier" in v["answer"]
     assert "Removed 1 statement" in v["answer"] and "⚠️" not in v["answer"]
@@ -299,8 +300,8 @@ async def test_claims_failed_quote_is_repaired_then_removed(monkeypatch, claims_
 
 
 async def test_empty_claims_fall_back_to_text(monkeypatch, claims_on):
-    monkeypatch.setattr(main_graph, "get_llm", lambda: _Writer([Draft(claims=[])]))
-    out = await main_graph.synthesizer(_state())
+    monkeypatch.setattr(nodes, "get_llm", lambda: _Writer([Draft(claims=[])]))
+    out = await nodes.synthesizer(_state())
     detail = out["trace"][-1]["detail"]
     assert detail["claims_fallback"] and detail["mode"] == "text"
     assert "claims_fallback_reason" not in detail
@@ -325,9 +326,9 @@ async def test_claims_writer_cap_and_truncation_trace(monkeypatch, caplog):
     monkeypatch.setattr("langchain_ollama.ChatOllama", FakeChat)
     monkeypatch.setenv("MAX_TOKENS_CLAIMS", "2300")
     llm = OllamaLLM(Settings(_env_file=None))
-    monkeypatch.setattr(main_graph, "get_llm", lambda: llm)
+    monkeypatch.setattr(nodes, "get_llm", lambda: llm)
 
-    out = await main_graph.synthesizer({**_state(), "grounded": True})
+    out = await nodes.synthesizer({**_state(), "grounded": True})
     detail = out["trace"][-1]["detail"]
     assert detail["claims_fallback"] and detail["mode"] == "text"
     assert detail["claims_fallback_reason"] == "truncated"
@@ -340,9 +341,9 @@ async def test_gap_claims_and_misfiled_flags(monkeypatch, claims_on):
     # Run 14: 'not covered' statements filed as claims with source 'not_covered'
     gap = Claim(source="not_covered", quote="-", text="The breach type is needed for a figure.")
     llm = _Writer([Draft(claims=[GOOD, gap])])
-    monkeypatch.setattr(main_graph, "get_llm", lambda: llm)
+    monkeypatch.setattr(nodes, "get_llm", lambda: llm)
     st = _state()
-    st.update(await main_graph.synthesizer(st))
+    st.update(await nodes.synthesizer(st))
     assert len(st["claims"]) == 1 and "not_covered" not in st["answer"]
     assert st["answer"].endswith("Not covered by the sources: The breach type is needed for a figure.")
 
@@ -351,19 +352,19 @@ async def test_gap_claims_and_misfiled_flags(monkeypatch, claims_on):
         async def structured(self, system, user, schema, **k):
             return Verdict(grounded=False, missing_evidence="1: SMEs pay the lower amount.")
 
-    monkeypatch.setattr(main_graph, "get_llm", lambda: Misfiles([]))
-    v = await main_graph.verifier(st)
+    monkeypatch.setattr(nodes, "get_llm", lambda: Misfiles([]))
+    v = await nodes.verifier(st)
     assert v["verdict"]["action"] == "repair" and v["verdict"]["missing_evidence"] == ""
     assert "1: SMEs pay the lower amount." in v["verdict"]["unsupported_claims"]
 
 
 async def test_grounded_per_question_overrides_setting(monkeypatch, claims_on):
     """A question's `grounded` flag wins over the quote_claims setting, both ways."""
-    monkeypatch.setattr(main_graph, "get_llm", lambda: _Writer([Draft(claims=[GOOD])]))
+    monkeypatch.setattr(nodes, "get_llm", lambda: _Writer([Draft(claims=[GOOD])]))
     state = _state()
-    assert not (await main_graph.synthesizer({**state, "grounded": False}))["claims"]
+    assert not (await nodes.synthesizer({**state, "grounded": False}))["claims"]
     runtime_config.apply(settings={"quote_claims": False})
-    assert (await main_graph.synthesizer({**state, "grounded": True}))["claims"]
+    assert (await nodes.synthesizer({**state, "grounded": True}))["claims"]
 
 
 # ------------------------------------------- conditions a claim must keep (q02, q13 on the pod)
@@ -444,16 +445,16 @@ BROAD = Claim(source="AI Act Article 27", quote=ART_27_1[5:ART_27_1.index(" shal
 
 async def test_broad_claim_is_repaired_then_shown_with_its_quote(monkeypatch, claims_on):
     llm = _Writer([Draft(claims=[BROAD]), Draft(claims=[BROAD])])
-    monkeypatch.setattr(main_graph, "get_llm", lambda: llm)
+    monkeypatch.setattr(nodes, "get_llm", lambda: llm)
     st = _state27()
-    st.update(await main_graph.synthesizer(st))
+    st.update(await nodes.synthesizer(st))
     assert st["claims"][0]["quote_found"] and st["claims"][0]["dropped_conditions"]
-    v = await main_graph.verifier(st)
+    v = await nodes.verifier(st)
     assert v["verdict"]["action"] == "repair"
     assert any("drops a condition" in x for x in v["verdict"]["unsupported_claims"])
     st.update(v)
-    st.update(await main_graph.synthesizer(st))  # the repair repeats the broad claim
-    v = await main_graph.verifier(st)
+    st.update(await nodes.synthesizer(st))  # the repair repeats the broad claim
+    v = await nodes.verifier(st)
     assert v["verdict"]["action"] == "give_up"
     # kept, not removed, with the law's own words next to it, and no warning for it
     assert "bodies governed by public law" in v["answer"] and "Removed" not in v["answer"]

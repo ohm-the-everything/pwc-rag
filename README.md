@@ -91,7 +91,7 @@ Plain RAG struggles with it for four reasons, and each one shaped the design:
 
 | Requirement | Where |
 |---|---|
-| ≥5 nodes in the main workflow | `guard`, `refuse`, `planner`, `run_subtask`, `complete_evidence`, `synthesizer`, `verifier` (`src/aiact/graph/main_graph.py`) |
+| ≥5 nodes in the main workflow | `guard`, `refuse`, `planner`, `run_subtask`, `complete_evidence`, `synthesizer`, `verifier` (`src/aiact/graph/nodes.py`) |
 | Autonomous decisions (conditional routing) | guard → planner/refuse; verifier → accept/replan/repair; RAG grade → rewrite/END; planner chooses tools and arguments |
 | Decomposition, independent execution | planner emits 1–4 typed subtasks; `Send` fans them out to parallel `run_subtask` runs |
 | State for intermediate results | `AgentState`: `plan`, `results` (reducer-merged, re-sorted by id), `verdict`, `round`, `trace` with per-node timings and LLM token stats |
@@ -171,8 +171,9 @@ Method and analysis: [docs/LOADTEST.md](docs/LOADTEST.md).
 ## For graders: a 15-minute path
 
 1. **This README**, then [docs/DECISIONS.md](docs/DECISIONS.md).
-2. **The code:** `src/aiact/graph/main_graph.py` (main graph), `rag_subgraph.py` (RAG
-   subgraph) and `completion.py` (evidence completion) next to it, and `src/aiact/tools/`.
+2. **The code:** `src/aiact/graph/main_graph.py` (the wiring), then next to it `nodes.py` (the
+   steps), `planning.py` and `verification.py` (their rules), `rag_subgraph.py` (RAG subgraph)
+   and `completion.py` (evidence completion). The calculators are in `src/aiact/tools/`.
 3. **[docs/EVAL_JOURNAL.md](docs/EVAL_JOURNAL.md):** how the evaluation drove the design.
 4. **[docs/LOADTEST.md](docs/LOADTEST.md):** the bottleneck analysis.
 
@@ -222,7 +223,8 @@ of date, and a push to `main` publishes it. The API serves the same pages at `/g
 
 ```
 src/aiact/
-  graph/            main graph, RAG subgraph, evidence completion, prompts, state, tracing
+  graph/            main_graph.py (wiring), nodes.py, planning.py, verification.py, RAG subgraph,
+                    evidence completion, prompts, state, tracing
   tools/            fine and deadline calculators (the law as amended)
   retrieval/        store.py (hybrid search, rerank, amendment join), query.py (references, fusion)
   ingest/           EUR-Lex text → citable chunks → Qdrant index

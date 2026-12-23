@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from aiact.graph.main_graph import validate_plan
+from aiact.graph.planning import validate_plan
 from aiact.graph.state import Subtask
 from aiact.ingest.parse import load_corpus
 from aiact.scoring import ref_match, score_row

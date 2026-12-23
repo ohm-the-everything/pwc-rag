@@ -664,7 +664,7 @@ def test_evidence_budget_by_mode_defaults_and_flag(monkeypatch):
 
 async def test_synthesizer_and_verifier_share_mode_evidence(monkeypatch):
     from aiact.config import get_settings
-    from aiact.graph import main_graph
+    from aiact.graph import nodes
     from aiact.graph.state import Verdict
 
     s = get_settings()
@@ -688,10 +688,10 @@ async def test_synthesizer_and_verifier_share_mode_evidence(monkeypatch):
             seen_prompts.append(user)
             return Verdict(grounded=True)
 
-    monkeypatch.setattr(main_graph, "get_llm", lambda: FakeLLM())
+    monkeypatch.setattr(nodes, "get_llm", lambda: FakeLLM())
     state = {"question": "What applies?", "today": "2026-08-02", "results": results, "grounded": False}
-    synth = await main_graph.synthesizer(state)
-    await main_graph.verifier({**state, **synth})
+    synth = await nodes.synthesizer(state)
+    await nodes.verifier({**state, **synth})
 
     assert f"EVIDENCE:\n{free_text}" in seen_prompts[0]
     assert f"EVIDENCE:\n{free_text}\n\nANSWER:" in seen_prompts[1]

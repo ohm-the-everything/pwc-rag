@@ -34,7 +34,8 @@ legal texts other than the two regulations, legal advice.
 | Store | `aiact.retrieval.store.Store` | API, eval |
 | LLM adapter | `aiact.llm` (`OllamaLLM`, `DummyLLM`) | API, eval |
 | Tools | `aiact.tools.fines`, `aiact.tools.deadlines` | API |
-| Graphs | `aiact.graph.main_graph`, `aiact.graph.rag_subgraph` | API, eval |
+| Graphs | `aiact.graph.main_graph` (edges and routing), `aiact.graph.nodes`, `aiact.graph.rag_subgraph` | API, eval |
+| Plan repair, answer checks | `aiact.graph.planning`, `aiact.graph.verification` (code only, no model) | API, eval |
 | API | `aiact.api.server` | `api` |
 | Runtime configuration | `aiact.runtime_config` (prompts and settings, `/config`) | API |
 | Scoring | `aiact.scoring` (shared by the eval and the UI Test bench) | eval, UI |

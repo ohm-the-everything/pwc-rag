@@ -33,7 +33,7 @@ import yaml
 from aiact import config
 from aiact.config import get_settings
 from aiact.evidence import select_evidence
-from aiact.graph import completion, main_graph, rag_subgraph
+from aiact.graph import completion, nodes, planning, rag_subgraph
 from aiact.graph.state import Subtask
 from aiact.ingest.parse import load_corpus
 
@@ -79,10 +79,10 @@ async def run_plan(question: str, plan: list[dict], today: str, validate: bool) 
     step would gain another search); rubric plans are validated like planner output."""
     subtasks = [Subtask(**st) for st in plan]
     if validate:
-        subtasks = main_graph.validate_plan(subtasks, question, get_settings().max_subtasks)
+        subtasks = planning.validate_plan(subtasks, question, get_settings().max_subtasks)
     results = []
     for i, st in enumerate(subtasks):
-        out = await main_graph.run_subtask(
+        out = await nodes.run_subtask(
             {"question": question, "today": today, "round": 0, "id": i,
              "subtask": st.model_dump()}, {})
         results += out["results"]
@@ -114,7 +114,7 @@ def main() -> None:
     gold, _ = rev.load_gold(chunks)
     plans = saved_plans(run_list=args.run_list)
     store = rev.open_store(rev.BASELINE, chunks)
-    rag_subgraph.get_store = main_graph.get_store = lambda: store
+    rag_subgraph.get_store = nodes.get_store = lambda: store
     sets = {
         "dev": (yaml.safe_load(rev.SETS["dev"].read_text()), lambda q: plans.get(q["id"])),
         "heldout": (yaml.safe_load(rev.SETS["heldout"].read_text()),

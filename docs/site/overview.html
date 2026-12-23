@@ -102,7 +102,7 @@ accepts the answer, plans again or sends it back for repair.</li>
 <tbody>
 <tr>
 <td>≥5 nodes in the main workflow</td>
-<td><code>guard</code>, <code>refuse</code>, <code>planner</code>, <code>run_subtask</code>, <code>complete_evidence</code>, <code>synthesizer</code>, <code>verifier</code> (<code>src/aiact/graph/main_graph.py</code>)</td>
+<td><code>guard</code>, <code>refuse</code>, <code>planner</code>, <code>run_subtask</code>, <code>complete_evidence</code>, <code>synthesizer</code>, <code>verifier</code> (<code>src/aiact/graph/nodes.py</code>)</td>
 </tr>
 <tr>
 <td>Autonomous decisions (conditional routing)</td>
@@ -279,8 +279,9 @@ Method and analysis: <a href="loadtest.html">docs/LOADTEST.md</a>.</p>
 <h2 id="for-graders-a-15-minute-path">For graders: a 15-minute path <a class="header-anchor" href="#for-graders-a-15-minute-path">#</a></h2>
 <ol>
 <li><strong>This README</strong>, then <a href="decisions.html">docs/DECISIONS.md</a>.</li>
-<li><strong>The code:</strong> <code>src/aiact/graph/main_graph.py</code> (main graph), <code>rag_subgraph.py</code> (RAG
-subgraph) and <code>completion.py</code> (evidence completion) next to it, and <code>src/aiact/tools/</code>.</li>
+<li><strong>The code:</strong> <code>src/aiact/graph/main_graph.py</code> (the wiring), then next to it <code>nodes.py</code> (the
+steps), <code>planning.py</code> and <code>verification.py</code> (their rules), <code>rag_subgraph.py</code> (RAG subgraph)
+and <code>completion.py</code> (evidence completion). The calculators are in <code>src/aiact/tools/</code>.</li>
 <li><strong><a href="eval-journal.html">docs/EVAL_JOURNAL.md</a>:</strong> how the evaluation drove the design.</li>
 <li><strong><a href="loadtest.html">docs/LOADTEST.md</a>:</strong> the bottleneck analysis.</li>
 </ol>
@@ -372,7 +373,8 @@ component is also on one illustrated page: https://claude.ai/artifact/Trx6AE1Wqr
 of date, and a push to <code>main</code> publishes it. The API serves the same pages at <code>/guide/</code>.</p>
 <h2 id="repository-layout">Repository layout <a class="header-anchor" href="#repository-layout">#</a></h2>
 <pre><code>src/aiact/
-  graph/            main graph, RAG subgraph, evidence completion, prompts, state, tracing
+  graph/            main_graph.py (wiring), nodes.py, planning.py, verification.py, RAG subgraph,
+                    evidence completion, prompts, state, tracing
   tools/            fine and deadline calculators (the law as amended)
   retrieval/        store.py (hybrid search, rerank, amendment join), query.py (references, fusion)
   ingest/           EUR-Lex text → citable chunks → Qdrant index
