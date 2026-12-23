@@ -5,7 +5,6 @@ import os
 import shlex
 import signal
 import subprocess
-import time
 from pathlib import Path
 
 import pytest
@@ -398,9 +397,16 @@ gql '{ myself { pods { id } } }'
         'STATE_DIR': str(tmp_path)}, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, start_new_session=True)
     int_body = Path(proc.stdout.readline().strip())
     assert int_body.is_absolute() and int_body.exists()
-    os.killpg(proc.pid, signal.SIGINT)
-    proc.wait(timeout=5)
-    time.sleep(0.1)
+    # Bash ignores an interrupt that lands while a child is just finishing (the `cat` above),
+    # so press Ctrl-C again until it exits.
+    for _ in range(50):
+        os.killpg(proc.pid, signal.SIGINT)
+        try:
+            proc.wait(timeout=0.1)
+            break
+        except subprocess.TimeoutExpired:
+            continue
+    assert proc.poll() is not None
     assert not int_body.exists()
 
 
