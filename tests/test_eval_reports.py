@@ -1,5 +1,6 @@
 """Saved-run compatibility, including partial runs and the original label-only format."""
 
+import hashlib
 import json
 import subprocess
 import sys
@@ -213,3 +214,15 @@ def test_aggregate_rejects_mixed_backends(tmp_path):
     )
     assert allowed.returncode == 0, allowed.stderr
     assert "paired V - O" in allowed.stdout
+
+
+def test_saved_scores_belong_to_their_raw_runs():
+    """A committed *.rescored.json holds scores only and names the raw run by hash."""
+    results = Path(__file__).parents[1] / "eval" / "results"
+    files = sorted(results.glob("*.rescored.json"))
+    assert files
+    for path in files:
+        run = json.loads(path.read_text())
+        raw = path.with_name(path.name.replace(".rescored.json", ".json"))
+        assert run["meta"]["raw_sha256"] == hashlib.sha256(raw.read_bytes()).hexdigest(), path.name
+        assert not {"answer", "results", "trace"} & {k for row in run["rows"] for k in row}, path.name

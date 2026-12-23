@@ -366,16 +366,31 @@ def _evidence_settings(meta: dict) -> Settings:
     return Settings.model_construct(**{key: saved[key] for key in keys if key in saved})
 
 
+# What a rescore computes, per row. The answers, evidence and traces stay in the raw run
+# only: copying them made every rescored file as large as its run.
+SCORE_FIELDS = (
+    "id", "category", "stratum", "guard_ok", "facts", "missed_facts", "contradictions",
+    "fully_correct", "citation_recall", "citation_check", "invalid_citations",
+    "ungrounded_figures", "tier_misattributions", "verifier_path", "first_pass_accept",
+    "tools", "evidence_recall", "retrieved_recall")
+
+
+def scores_only(rows: list[dict]) -> list[dict]:
+    return [{k: r[k] for k in SCORE_FIELDS if k in r} for r in rows]
+
+
 def rescore(paths: list[str], questions: Path | None = None) -> None:
     """Re-score saved answers with the current rubric: facts, contradictions, tool
     arguments from the planner trace, first-pass verifier acceptance, and invalid
     citations against the labels the synthesizer was shown. Refresh recall where the
-    labels were saved. Writes <file>.rescored.json next to each input."""
+    labels were saved. Writes <file>.rescored.json next to each input: the summary and the
+    scores of each question, with the hash of the raw run they belong to."""
     for path in paths:
         if path.endswith(".rescored.json"):
             print(f"skip {path} (already a re-score)")
             continue
-        data = json.loads(Path(path).read_text())
+        raw = Path(path).read_bytes()
+        data = json.loads(raw)
         rows = data.get("rows", [])
         if not rows:
             continue
@@ -425,8 +440,9 @@ def rescore(paths: list[str], questions: Path | None = None) -> None:
                     first = r.get("rounds", 0) == 0 and r["verifier_action"] == "accept"
                     r["first_pass_accept"] = first
                     r["verifier_path"] = (["accept"] if first else ["revise", r["verifier_action"]])
-        out = {"summary": summarise(rows), "rows": rows,
+        out = {"summary": summarise(rows), "rows": scores_only(rows),
                "meta": meta | {"rescore_questions": question_source(rubric),
+                               "raw_sha256": hashlib.sha256(raw).hexdigest(),
                                "rescored_at": datetime.now().astimezone()
                                                .isoformat(timespec="seconds")}}
         src = Path(path)
