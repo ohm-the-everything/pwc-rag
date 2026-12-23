@@ -9,6 +9,8 @@
   source files become plain code text (the site has no source browser).
 * Self-contained: no JavaScript libraries, fonts or CDNs. The API serves the result at
   /guide/, and the files can be opened directly from disk.
+* Deterministic: the same sources give the same bytes, so CI can check that the committed
+  site is up to date.
 """
 
 from __future__ import annotations
@@ -17,7 +19,6 @@ import html
 import json
 import re
 import shutil
-from datetime import datetime
 from pathlib import Path
 
 from markdown_it import MarkdownIt
@@ -128,8 +129,7 @@ TEMPLATE = """<!DOCTYPE html>
 </head><body>
 <header class="top"><button id="menu" aria-label="Menu">☰</button>
 <a class="brand" href="index.html">⚖️ EU AI Act <span>assistant</span></a>
-<span class="tag">LangGraph · local LLM · docs</span><span class="spacer"></span>
-<span class="meta">built {built}</span></header>
+<span class="tag">LangGraph · local LLM · docs</span><span class="spacer"></span></header>
 <div class="layout">
 <nav class="side" id="side">{nav}</nav>
 <main><article>{body}{pager}</article></main>
@@ -249,7 +249,6 @@ def main() -> None:
         for asset in sorted(src_img.iterdir()):
             if asset.is_file():
                 shutil.copy(asset, OUT / "img" / asset.name)
-    built = datetime.now().strftime("%Y-%m-%d %H:%M")
     for i, (_, src, page, title) in enumerate(PAGES):
         if src is None:
             body = (SRC / "start.html").read_text()
@@ -262,7 +261,7 @@ def main() -> None:
                 text = re.sub(r"\]\(docs/", "](", text)
             body = rewrite_links(md.render(text))
         (OUT / page).write_text(TEMPLATE.format(
-            title=html.escape(title), built=built, nav=nav(page), body=body,
+            title=html.escape(title), nav=nav(page), body=body,
             pager=pager(i), toc=toc(body)))
     print(f"wrote {len(PAGES)} pages to {OUT.relative_to(ROOT)}/")
 

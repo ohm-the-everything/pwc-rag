@@ -8,7 +8,9 @@ showed that the first rubric had rewarded two wrong answers, and the scores belo
 corrected.
 
 Times are CET on 8 December 2026 unless otherwise dated. The score tables use
-the 12 December rescore, except where explicitly labelled historical. Human reads,
+the 12 December rescore, made before that evening's q10 repair, except where
+explicitly labelled historical. The repair changes the dev scores of some single runs
+(Run 15: 14 → 15 of 16); see "q10 rubric repaired". Human reads,
 traces, timing and the decisions taken at the time are unchanged. Older runs predate
 the shared context limit. Reconstructing their evidence can omit labels the writer
 actually saw, so citation and figure flags on those runs measure replay agreement.
@@ -369,7 +371,7 @@ finding. Regression tests cover both kinds.
 **Reading.**
 * The verifier accepted the first answer in 12 of 16 cases (Run 9: 10). The two
   wasted replans (q01, q14) are gone, so LLM calls fell from 4.8 to 4.3 per question
-  and output tokens fell 10%. The current rubric flags the negative wording
+  and output tokens fell 10%. The 12 December rubric flags the negative wording
   of the q10 exception. It scores 14/16 overall and 9/9 on fine and date questions.
 * The q04 false caveat is gone: the answer (€15M for an SMC, the lower of the two caps)
   is now accepted after one repair.
@@ -513,9 +515,9 @@ have (q04, q16). Fixed, with a regression test. The run still showed the check w
 * q05's first draft invented "€30m / 6%"; also caught, both fixed in the repair round.
 
 ## Run 13: grounded figures
-**16:12–16:17** · `agent-grounding` · current rubric
+**16:12–16:17** · `agent-grounding` · 12 December rubric
 
-| fully correct (current rubric) | facts | answers with an unsourced figure | tier misattributions | evidence recall | tool calls: correct / args exact | verifier first pass / give-up | invalid citations | LLM calls/q | p50 | max |
+| fully correct (12 December rubric) | facts | answers with an unsourced figure | tier misattributions | evidence recall | tool calls: correct / args exact | verifier first pass / give-up | invalid citations | LLM calls/q | p50 | max |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 14/16 | 94% | **0/16** (Run 11: 1/16) | **0** | 0.69 | 10/12 / 10/10 | 13/16 / 1/16 | 2/16 | 4.2 | 14.0 s | 37.9 s |
 
@@ -545,7 +547,7 @@ have (q04, q16). Fixed, with a regression test. The run still showed the check w
 * **The planner's search queries vary between runs** and drive the remaining retrieval
   misses. Searching with the user's question as well as the planner's query is the
   cheap fix to try next.
-* **Within the noise of one run of 16 questions:** 14/16 on the current rubric and 13/16
+* **Within the noise of one run of 16 questions:** 14/16 on the 12 December rubric and 13/16
   on the human read, against 15 and 14 for Run 11 on the same rubric. The failures are
   different, retrieval rather than invention.
 
@@ -584,9 +586,9 @@ integration faults:
 * Tests for both.
 
 ## Run 15: quote-backed claims
-**16:34–16:40** · `agent-quotes-2` · current rubric
+**16:34–16:40** · `agent-quotes-2` · 12 December rubric
 
-| fully correct (current rubric) | facts | quotes found (first drafts) | claims removed | unsourced figures | caveats / give-ups | invalid citations | evidence recall | LLM calls/q | output tok/q | p50 | max |
+| fully correct (12 December rubric) | facts | quotes found (first drafts) | claims removed | unsourced figures | caveats / give-ups | invalid citations | evidence recall | LLM calls/q | output tok/q | p50 | max |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | **14/16** | 97% | **68/71** | 0 | **1/16** | **0 / 0** | **2/16** | 0.69 | 4.1 | 696 (+76%) | 18.7 s (+4.7) | 56.8 s |
 
@@ -602,7 +604,9 @@ integration faults:
   * q05 gives the Art. 100 cap without saying that it covers only Union institutions.
 * **Retrieval misses** (q05, q10) continue. q10 now states the gap ("the evidence does
   not cover creditworthiness") instead of a false "not high-risk", but it is still not
-  an answer. The current rubric flags the negative high-risk wording on q10.
+  an answer. The 12 December rubric flags the negative high-risk wording on q10; since
+  that evening's repair the rubric passes q10 (15/16, no contradiction), which is too
+  generous: the human read stays "wrong".
 
 **Reading.**
 * **Invention is now controlled for both figures and statements:** every claim rests on
@@ -705,7 +709,7 @@ Fully correct, per question (runs passed / runs):
 **Decision pending.** Grounded facts stays available as a per-question option (Ask and
 Test bench toggle, API `grounded`). Whether it should remain the default is open: on
 this build it is less accurate. These results do not yet cover the mini's MLX build,
-where Run 15 (one run) scored 14/16 grounded.
+where Run 15 (one run) scored 14/16 grounded (12 December rubric).
 
 ## Free text becomes the default; condition checks for grounded facts (10:35–11:25)
 
@@ -905,6 +909,9 @@ from the answers and keep counting truncation fallbacks.
 
 ## Summary
 
+This summary covers Runs 1–15 (8 December). Later results are in the dated sections below;
+the current figures are in the README's model comparison.
+
 | | Run 1 | Run 5 (as reported at 10:45) | Run 5 (rescored) | Run 9 | Run 10 | Run 11 |
 |---|---|---|---|---|---|---|
 | fully correct (rubric) | 10/16 | 15/16 | 13/16 | 15/16 | 14/16 | **15/16** |
@@ -918,11 +925,11 @@ from the answers and keep counting truncation fallbacks.
 | output tokens / question | 641 | 406 | 406 | 456 | 408 | 395 |
 | p50 / max latency | 19.9 / 60.0 s | 14.3 / 40.9 s | 14.3 / 40.9 s | 13.7 / 59.6 s | 13.4 / 58.4 s | 13.6 / 31.7 s |
 
-Current rubric and grounding metrics from replay:
+12 December rubric (before the q10 repair) and grounding metrics from replay:
 
 | | Run 11 (rescored) | Run 13 (figure check) | **Run 15 (quote-backed claims)** |
 |---|---|---|---|
-| fully correct (current rubric) | 15/16 | 14/16 | **14/16** |
+| fully correct (12 December rubric) | 15/16 | 14/16 | **14/16** |
 | correct (human read) | 14/16 (+1 partly) | 13/16 (+2 partly) | **13/16** (+1 partly) |
 | answers with a figure in no source | 1/16 | 0/16 | **1/16** |
 | claims whose quote is not in the source (first drafts) | – | – | 3/71 (repaired) |

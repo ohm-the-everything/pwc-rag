@@ -7,8 +7,7 @@
 </head><body>
 <header class="top"><button id="menu" aria-label="Menu">☰</button>
 <a class="brand" href="index.html">⚖️ EU AI Act <span>assistant</span></a>
-<span class="tag">LangGraph · local LLM · docs</span><span class="spacer"></span>
-<span class="meta">built 2026-12-18 09:57</span></header>
+<span class="tag">LangGraph · local LLM · docs</span><span class="spacer"></span></header>
 <div class="layout">
 <nav class="side" id="side"><div class="group">Start</div><a href="index.html">Start here</a><div class="group"><img class="nav-ico" src="img/icon-use.svg" alt="Use section" width="16" height="16">Use</div><a href="overview.html">Overview & results</a><a href="user-guide.html">User guide</a><div class="group"><img class="nav-ico" src="img/icon-understand.svg" alt="Understand section" width="16" height="16">Understand</div><a href="technical-spec.html">Technical specification</a><a href="design.html">Design</a><a href="technologies.html">Technologies & trade-offs</a><div class="group"><img class="nav-ico" src="img/icon-eval.svg" alt="Evidence section" width="16" height="16">Evidence</div><a href="eval-journal.html" class="active">Eval journal</a><a href="loadtest.html">Load test</a><a href="review.html">External review</a></nav>
 <main><article><h1>Evaluation journal: how the eval drove the design</h1>
@@ -19,7 +18,9 @@ records where <strong>the evaluation itself was wrong</strong>. An independent r
 showed that the first rubric had rewarded two wrong answers, and the scores below were
 corrected.</p>
 <p>Times are CET on 8 December 2026 unless otherwise dated. The score tables use
-the 12 December rescore, except where explicitly labelled historical. Human reads,
+the 12 December rescore, made before that evening's q10 repair, except where
+explicitly labelled historical. The repair changes the dev scores of some single runs
+(Run 15: 14 → 15 of 16); see &quot;q10 rubric repaired&quot;. Human reads,
 traces, timing and the decisions taken at the time are unchanged. Older runs predate
 the shared context limit. Reconstructing their evidence can omit labels the writer
 actually saw, so citation and figure flags on those runs measure replay agreement.</p>
@@ -715,7 +716,7 @@ finding. Regression tests cover both kinds.</p>
 <ul>
 <li>The verifier accepted the first answer in 12 of 16 cases (Run 9: 10). The two
 wasted replans (q01, q14) are gone, so LLM calls fell from 4.8 to 4.3 per question
-and output tokens fell 10%. The current rubric flags the negative wording
+and output tokens fell 10%. The 12 December rubric flags the negative wording
 of the q10 exception. It scores 14/16 overall and 9/9 on fine and date questions.</li>
 <li>The q04 false caveat is gone: the answer (€15M for an SMC, the lower of the two caps)
 is now accepted after one repair.</li>
@@ -911,11 +912,11 @@ have (q04, q16). Fixed, with a regression test. The run still showed the check w
 <li>q05's first draft invented &quot;€30m / 6%&quot;; also caught, both fixed in the repair round.</li>
 </ul>
 <h2 id="run-13-grounded-figures">Run 13: grounded figures <a class="header-anchor" href="#run-13-grounded-figures">#</a></h2>
-<p><strong>16:12–16:17</strong> · <code>agent-grounding</code> · current rubric</p>
+<p><strong>16:12–16:17</strong> · <code>agent-grounding</code> · 12 December rubric</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>fully correct (current rubric)</th>
+<th>fully correct (12 December rubric)</th>
 <th>facts</th>
 <th>answers with an unsourced figure</th>
 <th>tier misattributions</th>
@@ -978,7 +979,7 @@ verbatim quote that code finds in the cited passage.</li>
 <li><strong>The planner's search queries vary between runs</strong> and drive the remaining retrieval
 misses. Searching with the user's question as well as the planner's query is the
 cheap fix to try next.</li>
-<li><strong>Within the noise of one run of 16 questions:</strong> 14/16 on the current rubric and 13/16
+<li><strong>Within the noise of one run of 16 questions:</strong> 14/16 on the 12 December rubric and 13/16
 on the human read, against 15 and 14 for Run 11 on the same rubric. The failures are
 different, retrieval rather than invention.</li>
 </ul>
@@ -1019,11 +1020,11 @@ removed exactly the sentence asking for the missing facts.</li>
 <li>Tests for both.</li>
 </ul>
 <h2 id="run-15-quote-backed-claims">Run 15: quote-backed claims <a class="header-anchor" href="#run-15-quote-backed-claims">#</a></h2>
-<p><strong>16:34–16:40</strong> · <code>agent-quotes-2</code> · current rubric</p>
+<p><strong>16:34–16:40</strong> · <code>agent-quotes-2</code> · 12 December rubric</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>fully correct (current rubric)</th>
+<th>fully correct (12 December rubric)</th>
 <th>facts</th>
 <th>quotes found (first drafts)</th>
 <th>claims removed</th>
@@ -1073,7 +1074,9 @@ practice.</li>
 </li>
 <li><strong>Retrieval misses</strong> (q05, q10) continue. q10 now states the gap (&quot;the evidence does
 not cover creditworthiness&quot;) instead of a false &quot;not high-risk&quot;, but it is still not
-an answer. The current rubric flags the negative high-risk wording on q10.</li>
+an answer. The 12 December rubric flags the negative high-risk wording on q10; since
+that evening's repair the rubric passes q10 (15/16, no contradiction), which is too
+generous: the human read stays &quot;wrong&quot;.</li>
 </ul>
 <p><strong>Reading.</strong></p>
 <ul>
@@ -1306,7 +1309,7 @@ answers. Neither mode has unsourced figures.</li>
 <p><strong>Decision pending.</strong> Grounded facts stays available as a per-question option (Ask and
 Test bench toggle, API <code>grounded</code>). Whether it should remain the default is open: on
 this build it is less accurate. These results do not yet cover the mini's MLX build,
-where Run 15 (one run) scored 14/16 grounded.</p>
+where Run 15 (one run) scored 14/16 grounded (12 December rubric).</p>
 <h2 id="free-text-becomes-the-default-condition-checks-for-grounded-facts-10351125">Free text becomes the default; condition checks for grounded facts (10:35–11:25) <a class="header-anchor" href="#free-text-becomes-the-default-condition-checks-for-grounded-facts-10351125">#</a></h2>
 <p><strong>Decision (user, 10:35).</strong> Free text is the default (<code>QUOTE_CLAIMS=false</code>); grounded facts
 stays a per-question option, and gets a fix for the two systematic failures above.</p>
@@ -1811,6 +1814,8 @@ and verifier give-ups. Use q04 r8 to test that the cap check keeps adjacent
 paragraphs' amounts and percentages paired correctly. Recheck q02 and q13
 from the answers and keep counting truncation fallbacks.</p>
 <h2 id="summary">Summary <a class="header-anchor" href="#summary">#</a></h2>
+<p>This summary covers Runs 1–15 (8 December). Later results are in the dated sections below;
+the current figures are in the README's model comparison.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -1916,7 +1921,7 @@ from the answers and keep counting truncation fallbacks.</p>
 </tr>
 </tbody>
 </table></div>
-<p>Current rubric and grounding metrics from replay:</p>
+<p>12 December rubric (before the q10 repair) and grounding metrics from replay:</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -1928,7 +1933,7 @@ from the answers and keep counting truncation fallbacks.</p>
 </thead>
 <tbody>
 <tr>
-<td>fully correct (current rubric)</td>
+<td>fully correct (12 December rubric)</td>
 <td>15/16</td>
 <td>14/16</td>
 <td><strong>14/16</strong></td>
@@ -3629,8 +3634,72 @@ and 7 in plain RAG's. Median 17.8 s for an agent answer and 5.3 s for plain RAG,
 included. <strong>Reading:</strong> the Sonnet agent matches the best of the 9B agent's five rounds, and plain
 RAG scores the same with both models. On these questions the local 9B agent is not measurably
 worse than a hosted frontier model in the same graph. The reference stays the local 9B agent.</p>
+<h2 id="2026-12-18-cross-reference-fallback-tried-and-dropped-no-llm-run">2026-12-18: cross-reference fallback tried and dropped (no LLM run) <a class="header-anchor" href="#2026-12-18-cross-reference-fallback-tried-and-dropped-no-llm-run">#</a></h2>
+<p><strong>Question.</strong> Neon (Gemini 4) was asked whether a legal knowledge graph would help. Its answer
+was not to build one: the document tree, amendment links, enumerations and the fine and deadline
+tables are already deterministic code. The one gap it named was small: a retrieved passage says
+&quot;as referred to in Article X&quot; but Article X is never fetched, or the answer hinges on a term
+defined in Article 3 whose definition is not in the evidence. It suggested a capped, deterministic
+fallback and an offline gate before any LLM run: adopt only if writer recall goes up with no
+deciding passage pushed out of the budget.</p>
+<p><strong>What was built</strong> (Codex, branch <code>xref-fallback</code>, not merged): at most two extra passages, after
+all other completion, only in spare evidence budget; outbound AI Act references from the passages
+the writer sees, then Article 3 definitions of terms in the question. Off by default.</p>
+<p><strong>Offline gate</strong> (<code>eval/plan_replay.py</code>, saved planner plans, no LLM):</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Floor</th>
+<th>Set</th>
+<th>Writer recall off → on</th>
+<th>kchars off → on</th>
+<th>Plans with an addition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1.0</td>
+<td>Dev</td>
+<td>0.873 → 0.873</td>
+<td>5.7 → 6.6</td>
+<td>113/194</td>
+</tr>
+<tr>
+<td>1.0</td>
+<td>Held-out</td>
+<td>0.682 → 0.682</td>
+<td>3.8 → 5.2</td>
+<td>39/48</td>
+</tr>
+<tr>
+<td>-2</td>
+<td>Dev</td>
+<td>0.897 → 0.897</td>
+<td>6.2 → 6.9</td>
+<td>102/194</td>
+</tr>
+<tr>
+<td>-2</td>
+<td>Held-out</td>
+<td>0.776 → 0.776</td>
+<td>4.8 → 5.8</td>
+<td>34/48</td>
+</tr>
+</tbody>
+</table></div>
+<p>Not one question's recall changed. The fallback fired in most plans, made the evidence 16-37%
+longer, and never fetched a gold passage: the passages the writer misses are not the ones the
+retrieved text points to.</p>
+<p><strong>Review.</strong> Neon reviewed the diff and found real bugs, which also explain the high fire rate:
+cross-referenced provisions were added without the Omnibus points that amend them, and term
+matching hit common words inside compounds (&quot;risk&quot; in &quot;high-risk&quot;). The gate cannot see a benefit
+from definitions, because the gold annotation lists only deciding passages; it also cannot see the
+harm of a longer prompt to the 9B model.</p>
+<p><strong>Decision.</strong> Dropped, no LLM eval. Recall did not move, the prompt grew, and fixing the bugs would
+not change which passages are missing. A narrow Article 3 definition fallback is worth revisiting
+only if error analysis shows wrong answers caused by a missing definition.</p>
 <div class="pager"><a class="prev" href="technologies.html"><small>← Previous</small>Technologies & trade-offs</a><a class="next" href="loadtest.html"><small>Next →</small>Load test</a></div></article></main>
-<aside class="toc"><div class="title">On this page</div><a class="h2" href="#set-up-and-method">Set-up and method #</a><a class="h2" href="#run-0-retrieval-ablation-node-level-no-llm">Run 0: retrieval ablation (node level, no LLM) #</a><a class="h2" href="#run-1-first-end-to-end-agent-run">Run 1: first end-to-end agent run #</a><a class="h2" href="#run-2-after-the-planner-and-robustness-fixes">Run 2: after the planner and robustness fixes #</a><a class="h2" href="#run-3-after-the-verifier-fixes">Run 3: after the verifier fixes #</a><a class="h2" href="#run-4-ablation-with-llm-grading-turned-off">Run 4: ablation with LLM grading turned off #</a><a class="h2" href="#run-5-final-configuration-before-the-review">Run 5: &quot;final&quot; configuration (before the review) #</a><a class="h2" href="#runs-6-and-7-controls">Runs 6 and 7: controls #</a><a class="h2" href="#independent-review-11061110-and-fixes-11101119">Independent review (11:06–11:10) and fixes (11:10–11:19) #</a><a class="h2" href="#run-8-review-fixes-first-try-regression">Run 8: review fixes, first try (regression) #</a><a class="h2" href="#run-9-review-fixes-corrected">Run 9: review fixes, corrected #</a><a class="h2" href="#load-test-11371358">Load test (11:37–13:58) #</a><a class="h2" href="#a-bug-found-while-writing-the-docs-1500">A bug found while writing the docs (15:00) #</a><a class="h2" href="#run-10-verifier-none--fix">Run 10: verifier &quot;None. …&quot; fix #</a><a class="h2" href="#second-independent-review-15131518-and-fixes-15181524">Second independent review (15:13–15:18) and fixes (15:18–15:24) #</a><a class="h2" href="#run-11-after-the-second-review">Run 11: after the second review #</a><a class="h2" href="#grounded-figures-15451620">Grounded figures (15:45–16:20) #</a><a class="h2" href="#run-13-grounded-figures">Run 13: grounded figures #</a><a class="h2" href="#quote-backed-claims-16201650">Quote-backed claims (16:20–16:50) #</a><a class="h2" href="#run-15-quote-backed-claims">Run 15: quote-backed claims #</a><a class="h2" href="#repeated-runs-on-a-rented-gpu-2026-12-09-10051031">Repeated runs on a rented GPU (2026-12-09, 10:05–10:31) #</a><a class="h2" href="#free-text-becomes-the-default-condition-checks-for-grounded-facts-10351125">Free text becomes the default; condition checks for grounded facts (10:35–11:25) #</a><a class="h2" href="#grounded-claims-cap-and-exception-check-pod3-11171129">Grounded claims cap and exception check (pod3, 11:17–11:29) #</a><a class="h2" href="#summary">Summary #</a><a class="h2" href="#lessons">Lessons #</a><a class="h2" href="#known-remaining-failures-and-next-steps">Known remaining failures and next steps #</a><a class="h2" href="#pod4-regression-diagnosis-9-december-2026-11581224">Pod4 regression diagnosis (9 December 2026, 11:58–12:24) #</a><a class="h3" href="#scoring-and-evidence">Scoring and evidence #</a><a class="h3" href="#latency">Latency #</a><a class="h3" href="#changes-and-offline-verification">Changes and offline verification #</a><a class="h2" href="#passage-level-retrieval-eval-and-model-bake-off-10-december-2026">Passage-level retrieval eval and model bake-off (10 December 2026) #</a><a class="h2" href="#deterministic-evidence-completion-step-5-10-december-2026">Deterministic evidence completion (step 5, 10 December 2026) #</a><a class="h2" href="#end-to-end-ab-on-rented-gpus-step-7-10-december-2026-18051945">End-to-end A/B on rented GPUs (step 7, 10 December 2026, 18:05–19:45) #</a><a class="h3" href="#results-free-text-fully-correct-mean--sd-over-5-runs">Results: free text, fully correct (mean ± sd over 5 runs) #</a><a class="h3" href="#decision-on-the-rerank-floor">Decision on the rerank floor #</a><a class="h3" href="#a-regression-the-ab-found-q01-annex-iii-vs-annex-i">A regression the A/B found: q01 (Annex III vs Annex I) #</a><a class="h3" href="#external-set-the-final-system-is-not-better-than-the-old-one">External set: the final system is not better than the old one #</a><a class="h3" href="#what-the-ab-says-about-the-build-work">What the A/B says about the build work #</a><a class="h2" href="#duration-questions-deadline-tool-versus-retention-periods-10-december-2026-local">Duration questions: deadline tool versus retention periods (10 December 2026, local) #</a><a class="h2" href="#agent-versus-plain-rag-step-8-11-december-2026-09201025">Agent versus plain RAG (step 8, 11 December 2026, 09:20–10:25) #</a><a class="h2" href="#amendment-selection-calculator-routing-and-scoring-12-december-2026">Amendment selection, calculator routing and scoring (12 December 2026) #</a><a class="h2" href="#2026-12-12-evening-fixes-3-4-and-7-measured-on-an-h200-with-vllm">2026-12-12 evening: fixes 3, 4 and 7 measured on an H200 with vLLM #</a><a class="h2" href="#2026-12-12-evening-q10-rubric-repaired-found-by-looking-at-a-failure">2026-12-12 evening: q10 rubric repaired (found by looking at a failure) #</a><a class="h2" href="#2026-12-14-stricter-citation-checker-citation-fixes-measured-on-an-h200">2026-12-14: stricter citation checker; citation fixes measured on an H200 #</a><a class="h2" href="#2026-12-14-first-run-on-the-claude-written-questions-h200">2026-12-14: first run on the Claude-written questions (H200) #</a><a class="h2" href="#2026-12-18-a-much-larger-model-qwen38-flash-next-served-by-strata">2026-12-18: a much larger model (Qwen3.8-Flash-Next) served by Strata #</a><a class="h2" href="#2026-12-18-claude-sonnet-55-through-the-claude-code-cli-dev-set-reference-only">2026-12-18: Claude Sonnet 5.5 through the Claude Code CLI, dev set (reference only) #</a></aside>
+<aside class="toc"><div class="title">On this page</div><a class="h2" href="#set-up-and-method">Set-up and method #</a><a class="h2" href="#run-0-retrieval-ablation-node-level-no-llm">Run 0: retrieval ablation (node level, no LLM) #</a><a class="h2" href="#run-1-first-end-to-end-agent-run">Run 1: first end-to-end agent run #</a><a class="h2" href="#run-2-after-the-planner-and-robustness-fixes">Run 2: after the planner and robustness fixes #</a><a class="h2" href="#run-3-after-the-verifier-fixes">Run 3: after the verifier fixes #</a><a class="h2" href="#run-4-ablation-with-llm-grading-turned-off">Run 4: ablation with LLM grading turned off #</a><a class="h2" href="#run-5-final-configuration-before-the-review">Run 5: &quot;final&quot; configuration (before the review) #</a><a class="h2" href="#runs-6-and-7-controls">Runs 6 and 7: controls #</a><a class="h2" href="#independent-review-11061110-and-fixes-11101119">Independent review (11:06–11:10) and fixes (11:10–11:19) #</a><a class="h2" href="#run-8-review-fixes-first-try-regression">Run 8: review fixes, first try (regression) #</a><a class="h2" href="#run-9-review-fixes-corrected">Run 9: review fixes, corrected #</a><a class="h2" href="#load-test-11371358">Load test (11:37–13:58) #</a><a class="h2" href="#a-bug-found-while-writing-the-docs-1500">A bug found while writing the docs (15:00) #</a><a class="h2" href="#run-10-verifier-none--fix">Run 10: verifier &quot;None. …&quot; fix #</a><a class="h2" href="#second-independent-review-15131518-and-fixes-15181524">Second independent review (15:13–15:18) and fixes (15:18–15:24) #</a><a class="h2" href="#run-11-after-the-second-review">Run 11: after the second review #</a><a class="h2" href="#grounded-figures-15451620">Grounded figures (15:45–16:20) #</a><a class="h2" href="#run-13-grounded-figures">Run 13: grounded figures #</a><a class="h2" href="#quote-backed-claims-16201650">Quote-backed claims (16:20–16:50) #</a><a class="h2" href="#run-15-quote-backed-claims">Run 15: quote-backed claims #</a><a class="h2" href="#repeated-runs-on-a-rented-gpu-2026-12-09-10051031">Repeated runs on a rented GPU (2026-12-09, 10:05–10:31) #</a><a class="h2" href="#free-text-becomes-the-default-condition-checks-for-grounded-facts-10351125">Free text becomes the default; condition checks for grounded facts (10:35–11:25) #</a><a class="h2" href="#grounded-claims-cap-and-exception-check-pod3-11171129">Grounded claims cap and exception check (pod3, 11:17–11:29) #</a><a class="h2" href="#summary">Summary #</a><a class="h2" href="#lessons">Lessons #</a><a class="h2" href="#known-remaining-failures-and-next-steps">Known remaining failures and next steps #</a><a class="h2" href="#pod4-regression-diagnosis-9-december-2026-11581224">Pod4 regression diagnosis (9 December 2026, 11:58–12:24) #</a><a class="h3" href="#scoring-and-evidence">Scoring and evidence #</a><a class="h3" href="#latency">Latency #</a><a class="h3" href="#changes-and-offline-verification">Changes and offline verification #</a><a class="h2" href="#passage-level-retrieval-eval-and-model-bake-off-10-december-2026">Passage-level retrieval eval and model bake-off (10 December 2026) #</a><a class="h2" href="#deterministic-evidence-completion-step-5-10-december-2026">Deterministic evidence completion (step 5, 10 December 2026) #</a><a class="h2" href="#end-to-end-ab-on-rented-gpus-step-7-10-december-2026-18051945">End-to-end A/B on rented GPUs (step 7, 10 December 2026, 18:05–19:45) #</a><a class="h3" href="#results-free-text-fully-correct-mean--sd-over-5-runs">Results: free text, fully correct (mean ± sd over 5 runs) #</a><a class="h3" href="#decision-on-the-rerank-floor">Decision on the rerank floor #</a><a class="h3" href="#a-regression-the-ab-found-q01-annex-iii-vs-annex-i">A regression the A/B found: q01 (Annex III vs Annex I) #</a><a class="h3" href="#external-set-the-final-system-is-not-better-than-the-old-one">External set: the final system is not better than the old one #</a><a class="h3" href="#what-the-ab-says-about-the-build-work">What the A/B says about the build work #</a><a class="h2" href="#duration-questions-deadline-tool-versus-retention-periods-10-december-2026-local">Duration questions: deadline tool versus retention periods (10 December 2026, local) #</a><a class="h2" href="#agent-versus-plain-rag-step-8-11-december-2026-09201025">Agent versus plain RAG (step 8, 11 December 2026, 09:20–10:25) #</a><a class="h2" href="#amendment-selection-calculator-routing-and-scoring-12-december-2026">Amendment selection, calculator routing and scoring (12 December 2026) #</a><a class="h2" href="#2026-12-12-evening-fixes-3-4-and-7-measured-on-an-h200-with-vllm">2026-12-12 evening: fixes 3, 4 and 7 measured on an H200 with vLLM #</a><a class="h2" href="#2026-12-12-evening-q10-rubric-repaired-found-by-looking-at-a-failure">2026-12-12 evening: q10 rubric repaired (found by looking at a failure) #</a><a class="h2" href="#2026-12-14-stricter-citation-checker-citation-fixes-measured-on-an-h200">2026-12-14: stricter citation checker; citation fixes measured on an H200 #</a><a class="h2" href="#2026-12-14-first-run-on-the-claude-written-questions-h200">2026-12-14: first run on the Claude-written questions (H200) #</a><a class="h2" href="#2026-12-18-a-much-larger-model-qwen38-flash-next-served-by-strata">2026-12-18: a much larger model (Qwen3.8-Flash-Next) served by Strata #</a><a class="h2" href="#2026-12-18-claude-sonnet-55-through-the-claude-code-cli-dev-set-reference-only">2026-12-18: Claude Sonnet 5.5 through the Claude Code CLI, dev set (reference only) #</a><a class="h2" href="#2026-12-18-cross-reference-fallback-tried-and-dropped-no-llm-run">2026-12-18: cross-reference fallback tried and dropped (no LLM run) #</a></aside>
 </div>
 <script>document.getElementById('menu').onclick=()=>document.getElementById('side').classList.toggle('open');</script>
 </body></html>

@@ -7,8 +7,7 @@
 </head><body>
 <header class="top"><button id="menu" aria-label="Menu">☰</button>
 <a class="brand" href="index.html">⚖️ EU AI Act <span>assistant</span></a>
-<span class="tag">LangGraph · local LLM · docs</span><span class="spacer"></span>
-<span class="meta">built 2026-12-18 09:57</span></header>
+<span class="tag">LangGraph · local LLM · docs</span><span class="spacer"></span></header>
 <div class="layout">
 <nav class="side" id="side"><div class="group">Start</div><a href="index.html">Start here</a><div class="group"><img class="nav-ico" src="img/icon-use.svg" alt="Use section" width="16" height="16">Use</div><a href="overview.html" class="active">Overview & results</a><a href="user-guide.html">User guide</a><div class="group"><img class="nav-ico" src="img/icon-understand.svg" alt="Understand section" width="16" height="16">Understand</div><a href="technical-spec.html">Technical specification</a><a href="design.html">Design</a><a href="technologies.html">Technologies & trade-offs</a><div class="group"><img class="nav-ico" src="img/icon-eval.svg" alt="Evidence section" width="16" height="16">Evidence</div><a href="eval-journal.html">Eval journal</a><a href="loadtest.html">Load test</a><a href="review.html">External review</a></nav>
 <main><article><h1>EU AI Act compliance assistant: an agentic RAG prototype</h1>
@@ -623,7 +622,7 @@ The table compares the quote-backed writer with two controls under the current r
 <td>fully correct, rubric (of 16)</td>
 <td>9</td>
 <td>12</td>
-<td><strong>14</strong></td>
+<td><strong>15</strong></td>
 </tr>
 <tr>
 <td>correct, human read of every answer (of 16)</td>
@@ -653,7 +652,7 @@ The table compares the quote-backed writer with two controls under the current r
 <td>contradictions found by the rubric (wrong fine-cap pairs, forbidden statements)</td>
 <td>0</td>
 <td>2</td>
-<td><strong>1</strong></td>
+<td><strong>0</strong></td>
 </tr>
 <tr>
 <td>required facts covered</td>
@@ -747,12 +746,12 @@ every answer goes with it. Run 15's human read:</p>
 <li><strong>Wrong:</strong>
 <ul>
 <li>q05 and q10: retrieval missed the deciding passage. q10 says the evidence does not
-cover it. The current rubric flags the negative high-risk wording.</li>
+cover it. The current rubric passes q10 on a keyword match, so it is too generous there.</li>
 </ul>
 </li>
 </ul>
 <p>Per-answer verdicts are in <code>eval/results/agent-quotes-2.human.json</code>. With 16 questions,
-one run's ±1 is noise: Runs 11, 13 and 15 score 15, 14 and 14 on the current rubric, and 14, 13
+one run's ±1 is noise: Runs 11, 13 and 15 score 15, 14 and 15 on the current rubric, and 14, 13
 and 13 on the human read. The failures have moved from invented statements to retrieval
 gaps and misread context.</p>
 <ul>
