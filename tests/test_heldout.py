@@ -3,6 +3,7 @@
 import hashlib
 import json
 import re
+import subprocess
 import sys
 from datetime import date
 from pathlib import Path
@@ -132,12 +133,21 @@ def test_question_selection_and_rescore(runner, monkeypatch, tmp_path, mode, que
     result = json.loads(path.with_suffix(".rescored.json").read_text())
     assert result["meta"]["rescore_questions"] == {k: meta[k] for k in ("questions_file", "questions_sha256")}
     assert result["rows"][0]["fully_correct"]
+    # scores only: the answer stays in the raw run, which the hash identifies
+    assert set(result["rows"][0]) <= set(runner.SCORE_FIELDS)
+    assert result["meta"]["raw_sha256"] == hashlib.sha256(path.read_bytes()).hexdigest()
     if questions == HELDOUT:
         assert result["rows"][0]["stratum"] == "novel"
 
+    # both report scripts read a scores-only file
+    slim = path.with_suffix(".rescored.json")
+    for script, arg in (("aggregate_runs.py", f"A={slim}"), ("compare.py", str(slim.with_suffix("")))):
+        report = subprocess.check_output([sys.executable, HELDOUT.parent / script, arg], text=True)
+        assert ("| " + qid + " | 1/1 |" if script == "aggregate_runs.py" else "questions fully correct") in report
+
     # Explicit selection also works for an untagged result without provenance.
     legacy = tmp_path / "imported.json"
-    legacy.write_text(json.dumps({"rows": result["rows"]}))
+    legacy.write_text(json.dumps({"rows": json.loads(path.read_text())["rows"]}))
     monkeypatch.setattr(sys, "argv", ["run_eval", "rescore", "--questions", str(questions), str(legacy)])
     runner.main()
     assert (tmp_path / f"imported-{questions.stem}.rescored.json").is_file()

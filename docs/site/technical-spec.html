@@ -9,7 +9,7 @@
 <a class="brand" href="index.html">⚖️ EU AI Act <span>assistant</span></a>
 <span class="tag">LangGraph · local LLM · docs</span><span class="spacer"></span></header>
 <div class="layout">
-<nav class="side" id="side"><div class="group">Start</div><a href="index.html">Start here</a><div class="group"><img class="nav-ico" src="img/icon-use.svg" alt="Use section" width="16" height="16">Use</div><a href="overview.html">Overview & results</a><a href="user-guide.html">User guide</a><div class="group"><img class="nav-ico" src="img/icon-understand.svg" alt="Understand section" width="16" height="16">Understand</div><a href="technical-spec.html" class="active">Technical specification</a><a href="design.html">Design</a><a href="technologies.html">Technologies & trade-offs</a><div class="group"><img class="nav-ico" src="img/icon-eval.svg" alt="Evidence section" width="16" height="16">Evidence</div><a href="eval-journal.html">Eval journal</a><a href="loadtest.html">Load test</a><a href="review.html">External review</a></nav>
+<nav class="side" id="side"><div class="group">Start</div><a href="index.html">Start here</a><div class="group"><img class="nav-ico" src="img/icon-use.svg" alt="Use section" width="16" height="16">Use</div><a href="overview.html">Overview & results</a><a href="user-guide.html">User guide</a><div class="group"><img class="nav-ico" src="img/icon-understand.svg" alt="Understand section" width="16" height="16">Understand</div><a href="technical-spec.html" class="active">Technical specification</a><a href="design.html">Design</a><a href="decisions.html">Design decisions</a><a href="technologies.html">Technologies & trade-offs</a><div class="group"><img class="nav-ico" src="img/icon-eval.svg" alt="Evidence section" width="16" height="16">Evidence</div><a href="results.html">Detailed results</a><a href="eval-journal.html">Eval journal</a><a href="loadtest.html">Load test</a><a href="review.html">External review</a></nav>
 <main><article><h1>Technical specification</h1>
 <h2 id="1-scope">1. Scope <a class="header-anchor" href="#1-scope">#</a></h2>
 <p><strong>System:</strong> an agentic RAG assistant that answers English-language questions about
@@ -66,7 +66,12 @@ legal texts other than the two regulations, legal advice.</p>
 </tr>
 <tr>
 <td>Graphs</td>
-<td><code>aiact.graph.main_graph</code>, <code>aiact.graph.rag_subgraph</code></td>
+<td><code>aiact.graph.main_graph</code> (edges and routing), <code>aiact.graph.nodes</code>, <code>aiact.graph.rag_subgraph</code></td>
+<td>API, eval</td>
+</tr>
+<tr>
+<td>Plan repair, answer checks</td>
+<td><code>aiact.graph.planning</code>, <code>aiact.graph.verification</code> (code only, no model)</td>
 <td>API, eval</td>
 </tr>
 <tr>

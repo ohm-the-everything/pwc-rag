@@ -910,7 +910,7 @@ from the answers and keep counting truncation fallbacks.
 ## Summary
 
 This summary covers Runs 1–15 (8 December). Later results are in the dated sections below;
-the current figures are in the README's model comparison.
+the current figures are in the README's results table.
 
 | | Run 1 | Run 5 (as reported at 10:45) | Run 5 (rescored) | Run 9 | Run 10 | Run 11 |
 |---|---|---|---|---|---|---|
@@ -1514,7 +1514,7 @@ Fixes in J, each behind a setting for ablation:
 
 Result: external rose from 13.4 to 17.6 (x10, x15, x17 and x20 flipped to mostly correct), with dev and held-out unchanged within noise. Both fixes were derived from external failures, so the external gain is partly in-sample, and the external set is no longer independent for later work. The held-out set (J − G +0.038) informed the step 7 floor decision but played no part in designing these two fixes. Cost: on held-out about 0.55 more LLM calls per question and 5 s more at the median. Invalid citations on held-out moved from 1.7% to 4.6% under the 2026-12-14 checker (3.8% to 6.7% as first reported), within the range of the step 7 arms (2.9–9.2%, older checker).
 
-Conclusion: on fines, dates, amendments and multi-part questions, the agent beats plain RAG and states no unsourced figures (plain RAG does so in about one answer in six), while on simple single-article lookups plain RAG is about as accurate and 7–9 times faster. Result files: `eval/results/*-ab-{g,h,j}-free-text-r{1..5}.json`.
+Conclusion: on fines, dates, amendments and multi-part questions, the agent beats plain RAG and states no unsourced figures (plain RAG does so in about one answer in six), while on simple single-article lookups plain RAG is about as accurate and 7–9 times faster (added 23 December: the agent ran 8 questions at once and plain RAG one at a time, so this ratio is overstated). Result files: `eval/results/*-ab-{g,h,j}-free-text-r{1..5}.json`.
 
 ## Amendment selection, calculator routing and scoring (12 December 2026)
 
@@ -1629,7 +1629,7 @@ is in the dev set, which already informs development, so held-out and external a
 
 Step 8 dev CIs, all / in scope: H − G −0.511 [−0.744, −0.289] / −0.450 [−0.688, −0.213];
 H − J −0.500 [−0.722, −0.278] / −0.438 [−0.662, −0.212] (before: −0.533 / −0.475 and
-−0.522 / −0.463). The step 8 tables above and the README show the repaired values. Older
+−0.522 / −0.463). The step 8 tables above and in [RESULTS.md](RESULTS.md) show the repaired values. Older
 single-run dev results recorded earlier in this journal (for example `agent-final`,
 `agent-quotes`, `agent-none-fix`) keep the figures they were reported with; their rescored
 files now also pass q10.
@@ -1675,7 +1675,9 @@ reported with; ² marks a figure restated with the current checker.
 **H200 batch, 14 Dec.** Same setup as 12 Dec (H200 SXM, vLLM 0.35.0, Qwen3.5-9B BF16, 32
 parallel requests, 5 rounds, free text). Arms: **K** = main before the citation fixes
 (`bf8fe02`, worktree `../pwc-rag-precit`), **G** = with them (`3a6a909`), **H** = plain RAG
-with the new writer prompt. Scored with the final checker.
+with the new writer prompt. Scored with the final checker. (Added 23 December: the saved runs
+started on the evening of 12 December, about an hour after the batch above; 14 December is
+when they were scored and written up. The plain-RAG arm ran one question at a time.)
 
 | Set | K | G | H |
 |---|---|---|---|
@@ -1689,12 +1691,14 @@ G minus K, in scope: dev 0.000; held-out −0.012, 95% CI [−0.046, +0.017], no
 external +0.050, 95% CI [0.000, +0.150], x20 flipped to passing. The runtime changes made no
 measurable difference to correctness.
 
-External invalid citations for G come from one question, x11: under the new prompt the model
-writes "Article 100, point 4" for a paragraph, which the checker rightly rejects. This is a
-side effect of the prompt rule and worth fixing in the prompt (say "paragraph" for numbered
-paragraphs).
+External invalid citations for G come from four questions, x11, x12, x13 and x19, in all five
+rounds (20 of 100 answers). x12 and x19 also fail in K. x11 and x13 are new: under the new
+prompt the model writes "Article 100, point 4" for a paragraph, which the checker rightly
+rejects. This is a side effect of the prompt rule and worth fixing in the prompt (say
+"paragraph" for numbered paragraphs). (Corrected on 23 December: this paragraph first named
+x11 only.)
 
-Plain RAG on held-out fell from 39.0 (12 Dec) to 35.6. The two batches ran on different pods,
+Plain RAG on held-out fell from 39.0 (first batch) to 35.6. The two batches ran on different pods,
 and the CI of the paired difference includes zero (+0.071, 95% CI [−0.017, +0.163]), so this
 is a warning sign about the new prompt for plain RAG, not an established loss.
 

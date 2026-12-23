@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Design decisions · EU AI Act assistant</title>
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚖️</text></svg>">
+</head><body>
+<header class="top"><button id="menu" aria-label="Menu">☰</button>
+<a class="brand" href="index.html">⚖️ EU AI Act <span>assistant</span></a>
+<span class="tag">LangGraph · local LLM · docs</span><span class="spacer"></span></header>
+<div class="layout">
+<nav class="side" id="side"><div class="group">Start</div><a href="index.html">Start here</a><div class="group"><img class="nav-ico" src="img/icon-use.svg" alt="Use section" width="16" height="16">Use</div><a href="overview.html">Overview & results</a><a href="user-guide.html">User guide</a><div class="group"><img class="nav-ico" src="img/icon-understand.svg" alt="Understand section" width="16" height="16">Understand</div><a href="technical-spec.html">Technical specification</a><a href="design.html">Design</a><a href="decisions.html" class="active">Design decisions</a><a href="technologies.html">Technologies & trade-offs</a><div class="group"><img class="nav-ico" src="img/icon-eval.svg" alt="Evidence section" width="16" height="16">Evidence</div><a href="results.html">Detailed results</a><a href="eval-journal.html">Eval journal</a><a href="loadtest.html">Load test</a><a href="review.html">External review</a></nav>
+<main><article><h1>Design decisions</h1>
+<p>Why the system is built the way it is, and what each choice was measured against. The
+current behaviour is specified in <a href="technical-spec.html">TECHNICAL_SPEC.md</a>; the original
+design note is <a href="design.html">DESIGN.md</a>. Whether the agent pays for its cost against plain RAG
+is measured in <a href="results.html#agent-or-plain-rag-measured">RESULTS.md</a>.</p>
+<h2 id="decisions">Decisions <a class="header-anchor" href="#decisions">#</a></h2>
+<ul>
+<li>
+<p><strong>Structure-aware ingestion, versioned index.</strong> The two regulations are parsed from
+the EUR-Lex text into 798 chunks that follow the legal structure: an article split at
+its numbered paragraphs, one annex point, one recital, or one Omnibus amendment point
+tagged with the provisions it amends. Every chunk carries a citable label
+(<code>AI Act Annex III(4)</code>). Each build writes to a new Qdrant collection named after a
+SHA-256 fingerprint of the models and chunk texts, so an unchanged corpus is not
+re-embedded. An alias then switches to it in one call, so readers never see a
+half-built index. Adding a source means adding a parser to <code>load_corpus</code>
+(<code>src/aiact/ingest/parse.py</code>); the rest of the pipeline (payload, vectors, versioned
+build) is shared. A full rebuild takes 35–45 s here; a larger corpus would need
+incremental upserts. Details: <a href="technical-spec.html">technical spec §3</a>.</p>
+</li>
+<li>
+<p><strong>Plan-and-execute, not a free tool-calling loop.</strong> A 9B model handles one structured
+decision at a time well, but often picks the wrong tool or loops in an open-ended ReAct
+loop. Every LLM decision here is a JSON-schema-constrained call (Ollama <code>format=</code>), and
+the plan is validated in code: a tool call with missing arguments becomes a search,
+duplicate subtasks are dropped, and turnover is parsed from the question as a fallback.
+Each step is a separate node, so it can be timed and evaluated on its own.</p>
+</li>
+<li>
+<p><strong>Deterministic legal tools.</strong> &quot;Whichever is higher/lower&quot;, the Omnibus SMC rule
+(Art. 99(6a) covers paragraphs 4 and 5 only), and the post-2026 dates are encoded and
+unit-tested in <code>tools/</code>. Before calculation, plan validation checks whether the
+question describes an incorrect, incomplete or misleading reply to a regulator's
+request. The verifier checks the answer against the saved calculation. A paragraph
+number in the draft cannot change the fine tier.</p>
+</li>
+<li>
+<p><strong>Amendment-aware retrieval.</strong> Chunks follow the legal structure: one per article or
+paragraph group, one per annex point (so <code>Annex III(4)</code> is citable), one per recital,
+and one per Omnibus amendment point, tagged with <code>amends=[&quot;Article 99&quot;]</code>. The
+<code>link_amendments</code> node is a metadata join: when retrieval finds a provision, the
+chunks of the Omnibus points that amend it are attached (and vice versa). The
+selector budgets the retrieved changes first. If the context or four-link limit
+excludes a change, it withholds the affected base text.
+Retrieval also still has to find one of the two (see the remaining failures).</p>
+</li>
+<li>
+<p><strong>Evidence completion by code, before the writer.</strong> A search can return part of a
+list or miss the provision the question names. The <code>complete_evidence</code> node fixes
+both without an LLM. It fetches provisions named in the question and the legal basis
+each tool cites, if the writer would not otherwise see them. For list questions
+(&quot;which practices are prohibited&quot;) it adds the rest of the list in document order,
+for example every point of Art. 5(1) or of one annex section. It attaches their
+Omnibus amendments too. On replayed plans the writer then sees more of the needed
+passages: on the dev questions 0.745 → 0.883 (7 better, 0 worse), on held-out 0.552 →
+0.682 (10 better, 0 worse), for about 0.3 (dev) and 0.6 (held-out) extra passages per
+plan.
+<code>COMPLETE_EVIDENCE=false</code> turns it off.</p>
+</li>
+<li>
+<p><strong>Relevance gate = cross-encoder, not LLM.</strong> The RAG <code>grade</code> node keeps passages
+above a reranker threshold and only calls the LLM to <em>rewrite</em> the query when
+retrieval is weak. The evaluation showed that LLM grading cost 1.5 extra calls per
+question and gave <em>worse</em> answers (12 vs 13 of 16 fully correct). See the eval journal.</p>
+</li>
+<li>
+<p><strong>Hybrid retrieval + rerank.</strong> Legal text mixes exact terms (article numbers, &quot;Annex
+III&quot;, &quot;deployer&quot;) with paraphrase. Dense <code>bge-small-en-v1.5</code> + BM25 sparse vectors
+are fused with RRF in Qdrant, and an <code>ms-marco-MiniLM-L-6-v2</code> cross-encoder reranks
+the top 20 down to 5. Queries that name a provision (&quot;Article 50&quot;) also get an exact
+metadata lookup. All models are ONNX via fastembed: no PyTorch, small image.</p>
+</li>
+<li>
+<p><strong>Corrective loops with budgets.</strong> RAG: 1 query rewrite. Main: 1 revision (replan
+when evidence is <em>missing</em>, repair when the wording is <em>unsupported</em>). Worst-case cost
+is bounded, which matters for the load test.</p>
+</li>
+<li>
+<p><strong>Verifier = code + LLM.</strong> Code checks:</p>
+<ul>
+<li>every cited label (and paragraph) exists in the evidence, and there is at least one
+citation</li>
+<li>tool amounts and dates appear unchanged</li>
+<li>any fine cap written as &quot;EUR X or n%&quot; is a pair the evidence states</li>
+</ul>
+<p>The LLM checks claim support. When the budget is spent, the answer goes out with an
+explicit list of unverified claims.</p>
+</li>
+<li>
+<p><strong>Observability built in.</strong> A <code>@traced</code> wrapper records each node's wall time and every
+LLM call's prompt/completion tokens, prefill, decode and residual (queue + HTTP) time.
+The UI and the load-test analysis read the same trace.</p>
+</li>
+</ul>
+<h2 id="model-choice">Model choice <a class="header-anchor" href="#model-choice">#</a></h2>
+<p><code>qwen3.5:9b</code> (9.7B parameters, 4-bit <code>nvfp4</code>, 7.6 GB, Apache-2.0) on Ollama's MLX runner on the host GPU (Apple M6, 16 GB).</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Why not / trade-off</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>qwen3.5:4b / 2b</td>
+<td>Faster (smaller decode cost per token), but expected to plan and grade multi-part legal questions less reliably; not measured</td>
+</tr>
+<tr>
+<td>qwen3.5:27b, gemma4 27b</td>
+<td>Better reasoning, but needs 17–20 GB, which doesn't fit next to Docker in 16 GB</td>
+</tr>
+<tr>
+<td>Paid API models</td>
+<td>Not allowed by the brief</td>
+</tr>
+<tr>
+<td>LLM inside Docker</td>
+<td>Docker on macOS has no GPU access, so the model would run on the VM's CPU (not benchmarked here; CPU decode of a 9B model is typically several times slower than Metal)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Thinking mode is disabled (<code>reasoning=False</code>): it multiplies decode tokens, and every
+call here is a narrow structured decision. Output is capped per call type (1,024 tokens
+for structured calls, 700 for the answer).</p>
+<div class="pager"><a class="prev" href="design.html"><small>← Previous</small>Design</a><a class="next" href="technologies.html"><small>Next →</small>Technologies & trade-offs</a></div></article></main>
+<aside class="toc"><div class="title">On this page</div><a class="h2" href="#decisions">Decisions #</a><a class="h2" href="#model-choice">Model choice #</a></aside>
+</div>
+<script>document.getElementById('menu').onclick=()=>document.getElementById('side').classList.toggle('open');</script>
+</body></html>

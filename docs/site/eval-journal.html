@@ -9,7 +9,7 @@
 <a class="brand" href="index.html">⚖️ EU AI Act <span>assistant</span></a>
 <span class="tag">LangGraph · local LLM · docs</span><span class="spacer"></span></header>
 <div class="layout">
-<nav class="side" id="side"><div class="group">Start</div><a href="index.html">Start here</a><div class="group"><img class="nav-ico" src="img/icon-use.svg" alt="Use section" width="16" height="16">Use</div><a href="overview.html">Overview & results</a><a href="user-guide.html">User guide</a><div class="group"><img class="nav-ico" src="img/icon-understand.svg" alt="Understand section" width="16" height="16">Understand</div><a href="technical-spec.html">Technical specification</a><a href="design.html">Design</a><a href="technologies.html">Technologies & trade-offs</a><div class="group"><img class="nav-ico" src="img/icon-eval.svg" alt="Evidence section" width="16" height="16">Evidence</div><a href="eval-journal.html" class="active">Eval journal</a><a href="loadtest.html">Load test</a><a href="review.html">External review</a></nav>
+<nav class="side" id="side"><div class="group">Start</div><a href="index.html">Start here</a><div class="group"><img class="nav-ico" src="img/icon-use.svg" alt="Use section" width="16" height="16">Use</div><a href="overview.html">Overview & results</a><a href="user-guide.html">User guide</a><div class="group"><img class="nav-ico" src="img/icon-understand.svg" alt="Understand section" width="16" height="16">Understand</div><a href="technical-spec.html">Technical specification</a><a href="design.html">Design</a><a href="decisions.html">Design decisions</a><a href="technologies.html">Technologies & trade-offs</a><div class="group"><img class="nav-ico" src="img/icon-eval.svg" alt="Evidence section" width="16" height="16">Evidence</div><a href="results.html">Detailed results</a><a href="eval-journal.html" class="active">Eval journal</a><a href="loadtest.html">Load test</a><a href="review.html">External review</a></nav>
 <main><article><h1>Evaluation journal: how the eval drove the design</h1>
 <p>Every change after the first working version was made because an evaluation run, or a
 review of one, showed a specific failure. This journal records each run in order: when
@@ -1815,7 +1815,7 @@ paragraphs' amounts and percentages paired correctly. Recheck q02 and q13
 from the answers and keep counting truncation fallbacks.</p>
 <h2 id="summary">Summary <a class="header-anchor" href="#summary">#</a></h2>
 <p>This summary covers Runs 1–15 (8 December). Later results are in the dated sections below;
-the current figures are in the README's model comparison.</p>
+the current figures are in the README's results table.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -3105,7 +3105,7 @@ on held-out and +0.210 [+0.060, +0.380] on external. In scope the differences we
 <li><code>QUESTION_SEARCH</code>: on the first plan, a search with the user's question is added when the plan has fewer than 4 subtasks and does not already contain it. Replans are unchanged.</li>
 </ul>
 <p>Result: external rose from 13.4 to 17.6 (x10, x15, x17 and x20 flipped to mostly correct), with dev and held-out unchanged within noise. Both fixes were derived from external failures, so the external gain is partly in-sample, and the external set is no longer independent for later work. The held-out set (J − G +0.038) informed the step 7 floor decision but played no part in designing these two fixes. Cost: on held-out about 0.55 more LLM calls per question and 5 s more at the median. Invalid citations on held-out moved from 1.7% to 4.6% under the 2026-12-14 checker (3.8% to 6.7% as first reported), within the range of the step 7 arms (2.9–9.2%, older checker).</p>
-<p>Conclusion: on fines, dates, amendments and multi-part questions, the agent beats plain RAG and states no unsourced figures (plain RAG does so in about one answer in six), while on simple single-article lookups plain RAG is about as accurate and 7–9 times faster. Result files: <code>eval/results/*-ab-{g,h,j}-free-text-r{1..5}.json</code>.</p>
+<p>Conclusion: on fines, dates, amendments and multi-part questions, the agent beats plain RAG and states no unsourced figures (plain RAG does so in about one answer in six), while on simple single-article lookups plain RAG is about as accurate and 7–9 times faster (added 23 December: the agent ran 8 questions at once and plain RAG one at a time, so this ratio is overstated). Result files: <code>eval/results/*-ab-{g,h,j}-free-text-r{1..5}.json</code>.</p>
 <h2 id="amendment-selection-calculator-routing-and-scoring-12-december-2026">Amendment selection, calculator routing and scoring (12 December 2026) <a class="header-anchor" href="#amendment-selection-calculator-routing-and-scoring-12-december-2026">#</a></h2>
 <ul>
 <li><strong>A.</strong> The writer now gets retrieved Omnibus changes before the selector spends
@@ -3250,7 +3250,7 @@ is in the dev set, which already informs development, so held-out and external a
 </table></div>
 <p>Step 8 dev CIs, all / in scope: H − G −0.511 [−0.744, −0.289] / −0.450 [−0.688, −0.213];
 H − J −0.500 [−0.722, −0.278] / −0.438 [−0.662, −0.212] (before: −0.533 / −0.475 and
-−0.522 / −0.463). The step 8 tables above and the README show the repaired values. Older
+−0.522 / −0.463). The step 8 tables above and in <a href="results.html">RESULTS.md</a> show the repaired values. Older
 single-run dev results recorded earlier in this journal (for example <code>agent-final</code>,
 <code>agent-quotes</code>, <code>agent-none-fix</code>) keep the figures they were reported with; their rescored
 files now also pass q10.</p>
@@ -3304,7 +3304,9 @@ reported with; ² marks a figure restated with the current checker.</p>
 <p><strong>H200 batch, 14 Dec.</strong> Same setup as 12 Dec (H200 SXM, vLLM 0.35.0, Qwen3.5-9B BF16, 32
 parallel requests, 5 rounds, free text). Arms: <strong>K</strong> = main before the citation fixes
 (<code>bf8fe02</code>, worktree <code>../pwc-rag-precit</code>), <strong>G</strong> = with them (<code>3a6a909</code>), <strong>H</strong> = plain RAG
-with the new writer prompt. Scored with the final checker.</p>
+with the new writer prompt. Scored with the final checker. (Added 23 December: the saved runs
+started on the evening of 12 December, about an hour after the batch above; 14 December is
+when they were scored and written up. The plain-RAG arm ran one question at a time.)</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -3350,11 +3352,13 @@ with the new writer prompt. Scored with the final checker.</p>
 <p>G minus K, in scope: dev 0.000; held-out −0.012, 95% CI [−0.046, +0.017], no question flipped;
 external +0.050, 95% CI [0.000, +0.150], x20 flipped to passing. The runtime changes made no
 measurable difference to correctness.</p>
-<p>External invalid citations for G come from one question, x11: under the new prompt the model
-writes &quot;Article 100, point 4&quot; for a paragraph, which the checker rightly rejects. This is a
-side effect of the prompt rule and worth fixing in the prompt (say &quot;paragraph&quot; for numbered
-paragraphs).</p>
-<p>Plain RAG on held-out fell from 39.0 (12 Dec) to 35.6. The two batches ran on different pods,
+<p>External invalid citations for G come from four questions, x11, x12, x13 and x19, in all five
+rounds (20 of 100 answers). x12 and x19 also fail in K. x11 and x13 are new: under the new
+prompt the model writes &quot;Article 100, point 4&quot; for a paragraph, which the checker rightly
+rejects. This is a side effect of the prompt rule and worth fixing in the prompt (say
+&quot;paragraph&quot; for numbered paragraphs). (Corrected on 23 December: this paragraph first named
+x11 only.)</p>
+<p>Plain RAG on held-out fell from 39.0 (first batch) to 35.6. The two batches ran on different pods,
 and the CI of the paired difference includes zero (+0.071, 95% CI [−0.017, +0.163]), so this
 is a warning sign about the new prompt for plain RAG, not an established loss.</p>
 <p><strong>Cost.</strong> About USD 3 for this batch. Total RunPod spend is about USD 17.7 of the USD 25 cap.</p>
@@ -3698,7 +3702,7 @@ harm of a longer prompt to the 9B model.</p>
 <p><strong>Decision.</strong> Dropped, no LLM eval. Recall did not move, the prompt grew, and fixing the bugs would
 not change which passages are missing. A narrow Article 3 definition fallback is worth revisiting
 only if error analysis shows wrong answers caused by a missing definition.</p>
-<div class="pager"><a class="prev" href="technologies.html"><small>← Previous</small>Technologies & trade-offs</a><a class="next" href="loadtest.html"><small>Next →</small>Load test</a></div></article></main>
+<div class="pager"><a class="prev" href="results.html"><small>← Previous</small>Detailed results</a><a class="next" href="loadtest.html"><small>Next →</small>Load test</a></div></article></main>
 <aside class="toc"><div class="title">On this page</div><a class="h2" href="#set-up-and-method">Set-up and method #</a><a class="h2" href="#run-0-retrieval-ablation-node-level-no-llm">Run 0: retrieval ablation (node level, no LLM) #</a><a class="h2" href="#run-1-first-end-to-end-agent-run">Run 1: first end-to-end agent run #</a><a class="h2" href="#run-2-after-the-planner-and-robustness-fixes">Run 2: after the planner and robustness fixes #</a><a class="h2" href="#run-3-after-the-verifier-fixes">Run 3: after the verifier fixes #</a><a class="h2" href="#run-4-ablation-with-llm-grading-turned-off">Run 4: ablation with LLM grading turned off #</a><a class="h2" href="#run-5-final-configuration-before-the-review">Run 5: &quot;final&quot; configuration (before the review) #</a><a class="h2" href="#runs-6-and-7-controls">Runs 6 and 7: controls #</a><a class="h2" href="#independent-review-11061110-and-fixes-11101119">Independent review (11:06–11:10) and fixes (11:10–11:19) #</a><a class="h2" href="#run-8-review-fixes-first-try-regression">Run 8: review fixes, first try (regression) #</a><a class="h2" href="#run-9-review-fixes-corrected">Run 9: review fixes, corrected #</a><a class="h2" href="#load-test-11371358">Load test (11:37–13:58) #</a><a class="h2" href="#a-bug-found-while-writing-the-docs-1500">A bug found while writing the docs (15:00) #</a><a class="h2" href="#run-10-verifier-none--fix">Run 10: verifier &quot;None. …&quot; fix #</a><a class="h2" href="#second-independent-review-15131518-and-fixes-15181524">Second independent review (15:13–15:18) and fixes (15:18–15:24) #</a><a class="h2" href="#run-11-after-the-second-review">Run 11: after the second review #</a><a class="h2" href="#grounded-figures-15451620">Grounded figures (15:45–16:20) #</a><a class="h2" href="#run-13-grounded-figures">Run 13: grounded figures #</a><a class="h2" href="#quote-backed-claims-16201650">Quote-backed claims (16:20–16:50) #</a><a class="h2" href="#run-15-quote-backed-claims">Run 15: quote-backed claims #</a><a class="h2" href="#repeated-runs-on-a-rented-gpu-2026-12-09-10051031">Repeated runs on a rented GPU (2026-12-09, 10:05–10:31) #</a><a class="h2" href="#free-text-becomes-the-default-condition-checks-for-grounded-facts-10351125">Free text becomes the default; condition checks for grounded facts (10:35–11:25) #</a><a class="h2" href="#grounded-claims-cap-and-exception-check-pod3-11171129">Grounded claims cap and exception check (pod3, 11:17–11:29) #</a><a class="h2" href="#summary">Summary #</a><a class="h2" href="#lessons">Lessons #</a><a class="h2" href="#known-remaining-failures-and-next-steps">Known remaining failures and next steps #</a><a class="h2" href="#pod4-regression-diagnosis-9-december-2026-11581224">Pod4 regression diagnosis (9 December 2026, 11:58–12:24) #</a><a class="h3" href="#scoring-and-evidence">Scoring and evidence #</a><a class="h3" href="#latency">Latency #</a><a class="h3" href="#changes-and-offline-verification">Changes and offline verification #</a><a class="h2" href="#passage-level-retrieval-eval-and-model-bake-off-10-december-2026">Passage-level retrieval eval and model bake-off (10 December 2026) #</a><a class="h2" href="#deterministic-evidence-completion-step-5-10-december-2026">Deterministic evidence completion (step 5, 10 December 2026) #</a><a class="h2" href="#end-to-end-ab-on-rented-gpus-step-7-10-december-2026-18051945">End-to-end A/B on rented GPUs (step 7, 10 December 2026, 18:05–19:45) #</a><a class="h3" href="#results-free-text-fully-correct-mean--sd-over-5-runs">Results: free text, fully correct (mean ± sd over 5 runs) #</a><a class="h3" href="#decision-on-the-rerank-floor">Decision on the rerank floor #</a><a class="h3" href="#a-regression-the-ab-found-q01-annex-iii-vs-annex-i">A regression the A/B found: q01 (Annex III vs Annex I) #</a><a class="h3" href="#external-set-the-final-system-is-not-better-than-the-old-one">External set: the final system is not better than the old one #</a><a class="h3" href="#what-the-ab-says-about-the-build-work">What the A/B says about the build work #</a><a class="h2" href="#duration-questions-deadline-tool-versus-retention-periods-10-december-2026-local">Duration questions: deadline tool versus retention periods (10 December 2026, local) #</a><a class="h2" href="#agent-versus-plain-rag-step-8-11-december-2026-09201025">Agent versus plain RAG (step 8, 11 December 2026, 09:20–10:25) #</a><a class="h2" href="#amendment-selection-calculator-routing-and-scoring-12-december-2026">Amendment selection, calculator routing and scoring (12 December 2026) #</a><a class="h2" href="#2026-12-12-evening-fixes-3-4-and-7-measured-on-an-h200-with-vllm">2026-12-12 evening: fixes 3, 4 and 7 measured on an H200 with vLLM #</a><a class="h2" href="#2026-12-12-evening-q10-rubric-repaired-found-by-looking-at-a-failure">2026-12-12 evening: q10 rubric repaired (found by looking at a failure) #</a><a class="h2" href="#2026-12-14-stricter-citation-checker-citation-fixes-measured-on-an-h200">2026-12-14: stricter citation checker; citation fixes measured on an H200 #</a><a class="h2" href="#2026-12-14-first-run-on-the-claude-written-questions-h200">2026-12-14: first run on the Claude-written questions (H200) #</a><a class="h2" href="#2026-12-18-a-much-larger-model-qwen38-flash-next-served-by-strata">2026-12-18: a much larger model (Qwen3.8-Flash-Next) served by Strata #</a><a class="h2" href="#2026-12-18-claude-sonnet-55-through-the-claude-code-cli-dev-set-reference-only">2026-12-18: Claude Sonnet 5.5 through the Claude Code CLI, dev set (reference only) #</a><a class="h2" href="#2026-12-18-cross-reference-fallback-tried-and-dropped-no-llm-run">2026-12-18: cross-reference fallback tried and dropped (no LLM run) #</a></aside>
 </div>
 <script>document.getElementById('menu').onclick=()=>document.getElementById('side').classList.toggle('open');</script>

@@ -10,6 +10,7 @@ import re
 from pydantic import BaseModel
 
 from aiact.evidence import TOOL_LABELS
+from aiact.graph.planning import parse_company_size, parse_turnover
 from aiact.graph.state import (
     Claim,
     DeadlineStep,
@@ -53,8 +54,6 @@ def _first(rules, text, default=None):
 
 
 def respond(schema: type[BaseModel], ctx: dict, user: str) -> BaseModel:
-    from aiact.graph.main_graph import parse_company_size, parse_turnover
-
     q = ctx.get("question") or ctx.get("query") or user
     if schema is GuardDecision:
         ok = bool(_SCOPE.search(q))

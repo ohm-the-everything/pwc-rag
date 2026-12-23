@@ -2,8 +2,11 @@
 
 import pytest
 
-from aiact.graph import main_graph, prompts, rag_subgraph
+from aiact.config import get_settings
+from aiact.evidence import citation_valid, extract_citations
+from aiact.graph import main_graph, nodes, planning, prompts, rag_subgraph, verification
 from aiact.graph.state import Subtask
+from aiact.grounding import cap_pairs, mentions_amount, mentions_date
 from aiact.retrieval.store import Passage
 
 
@@ -45,7 +48,8 @@ class FakeStore:
 @pytest.fixture(autouse=True)
 def fake_store(monkeypatch):
     monkeypatch.setattr(rag_subgraph, "get_store", lambda: FakeStore())
-    monkeypatch.setattr(main_graph, "get_store", lambda: FakeStore())
+    monkeypatch.setattr(nodes, "get_store", lambda: FakeStore())
+    monkeypatch.setattr(verification, "get_store", lambda: FakeStore())
 
 
 async def test_full_path_multi_part_question():
@@ -74,9 +78,9 @@ def test_plan_validation_repairs_tool_calls():
 
     partial = Plan.model_validate({"subtasks": [{"kind": "fine"}, {"kind": "deadline", "obligation": "unknown"},
                                                {"kind": "search", "query": "basis"}]})
-    assert [s.kind for s in main_graph.validate_plan(partial.to_subtasks(), "max fine?", 4)] == [
+    assert [s.kind for s in planning.validate_plan(partial.to_subtasks(), "max fine?", 4)] == [
         "fine", "search", "search"]
-    fixed = main_graph.validate_plan(
+    fixed = planning.validate_plan(
         [Subtask(kind="fine", query="fine", violation_type="operator_obligation", company_size="sme"),
          Subtask(kind="deadline", query="when", obligation=None),
          Subtask(kind="search", query="x"), Subtask(kind="search", query="X")],
@@ -85,7 +89,7 @@ def test_plan_validation_repairs_tool_calls():
     assert fixed[0].company_size == "large"
     assert fixed[1].kind == "search"  # deadline without obligation -> search
     assert len(fixed) == 3  # duplicate search dropped
-    short = main_graph.validate_plan([Subtask(kind="search", query="basis"), fixed[0]],
+    short = planning.validate_plan([Subtask(kind="search", query="basis"), fixed[0]],
                                      "Maximum fine at €2bn turnover?", 1)
     assert short == [fixed[0]]
 
@@ -141,47 +145,47 @@ async def test_rerank_preserves_subtask_focus_and_named_amendment(monkeypatch, q
 
 def test_citation_parsing_and_validation():
     ans = "x [deadline_calculator, AI Act Article 99] y [AI Act Article 26(2)] [Omnibus Art. 1(40) → Article 113]"
-    cits = main_graph.extract_citations(ans)
+    cits = extract_citations(ans)
     long_group = ", ".join(f"AI Act Article {i}" for i in range(10))
-    assert main_graph.extract_citations(f"[{long_group}]") == long_group.split(", ")
+    assert extract_citations(f"[{long_group}]") == long_group.split(", ")
     assert cits == ["deadline_calculator", "AI Act Article 99", "AI Act Article 26(2)",
                     "Omnibus Art. 1(40) → Article 113"]
     labels = {"deadline_calculator", "AI Act Article 99", "AI Act Article 26"}  # labels only
-    assert main_graph.citation_valid("AI Act Article 26(2)", labels)
-    assert not main_graph.citation_valid("AI Act Article 260", labels)
+    assert citation_valid("AI Act Article 26(2)", labels)
+    assert not citation_valid("AI Act Article 260", labels)
 
 
 def test_amount_and_date_matching_is_token_exact():
-    assert main_graph.mentions_amount("€2.8 million", 2_800_000)
-    assert not main_graph.mentions_amount("a cap of €160 million", 60_000_000)
-    assert main_graph.mentions_amount("EUR 60 000 000 or", 60_000_000)
-    assert not main_graph.mentions_date("from 12 December 2027", "2027-12-02")
-    assert main_graph.mentions_date("from 2 December 2027.", "2027-12-02")
+    assert mentions_amount("€2.8 million", 2_800_000)
+    assert not mentions_amount("a cap of €160 million", 60_000_000)
+    assert mentions_amount("EUR 60 000 000 or", 60_000_000)
+    assert not mentions_date("from 12 December 2027", "2027-12-02")
+    assert mentions_date("from 2 December 2027.", "2027-12-02")
 
 
 def test_fine_cap_pair_must_match_the_evidence():
     evidence = ("3. Non-compliance with Article 5 shall be subject to fines of up to "
                 "EUR 35 000 000 or, if the offender is an undertaking, up to 7 % of its turnover. "
                 "4. ... up to EUR 15 000 000 or, if the offender is an undertaking, up to 3 %")
-    known = main_graph.cap_pairs(evidence)
+    known = cap_pairs(evidence)
     assert known == {(35_000_000, 7.0), (15_000_000, 3.0)}
     wrong = "The maximum fine is **EUR 35,000,000** or **3% of total worldwide turnover**."
-    assert main_graph.cap_pairs(wrong) - known == {(35_000_000, 3.0)}
+    assert cap_pairs(wrong) - known == {(35_000_000, 3.0)}
     right = "up to €35 million or 7% of worldwide turnover"
-    assert main_graph.cap_pairs(right) <= known
+    assert cap_pairs(right) <= known
 
 
 def test_separate_lists_of_caps_and_rates_do_not_create_a_cap_pair():
     text = "the fixed amounts (EUR 15M/EUR 7.5M) and the percentage of turnover (3%/1%)"
-    assert not main_graph.cap_pairs(text)
-    assert main_graph.cap_pairs("EUR 7.5M or 3%") == {(7_500_000, 3.0)}
+    assert not cap_pairs(text)
+    assert cap_pairs("EUR 7.5M or 3%") == {(7_500_000, 3.0)}
 
 
 def test_citation_paragraph_must_exist_in_the_evidence():
     labels = {"AI Act Article 26": "1. Deployers shall ...\n2. Deployers shall assign ..."}
-    assert main_graph.citation_valid("AI Act Article 26(2)", labels)
-    assert not main_graph.citation_valid("AI Act Article 26(9)", labels)
-    assert not main_graph.citation_valid("AI Act Article 26 and more", labels)
+    assert citation_valid("AI Act Article 26(2)", labels)
+    assert not citation_valid("AI Act Article 26(9)", labels)
+    assert not citation_valid("AI Act Article 26 and more", labels)
 
 
 def test_writer_requires_visible_markers_and_tool_labels():
@@ -205,14 +209,14 @@ def test_planner_invented_turnover_is_not_used():
     st = Subtask(kind="fine", violation_type="prohibited_practice",
                  annual_turnover_eur=1e9, company_size="large")
     # no turnover in the question: no computed figure, but the exact tier overview
-    out = main_graph.validate_plan([st], q, 4)
+    out = planning.validate_plan([st], q, 4)
     assert [o.kind for o in out] == ["fine", "search"]
     assert out[0].annual_turnover_eur is None and out[0].violation_type is None
     q2 = "Our worldwide turnover is EUR 40,000,000. Maximum fine for a prohibited practice?"
     st2 = Subtask(kind="fine", violation_type="prohibited_practice",
                   annual_turnover_eur=40_000_000, company_size="large")
-    assert main_graph.validate_plan([st2], q2, 4)[0].annual_turnover_eur == 40_000_000
-    assert main_graph.validate_plan([st], "Compare €1bn turnover and €2bn turnover", 4)[0].violation_type is None
+    assert planning.validate_plan([st2], q2, 4)[0].annual_turnover_eur == 40_000_000
+    assert planning.validate_plan([st], "Compare €1bn turnover and €2bn turnover", 4)[0].violation_type is None
 
 
 async def test_replan_searches_the_question_and_gap_without_repeating_successful_tools(monkeypatch):
@@ -230,7 +234,7 @@ async def test_replan_searches_the_question_and_gap_without_repeating_successful
             return await super()._structured(system, user, schema, ctx)
 
     llm = MissingEvidence()
-    monkeypatch.setattr(main_graph, "get_llm", lambda: llm)
+    monkeypatch.setattr(nodes, "get_llm", lambda: llm)
     out = await main_graph.graph.ainvoke({"question": "What fine for an SME at €0 turnover?"})
     assert [r["kind"] for r in sorted(out["results"], key=lambda r: r["id"])] == ["search", "fine", "search"]
     assert next(r for r in out["results"] if r["kind"] == "fine")["output"]["max_fine_eur"] == 0
@@ -262,7 +266,7 @@ async def test_problems_found_with_missing_evidence_reach_the_rewrite_after_repl
             return await super().text(system, user, ctx)
 
     llm = Both()
-    monkeypatch.setattr(main_graph, "get_llm", lambda: llm)
+    monkeypatch.setattr(nodes, "get_llm", lambda: llm)
     out = await main_graph.graph.ainvoke({"question": "What fine for an SME at €0 turnover?"})
     assert out["round"] == 1 and len(llm.writer_prompts) == 2
     assert "Article 99 tier" not in llm.writer_prompts[0]
@@ -276,7 +280,7 @@ async def test_verifier_distinguishes_empty_findings_from_missing_evidence(monke
         async def structured(self, *args, **kwargs):
             return Verdict(grounded=True, missing_evidence=finding)
 
-    monkeypatch.setattr(main_graph, "get_llm", Judge)
+    monkeypatch.setattr(nodes, "get_llm", Judge)
     state = {"question": "How are systems classified?", "answer": "Classification [AI Act Article 6].",
              "citations": ["AI Act Article 6"], "results": [
                  {"id": 0, "kind": "search", "output": {"passages": [
@@ -286,12 +290,12 @@ async def test_verifier_distinguishes_empty_findings_from_missing_evidence(monke
         (" N/A. ", "accept"), ("[]", "accept"), ("None. All claims are supported.", "accept"),
         ("None of the evidence states the cap.", "replan"), ("N/A - but the SMC rule is missing", "replan"),
     ]:
-        out = await main_graph.verifier(state)
+        out = await nodes.verifier(state)
         assert out["verdict"]["action"] == action, finding
 
 
 def test_turnover_is_the_amount_tied_to_turnover_wording():
-    p = main_graph.parse_turnover
+    p = planning.parse_turnover
     assert p("a €15m fine at €2bn turnover") == 2e9  # the fine is not the turnover
     assert p("€2bn turnover and a €15m fine") == 2e9
     assert p("annual turnover of EUR 300 million") == 3e8
@@ -305,7 +309,7 @@ def test_turnover_is_the_amount_tied_to_turnover_wording():
 
 
 async def test_fine_without_size_states_the_assumption():
-    out = await main_graph.run_subtask({
+    out = await nodes.run_subtask({
         "question": "What is our maximum fine at €2bn turnover for breaching Article 26?",
         "today": "2026-12-08", "round": 0, "id": 0,
         "subtask": Subtask(kind="fine", violation_type="operator_obligation",
@@ -322,7 +326,7 @@ def test_cut_off_answer_ends_at_a_complete_sentence():
     assert cut_to_last_sentence(text).endswith("also complete.")
 
 async def test_gpai_fine_without_size_keeps_article_101_rule():
-    out = await main_graph.run_subtask({
+    out = await nodes.run_subtask({
         "question": "Maximum GPAI fine at €10m turnover?", "today": "2026-12-08", "round": 0, "id": 0,
         "subtask": Subtask(kind="fine", violation_type="gpai_provider", annual_turnover_eur=1e7).model_dump()}, {})
     result = out["results"][0]["output"]
@@ -339,9 +343,9 @@ async def test_gpai_fine_without_size_keeps_article_101_rule():
 async def test_size_survives_missing_planner_argument(description, size, amount):
     from aiact.graph.state import Subtask
     question = f'{description} has EUR 10m turnover. Maximum fine for provider duties?'
-    st = main_graph.validate_plan([Subtask(kind='fine', violation_type='operator_obligation')], question, 4)[0]
+    st = planning.validate_plan([Subtask(kind='fine', violation_type='operator_obligation')], question, 4)[0]
     assert st.company_size == size
-    result = await main_graph.run_subtask({'question': question, 'today': '2026-12-08',
+    result = await nodes.run_subtask({'question': question, 'today': '2026-12-08',
         'id': 0, 'round': 0, 'subtask': st.model_dump()}, {})
     assert result['results'][0]['output']['max_fine_eur'] == amount
 
@@ -350,23 +354,23 @@ async def test_size_survives_missing_planner_argument(description, size, amount)
 async def test_model_size_is_not_company_size(description):
     from aiact.graph.state import Subtask
     question = f'We build a {description}; turnover EUR 10m. Maximum provider fine?'
-    assert not main_graph.size_stated(question)
-    st = main_graph.validate_plan([Subtask(kind='fine', violation_type='operator_obligation',
+    assert not planning.size_stated(question)
+    st = planning.validate_plan([Subtask(kind='fine', violation_type='operator_obligation',
         company_size='sme')], question, 4)[0]
-    result = await main_graph.run_subtask({'question': question, 'today': '2026-12-08',
+    result = await nodes.run_subtask({'question': question, 'today': '2026-12-08',
         'id': 0, 'round': 0, 'subtask': st.model_dump()}, {})
     assumption = result['results'][0]['output']['assumption']
     assert 'SME' in assumption and 'SMC' in assumption and '99(6a)' in assumption
 
 
 async def test_empty_evidence_replans_then_abstains(monkeypatch):
-    monkeypatch.setattr(main_graph.get_settings(), 'max_revisions', 1)
+    monkeypatch.setattr(get_settings(), 'max_revisions', 1)
     state = {'question': 'What obligations apply?', 'answer': 'An unsupported assertion.',
              'results': [], 'citations': [], 'round': 0}
-    first = await main_graph.verifier(state)
+    first = await nodes.verifier(state)
     assert first['verdict']['action'] == 'replan'
     assert 'no evidence' in first['verdict']['missing_evidence']
-    final = await main_graph.verifier({**state, 'round': 1})
+    final = await nodes.verifier({**state, 'round': 1})
     assert final['verdict']['action'] == 'give_up'
     assert 'unsupported assertion' not in final['answer']
     assert final['citations'] == []
@@ -394,7 +398,7 @@ async def test_completion_failure_keeps_the_answer(monkeypatch):
         def provision_chunks(self, source, provision, limit=24):
             raise RuntimeError("store down")
 
-    monkeypatch.setattr(main_graph, "get_store", lambda: Broken())
+    monkeypatch.setattr(nodes, "get_store", lambda: Broken())
     q = "What does Article 6 say about high-risk classification?"
     out = await main_graph.graph.ainvoke({"question": q, "today": "2026-12-08"})
     event = next(e for e in out["trace"] if e["node"] == "complete_evidence")
@@ -411,17 +415,17 @@ async def test_completion_failure_keeps_the_answer(monkeypatch):
     ("Under the GDPR alone, how long do we have to answer a customer's request?", False),
 ])
 def test_guard_act_terms(question, expected):
-    assert main_graph.names_act_terms(question) is expected
+    assert planning.names_act_terms(question) is expected
 
 
 def test_question_search_added_once_and_within_limit():
     q = "When must AI regulatory sandboxes be operational?"
     plan = [Subtask(kind="search", query="Article 113 sandboxes")]
-    out = main_graph.add_question_search(plan, q, 4)
+    out = planning.add_question_search(plan, q, 4)
     assert [t.query for t in out] == ["Article 113 sandboxes", q]
-    assert main_graph.add_question_search(out, q, 4) == out  # no duplicate
+    assert planning.add_question_search(out, q, 4) == out  # no duplicate
     full = [Subtask(kind="search", query=f"Article {i}") for i in range(4)]
-    assert main_graph.add_question_search(full, q, 4) == full  # no room
+    assert planning.add_question_search(full, q, 4) == full  # no room
 
 
 @pytest.mark.parametrize(("question", "search", "expected"), [
@@ -457,7 +461,7 @@ def test_question_search_added_once_and_within_limit():
     ("When do high-risk duties apply?", "Annex I and Annex III", "general_application"),
 ])
 def test_deadline_uses_specific_high_risk_route(question, search, expected):
-    plan = main_graph.validate_plan([Subtask(kind="deadline", obligation="general_application"),
+    plan = planning.validate_plan([Subtask(kind="deadline", obligation="general_application"),
                                     Subtask(kind="search", query=search)], question, 4)
     assert plan[0].obligation == expected
 
@@ -496,7 +500,7 @@ def test_deadline_uses_specific_high_risk_route(question, search, expected):
 def test_information_infringement_is_distinct_from_operator_duties(breach, tier):
     question = f"{breach}. What is the maximum fine for an SME with EUR 18m turnover?"
     step = Subtask(kind="fine", violation_type="operator_obligation")
-    (fixed,) = main_graph.validate_plan([step], question, 4)
+    (fixed,) = planning.validate_plan([step], question, 4)
     assert fixed.violation_type == tier and tier in fixed.query
     assert fixed.annual_turnover_eur == 18_000_000 and fixed.company_size == "sme"
 
@@ -510,7 +514,7 @@ def test_authority_reply_with_turnover_in_subject(amount, turnover, target):
                 f"an SME with {amount} turnover supplied incorrect information to {target}. "
                 "What is the maximum fine?")
     step = Subtask(kind="fine", violation_type="operator_obligation")
-    (fixed,) = main_graph.validate_plan([step], question, 4)
+    (fixed,) = planning.validate_plan([step], question, 4)
     assert fixed.violation_type == "incorrect_information"
     assert fixed.annual_turnover_eur == turnover and fixed.company_size == "sme"
 
@@ -519,18 +523,18 @@ def test_authority_reply_with_turnover_in_subject(amount, turnover, target):
 def article_99():
     from aiact.ingest.parse import load_corpus
 
-    chunks = {c.id: c.to_payload() for c in load_corpus(main_graph.get_settings().raw_dir)}
+    chunks = {c.id: c.to_payload() for c in load_corpus(get_settings().raw_dir)}
     return [chunks[f"ai_act:article-99:{i}"] for i in (0, 1)]
 
 
 async def _fine_state(question, article_99, answer):
     planned = Subtask(kind="fine", violation_type="operator_obligation", annual_turnover_eur=90e6)
-    (step,) = main_graph.validate_plan([planned], question, 4)
+    (step,) = planning.validate_plan([planned], question, 4)
     state = {"question": question, "today": "2026-12-08", "round": 0}
-    out = await main_graph.run_subtask({**state, "id": 0, "subtask": step.model_dump()}, {})
+    out = await nodes.run_subtask({**state, "id": 0, "subtask": step.model_dump()}, {})
     search = {"id": 1, "kind": "search", "output": {"passages": article_99}}
     return {**state, "results": [*out["results"], search], "answer": answer,
-            "citations": main_graph.extract_citations(answer)}
+            "citations": extract_citations(answer)}
 
 
 async def test_draft_paragraph_cannot_authorise_an_invented_figure(article_99):
@@ -539,12 +543,12 @@ async def test_draft_paragraph_cannot_authorise_an_invented_figure(article_99):
     state = await _fine_state(
         "We breached Article 26. Our turnover is €90m. Maximum fine?", article_99,
         "The maximum is EUR 7,500,000 [AI Act Article 99(5)]. For an SME it is EUR 900,000.")
-    verdict = (await main_graph.verifier(state))["verdict"]
+    verdict = (await nodes.verifier(state))["verdict"]
     assert not verdict["invalid_citations"]  # paragraph 5 really is in the same chunk as 4
     assert verdict["action"] == "repair"
     assert "EUR 900,000" in verdict["ungrounded_figures"]
     assert "fine amount EUR 15,000,000 not stated" in verdict["code_problems"]
-    failed = await main_graph.verifier({**state, "round": 1})
+    failed = await nodes.verifier({**state, "round": 1})
     assert "900,000" not in answer_body(failed["answer"])
 
 
@@ -555,7 +559,7 @@ async def test_contrasting_a_paragraph_does_not_change_the_fine(article_99, cont
     contrast = " Article 99(3) does not apply."
     state = await _fine_state(question + (contrast if contrast_in_question else ""), article_99,
                               answer + ("" if contrast_in_question else contrast))
-    assert (await main_graph.verifier(state))["verdict"]["action"] == "accept"
+    assert (await nodes.verifier(state))["verdict"]["action"] == "accept"
 
 
 async def test_information_reply_grounds_conditional_maximum_in_saved_results(article_99):
@@ -568,13 +572,13 @@ async def test_information_reply_grounds_conditional_maximum_in_saved_results(ar
               "For an SME it is EUR 900,000 [fine_calculator].")
     state = await _fine_state(question, article_99, answer)
     assert state["results"][0]["args"]["violation_type"] == "incorrect_information"
-    assert (await main_graph.verifier(state))["verdict"]["action"] == "accept"
+    assert (await nodes.verifier(state))["verdict"]["action"] == "accept"
     _, labels = build_evidence(state["results"])
     q = {"question": question, "in_scope": True, "facts": [["eur:900000"]],
          "expected_refs": ["AI Act Article 99"], "tools": []}
     row = score_row(q, answer, state["citations"], [], labels, True, state["results"], state["today"])
     assert row["ungrounded_figures"] == [] and row["invalid_citations"] == []
-    failed = await main_graph.verifier({**state, "round": 1,
+    failed = await nodes.verifier({**state, "round": 1,
                                         "answer": answer + " An extra fee is EUR 123,456."})
     assert failed["verdict"]["removed_figures"] == ["EUR 123,456"]
     assert "900,000" in answer_body(failed["answer"])
@@ -609,9 +613,9 @@ async def test_replanned_fine_replaces_stale_calculation_before_writing(
         return {"relevant": article_99}
 
     writer = Replanning()
-    monkeypatch.setattr(main_graph, "get_llm", lambda: writer)
-    monkeypatch.setattr(main_graph.rag_graph, "ainvoke", search)
-    monkeypatch.setattr(main_graph.get_settings(), "complete_evidence", completion)
+    monkeypatch.setattr(nodes, "get_llm", lambda: writer)
+    monkeypatch.setattr(nodes.rag_graph, "ainvoke", search)
+    monkeypatch.setattr(get_settings(), "complete_evidence", completion)
     state = await main_graph.graph.ainvoke({"question": "SME with €40m turnover. What is the maximum fine?"})
     assert state["round"] == 1 and state["verdict"]["action"] == "accept"
     (fine,) = [r for r in state["results"] if r["kind"] == "fine"]
@@ -630,10 +634,41 @@ async def test_replanned_fine_replaces_stale_calculation_before_writing(
 async def test_parallel_fines_are_both_required(article_99):
     state = await _fine_state("SME with €90m turnover. What is the fine?", article_99,
                               "EUR 900,000 [fine_calculator].")
-    extra = await main_graph.run_subtask({**state, "id": 2, "subtask": Subtask(
+    extra = await nodes.run_subtask({**state, "id": 2, "subtask": Subtask(
         kind="fine", violation_type="incorrect_information", annual_turnover_eur=90e6,
         company_size="sme").model_dump()}, {})
     state["results"].extend(extra["results"])
-    assert main_graph._current_results(state["results"]) == state["results"]
-    out = await main_graph.verifier(state)
+    assert nodes._current_results(state["results"]) == state["results"]
+    out = await nodes.verifier(state)
     assert "fine amount EUR 2,700,000 not stated" in out["verdict"]["code_problems"]
+
+
+@pytest.mark.parametrize(("grounded", "missing", "rnd", "action"), [
+    (True, "", 9, "accept"),
+    (False, "the SMC rule", 1, "give_up"),  # the budget is checked before the kind of problem
+    (False, "the SMC rule", 0, "replan"),
+    (False, "  ", 0, "repair"),
+])
+def test_decide_action(grounded, missing, rnd, action):
+    assert verification.decide_action(grounded, missing, rnd, max_revisions=1) == action
+
+
+def test_code_problems_overrule_a_positive_verdict():
+    from aiact.graph.state import Verdict
+
+    labels = {"AI Act Article 6": "1. Classification."}
+    checks = verification.check_answer(
+        "It costs EUR 5 million [AI Act Article 7].", ["AI Act Article 7"], [],
+        "1. Classification.", labels, [], "How are systems classified?", "2026-12-08")
+    assert checks.invalid_citations == ["AI Act Article 7"]
+    assert len(checks.ungrounded) == 1 and len(checks.problems) == 2
+    for verdict in (Verdict(grounded=True), None):  # None: the model gave no usable verdict
+        v = verification.merge_verdict(verdict, checks, [], labels)
+        assert not v["grounded"] and v["code_problems"] == checks.problems
+        assert v["llm_checked"] is (verdict is not None)
+
+
+def test_no_evidence_asks_for_a_new_plan():
+    checks = verification.check_answer("No idea.", [], [], "", {}, [], "What applies?", "2026-12-08")
+    v = verification.merge_verdict(None, checks, [], {})
+    assert verification.decide_action(v["grounded"], v["missing_evidence"], 0, 1) == "replan"
