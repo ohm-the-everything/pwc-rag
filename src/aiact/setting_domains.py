@@ -17,6 +17,8 @@ SETTINGS: dict[str, tuple[type, Any, str]] = {
     "evidence_budget_by_mode": (bool, None, "Size evidence budget output reserve for the active mode (free-text vs claims) instead of worst-case."),
     "complete_evidence": (bool, None, "Before the writer, add by code (no LLM) the provisions the "
                           "question names, the rest of a list it asks for, and linked amendments."),
+    "question_search": (bool, None, "Also search with the user's own question when the plan has room."),
+    "guard_act_terms": (bool, None, "Never refuse a question that names an AI Act role or procedure."),
     "max_revisions": (int, (0, 3), "Corrective loops after the verifier (replan or repair)."),
     "max_subtasks": (int, (1, 4), "Upper bound on planned subtasks."),
     "llm_temperature": (float, (0.0, 1.5), "Sampling temperature (0 = reproducible)."),

@@ -200,3 +200,13 @@ def test_final_event_reports_the_mode_the_writer_really_used():
     fallback = {**synth, "detail": {"grounded": True, "claims_fallback": True}}
     assert _answer_mode([fallback]) == "free_text"
     assert _answer_mode([fallback, {**synth, "detail": {"mode": "claims"}}]) == "claims"
+
+
+def test_question_search_and_guard_terms_are_runtime_settings():
+    assert set(rc.apply({"question_search": False, "guard_act_terms": False})) == {
+        "question_search", "guard_act_terms"}
+    s = get_settings()
+    assert (s.question_search, s.guard_act_terms) == (False, False)
+    shown = rc.snapshot()
+    assert shown["settings"]["question_search"]["value"] is False
+    assert set(shown["changes"]) == {"question_search", "guard_act_terms"}
