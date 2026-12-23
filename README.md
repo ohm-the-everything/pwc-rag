@@ -393,12 +393,12 @@ The table compares the quote-backed writer with two controls under the current r
 
 | | single-shot RAG | agent, LLM grading (Run 7) | **agent, quote-backed (Run 15)** |
 |---|---|---|---|
-| fully correct, rubric (of 16) | 9 | 12 | **14** |
+| fully correct, rubric (of 16) | 9 | 12 | **15** |
 | correct, human read of every answer (of 16) | – | – | **13** (+1 partly) |
 | answers stating a figure found in no source (code check) | – ¹ | – ¹ | **1/16** ¹ |
 | claims whose quote is not in the cited source (first drafts, then repaired) | – | – | 3/71 |
 | fine caps tied to the wrong provision (code check) | 0 | 0 | **0** |
-| contradictions found by the rubric (wrong fine-cap pairs, forbidden statements) | 0 | 2 | **1** |
+| contradictions found by the rubric (wrong fine-cap pairs, forbidden statements) | 0 | 2 | **0** |
 | required facts covered | 71% | 91% | **97%** |
 | questions needing a fine or a date, fully correct | 4/9 | 8/9 | **9/9** |
 | out-of-scope refused | 0/2 | 2/2 | **2/2** |
@@ -439,10 +439,10 @@ every answer goes with it. Run 15's human read:
 * **Partly correct:** q02 (one listed "prohibition" is an exception).
 * **Wrong:**
   * q05 and q10: retrieval missed the deciding passage. q10 says the evidence does not
-    cover it. The current rubric flags the negative high-risk wording.
+    cover it. The current rubric passes q10 on a keyword match, so it is too generous there.
 
 Per-answer verdicts are in `eval/results/agent-quotes-2.human.json`. With 16 questions,
-one run's ±1 is noise: Runs 11, 13 and 15 score 15, 14 and 14 on the current rubric, and 14, 13
+one run's ±1 is noise: Runs 11, 13 and 15 score 15, 14 and 15 on the current rubric, and 14, 13
 and 13 on the human read. The failures have moved from invented statements to retrieval
 gaps and misread context.
 

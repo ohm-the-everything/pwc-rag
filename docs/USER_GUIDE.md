@@ -115,6 +115,9 @@ OLLAMA_BASE_URL=http://ollama:11434 docker compose --profile ollama up --build  
 Do not put `OLLAMA_BASE_URL=http://localhost:11434` in a `.env` file used by Compose:
 inside a container, "localhost" is the container itself.
 
+The agent settings in §8 (for example `TODAY` or `QUESTION_SEARCH`) reach the containers
+from the shell or from `.env`. Unset ones keep the code defaults.
+
 Start-up order is enforced by health checks: `qdrant` → `indexer` (builds the index;
 skipped when the live index was built from the same texts and models) → `api` (healthy
 when `/health` returns 200) → `ui`. All ports are published on 127.0.0.1 only.
@@ -211,7 +214,7 @@ To add scenarios, append to `ui/scenarios.yaml` (the format is described in its 
 
 * **System map:** the graph as a diagram; each LLM node shows the prompt it uses.
 * **Settings:** change agent behaviour while the API runs: grading mode, rerank floor,
-  number of candidates and passages, rewrite and revision budgets, maximum subtasks,
+  number of candidates and passages, rewrite and revision budgets, maximum subtasks, question search, guard terms,
   temperature, and output caps. Each has a description and its default; ✱ marks a
   changed value.
 * **Prompts:** view and edit all eight prompts (guard, planner, replan, grader, rewriter,

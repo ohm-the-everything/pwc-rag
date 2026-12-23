@@ -7,8 +7,7 @@
 </head><body>
 <header class="top"><button id="menu" aria-label="Menu">☰</button>
 <a class="brand" href="index.html">⚖️ EU AI Act <span>assistant</span></a>
-<span class="tag">LangGraph · local LLM · docs</span><span class="spacer"></span>
-<span class="meta">built 2026-12-18 09:57</span></header>
+<span class="tag">LangGraph · local LLM · docs</span><span class="spacer"></span></header>
 <div class="layout">
 <nav class="side" id="side"><div class="group">Start</div><a href="index.html">Start here</a><div class="group"><img class="nav-ico" src="img/icon-use.svg" alt="Use section" width="16" height="16">Use</div><a href="overview.html">Overview & results</a><a href="user-guide.html" class="active">User guide</a><div class="group"><img class="nav-ico" src="img/icon-understand.svg" alt="Understand section" width="16" height="16">Understand</div><a href="technical-spec.html">Technical specification</a><a href="design.html">Design</a><a href="technologies.html">Technologies & trade-offs</a><div class="group"><img class="nav-ico" src="img/icon-eval.svg" alt="Evidence section" width="16" height="16">Evidence</div><a href="eval-journal.html">Eval journal</a><a href="loadtest.html">Load test</a><a href="review.html">External review</a></nav>
 <main><article><h1>User guide</h1>
@@ -174,6 +173,8 @@ OLLAMA_BASE_URL=http://ollama:11434 docker compose --profile ollama up --build  
 </code></pre>
 <p>Do not put <code>OLLAMA_BASE_URL=http://localhost:11434</code> in a <code>.env</code> file used by Compose:
 inside a container, &quot;localhost&quot; is the container itself.</p>
+<p>The agent settings in §8 (for example <code>TODAY</code> or <code>QUESTION_SEARCH</code>) reach the containers
+from the shell or from <code>.env</code>. Unset ones keep the code defaults.</p>
 <p>Start-up order is enforced by health checks: <code>qdrant</code> → <code>indexer</code> (builds the index;
 skipped when the live index was built from the same texts and models) → <code>api</code> (healthy
 when <code>/health</code> returns 200) → <code>ui</code>. All ports are published on 127.0.0.1 only.</p>
@@ -343,7 +344,7 @@ To add scenarios, append to <code>ui/scenarios.yaml</code> (the format is descri
 <ul>
 <li><strong>System map:</strong> the graph as a diagram; each LLM node shows the prompt it uses.</li>
 <li><strong>Settings:</strong> change agent behaviour while the API runs: grading mode, rerank floor,
-number of candidates and passages, rewrite and revision budgets, maximum subtasks,
+number of candidates and passages, rewrite and revision budgets, maximum subtasks, question search, guard terms,
 temperature, and output caps. Each has a description and its default; ✱ marks a
 changed value.</li>
 <li><strong>Prompts:</strong> view and edit all eight prompts (guard, planner, replan, grader, rewriter,

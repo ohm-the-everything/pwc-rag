@@ -13,6 +13,26 @@ x-env: &env
     # Explicit opt-in for the loopback-bound local demo; production defaults to read-only.
     ALLOW_RUNTIME_CONFIG: ${ALLOW_RUNTIME_CONFIG:-true}
     QUOTE_CLAIMS: ${QUOTE_CLAIMS:-false}
+    # No value: passed through from the shell or .env when set there, else the code default.
+    # tests/test_compose.py checks that every tunable setting is listed.
+    TODAY:
+    LLM_NUM_CTX:
+    LLM_TEMPERATURE:
+    MAX_TOKENS_STRUCTURED:
+    MAX_TOKENS_TEXT:
+    MAX_TOKENS_CLAIMS:
+    RETRIEVE_K:
+    RERANK_K:
+    RERANK_FLOOR:
+    USE_RERANKER:
+    MIN_RELEVANT:
+    MAX_RAG_RETRIES:
+    MAX_REVISIONS:
+    MAX_SUBTASKS:
+    COMPLETE_EVIDENCE:
+    QUESTION_SEARCH:
+    GUARD_ACT_TERMS:
+    EVIDENCE_BUDGET_BY_MODE:
     # Optional bearer token for PUT /config; the UI sends it when set.
     RUNTIME_CONFIG_TOKEN: ${RUNTIME_CONFIG_TOKEN:-}
     FASTEMBED_CACHE: /models
