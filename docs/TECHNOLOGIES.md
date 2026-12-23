@@ -12,7 +12,7 @@ the ones locked in `uv.lock` and tested on 8 December 2026.
 | LLM runtime | Ollama 0.40.21, MLX runner, on the host | serves `qwen3.5:9b` on the Apple GPU |
 | LLM client | langchain-ollama 1.2.0 | async chat calls, JSON-schema constrained output, token/timing metadata |
 | LLM | Qwen 3.5 9B (`qwen3.5:9b`, 9.7B params, 4-bit `nvfp4`, 7.6 GB, digest `d63f830f28d5`, Apache-2.0) | guard, planner, rewriter, synthesizer, verifier |
-| Vector database | Qdrant 1.16 (server in Docker) / qdrant-client 1.20 embedded mode | dense + sparse vectors, RRF fusion, payload filters |
+| Vector database | Qdrant 1.20 (server in Docker) / qdrant-client 1.20 embedded mode | dense + sparse vectors, RRF fusion, payload filters |
 | Embeddings / rerank | fastembed 0.9.1 on onnxruntime 1.32 | `BAAI/bge-small-en-v1.5` (dense, 384-d), `Qdrant/bm25` (sparse), `Xenova/ms-marco-MiniLM-L-6-v2` (cross-encoder) |
 | Schemas, config | Pydantic 2.14, pydantic-settings 2.16 | LLM output schemas, tool arguments, env-based settings |
 | API | FastAPI 0.165, Uvicorn 0.56 | `POST /chat` NDJSON stream, `GET /health` |
