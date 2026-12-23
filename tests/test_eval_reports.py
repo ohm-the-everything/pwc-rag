@@ -216,13 +216,17 @@ def test_aggregate_rejects_mixed_backends(tmp_path):
     assert "paired V - O" in allowed.stdout
 
 
-def test_saved_scores_belong_to_their_raw_runs():
+def test_saved_scores_belong_to_their_raw_runs(monkeypatch):
     """A committed *.rescored.json holds scores only and names the raw run by hash."""
+    monkeypatch.syspath_prepend(str(Path(__file__).parents[1] / "eval"))
+    from run_eval import SCORE_FIELDS
+
     results = Path(__file__).parents[1] / "eval" / "results"
-    files = sorted(results.glob("*.rescored.json"))
+    files = sorted(p for p in results.rglob("*.rescored.json")
+                   if "ab-step7" not in p.parts)  # local only, not committed
     assert files
     for path in files:
         run = json.loads(path.read_text())
         raw = path.with_name(path.name.replace(".rescored.json", ".json"))
         assert run["meta"]["raw_sha256"] == hashlib.sha256(raw.read_bytes()).hexdigest(), path.name
-        assert not {"answer", "results", "trace"} & {k for row in run["rows"] for k in row}, path.name
+        assert {k for row in run["rows"] for k in row} <= set(SCORE_FIELDS), path.name

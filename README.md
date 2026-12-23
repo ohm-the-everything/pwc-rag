@@ -123,7 +123,7 @@ call with the same model, retriever and reranker.
 | answers citing something not in the evidence | **2.5%** | 4.2% |
 | answers returned with a "not verified" note | 14% | no check |
 | LLM calls per question | 4.9 | **1.0** |
-| median latency (32 questions in parallel) | 28 s | **1.6 s** |
+| median latency (see the note below) | 28 s | **1.6 s** |
 
 * **The agent is more accurate, and slower.** On the held-out questions in scope it leads by
   0.146 per question (paired bootstrap, 95% CI [0.033, 0.263]). It wins on fines, dates,
@@ -142,8 +142,10 @@ call with the same model, retriever and reranker.
   partly in-sample.
 * Scoring uses keyword rubrics, checked against human reads of selected runs. They can be too
   generous.
-* Plain RAG varies between batches: two days earlier, with an older writer prompt, it scored
-  39.0 on the held-out set, which would narrow the agent's lead.
+* Plain RAG varies between batches: in an earlier batch, with an older writer prompt, it
+  scored 39.0 on the held-out set, which would narrow the agent's lead.
+* The latencies were not measured under equal load. The agent answered 32 questions at once,
+  the plain-RAG script one at a time, so the gap at equal load is smaller than shown.
 * The results come from the full-precision model on a GPU server. The Mac runs a 4-bit
   version of the same model.
 

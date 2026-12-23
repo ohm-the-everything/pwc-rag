@@ -67,6 +67,8 @@ evidence completion or verifier.
   calls and 7–9 times the latency per question. A production system could route simple
   lookups to a cheaper path, but only with a better signal than "the plan has one
   search".
+* **Latency caveat.** The agent answered 8 questions at once and the plain-RAG script one at a
+  time, so the latency ratio is overstated. The gap at equal load was not measured.
 
 Journal: "Agent versus plain RAG (step 8)".
 

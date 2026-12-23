@@ -205,7 +205,7 @@ call with the same model, retriever and reranker.</p>
 <td><strong>1.0</strong></td>
 </tr>
 <tr>
-<td>median latency (32 questions in parallel)</td>
+<td>median latency (see the note below)</td>
 <td>28 s</td>
 <td><strong>1.6 s</strong></td>
 </tr>
@@ -230,8 +230,10 @@ stayed at 1.0. Later fixes came from held-out and external failures, so both set
 partly in-sample.</li>
 <li>Scoring uses keyword rubrics, checked against human reads of selected runs. They can be too
 generous.</li>
-<li>Plain RAG varies between batches: two days earlier, with an older writer prompt, it scored
-39.0 on the held-out set, which would narrow the agent's lead.</li>
+<li>Plain RAG varies between batches: in an earlier batch, with an older writer prompt, it
+scored 39.0 on the held-out set, which would narrow the agent's lead.</li>
+<li>The latencies were not measured under equal load. The agent answered 32 questions at once,
+the plain-RAG script one at a time, so the gap at equal load is smaller than shown.</li>
 <li>The results come from the full-precision model on a GPU server. The Mac runs a 4-bit
 version of the same model.</li>
 </ul>
