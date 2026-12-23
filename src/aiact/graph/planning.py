@@ -1,7 +1,8 @@
 """Plan repair: what code reads from the question, and the fixes it makes to the planner's output.
 
 Pure functions, no model and no index. The planner node (aiact.graph.nodes) calls
-validate_plan and add_question_search on every plan the model writes.
+validate_plan on every plan the model writes, and add_question_search on the first one when
+QUESTION_SEARCH is on.
 """
 
 from __future__ import annotations
