@@ -56,7 +56,7 @@ Status: **Fixed** = code or doc changed and verified (test, re-run or re-score).
 | N2 | "Not cache-friendly" workload claim unsupported; the 50-query run wasn't a prefix of the 100-query run | **Fixed** | Query *i* depends only on (seed, *i*); distinct-prompt counts reported (30/50, 51/100); claim removed. |
 | N3 | Streamed RAG steps lacked their branch; blank planner text for tool steps; few loop tests | **Fixed / partly** | `branch` field in step events, `[search n]` labels in the UI, tool steps rendered. Added tests for missing-evidence replan, none-like fields and cap pairs; no end-to-end replan test with a scripted LLM. |
 | N4 | A missing `FineStep` field invalidated the whole plan; dummy mode matched "small mid-cap" as SME and gave a 2024 GPAI model the new-model date | **Fixed** | `FineStep` fields optional (`validate_plan` repairs); dummy rules fixed. |
-| N5 | Images not pinned; Compose published unauthenticated services on all interfaces; model licence not recorded | **Fixed** | `python:3.12.16-slim`, `ollama/ollama:0.40.21`, `qdrant:v1.16.3`; ports bound to 127.0.0.1; model digest `d63f830f28d5` and Apache-2.0 licence in TECHNOLOGIES.md. |
+| N5 | Images not pinned; Compose published unauthenticated services on all interfaces; model licence not recorded | **Fixed** | `python:3.12.16-slim`, `ollama/ollama:0.40.21`, `qdrant:v1.16.3` (v1.20.4 since 23 December, to match the client); ports bound to 127.0.0.1; model digest `d63f830f28d5` and Apache-2.0 licence in TECHNOLOGIES.md. |
 
 ## 4. Second pass
 
